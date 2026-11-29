@@ -206,13 +206,13 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
 
   await trigger.press("Enter");
   const listbox = page.getByRole("listbox", { name: "Type", exact: true });
-  const options = page.getByRole("option");
+  const options = listbox.getByRole("option");
   await expect(listbox).toBeVisible();
   await expect(options).toHaveCount(7);
   for (const label of ["Text", "Video", "PDF", "Image", "Link", "Quiz", "Taak"]) {
-    await expect(page.getByRole("option", { name: label, exact: true })).toBeVisible();
+    await expect(listbox.getByRole("option", { name: label, exact: true })).toBeVisible();
   }
-  await expect(page.getByRole("option", { name: "Text", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(listbox.getByRole("option", { name: "Text", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
 
   await page.keyboard.press("Escape");
@@ -241,7 +241,7 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
 
   await trigger.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
-  const videoOption = page.getByRole("option", { name: "Video", exact: true });
+  const videoOption = listbox.getByRole("option", { name: "Video", exact: true });
   await expect(trigger).toBeFocused();
   expect(await trigger.getAttribute("aria-activedescendant")).toBe(await videoOption.getAttribute("id"));
   await page.keyboard.press("Escape");
@@ -267,7 +267,7 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
 
   await trigger.click();
-  await page.getByRole("option", { name: "Video", exact: true }).click();
+  await videoOption.click();
   await expect(trigger).toHaveText("Video");
   await expect(trigger).toBeFocused();
   await title.fill("Mouse-selected lesson");
