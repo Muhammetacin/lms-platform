@@ -109,7 +109,7 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     expect((await learnerPage.goto(quizPath))?.status()).toBe(404);
     expect((await apiRequest(page, `${courseApi}/assignments`, "PUT", target)).status).toBe(200);
     await learnerPage.goto("/learn");
-    await learnerPage.getByRole("link", { name: title }).click();
+    await learnerPage.getByRole("link", { name: title, exact: true }).click();
     await learnerPage.getByRole("link", { name: "Quiz maken" }).click();
     await expect(learnerPage.getByRole("heading", { name: quizTitle, level: 1 })).toBeVisible();
     expect(await learnerPage.content()).not.toContain("correctIndex");
