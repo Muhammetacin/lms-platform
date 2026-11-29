@@ -69,7 +69,7 @@ test("learner completion and quiz attempts update the administrator's progress v
     await expect(memberRow.getByRole("cell", { name: "Afgerond", exact: true })).toBeVisible();
 
     await learner.goto(`${adminPath}/progress`);
-    await expect(learner.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+    await expect(learner.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
     expect((await apiRequest(page, `${courseApi}/assignments`, "DELETE", target)).status).toBe(200);
     expect((await learner.goto(learnerPath))?.status()).toBe(404);
     await page.reload();

@@ -6,6 +6,8 @@ import { progressCount, progressStatus } from "@/lib/learning-progress";
 import { getAssignedCourseProgress } from "@/lib/learning-progress-server";
 import "./progress.css";
 
+export const metadata = { title: "Leervoortgang | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 
 export default async function CourseProgressPage({

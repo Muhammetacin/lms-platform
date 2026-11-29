@@ -11,6 +11,8 @@ import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import "../../courses.css";
 
+export const metadata = { title: "Cursus volgen | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 
 export default async function AssignedCoursePage({ params }: { params: Promise<{ courseId: string }> }) {

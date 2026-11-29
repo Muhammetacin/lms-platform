@@ -8,6 +8,8 @@ import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server"
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 
+export const metadata = { title: "Mijn profiel | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 
 export default async function LearnerProfilePage() {

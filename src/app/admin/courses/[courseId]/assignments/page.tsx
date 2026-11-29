@@ -6,6 +6,8 @@ import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { getManagedCourse } from "@/lib/course-management-server";
 import "./assignments.css";
 
+export const metadata = { title: "Toewijzingen | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 
 export default async function CourseAssignmentsPage({

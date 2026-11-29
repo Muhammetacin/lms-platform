@@ -47,23 +47,6 @@ export function CourseBuilder({ builder }: { builder: CourseBuilderData }) {
 
   return (
     <CourseBuilderView builder={builder}>
-      {builder.modules.length === 0
-        ? <div className="builder-empty-state">
-            <h3>No modules yet.</h3>
-            <p>Add your first module to start building this course.</p>
-          </div>
-        : <div className="course-module-list">
-            {builder.modules.map((module, index) => (
-              <CourseModuleEditor
-                key={module.id}
-                courseId={builder.courseId}
-                module={module}
-                index={index}
-                moduleCount={builder.modules.length}
-                editable={editable}
-              />
-            ))}
-          </div>}
       {editable ? (
         <div className="course-builder-actions">
           <AddModuleFormView
@@ -90,6 +73,23 @@ export function CourseBuilder({ builder }: { builder: CourseBuilderData }) {
           />
         </div>
       ) : null}
+      {builder.modules.length === 0
+        ? <div className="builder-empty-state">
+            <h3>Er zijn nog geen modules.</h3>
+            <p>Voeg een module toe om lessen te ordenen.</p>
+          </div>
+        : <div className="course-module-list">
+            {builder.modules.map((module, index) => (
+              <CourseModuleEditor
+                key={module.id}
+                courseId={builder.courseId}
+                module={module}
+                index={index}
+                moduleCount={builder.modules.length}
+                editable={editable}
+              />
+            ))}
+          </div>}
       <CoursePublishControl builder={builder} />
       <CourseBuilderToastRegion />
     </CourseBuilderView>

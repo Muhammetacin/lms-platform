@@ -23,21 +23,20 @@ export function CoursePublishControlView({
 }) {
   if (published) return null;
   return h("section", { className: "course-publish-panel", "aria-labelledby": "course-publishing-heading" },
-    h("p", { className: "admin-eyebrow" }, "Final step"),
-    h("h3", { id: "course-publishing-heading" }, "Publishing"),
-    h("p", null, "Publishing locks the course structure. Make sure every module and lesson is complete."),
+    h("h3", { id: "course-publishing-heading", tabIndex: -1 }, "Publiceren"),
+    h("p", null, "Publiceren vergrendelt de cursusinhoud. Werk eerst alle modules en lessen af."),
     errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
-    issues.length ? h("ul", { className: "publish-issues", "aria-label": "Publishing issues" }, issues.map((issue, index) => h("li", { key: `${index}-${issue}` }, issue))) : null,
-    truncated ? h("p", { className: "form-hint" }, "Additional publishing issues were omitted. Resolve the items above and try again.") : null,
+    issues.length ? h("ul", { className: "publish-issues", "aria-label": "Publicatievereisten" }, issues.map((issue, index) => h("li", { key: `${index}-${issue}` }, issue))) : null,
+    truncated ? h("p", { className: "form-hint" }, "Los de getoonde punten op en controleer daarna opnieuw.") : null,
     confirming
       ? h("section", { className: "confirmation-panel publish-confirmation", "aria-labelledby": "publish-course-confirmation" },
-          h("h4", { id: "publish-course-confirmation" }, "Publish course?"),
-          h("p", null, "After publishing, modules and lessons can no longer be changed."),
+          h("h4", { id: "publish-course-confirmation" }, "Cursus publiceren?"),
+          h("p", null, "Na publicatie staan de modules en lessen vast."),
           h("div", { className: "form-actions" },
-            h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancel }, "Cancel"),
-            h("button", { className: "primary-action", type: "button", disabled: pending, onClick: onConfirm }, pending ? "Publishing…" : "Publish course"),
+            h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancel }, "Annuleren"),
+            h("button", { className: "primary-action", type: "button", disabled: pending, onClick: onConfirm }, pending ? "Publiceren…" : "Cursus publiceren"),
           ),
         )
-      : h("button", { className: "primary-action", type: "button", disabled: pending, onClick: onRequestPublish }, "Publish course"),
+      : h("button", { className: "primary-action", type: "button", disabled: pending, onClick: onRequestPublish }, "Cursus publiceren"),
   );
 }

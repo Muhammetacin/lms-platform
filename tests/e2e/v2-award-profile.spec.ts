@@ -50,9 +50,9 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     })).status).toBe(200);
     await addModule(page, "In de praktijk");
     const taskId = await addLesson(page, "In de praktijk", "Toepassing", "TASK");
-    await lessonCard(page, "Toepassing").getByRole("button", { name: "Edit content" }).click();
+    await lessonCard(page, "Toepassing").getByRole("button", { name: "Inhoud bewerken" }).click();
     await page.getByRole("textbox", { name: "Taakinstructies" }).fill("Geef een toepassing.");
-    await page.getByRole("button", { name: "Save content" }).click();
+    await page.getByRole("button", { name: "Lesinhoud opslaan" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Lesinhoud opgeslagen" })).toBeVisible();
     expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
     expect((await apiRequest(page, `${courseApi}/catalog`, "PUT", { catalogListed: true })).status).toBe(200);
@@ -73,7 +73,8 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     await learner.getByRole("link", { name: /Begin met leren/ }).click();
     await expect(learner).toHaveURL(`/learn/courses/${courseId}#lesson-${theoryId}`);
     await expect(learner.locator(`#lesson-${theoryId}`)).toBeInViewport();
-    await learner.getByRole("button", { name: "Markeer als afgerond" }).click();
+    await learner.getByRole("button", { name: "Markeer als afgerond" }).press("Enter");
+    await expect(learner.getByRole("status").filter({ hasText: "Les afgerond" })).toBeFocused();
     await expect(learner.getByText("1 van 3 lessen afgerond")).toBeVisible();
 
     await myCourses.click();

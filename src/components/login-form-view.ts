@@ -9,7 +9,7 @@ export function LoginFormView({
   errorMessage: string | null;
   onSubmit(event: FormEvent<HTMLFormElement>): void;
 }) {
-  return h("main", { className: "auth-page" },
+  return h("main", { className: "auth-page", lang: "en" },
     h("section", { className: "auth-card", "aria-labelledby": "login-title" },
       h("div", { className: "auth-brand-mark", "aria-hidden": true }, "L"),
       h("p", { className: "auth-brand" }, "LMS Platform"),

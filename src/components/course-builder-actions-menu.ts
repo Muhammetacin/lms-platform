@@ -17,9 +17,9 @@ export function CourseBuilderActionsMenu({
       }
     },
   },
-    h("summary", { role: "button", "aria-label": `More actions for ${label}` },
+    h("summary", { role: "button", "aria-label": `Meer acties voor ${label}` },
       h("span", { "aria-hidden": "true" }, "•••"),
     ),
-    h("div", { className: "course-builder-actions-menu__items", role: "group", "aria-label": `${label} actions` }, children),
+    h("div", { className: "course-builder-actions-menu__items", role: "group", "aria-label": `Acties voor ${label}` }, children),
   );
 }

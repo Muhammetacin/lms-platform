@@ -69,7 +69,7 @@ test("persisted existing teams return distinct detail, empty membership, and emp
 test("team overview creates, validates, edits, searches, and discards unsaved team forms", async ({ page, e2e }) => {
   await login(page, e2e.users.ownerA);
   await page.goto("/admin");
-  await page.getByRole("navigation", { name: "Administration" }).getByRole("link", { name: "Teams" }).click();
+  await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Teams" }).click();
   await expect(page).toHaveURL(/\/admin\/teams$/);
   await expect(page.getByRole("heading", { name: "No teams yet" })).toBeVisible();
 
@@ -325,7 +325,7 @@ test("inactive employees cannot be added and list and member API failures have r
   await page.unroute("**/api/organizations/employees");
   await page.getByRole("button", { name: "Retry employee list" }).click();
   await expect(page.getByRole("button", { name: "Add employee", exact: true })).toBeEnabled();
-  await expect(page.getByRole("navigation", { name: "Administration" }).getByRole("link", { name: "Teams" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Teams" })).toHaveAttribute("aria-current", "page");
 });
 
 test("MEMBER retains team reads without other employees' protected fields and cannot manage teams", async ({ page, e2e }) => {
@@ -361,8 +361,8 @@ test("MEMBER retains team reads without other employees' protected fields and ca
   expect((await apiRequest(page, teamsPath + "/" + team.id + "/members/" + otherEmployee.id, "DELETE")).status).toBe(403);
 
   await page.goto("/admin/teams");
-  await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Administration" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Beheer" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Create team" })).toHaveCount(0);
 });
 

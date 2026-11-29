@@ -257,7 +257,7 @@ export function EmployeeOverview() {
 
   return (
     <>
-    <div className="admin-page employee-page">
+    <div className="admin-page employee-page" lang="en">
       <header className="admin-page-header">
         <div>
           <p className="admin-eyebrow">Administration</p>
@@ -353,6 +353,7 @@ export function EmployeeOverview() {
       </section>
 
       <CourseBuilderDialog
+        language="en"
         open={createOpen}
         title="Add employee"
         description="Create an organization membership using the employee’s email and name. New employees receive the Member role."
@@ -381,6 +382,7 @@ export function EmployeeOverview() {
       </CourseBuilderDialog>
 
       <CourseBuilderDialog
+        language="en"
         open={importOpen}
         title="Import employees"
         description="Upload one CSV. The complete batch is validated before any employee is added."
@@ -410,6 +412,7 @@ export function EmployeeOverview() {
       </CourseBuilderDialog>
 
       <CourseBuilderDialog
+        language="en"
         open={deactivateTarget !== null}
         title="Deactivate employee?"
         description={deactivateTarget ? `${employeeDisplayName(deactivateTarget)} will lose access to this organization. Their account and other organization memberships are not deleted.` : undefined}
@@ -597,15 +600,15 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
     }
   }
 
-  if (loading) return <div className="admin-page employee-profile-page"><p className="employee-state" role="status">Loading employee profile…</p></div>;
+  if (loading) return <div className="admin-page employee-profile-page" lang="en"><p className="employee-state" role="status">Loading employee profile…</p></div>;
   if (notFound) return (
-    <div className="admin-page employee-profile-page">
+    <div className="admin-page employee-profile-page" lang="en">
       <Link className="back-link" href="/admin/employees">← Back to employees</Link>
       <section className="employee-error-panel" role="status"><h1>Employee unavailable</h1><p>This employee is not available in your organization.</p></section>
     </div>
   );
   if (loadError || !profile) return (
-    <div className="admin-page employee-profile-page">
+    <div className="admin-page employee-profile-page" lang="en">
       <Link className="back-link" href="/admin/employees">← Back to employees</Link>
       <section className="employee-error-panel" role="alert"><h1>Profile unavailable</h1><p>{loadError ?? "Employee profile is unavailable."}</p><button className="secondary-action" type="button" onClick={reloadProfile}>Try again</button></section>
     </div>
@@ -613,7 +616,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
 
   const displayName = profile.employeeName?.trim() || profile.email;
   return (
-    <div className="admin-page employee-profile-page">
+    <div className="admin-page employee-profile-page" lang="en">
       <Link className="back-link" href="/admin/employees">← Back to employees</Link>
       <header className="employee-profile-header">
         <div className="employee-profile-title">
@@ -650,6 +653,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
       </section>
 
       <CourseBuilderDialog
+        language="en"
         open={editing && draft !== null}
         title="Edit employee profile"
         description="These details apply to this employee in your organization. Email, role, and status are read-only."
@@ -688,6 +692,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
       </CourseBuilderDialog>
 
       <CourseBuilderDialog
+        language="en"
         open={confirmingDeactivate}
         title="Deactivate employee?"
         description={`${displayName} will lose access to this organization. Their account and other organization memberships are not deleted.`}

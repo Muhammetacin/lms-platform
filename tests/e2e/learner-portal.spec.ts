@@ -22,36 +22,36 @@ test("active members reach their learner home without access to administration",
   await page.goto(`/learn?organizationId=${e2e.organizationB.id}`);
   await expect(page.getByRole("heading", { name: "Je hebt nog geen cursussen" })).toBeVisible();
   await expect(page.getByText(e2e.organizationB.name, { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Administration" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Beheer" })).toHaveCount(0);
   expect((await apiRequest(page, "/api/organizations/courses", "GET")).status).toBe(403);
 
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
 });
 
 test("owner and admin keep their dashboard as the entry point", async ({ page, e2e }) => {
   for (const user of [e2e.users.ownerA, e2e.users.adminA]) {
     await login(page, user);
-    await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Welkom terug" })).toBeVisible();
 
     await page.goto("/learn");
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByRole("navigation", { name: "Administration" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Beheer" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: /Uitloggen|Sign out/ }).click();
     await expect(page).toHaveURL(/\/login$/);
   }
 });
 
 test("signed-in users with an inactive membership can exit the denied state", async ({ page, e2e }) => {
   await login(page, e2e.users.inactiveMember, "/");
-  await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
 
   await page.goto(`/learn?organizationId=${e2e.organizationA.id}`);
-  await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Mijn cursussen" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: /Uitloggen|Sign out/ }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/learn");
   await expect(page).toHaveURL(/\/login$/);

@@ -21,7 +21,7 @@ async function createEmployeeThroughUI(page: Parameters<typeof login>[0], name: 
 test("employee navigation, create, profile edit, reload persistence, and duplicate conflict", async ({ page, e2e }, testInfo) => {
   await login(page, e2e.users.ownerA);
   await page.goto("/admin");
-  await page.getByRole("navigation", { name: "Administration" }).getByRole("link", { name: "Employees" }).click();
+  await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Medewerkers" }).click();
   await expect(page).toHaveURL(/\/admin\/employees$/);
   await expect(page.getByRole("heading", { name: "Employees", exact: true })).toBeVisible();
   await expect(page.getByText("Activation invitations are sent from employee profiles.")).toBeVisible();
@@ -289,7 +289,7 @@ test("invalid and foreign employee IDs return safe not-found behavior", async ({
   const tenantBList = await apiRequest(page, employeesPath, "GET");
   const ownerB = (tenantBList.body as { employees: Array<{ id: string; email: string }> }).employees.find((employee) => employee.email === e2e.users.ownerB.email);
   expect(ownerB).toBeTruthy();
-  await page.getByRole("button", { name: /sign out|log out/i }).click();
+  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
   await login(page, e2e.users.ownerA);
   const invalidApi = await apiRequest(page, `${employeesPath}/not-a-uuid/profile`, "GET");
   const foreignApi = await apiRequest(page, `${employeesPath}/${ownerB!.id}/profile`, "GET");
@@ -304,7 +304,7 @@ test("invalid and foreign employee IDs return safe not-found behavior", async ({
 test("MEMBER access remains restricted while OWNER and ADMIN can manage employees", async ({ page, e2e }) => {
   await login(page, e2e.users.memberA);
   await page.goto("/admin/employees");
-  await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
   expect((await apiRequest(page, employeesPath, "POST", { email: "member-added@example.test", name: "Member Added" })).status).toBe(403);
 
   expect((await apiRequest(page, "/api/auth/logout", "POST", {})).status).toBe(200);

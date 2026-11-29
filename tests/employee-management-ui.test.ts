@@ -29,8 +29,8 @@ const profile: EmployeeProfile = {
 test("Admin navigation exposes Employees and marks list and profile routes active", () => {
   const list = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin/employees" }));
   const profileRoute = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: `/admin/employees/${profile.id}` }));
-  assert.match(list, /href="\/admin\/employees"[^>]*aria-current="page"[^>]*>Employees/);
-  assert.match(profileRoute, /href="\/admin\/employees"[^>]*aria-current="page"[^>]*>Employees/);
+  assert.match(list, /href="\/admin\/employees"[^>]*aria-current="page"[^>]*>Medewerkers/);
+  assert.match(profileRoute, /href="\/admin\/employees"[^>]*aria-current="page"[^>]*>Medewerkers/);
 });
 
 test("profile editor matches the organization profile contract and keeps identity fields read only", () => {

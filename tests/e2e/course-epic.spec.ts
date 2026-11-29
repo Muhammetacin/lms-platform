@@ -33,7 +33,7 @@ test("001 authentication, protected pages, and credential handling", async ({ pa
   await page.goto("/admin/courses");
   await expect(page).toHaveURL(/\/login$/);
   await login(page, e2e.users.ownerA);
-  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welkom terug" })).toBeVisible();
   await expect(page.getByRole("banner").getByText(e2e.organizationA.name)).toBeVisible();
   const clientState = await page.evaluate(() => [...Object.values(localStorage), ...Object.values(sessionStorage)].join("\n"));
   expect(clientState).not.toContain(e2e.users.ownerA.password);
@@ -45,22 +45,22 @@ test("001 authentication, protected pages, and credential handling", async ({ pa
 test("002 create, update, persist, list, and count a course", async ({ page, e2e }, testInfo) => {
   await login(page, e2e.users.ownerA);
   await page.goto("/admin");
-  const courseCount = page.getByRole("region", { name: "Organization course summary" })
-    .getByRole("article").filter({ has: page.getByRole("heading", { name: "Courses", exact: true }) })
+  const courseCount = page.getByRole("region", { name: "Cursusoverzicht van de organisatie" })
+    .getByRole("article").filter({ has: page.getByRole("heading", { name: "Cursussen", exact: true }) })
     .getByRole("paragraph");
   await expect(courseCount).toHaveText(/^\d+$/);
   const countBeforeCreate = Number(await courseCount.textContent());
 
   const course = await createCourse(page, `LMS-087 ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
   await expect(page.getByRole("heading", { name: course.title, exact: true })).toBeVisible();
-  await expect(page.getByText("DRAFT", { exact: true }).first()).toBeVisible();
-  await page.getByLabel("Title").fill(`${course.title} updated`);
-  await page.getByRole("textbox", { name: "Description" }).fill("Description survives a refresh.");
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByRole("status")).toContainText("Changes saved.");
+  await expect(page.getByText("Concept", { exact: true }).first()).toBeVisible();
+  await page.getByLabel("Titel").fill(`${course.title} updated`);
+  await page.getByRole("textbox", { name: "Beschrijving" }).fill("Description survives a refresh.");
+  await page.getByRole("button", { name: "Wijzigingen opslaan" }).click();
+  await expect(page.getByRole("status")).toContainText("Wijzigingen opgeslagen.");
   await page.reload();
   await expect(page.getByRole("heading", { name: `${course.title} updated`, exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Description" }).getByText("Description survives a refresh.")).toBeVisible();
+  await expect(page.getByText("Description survives a refresh.", { exact: true }).first()).toBeVisible();
   await page.goto("/admin/courses");
   await expect(page.getByRole("heading", { name: `${course.title} updated`, exact: true })).toBeVisible();
   await page.goto("/admin");
@@ -72,33 +72,33 @@ test("003 module create, edit, reorder, boundary controls, and delete confirmati
   await addModule(page, "Module Alpha");
   await addModule(page, "Module Beta");
   const alpha = moduleCard(page, "Module Alpha");
-  await alpha.getByRole("button", { name: "More actions for Module Alpha" }).click();
+  await alpha.getByRole("button", { name: "Meer acties voor Module Alpha" }).click();
   await expect(alpha.getByRole("button", { name: "Move Module Alpha up" })).toBeDisabled();
-  await alpha.getByRole("button", { name: "More actions for Module Alpha" }).click();
+  await alpha.getByRole("button", { name: "Meer acties voor Module Alpha" }).click();
   const moduleMove = page.waitForResponse((response) => response.url().includes("/modules/") && response.url().endsWith("/move") && response.request().method() === "POST");
   await moduleAction(page, "Module Beta", "Move up");
   expect((await moduleMove).ok()).toBe(true);
   await expect(page.locator(".course-module-card h3")).toHaveText(["Module Beta", "Module Alpha"]);
   const beta = moduleCard(page, "Module Beta");
-  await beta.getByRole("button", { name: "More actions for Module Beta" }).click();
+  await beta.getByRole("button", { name: "Meer acties voor Module Beta" }).click();
   await expect(beta.getByRole("button", { name: "Move Module Beta up" })).toBeDisabled();
-  await beta.getByRole("button", { name: "More actions for Module Beta" }).click();
-  await alpha.getByRole("button", { name: "More actions for Module Alpha" }).click();
+  await beta.getByRole("button", { name: "Meer acties voor Module Beta" }).click();
+  await alpha.getByRole("button", { name: "Meer acties voor Module Alpha" }).click();
   await expect(alpha.getByRole("button", { name: "Move Module Alpha down" })).toBeDisabled();
-  await alpha.getByRole("button", { name: "More actions for Module Alpha" }).click();
-  await moduleAction(page, "Module Beta", "Edit module");
-  await page.getByLabel("Module title").fill("Module Beta edited");
-  await page.getByLabel("Description (optional)").fill("Edited module description.");
-  await page.getByRole("button", { name: "Save module" }).click();
+  await alpha.getByRole("button", { name: "Meer acties voor Module Alpha" }).click();
+  await moduleAction(page, "Module Beta", "Module bewerken");
+  await page.getByLabel("Moduletitel").fill("Module Beta edited");
+  await page.getByLabel("Beschrijving (optioneel)").fill("Edited module description.");
+  await page.getByRole("button", { name: "Module opslaan" }).click();
   await expect(page.getByRole("heading", { name: "Module Beta edited" })).toBeVisible();
   await expect(page.getByText("Edited module description.")).toBeVisible();
-  await moduleAction(page, "Module Alpha", "Delete module");
-  const deleteModuleDialog = page.getByRole("dialog", { name: "Delete module?" });
+  await moduleAction(page, "Module Alpha", "Module verwijderen");
+  const deleteModuleDialog = page.getByRole("dialog", { name: "Module verwijderen?" });
   await expect(deleteModuleDialog).toBeVisible();
-  await deleteModuleDialog.getByRole("button", { name: "Cancel" }).click();
+  await deleteModuleDialog.getByRole("button", { name: "Annuleren" }).click();
   await expect(moduleCard(page, "Module Alpha")).toBeVisible();
-  await moduleAction(page, "Module Alpha", "Delete module");
-  await page.getByRole("dialog", { name: "Delete module?" }).getByRole("button", { name: "Delete module", exact: true }).click();
+  await moduleAction(page, "Module Alpha", "Module verwijderen");
+  await page.getByRole("dialog", { name: "Module verwijderen?" }).getByRole("button", { name: "Module verwijderen", exact: true }).click();
   await expect(moduleCard(page, "Module Alpha")).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Module Beta edited" })).toBeVisible();
@@ -110,21 +110,21 @@ test("004 lesson types, content persistence, ordering, and delete confirmation",
   await addLesson(page, "Lesson module", "Text lesson", "TEXT");
   await addLesson(page, "Lesson module", "Video lesson", "VIDEO");
   await saveLessonText(page, "Text lesson", "First line\nSecond line");
-  await lessonCard(page, "Text lesson").getByRole("button", { name: "Edit lesson" }).click();
-  await page.getByLabel("Lesson title").fill("Text lesson renamed");
-  await page.getByRole("button", { name: "Save lesson" }).click();
+  await lessonCard(page, "Text lesson").getByRole("button", { name: "Les bewerken" }).click();
+  await page.getByLabel("Lestitel").fill("Text lesson renamed");
+  await page.getByRole("button", { name: "Les opslaan" }).click();
   await expect(lessonCard(page, "Text lesson renamed")).toBeVisible();
   const video = lessonCard(page, "Video lesson");
-  await video.getByRole("button", { name: "Edit content" }).click();
+  await video.getByRole("button", { name: "Inhoud bewerken" }).click();
   await lessonResourceInput(page).fill("https://media.example.test/intro.mp4");
   const videoSave = page.waitForResponse((response) => response.url().includes("/content") && response.request().method() === "PUT");
-  await video.getByRole("button", { name: "Save content" }).click();
+  await video.getByRole("button", { name: "Lesinhoud opslaan" }).click();
   expect((await videoSave).ok()).toBe(true);
   await page.reload();
   const videoAfterReload = lessonCard(page, "Video lesson");
-  await videoAfterReload.getByRole("button", { name: "Edit content" }).click();
+  await videoAfterReload.getByRole("button", { name: "Inhoud bewerken" }).click();
   await expect(lessonResourceInput(page)).toHaveValue("https://media.example.test/intro.mp4");
-  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Annuleren" }).click();
   const lessonMoveUp = page.waitForResponse((response) => response.url().endsWith("/move") && response.request().method() === "POST");
   await lessonAction(page, "Video lesson", "Move up");
   expect((await lessonMoveUp).ok()).toBe(true);
@@ -135,18 +135,18 @@ test("004 lesson types, content persistence, ordering, and delete confirmation",
   await expect(page.locator(".lesson-editor-card h4")).toHaveText(["Text lesson renamed", "Video lesson"]);
   await addLesson(page, "Lesson module", "Temporary lesson", "TEXT");
   const temporary = lessonCard(page, "Temporary lesson");
-  await lessonAction(page, "Temporary lesson", "Delete lesson");
-  await page.getByRole("dialog", { name: "Delete lesson?" }).getByRole("button", { name: "Cancel" }).click();
+  await lessonAction(page, "Temporary lesson", "Les verwijderen");
+  await page.getByRole("dialog", { name: "Les verwijderen?" }).getByRole("button", { name: "Annuleren" }).click();
   await expect(temporary).toBeVisible();
-  await lessonAction(page, "Temporary lesson", "Delete lesson");
-  await page.getByRole("dialog", { name: "Delete lesson?" }).getByRole("button", { name: "Delete lesson", exact: true }).click();
+  await lessonAction(page, "Temporary lesson", "Les verwijderen");
+  await page.getByRole("dialog", { name: "Les verwijderen?" }).getByRole("button", { name: "Les verwijderen", exact: true }).click();
   await expect(temporary).toHaveCount(0);
   await page.reload();
   const textAfterReload = lessonCard(page, "Text lesson renamed");
-  await textAfterReload.getByRole("button", { name: "Edit content" }).click();
+  await textAfterReload.getByRole("button", { name: "Inhoud bewerken" }).click();
   await expect(lessonContentInput(page)).toHaveValue("First line\nSecond line");
-  await page.getByRole("button", { name: "Cancel" }).click();
-  await videoAfterReload.getByRole("button", { name: "Edit content" }).click();
+  await page.getByRole("button", { name: "Annuleren" }).click();
+  await videoAfterReload.getByRole("button", { name: "Inhoud bewerken" }).click();
   await expect(lessonResourceInput(page)).toHaveValue("https://media.example.test/intro.mp4");
 });
 
@@ -161,30 +161,30 @@ test("005 lesson type confirmation cancels safely and accepts exactly one metada
   page.on("request", (request) => {
     if (request.method() === "PATCH" && request.url().includes(mutationPath)) patches.push(request.postData() ?? "");
   });
-  await typeLesson.getByRole("button", { name: "Edit lesson" }).click();
+  await typeLesson.getByRole("button", { name: "Les bewerken" }).click();
   await selectLessonType(typeLesson, "VIDEO");
-  await page.getByRole("button", { name: "Save lesson" }).click();
-  await expect(page.getByRole("heading", { name: "Change lesson type?" })).toBeVisible();
-  await page.getByRole("dialog", { name: "Change lesson type?" }).getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Les opslaan" }).click();
+  await expect(page.getByRole("heading", { name: "Lestype wijzigen?" })).toBeVisible();
+  await page.getByRole("dialog", { name: "Lestype wijzigen?" }).getByRole("button", { name: "Annuleren", exact: true }).click();
   await expect(typeLesson.getByRole("combobox", { name: "Type", exact: true })).toHaveText("Text");
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await typeLesson.getByRole("button", { name: "Edit content" }).click();
+  await page.getByRole("button", { name: "Annuleren", exact: true }).click();
+  await typeLesson.getByRole("button", { name: "Inhoud bewerken" }).click();
   await expect(lessonContentInput(page)).toHaveValue("Keep this text until acceptance.");
-  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Annuleren" }).click();
   expect(patches).toHaveLength(0);
 
-  await typeLesson.getByRole("button", { name: "Edit lesson" }).click();
+  await typeLesson.getByRole("button", { name: "Les bewerken" }).click();
   await selectLessonType(typeLesson, "VIDEO");
-  await page.getByRole("button", { name: "Save lesson" }).click();
+  await page.getByRole("button", { name: "Les opslaan" }).click();
   const response = page.waitForResponse((candidate) => candidate.url().includes(mutationPath) && candidate.request().method() === "PATCH");
-  await page.getByRole("button", { name: "Change type" }).click();
+  await page.getByRole("button", { name: "Type wijzigen" }).click();
   expect((await response).ok()).toBe(true);
-  await lessonCard(page, "Type lesson").getByRole("button", { name: "Edit content" }).click();
-  await expect(page.getByRole("dialog", { name: "Edit Video resource" })).toBeVisible();
+  await lessonCard(page, "Type lesson").getByRole("button", { name: "Inhoud bewerken" }).click();
+  await expect(page.getByRole("dialog", { name: "Bron bewerken · Video" })).toBeVisible();
   await expect(lessonResourceInput(page)).toBeVisible();
   expect(patches).toHaveLength(1);
   await page.reload();
-  await lessonCard(page, "Type lesson").getByRole("button", { name: "Edit content" }).click();
+  await lessonCard(page, "Type lesson").getByRole("button", { name: "Inhoud bewerken" }).click();
   await expect(lessonResourceInput(page)).toHaveValue("");
   await expect(lessonContentInput(page)).toHaveCount(0);
 });
@@ -193,9 +193,9 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   await createCourseThroughUI(page, e2e.users.ownerA, testInfo);
   await addModule(page, "Selector module");
   const courseModule = moduleCard(page, "Selector module");
-  await courseModule.getByRole("button", { name: "+ Add lesson" }).click();
+  await courseModule.getByRole("button", { name: "+ Les toevoegen" }).click();
 
-  const title = courseModule.getByLabel("Lesson title");
+  const title = courseModule.getByLabel("Lestitel");
   const trigger = courseModule.getByRole("combobox", { name: "Type", exact: true });
   await page.mouse.move(0, 0);
   await expect(trigger).toHaveText("Text");
@@ -236,7 +236,7 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
 
   await page.keyboard.press("Tab");
   await expect(listbox).toHaveCount(0);
-  await expect(courseModule.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await expect(courseModule.getByRole("button", { name: "Annuleren", exact: true })).toBeFocused();
   await trigger.focus();
 
   await trigger.press("ArrowDown");
@@ -272,16 +272,16 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   await expect(trigger).toBeFocused();
   await title.fill("Mouse-selected lesson");
   const createResponse = page.waitForResponse((response) => response.request().method() === "POST" && /\/lessons$/.test(response.url()));
-  await courseModule.getByRole("button", { name: "Add lesson", exact: true }).click();
+  await courseModule.getByRole("button", { name: "Les toevoegen", exact: true }).click();
   const created = await (await createResponse).json() as { lesson?: { type?: string } };
   expect(created.lesson?.type).toBe("VIDEO");
 
   const lesson = lessonCard(page, "Mouse-selected lesson");
-  await lesson.getByRole("button", { name: "Edit lesson" }).click();
+  await lesson.getByRole("button", { name: "Les bewerken" }).click();
   await selectLessonType(lesson, "PDF");
   await expect(lesson.getByRole("combobox", { name: "Type", exact: true })).toHaveText("PDF");
   const updateResponse = page.waitForResponse((response) => response.request().method() === "PATCH" && /\/lessons\//.test(response.url()));
-  await lesson.getByRole("button", { name: "Save lesson" }).click();
+  await lesson.getByRole("button", { name: "Les opslaan" }).click();
   const updated = await (await updateResponse).json() as { lesson?: { type?: string } };
   expect(updated.lesson?.type).toBe("PDF");
   await expect(lesson.getByText("Lesson 1 · PDF", { exact: true })).toBeVisible();
@@ -294,8 +294,8 @@ test.describe("Lesson Type touch interaction", () => {
     await createCourseThroughUI(page, e2e.users.ownerA, testInfo);
     await addModule(page, "Touch selector module");
     const courseModule = moduleCard(page, "Touch selector module");
-    await courseModule.getByRole("button", { name: "+ Add lesson" }).tap();
-    await courseModule.getByLabel("Lesson title").fill("Touch-selected lesson");
+    await courseModule.getByRole("button", { name: "+ Les toevoegen" }).tap();
+    await courseModule.getByLabel("Lestitel").fill("Touch-selected lesson");
 
     const trigger = courseModule.getByRole("combobox", { name: "Type", exact: true });
     await trigger.tap();
@@ -304,7 +304,7 @@ test.describe("Lesson Type touch interaction", () => {
     await expect(trigger).toBeFocused();
 
     const createResponse = page.waitForResponse((response) => response.request().method() === "POST" && /\/lessons$/.test(response.url()));
-    await courseModule.getByRole("button", { name: "Add lesson", exact: true }).tap();
+    await courseModule.getByRole("button", { name: "Les toevoegen", exact: true }).tap();
     const created = await (await createResponse).json() as { lesson?: { type?: string } };
     expect(created.lesson?.type).toBe("IMAGE");
   });
@@ -319,17 +319,17 @@ test("006 preview preserves order and plain text while keeping resources as safe
   await saveLessonText(page, "Plain text lesson", unsafeText);
   await addLesson(page, "Preview module two", "External video", "VIDEO");
   const resource = lessonCard(page, "External video");
-  await resource.getByRole("button", { name: "Edit content" }).click();
+  await resource.getByRole("button", { name: "Inhoud bewerken" }).click();
   await lessonResourceInput(page).fill("https://media.example.test/course.mp4");
   const resourceSave = page.waitForResponse((response) => response.url().includes("/content") && response.request().method() === "PUT");
-  await page.getByRole("button", { name: "Save content" }).click();
+  await page.getByRole("button", { name: "Lesinhoud opslaan" }).click();
   expect((await resourceSave).ok()).toBe(true);
   await expect(page.getByRole("status").filter({ hasText: "Lesinhoud opgeslagen" })).toBeVisible();
   const externalRequests: string[] = [];
   page.on("request", (request) => {
     if (request.url().startsWith("https://")) externalRequests.push(request.url());
   });
-  await page.getByRole("link", { name: "Preview course" }).last().click();
+  await page.getByRole("link", { name: "Voorbeeld bekijken" }).last().click();
   await expect(page.getByText("Draft preview")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Preview module one" })).toBeVisible();
   await expect(page.locator(".preview-module h3").nth(0)).toContainText("Preview module one");
@@ -356,24 +356,24 @@ test("006 preview preserves order and plain text while keeping resources as safe
 
 test("007 publishing reports progressively incomplete module, lesson, text, and quiz states", async ({ page, e2e }, testInfo) => {
   await createCourseThroughUI(page, e2e.users.ownerA, testInfo);
-  await page.getByRole("button", { name: "Publish course" }).click();
-  await page.getByRole("button", { name: "Publish course", exact: true }).last().click();
-  await expect(page.getByRole("list", { name: "Publishing issues" })).toContainText("Add at least one module.");
-  await expect(page.getByText("DRAFT", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Cursus publiceren" }).click();
+  await page.getByRole("button", { name: "Cursus publiceren", exact: true }).last().click();
+  await expect(page.getByRole("list", { name: "Publicatievereisten" })).toContainText("Voeg minstens één module toe.");
+  await expect(page.getByText("Concept", { exact: true }).first()).toBeVisible();
   await addModule(page, "Incomplete module");
-  await page.getByRole("button", { name: "Publish course" }).click();
-  await page.getByRole("button", { name: "Publish course", exact: true }).last().click();
-  await expect(page.getByRole("list", { name: "Publishing issues" })).toContainText("Add at least one lesson to “Incomplete module”.");
+  await page.getByRole("button", { name: "Cursus publiceren" }).click();
+  await page.getByRole("button", { name: "Cursus publiceren", exact: true }).last().click();
+  await expect(page.getByRole("list", { name: "Publicatievereisten" })).toContainText("Voeg minstens één les toe aan “Incomplete module”.");
   await addLesson(page, "Incomplete module", "Empty text", "TEXT");
-  await page.getByRole("button", { name: "Publish course" }).click();
-  await page.getByRole("button", { name: "Publish course", exact: true }).last().click();
-  await expect(page.getByRole("list", { name: "Publishing issues" })).toContainText("Add content to “Empty text”.");
+  await page.getByRole("button", { name: "Cursus publiceren" }).click();
+  await page.getByRole("button", { name: "Cursus publiceren", exact: true }).last().click();
+  await expect(page.getByRole("list", { name: "Publicatievereisten" })).toContainText("Voeg inhoud toe aan “Empty text”.");
   await saveLessonText(page, "Empty text", "Content now configured.");
   await addLesson(page, "Incomplete module", "Quiz awaiting builder", "QUIZ");
-  await page.getByRole("button", { name: "Publish course" }).click();
-  await page.getByRole("button", { name: "Publish course", exact: true }).last().click();
-  await expect(page.getByRole("list", { name: "Publishing issues" })).toContainText(/Configure or remove quiz lesson/);
-  await expect(page.getByText("DRAFT", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Cursus publiceren" }).click();
+  await page.getByRole("button", { name: "Cursus publiceren", exact: true }).last().click();
+  await expect(page.getByRole("list", { name: "Publicatievereisten" })).toContainText(/Stel de quiz in of verwijder/);
+  await expect(page.getByText("Concept", { exact: true }).first()).toBeVisible();
 });
 
 test("008 publish confirmation locks structure while metadata and preview remain available", async ({ page, e2e }, testInfo) => {
@@ -381,26 +381,26 @@ test("008 publish confirmation locks structure while metadata and preview remain
   await addModule(page, "Ready module");
   await addLesson(page, "Ready module", "Ready text", "TEXT");
   await saveLessonText(page, "Ready text", "Complete course content.");
-  await page.getByRole("button", { name: "Publish course" }).click();
-  await expect(page.getByRole("heading", { name: "Publish course?" })).toBeVisible();
-  await page.getByRole("button", { name: "Publish course", exact: true }).last().click();
-  await expect(page.getByRole("status").filter({ hasText: "Published course" })).toBeVisible();
-  await expect(page.getByText("PUBLISHED", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Published date").locator(".." )).not.toContainText("—");
-  await expect(page.getByRole("button", { name: "+ Add module" })).toHaveCount(0);
-  await expect(moduleCard(page, "Ready module").getByRole("button", { name: "More actions for Ready module" })).toHaveCount(0);
-  await expect(moduleCard(page, "Ready module").getByRole("button", { name: "Edit module", exact: true })).toHaveCount(0);
-  await expect(lessonCard(page, "Ready text").getByRole("button", { name: "Edit lesson" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Cursus publiceren" }).click();
+  await expect(page.getByRole("heading", { name: "Cursus publiceren?" })).toBeVisible();
+  await page.getByRole("button", { name: "Cursus publiceren", exact: true }).last().click();
+  await expect(page.getByRole("status").filter({ hasText: "Cursus gepubliceerd" })).toBeVisible();
+  await expect(page.getByText("Gepubliceerd", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Gepubliceerd op", { exact: true }).locator("..")).not.toContainText("—");
+  await expect(page.getByRole("button", { name: "+ Module toevoegen" })).toHaveCount(0);
+  await expect(moduleCard(page, "Ready module").getByRole("button", { name: "Meer acties voor Ready module" })).toHaveCount(0);
+  await expect(moduleCard(page, "Ready module").getByRole("button", { name: "Module bewerken", exact: true })).toHaveCount(0);
+  await expect(lessonCard(page, "Ready text").getByRole("button", { name: "Les bewerken" })).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Type", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Delete course" })).toHaveCount(0);
-  await page.getByLabel("Title").fill("Published metadata update");
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Changes saved.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cursus verwijderen" })).toHaveCount(0);
+  await page.getByLabel("Titel").fill("Published metadata update");
+  await page.getByRole("button", { name: "Wijzigingen opslaan" }).click();
+  await expect(page.getByText("Wijzigingen opgeslagen.", { exact: true })).toBeVisible();
   const moduleResult = await apiRequest(page, `/api/organizations/courses/${courseId}/modules`, "POST", { title: "Blocked after publishing", description: null });
   expect(moduleResult.status).toBe(409);
   const deleteResult = await apiRequest(page, `/api/organizations/courses/${courseId}`, "DELETE", {});
   expect(deleteResult.status).toBe(409);
-  await page.getByRole("link", { name: "Preview course" }).last().click();
+  await page.getByRole("link", { name: "Voorbeeld bekijken" }).last().click();
   await expect(page.getByText("Published", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Published metadata update" })).toBeVisible();
   const backLink = page.getByRole("link", { name: "← Back to Course Builder" });
@@ -416,24 +416,24 @@ test("008 publish confirmation locks structure while metadata and preview remain
 test("009 draft course deletion is cancelable and updates list and dashboard", async ({ page, e2e }, testInfo) => {
   await login(page, e2e.users.ownerA);
   await page.goto("/admin");
-  const before = Number((await page.getByRole("region", { name: "Organization course summary" }).locator("article").nth(1).locator("p").textContent()) ?? 0);
+  const before = Number((await page.getByRole("region", { name: "Cursusoverzicht van de organisatie" }).locator("article").nth(1).locator("p").textContent()) ?? 0);
   const course = await createCourse(page, `LMS-087 deletable ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
-  await page.getByRole("button", { name: "Delete course" }).click();
-  await expect(page.getByRole("heading", { name: "Delete course?" })).toBeVisible();
-  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Cursus verwijderen" }).click();
+  await expect(page.getByRole("heading", { name: "Cursus verwijderen?" })).toBeVisible();
+  await page.getByRole("button", { name: "Annuleren" }).click();
   await expect(page.getByRole("heading", { name: course.title, exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Delete course" }).click();
-  await page.getByRole("button", { name: "Delete permanently" }).click();
+  await page.getByRole("button", { name: "Cursus verwijderen" }).click();
+  await page.getByRole("button", { name: "Definitief verwijderen" }).click();
   await page.waitForURL("**/admin/courses");
   await expect(page.getByRole("heading", { name: course.title, exact: true })).toHaveCount(0);
   await page.goto("/admin");
-  const after = Number((await page.getByRole("region", { name: "Organization course summary" }).locator("article").nth(1).locator("p").textContent()) ?? 0);
+  const after = Number((await page.getByRole("region", { name: "Cursusoverzicht van de organisatie" }).locator("article").nth(1).locator("p").textContent()) ?? 0);
   expect(after).toBe(before);
 });
 
 test("010 logout invalidates access to admin and previously visited course pages", async ({ page, e2e }, testInfo) => {
   const course = await createCourseThroughUI(page, e2e.users.ownerA, testInfo);
-  await page.getByRole("button", { name: /sign out|log out/i }).click();
+  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
@@ -445,14 +445,14 @@ test("010 logout invalidates access to admin and previously visited course pages
 test("011 role permissions and tenant isolation resist foreign IDs and organization overrides", async ({ page, e2e }, testInfo) => {
   await login(page, e2e.users.ownerA);
   const courseA = await createCourse(page, `Tenant A ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
-  await page.getByRole("button", { name: /sign out|log out/i }).click();
+  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
   await login(page, e2e.users.ownerB);
   const courseB = await createCourse(page, `Tenant B ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
   await page.goto("/admin/courses");
   await expect(page.getByText(courseB.title)).toBeVisible();
   await expect(page.getByText(courseA.title)).toHaveCount(0);
 
-  await page.getByRole("button", { name: /sign out|log out/i }).click();
+  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
   await login(page, e2e.users.ownerA);
   await page.goto("/admin/courses");
   await expect(page.getByText(courseA.title)).toBeVisible();
@@ -466,19 +466,19 @@ test("011 role permissions and tenant isolation resist foreign IDs and organizat
   expect(JSON.stringify(overridden.body)).not.toContain(courseB.title);
 
   await page.goto("/admin");
-  await page.getByRole("button", { name: /sign out|log out/i }).click();
+  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
   await login(page, e2e.users.memberA);
   await page.goto("/admin/courses");
-  await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
   await page.goto(`/admin/courses/${courseA.courseId}`);
-  await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
 
   expect((await apiRequest(page, "/api/auth/logout", "POST", {})).status).toBe(200);
   await login(page, e2e.users.adminA);
   await page.goto("/admin/courses");
   await expect(page.getByText(courseA.title)).toBeVisible();
   await createCourse(page, `Admin A ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
-  await expect(page.getByRole("heading", { name: "Course content" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cursusinhoud" })).toBeVisible();
 });
 
 test("012 mobile layout, keyboard navigation, labels, and error visibility", async ({ page, e2e }, testInfo) => {
@@ -498,15 +498,22 @@ test("012 mobile layout, keyboard navigation, labels, and error visibility", asy
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/admin/courses/new");
   await assertNoHorizontalOverflow(page);
-  await assertControlReachable(page, page.getByRole("button", { name: "Create course" }));
+  await assertControlReachable(page, page.getByRole("button", { name: "Cursus aanmaken" }));
   const course = await createCourse(page, `Mobile ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
+  const sections = page.getByRole("navigation", { name: "Cursusbeheer" });
+  await expect(page.getByRole("link", { name: "Voorbeeld bekijken" })).toHaveCount(1);
+  await sections.getByRole("link", { name: "Instellingen" }).click();
+  await expect(page.getByRole("heading", { name: "Instellingen", exact: true })).toBeFocused();
+  await sections.getByRole("link", { name: "Inhoud" }).click();
+  await expect(page.getByRole("heading", { name: "Cursusinhoud" })).toBeFocused();
+  await expect(sections.getByRole("link", { name: "Deelnemers" })).toHaveCount(0);
   await addModule(page, "Mobile module");
   await addLesson(page, "Mobile module", "Mobile lesson", "TEXT");
   await assertNoHorizontalOverflow(page);
-  await expect(page.getByRole("heading", { name: "Course content" })).toBeVisible();
-  await expect(lessonCard(page, "Mobile lesson").getByText("Content not configured")).toBeVisible();
-  await lessonCard(page, "Mobile lesson").getByRole("button", { name: "Edit content" }).click();
-  const drawer = page.getByRole("dialog", { name: "Edit lesson content" });
+  await expect(page.getByRole("heading", { name: "Cursusinhoud" })).toBeVisible();
+  await expect(lessonCard(page, "Mobile lesson").getByText("Inhoud ontbreekt")).toBeVisible();
+  await lessonCard(page, "Mobile lesson").getByRole("button", { name: "Inhoud bewerken" }).click();
+  const drawer = page.getByRole("dialog", { name: "Lesinhoud bewerken" });
   await expect(drawer).toBeVisible();
   const drawerBounds = await drawer.evaluate((element) => {
     const rect = element.getBoundingClientRect();
@@ -517,20 +524,20 @@ test("012 mobile layout, keyboard navigation, labels, and error visibility", asy
   expect(drawerBounds.width).toBe(375);
   expect(drawerBounds.height).toBe(812);
   await expect(lessonContentInput(page)).toBeFocused();
-  await drawer.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("button", { name: "Publish course" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Preview course" }).last()).toBeVisible();
-  await assertControlReachable(page, page.getByRole("button", { name: "+ Add module" }));
-  await assertControlReachable(page, lessonCard(page, "Mobile lesson").getByRole("button", { name: "Edit content" }));
-  await assertControlReachable(page, page.getByRole("button", { name: "Publish course" }));
-  await assertControlReachable(page, page.getByRole("link", { name: "Preview course" }).last());
+  await drawer.getByRole("button", { name: "Annuleren" }).click();
+  await expect(page.getByRole("button", { name: "Cursus publiceren" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Voorbeeld bekijken" }).last()).toBeVisible();
+  await assertControlReachable(page, page.getByRole("button", { name: "+ Module toevoegen" }));
+  await assertControlReachable(page, lessonCard(page, "Mobile lesson").getByRole("button", { name: "Inhoud bewerken" }));
+  await assertControlReachable(page, page.getByRole("button", { name: "Cursus publiceren" }));
+  await assertControlReachable(page, page.getByRole("link", { name: "Voorbeeld bekijken" }).last());
   for (const width of [1440, 768, 375]) {
     await page.setViewportSize({ width, height: 812 });
     await assertNoHorizontalOverflow(page);
     if (width === 375) continue;
     const mobileLesson = lessonCard(page, "Mobile lesson");
-    await mobileLesson.getByRole("button", { name: "Edit content" }).click();
-    const desktopDrawer = page.getByRole("dialog", { name: "Edit lesson content" });
+    await mobileLesson.getByRole("button", { name: "Inhoud bewerken" }).click();
+    const desktopDrawer = page.getByRole("dialog", { name: "Lesinhoud bewerken" });
     const bounds = await desktopDrawer.evaluate((element) => {
       const rect = element.getBoundingClientRect();
       return { left: rect.left, right: rect.right, width: rect.width, height: rect.height };
@@ -539,7 +546,7 @@ test("012 mobile layout, keyboard navigation, labels, and error visibility", asy
     expect(bounds.left).toBeGreaterThan(0);
     expect(bounds.width).toBeGreaterThan(600);
     expect(bounds.height).toBe(812);
-    await desktopDrawer.getByRole("button", { name: "Cancel" }).click();
+    await desktopDrawer.getByRole("button", { name: "Annuleren" }).click();
   }
   expect(course.courseId).toMatch(/^[0-9a-f-]+$/i);
 });
@@ -547,22 +554,22 @@ test("012 mobile layout, keyboard navigation, labels, and error visibility", asy
 test("013 accessible dialogs protect unsaved changes and content save reports one toast", async ({ page, e2e }, testInfo) => {
   await createCourseThroughUI(page, e2e.users.ownerA, testInfo);
 
-  const addModuleTrigger = page.getByRole("button", { name: "+ Add module" });
+  const addModuleTrigger = page.getByRole("button", { name: "+ Module toevoegen" });
   await addModuleTrigger.click();
-  const addModuleDialog = page.getByRole("dialog", { name: "Add module" });
-  const moduleTitle = addModuleDialog.getByLabel("Module title");
+  const addModuleDialog = page.getByRole("dialog", { name: "Module toevoegen" });
+  const moduleTitle = addModuleDialog.getByLabel("Moduletitel");
   await expect(moduleTitle).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(addModuleDialog.getByRole("button", { name: "Close Add module" })).toBeFocused();
+  await expect(addModuleDialog.getByRole("button", { name: "Sluit Module toevoegen" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(addModuleDialog.getByRole("button", { name: "Add module", exact: true })).toBeFocused();
+  await expect(addModuleDialog.getByRole("button", { name: "Module toevoegen", exact: true })).toBeFocused();
   await moduleTitle.fill("Unsaved module");
   await page.mouse.click(2, 2);
-  const discardModuleDialog = page.getByRole("dialog", { name: "Discard unsaved changes?" });
-  await discardModuleDialog.getByRole("button", { name: "Continue editing" }).click();
+  const discardModuleDialog = page.getByRole("dialog", { name: "Wijzigingen verwerpen?" });
+  await discardModuleDialog.getByRole("button", { name: "Verder bewerken" }).click();
   await expect(moduleTitle).toHaveValue("Unsaved module");
   await moduleTitle.press("Escape");
-  await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Discard changes" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen" }).click();
   await expect(addModuleDialog).toHaveCount(0);
   await expect(addModuleTrigger).toBeFocused();
 
@@ -571,63 +578,63 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
   await expect(dialogModule.getByRole("button", { name: "Collapse" })).toHaveAttribute("aria-expanded", "true");
   await dialogModule.getByRole("button", { name: "Collapse" }).click();
   await expect(dialogModule.locator(".course-module-lessons")).toBeHidden();
-  await expect(dialogModule.getByRole("button", { name: "+ Add lesson" })).toBeVisible();
+  await expect(dialogModule.getByRole("button", { name: "+ Les toevoegen" })).toBeVisible();
   await dialogModule.getByRole("button", { name: "Expand" }).click();
-  const addLessonTrigger = dialogModule.getByRole("button", { name: "+ Add lesson" });
+  const addLessonTrigger = dialogModule.getByRole("button", { name: "+ Les toevoegen" });
   await addLessonTrigger.click();
-  const addLessonDialog = page.getByRole("dialog", { name: "Add lesson" });
-  await addLessonDialog.getByLabel("Lesson title").fill("Unsaved lesson");
+  const addLessonDialog = page.getByRole("dialog", { name: "Les toevoegen" });
+  await addLessonDialog.getByLabel("Lestitel").fill("Unsaved lesson");
   await page.keyboard.press("Escape");
-  await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Discard changes" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen" }).click();
   await expect(addLessonDialog).toHaveCount(0);
   await expect(addLessonTrigger).toBeFocused();
 
   await addLesson(page, "Dialog module", "Dialog lesson", "TEXT");
   const lesson = lessonCard(page, "Dialog lesson");
-  await lesson.getByRole("button", { name: "Edit lesson" }).click();
-  const editLessonDialog = page.getByRole("dialog", { name: "Edit lesson" });
-  const editedTitle = editLessonDialog.getByLabel("Lesson title");
+  await lesson.getByRole("button", { name: "Les bewerken" }).click();
+  const editLessonDialog = page.getByRole("dialog", { name: "Les bewerken" });
+  const editedTitle = editLessonDialog.getByLabel("Lestitel");
   await editedTitle.fill("Unsaved metadata");
-  await editLessonDialog.getByRole("button", { name: "Close Edit lesson" }).click();
-  await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Continue editing" }).click();
+  await editLessonDialog.getByRole("button", { name: "Sluit Les bewerken" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Verder bewerken" }).click();
   await expect(editedTitle).toHaveValue("Unsaved metadata");
-  await editLessonDialog.getByRole("button", { name: "Cancel" }).click();
-  await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Discard changes" }).click();
+  await editLessonDialog.getByRole("button", { name: "Annuleren" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen" }).click();
   await expect(lesson.getByRole("heading", { name: "Dialog lesson" })).toBeVisible();
 
-  await lesson.getByRole("button", { name: "Edit lesson" }).click();
-  await page.getByLabel("Lesson title").fill("Saved metadata");
+  await lesson.getByRole("button", { name: "Les bewerken" }).click();
+  await page.getByLabel("Lestitel").fill("Saved metadata");
   const metadataSave = page.waitForResponse((response) => response.request().method() === "PATCH" && /\/lessons\//.test(response.url()));
-  await page.getByRole("button", { name: "Save lesson" }).click();
+  await page.getByRole("button", { name: "Les opslaan" }).click();
   expect((await metadataSave).ok()).toBe(true);
   await expect(lessonCard(page, "Saved metadata")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Lesson changes saved" })).toHaveCount(1);
 
   const savedLesson = lessonCard(page, "Saved metadata");
-  await savedLesson.getByRole("button", { name: "Edit content" }).click();
-  const contentDialog = page.getByRole("dialog", { name: "Edit lesson content" });
+  await savedLesson.getByRole("button", { name: "Inhoud bewerken" }).click();
+  const contentDialog = page.getByRole("dialog", { name: "Lesinhoud bewerken" });
   const content = lessonContentInput(page);
   await expect(content).toBeFocused();
   await content.fill("This content must survive a failed save.");
   await page.keyboard.press("Escape");
-  await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Continue editing" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Verder bewerken" }).click();
   await expect(content).toHaveValue("This content must survive a failed save.");
-  await contentDialog.getByRole("button", { name: "Cancel" }).click();
-  await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Continue editing" }).click();
+  await contentDialog.getByRole("button", { name: "Annuleren" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Verder bewerken" }).click();
   await expect(content).toHaveValue("This content must survive a failed save.");
 
   await page.context().setOffline(true);
-  await contentDialog.getByRole("button", { name: "Save content" }).click();
+  await contentDialog.getByRole("button", { name: "Lesinhoud opslaan" }).click();
   await expect(contentDialog.getByRole("alert")).toBeVisible();
   await expect(content).toHaveValue("This content must survive a failed save.");
   await expect(page.getByRole("status").filter({ hasText: "Lesinhoud opgeslagen" })).toHaveCount(0);
   await page.context().setOffline(false);
 
   const contentSave = page.waitForResponse((response) => response.request().method() === "PUT" && response.url().includes("/content"));
-  await contentDialog.getByRole("button", { name: "Save content" }).click();
+  await contentDialog.getByRole("button", { name: "Lesinhoud opslaan" }).click();
   expect((await contentSave).ok()).toBe(true);
   await expect(contentDialog).toHaveCount(0);
   await expect(page.getByRole("status").filter({ hasText: "Lesinhoud opgeslagen" })).toHaveCount(1);
-  await expect(savedLesson.getByRole("button", { name: "Edit content" })).toBeFocused();
+  await expect(savedLesson.getByRole("button", { name: "Inhoud bewerken" })).toBeFocused();
   await expect(savedLesson.locator(".lesson-content-summary")).toContainText("This content must survive a failed save.");
 });

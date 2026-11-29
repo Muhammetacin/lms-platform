@@ -7,6 +7,8 @@ import { CreateCoursePageView } from "@/components/course-management-view";
 import { CourseForm } from "@/components/course-form";
 import { getAdminPortalAccess } from "@/lib/admin-portal-server";
 
+export const metadata = { title: "Cursus aanmaken | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
