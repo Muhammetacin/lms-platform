@@ -123,7 +123,7 @@ test("Modules and Lessons render in the supplied backend order with human type l
   assert.match(markup, /Welcome/);
   assert.match(markup, /Text/);
   assert.match(markup, /Watch this/);
-  assert.deepEqual(lessonTypeLabels, { TEXT: "Text", VIDEO: "Video", PDF: "PDF", IMAGE: "Image", LINK: "Link", QUIZ: "Quiz" });
+  assert.deepEqual(lessonTypeLabels, { TEXT: "Text", VIDEO: "Video", PDF: "PDF", IMAGE: "Image", LINK: "Link", QUIZ: "Quiz", TASK: "Taak" });
 });
 
 test("module create/edit/delete and move request contracts are exact allowlists", () => {
@@ -175,7 +175,7 @@ test("lesson create and edit forms use exact enum values and metadata allowlists
   assert.match(markup, /name="type" value="TEXT"/);
   assert.match(markup, /class="lesson-type-trigger"[^>]*>[\s\S]*?<span>Text<\/span>/);
   assert.doesNotMatch(markup, /<select|<option/);
-  assert.deepEqual(lessonTypes, ["TEXT", "VIDEO", "PDF", "IMAGE", "LINK", "QUIZ"]);
+  assert.deepEqual(lessonTypes, ["TEXT", "VIDEO", "PDF", "IMAGE", "LINK", "QUIZ", "TASK"]);
   assert.deepEqual(JSON.parse(createLessonRequest("Welcome", "TEXT").body), { title: "Welcome", type: "TEXT" });
   assert.deepEqual(JSON.parse(updateLessonRequest({ title: "Updated", type: "VIDEO" }).body), { title: "Updated", type: "VIDEO" });
   assert.deepEqual(JSON.parse(deleteLessonRequest().body), {});
@@ -473,6 +473,8 @@ test("initial builder data is loaded after trusted tenant and MANAGE_COURSES aut
             description: null,
             status: "DRAFT",
             publishedAt: null,
+            catalogListed: false,
+            awardKind: null,
             createdAt: now,
             updatedAt: now,
             modules: [],

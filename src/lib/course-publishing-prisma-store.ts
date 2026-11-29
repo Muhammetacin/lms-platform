@@ -2,7 +2,7 @@ import type { PrismaClient } from "../generated/prisma/client.ts";
 import type { Course } from "./course-core.ts";
 import type { CoursePublishingIssue, CoursePublishingStore } from "./course-publishing-core.ts";
 import { lockCourseStructure } from "./course-structure-lock.ts";
-import { parseLessonTextContent, parseLessonUrl } from "./lesson-core.ts";
+import { isTextLesson, parseLessonTextContent, parseLessonUrl } from "./lesson-core.ts";
 
 const courseResponseFields = {
   id: true,
@@ -18,7 +18,7 @@ type LessonForPublication = {
   id: string;
   moduleId: string;
   position: number;
-  type: "TEXT" | "VIDEO" | "PDF" | "IMAGE" | "LINK" | "QUIZ";
+  type: "TEXT" | "VIDEO" | "PDF" | "IMAGE" | "LINK" | "QUIZ" | "TASK";
   textContent: string | null;
   contentUrl: string | null;
   quiz: { _count: { questions: number } } | null;
@@ -65,10 +65,10 @@ function publicationIssues(
         if (!lesson.quiz?._count.questions) {
           add({ code: "quiz_not_configured", moduleId: courseModule.id, lessonId: lesson.id });
         }
-      } else if (lesson.type === "TEXT") {
+      } else if (isTextLesson(lesson.type)) {
         const parsed = parseLessonTextContent(lesson.textContent);
         if (!parsed.valid || parsed.value === null) {
-          add({ code: "lesson_content_missing", moduleId: courseModule.id, lessonId: lesson.id, type: "TEXT" });
+          add({ code: "lesson_content_missing", moduleId: courseModule.id, lessonId: lesson.id, type: lesson.type });
         }
       } else {
         const parsed = parseLessonUrl(lesson.contentUrl);

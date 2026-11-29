@@ -4,7 +4,7 @@ import { MAX_QUIZ_OPTIONS, MAX_QUIZ_QUESTIONS, type AuthorQuizQuestion, type Qui
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
 
 export type QuizSubmission = { submissionId: string; selections: number[] };
-export type LearnerQuiz = { title: string; questions: QuizQuestion[]; latestResult: QuizResult | null };
+export type LearnerQuiz = { title: string; questions: QuizQuestion[]; minimumScore?: number; latestResult: QuizResult | null };
 export type QuizSubmissionResult =
   | { kind: "scored"; result: QuizResult }
   | { kind: "missing" | "invalid" | "conflict" };

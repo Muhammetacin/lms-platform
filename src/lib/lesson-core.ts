@@ -3,7 +3,7 @@ import type { LessonType } from "../generated/prisma/enums.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 
-export const lessonTypes = ["TEXT", "VIDEO", "PDF", "IMAGE", "LINK", "QUIZ"] as const;
+export const lessonTypes = ["TEXT", "VIDEO", "PDF", "IMAGE", "LINK", "QUIZ", "TASK"] as const;
 export type LessonTypeValue = (typeof lessonTypes)[number];
 
 export type LessonRecord = {
@@ -128,6 +128,10 @@ export function parseLessonMove(value: unknown): number | null {
     : null;
 }
 
+export function isTextLesson(type: LessonType): type is "TEXT" | "TASK" {
+  return type === "TEXT" || type === "TASK";
+}
+
 export type ParsedTextContent = { valid: true; value: string | null } | { valid: false };
 export function parseLessonTextContent(value: unknown): ParsedTextContent {
   if (value === null) return { valid: true, value: null };
@@ -160,7 +164,7 @@ export function parseLessonUrl(value: unknown): ParsedLessonUrl {
 export function parseLessonContent(type: LessonType, body: unknown): LessonContentInput | null {
   if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
   const input = body as Record<string, unknown>;
-  if (type === "TEXT") {
+  if (isTextLesson(type)) {
     if (Object.keys(input).length !== 1 || !Object.hasOwn(input, "text")) return null;
     const parsed = parseLessonTextContent(input.text);
     return parsed.valid ? { textContent: parsed.value, contentUrl: null } : null;
@@ -174,7 +178,7 @@ export function parseLessonContent(type: LessonType, body: unknown): LessonConte
 export function toLessonDetail(lesson: LessonRecord): LessonDetail {
   const { textContent, contentUrl, ...summary } = lesson;
   if (lesson.type === "QUIZ") return { ...summary, content: null };
-  if (lesson.type === "TEXT") return { ...summary, content: { text: textContent } };
+  if (isTextLesson(lesson.type)) return { ...summary, content: { text: textContent } };
   return { ...summary, content: { url: contentUrl } };
 }
 

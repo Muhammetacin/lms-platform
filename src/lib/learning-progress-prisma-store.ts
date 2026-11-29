@@ -1,6 +1,8 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { isCourseId } from "./course-core.ts";
 
+import { qualifyingQuizAttempt } from "./quiz-passing-sql.ts";
+
 type CourseActivity = {
   total: number;
   completedByMember: Map<string, Set<string>>;
@@ -17,18 +19,29 @@ export async function readLessonActivity(
   );
   const lessonScope = { organizationId, module: { courseId: { in: courseIds } } };
   const memberScope = { organizationId, membershipId: { in: membershipIds } };
-  const [lessons, completions, attempts] = await Promise.all([
+  const [lessons, completions, attempts, approvedTasks] = await Promise.all([
     transaction.lesson.findMany({
       where: lessonScope,
       select: { id: true, module: { select: { courseId: true } }, quiz: { select: { id: true } } },
     }),
     transaction.lessonCompletion.findMany({
-      where: { ...memberScope, lesson: { ...lessonScope, type: { not: "QUIZ" } } },
+      where: { ...memberScope, lesson: { ...lessonScope, type: { notIn: ["QUIZ", "TASK"] } } },
       select: { lessonId: true, membershipId: true },
     }),
-    transaction.quizAttempt.groupBy({
-      by: ["quizId", "membershipId"],
-      where: { ...memberScope, quiz: { lesson: { ...lessonScope, type: "QUIZ" } } },
+    transaction.$queryRaw<{ quizId: string; membershipId: string }[]>`
+      SELECT DISTINCT attempt."quizId", attempt."membershipId"
+      FROM "QuizAttempt" attempt
+      JOIN "Quiz" quiz ON quiz.id = attempt."quizId"
+      JOIN "Lesson" lesson ON lesson.id = quiz."lessonId"
+      JOIN "CourseModule" module ON module.id = lesson."moduleId"
+      WHERE attempt."organizationId" = ${organizationId}::uuid AND lesson.type = 'QUIZ'
+        AND module."courseId" = ANY(${courseIds}::uuid[])
+        AND attempt."membershipId" = ANY(${membershipIds}::uuid[])
+        AND ${qualifyingQuizAttempt}
+    `,
+    transaction.taskSubmission.findMany({
+      where: { ...memberScope, status: "APPROVED", lesson: { ...lessonScope, type: "TASK" } },
+      select: { lessonId: true, membershipId: true },
     }),
   ]);
 
@@ -49,6 +62,7 @@ export async function readLessonActivity(
   }
 
   for (const row of completions) addCompletion(row.lessonId, row.membershipId);
+  for (const row of approvedTasks) addCompletion(row.lessonId, row.membershipId);
   for (const row of attempts) addCompletion(lessonByQuiz.get(row.quizId)!, row.membershipId);
   return activity;
 }
@@ -73,6 +87,7 @@ export function readAssignedCourseProgress(db: PrismaClient, organizationId: str
       OR: [
         { courseAssignments: { some: assignment } },
         { teamMemberships: { some: { team: { courseAssignments: { some: assignment } } } } },
+        { courseEnrollments: { some: assignment } },
       ],
     };
     const totalMembers = await transaction.organizationMembership.count({ where });

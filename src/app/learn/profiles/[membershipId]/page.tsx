@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { LearnerAwardCard } from "@/components/learner-award-card";
+import { LearnerShell } from "@/components/learner-shell";
+import { PortalAccessNotice } from "@/components/portal-access-notice";
+import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server";
+import { resolvePortalAccess } from "@/lib/portal-access";
+import { getTenantContext } from "@/lib/tenant-context";
+
+export const dynamic = "force-dynamic";
+
+export default async function SharedLearnerProfilePage({ params }: { params: Promise<{ membershipId: string }> }) {
+  const access = await resolvePortalAccess(getTenantContext);
+  if (access.destination === "forbidden" || access.destination === "unavailable") {
+    return <PortalAccessNotice reason={access.destination} />;
+  }
+  if (access.destination !== "/learn") redirect(access.destination);
+  const { membershipId } = await params;
+  let profile;
+  try {
+    profile = await (await getLearnerAwardProfileStore()).getShared(access.tenant, membershipId);
+  } catch {
+    return <PortalAccessNotice reason="unavailable" />;
+  }
+  if (!profile) notFound();
+
+  return (
+    <LearnerShell>
+      <Link href="/learn/profile" className="back-link">← Mijn profiel</Link>
+      <h1>{profile.name}</h1>
+      <section aria-labelledby="shared-awards">
+        <h2 id="shared-awards">Gedeelde prestaties</h2>
+        <ul className="learner-course-list">
+          {profile.awards.map((award) => <LearnerAwardCard key={award.id} award={award} />)}
+        </ul>
+      </section>
+    </LearnerShell>
+  );
+}

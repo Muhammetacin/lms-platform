@@ -1,14 +1,14 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import { isCourseId } from "./course-core.ts";
-import { parseQuizDefinition, type AuthorQuizQuestion } from "./quiz-core.ts";
+import { parseQuizDefinition, parseQuizMinimumScore, type AuthorQuizQuestion } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
 
 export type QuizAddress = { courseId: string; lessonId: string };
-export type AuthorQuiz = { title: string; editable: boolean; questions: AuthorQuizQuestion[] };
+export type AuthorQuiz = { title: string; editable: boolean; minimumScore?: number | null; questions: AuthorQuizQuestion[] };
 
 export interface QuizAuthorStore {
   get(organizationId: string, address: QuizAddress): Promise<AuthorQuiz | null>;
-  replace(organizationId: string, address: QuizAddress, questions: AuthorQuizQuestion[]): Promise<"saved" | "missing" | "locked">;
+  replace(organizationId: string, address: QuizAddress, questions: AuthorQuizQuestion[], minimumScore?: number | null): Promise<"saved" | "missing" | "locked">;
 }
 
 type AuthorDependencies = {
@@ -46,9 +46,14 @@ export function createQuizAuthorHandlers(dependencies: AuthorDependencies & {
       try {
         const organizationId = await quizOrganization(dependencies);
         if (!validAddress(address)) return json({ error: "quiz_not_found" }, 404);
-        const questions = parseQuizDefinition(await dependencies.readBody(request));
+        const body = await dependencies.readBody(request);
+        const questions = parseQuizDefinition(body);
         if (!questions) return json({ error: "invalid_quiz" }, 400);
-        const result = await (await dependencies.getStore()).replace(organizationId, address, questions);
+        const store = await dependencies.getStore();
+        const minimumScore = parseQuizMinimumScore(body);
+        const result = minimumScore === undefined
+          ? await store.replace(organizationId, address, questions)
+          : await store.replace(organizationId, address, questions, minimumScore);
         if (result === "missing") return json({ error: "quiz_not_found" }, 404);
         if (result === "locked") return json({ error: "published_course_structure_locked" }, 409);
         return json({ success: true });

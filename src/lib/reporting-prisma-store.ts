@@ -2,6 +2,8 @@ import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { isCourseId } from "./course-core.ts";
 import { REPORT_PAGE_SIZE, type ReportFilters } from "./reporting-core.ts";
 
+import { qualifyingQuizAttempt } from "./quiz-passing-sql.ts";
+
 type CourseReportRow = {
   id: string;
   title: string;
@@ -26,6 +28,8 @@ type LatestScore = {
   quizTitle: string;
   score: number;
   totalQuestions: number;
+  minimumScore: number | null;
+  passed: boolean;
 };
 
 function reportProgress(organizationId: string, filters: ReportFilters, courseId?: string) {
@@ -63,6 +67,11 @@ function reportProgress(organizationId: string, filters: ReportFilters, courseId
       JOIN "TeamMembership" tm
         ON tm."teamId" = assigned."teamId" AND tm."organizationId" = assigned."organizationId"
       WHERE assigned."organizationId" = ${org}
+      UNION
+      SELECT enrollment."courseId", enrollment."membershipId"
+      FROM "CourseEnrollment" enrollment
+      JOIN published_courses course ON course.id = enrollment."courseId"
+      WHERE enrollment."organizationId" = ${org}
     ),
     assignees AS (
       SELECT paths."courseId", paths."membershipId"
@@ -83,25 +92,31 @@ function reportProgress(organizationId: string, filters: ReportFilters, courseId
       SELECT "courseId", count(*)::int AS total FROM lessons GROUP BY "courseId"
     ),
     completed_lessons AS (
-      SELECT assigned."courseId", assigned."membershipId", false AS quiz
+      SELECT assigned."courseId", assigned."membershipId", false AS quiz, true AS completed
       FROM "LessonCompletion" completion
-      JOIN lessons lesson ON lesson.id = completion."lessonId" AND lesson.type <> 'QUIZ'
+      JOIN lessons lesson ON lesson.id = completion."lessonId" AND lesson.type NOT IN ('QUIZ', 'TASK')
       JOIN assignees assigned ON assigned."courseId" = lesson."courseId"
         AND assigned."membershipId" = completion."membershipId"
       WHERE completion."organizationId" = ${org}
       UNION ALL
-      SELECT assigned."courseId", assigned."membershipId", true AS quiz
+      SELECT assigned."courseId", assigned."membershipId", true AS quiz, bool_or(${qualifyingQuizAttempt})
       FROM "Quiz" quiz
       JOIN lessons lesson ON lesson.id = quiz."lessonId" AND lesson.type = 'QUIZ'
       JOIN assignees assigned ON assigned."courseId" = lesson."courseId"
-      WHERE quiz."organizationId" = ${org} AND EXISTS (
-        SELECT 1 FROM "QuizAttempt" attempt
-        WHERE attempt."quizId" = quiz.id AND attempt."membershipId" = assigned."membershipId"
-          AND attempt."organizationId" = ${org}
-      )
+      JOIN "QuizAttempt" attempt ON attempt."quizId" = quiz.id AND attempt."membershipId" = assigned."membershipId"
+        AND attempt."organizationId" = quiz."organizationId"
+      WHERE quiz."organizationId" = ${org}
+      GROUP BY assigned."courseId", assigned."membershipId", quiz.id
+      UNION ALL
+      SELECT assigned."courseId", assigned."membershipId", false, true
+      FROM "TaskSubmission" task
+      JOIN lessons lesson ON lesson.id = task."lessonId" AND lesson.type = 'TASK'
+      JOIN assignees assigned ON assigned."courseId" = lesson."courseId"
+        AND assigned."membershipId" = task."membershipId"
+      WHERE task."organizationId" = ${org} AND task.status = 'APPROVED'
     ),
     completion_totals AS (
-      SELECT "courseId", "membershipId", count(*)::int AS completed, bool_or(quiz) AS "hasQuiz"
+      SELECT "courseId", "membershipId", (count(*) FILTER (WHERE completed))::int AS completed, bool_or(quiz) AS "hasQuiz"
       FROM completed_lessons GROUP BY "courseId", "membershipId"
     ),
     progress AS (
@@ -173,7 +188,8 @@ export async function readCourseReport(db: PrismaClient, organizationId: string,
     const members = report.members.slice(0, REPORT_PAGE_SIZE);
     const latestScores = members.length === 0 ? [] : await transaction.$queryRaw<LatestScore[]>`
       SELECT DISTINCT ON (attempt."membershipId", attempt."quizId")
-        attempt."membershipId", lesson.id AS "lessonId", lesson.title AS "quizTitle", attempt.score, attempt."totalQuestions"
+        attempt."membershipId", lesson.id AS "lessonId", lesson.title AS "quizTitle", attempt.score, attempt."totalQuestions",
+        quiz."minimumScore", bool_or(${qualifyingQuizAttempt}) OVER (PARTITION BY attempt."membershipId", attempt."quizId") AS passed
       FROM "QuizAttempt" attempt
       JOIN "Quiz" quiz ON quiz.id = attempt."quizId" AND quiz."organizationId" = attempt."organizationId"
       JOIN "Lesson" lesson ON lesson.id = quiz."lessonId" AND lesson."organizationId" = quiz."organizationId"
@@ -183,10 +199,10 @@ export async function readCourseReport(db: PrismaClient, organizationId: string,
         AND attempt."membershipId" IN (${Prisma.join(members.map(({ membershipId }) => Prisma.sql`${membershipId}::uuid`))})
       ORDER BY attempt."membershipId", attempt."quizId", attempt."createdAt" DESC, attempt.id DESC
     `;
-    const scoresByMember = new Map<string, Omit<LatestScore, "membershipId">[]>();
-    for (const { membershipId, ...score } of latestScores) {
+    const scoresByMember = new Map<string, (Omit<LatestScore, "membershipId" | "minimumScore" | "passed"> & { minimumScore?: number; passed?: boolean })[]>();
+    for (const { membershipId, minimumScore, passed, ...score } of latestScores) {
       const scores = scoresByMember.get(membershipId) ?? [];
-      scores.push(score);
+      scores.push(minimumScore === null ? score : { ...score, minimumScore, passed });
       scoresByMember.set(membershipId, scores);
     }
     return {

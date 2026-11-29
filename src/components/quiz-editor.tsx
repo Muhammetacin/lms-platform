@@ -13,6 +13,7 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
   const [questions, setQuestions] = useState<DraftQuestion[]>(() =>
     quiz.questions.length ? quiz.questions.map((question, index) => ({ ...question, key: index })) : [blankQuestion(0)],
   );
+  const [minimumScore, setMinimumScore] = useState(quiz.minimumScore?.toString() ?? "");
   const nextKey = useRef(questions.length);
   const pendingRef = useRef(false);
   const [pending, setPending] = useState(false);
@@ -39,6 +40,11 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
     event.preventDefault();
     if (!quiz.editable || pendingRef.current) return;
     setNotice("");
+    const threshold = minimumScore === "" ? null : Number(minimumScore);
+    if (threshold !== null && (!Number.isInteger(threshold) || threshold < 1 || threshold > 100)) {
+      setError("Vul een slaaggrens tussen 1 en 100% in of laat het veld leeg.");
+      return;
+    }
     const definition = parseQuizDefinition({
       questions: questions.map(({ prompt, options, correctIndex }) => ({ prompt, options, correctIndex })),
     });
@@ -53,7 +59,7 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
       const response = await fetch(`/api/organizations/courses/${address.courseId}/quizzes/${address.lessonId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questions: definition }),
+        body: JSON.stringify({ questions: definition, minimumScore: threshold }),
       });
       if (response.status === 401) {
         router.replace("/login");
@@ -78,6 +84,7 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
   if (!quiz.editable) return (
     <section aria-label="Gepubliceerde quiz">
       <p>Gepubliceerde quiz · Alleen-lezen</p>
+      {quiz.minimumScore != null ? <p>Slaaggrens {quiz.minimumScore}%</p> : null}
       <ol className="quiz-readonly">
         {quiz.questions.map((question, index) => (
           <li key={index} className="quiz-card">
@@ -95,7 +102,16 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
 
   return (
     <form className="quiz-form" onSubmit={save} noValidate>
-      <p>Kies per vraag één juist antwoord.</p>
+      <div className="form-field">
+        <label htmlFor="quiz-minimum-score">Slaaggrens (%)</label>
+        <input id="quiz-minimum-score" type="number" step={1} min={1} max={100} value={minimumScore}
+          disabled={pending} aria-describedby="quiz-minimum-help" onChange={(event) => {
+            setMinimumScore(event.currentTarget.value);
+            setNotice("");
+            setError("");
+          }} />
+        <small id="quiz-minimum-help">Laat leeg als elke ingediende poging meetelt voor afronding.</small>
+      </div>
       {questions.map((question, index) => (
         <fieldset className="quiz-card" key={question.key} disabled={pending}>
           <legend>Vraag {index + 1}</legend>

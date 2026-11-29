@@ -66,6 +66,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
     <section className="quiz-card" aria-labelledby="quiz-result-title">
       <h2 id="quiz-result-title" ref={resultHeading} tabIndex={-1}>Je score</h2>
       <p role="status">{result.score} van {result.totalQuestions} punten</p>
+      {quiz.minimumScore !== undefined ? <p>{result.passed ? "Geslaagd" : "Nog niet geslaagd"} · Slaaggrens {quiz.minimumScore}%</p> : null}
       <button type="button" className="secondary-action" onClick={() => {
         setResult(null);
         setSelections(quiz.questions.map(() => -1));
@@ -77,6 +78,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
   return (
     <form className="quiz-form" onSubmit={submit} noValidate>
       <p>Kies één antwoord per vraag.</p>
+      {quiz.minimumScore !== undefined ? <p>Slaaggrens {quiz.minimumScore}%</p> : null}
       {quiz.questions.map((question, index) => (
         <fieldset className="quiz-card" key={index} disabled={pending}>
           <legend>{index + 1}. {question.prompt}</legend>

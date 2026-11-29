@@ -1,9 +1,15 @@
 import { createElement as h, type ReactNode } from "react";
 import type { CoursePreview, CoursePreviewLesson } from "../lib/course-preview-core.ts";
-import { parseLessonUrl } from "../lib/lesson-core.ts";
+import { isTextLesson, parseLessonUrl } from "../lib/lesson-core.ts";
 
 function lessonContent(lesson: CoursePreviewLesson, dutch: boolean, quizCourseId?: string): ReactNode {
-  if (lesson.type === "TEXT") {
+  if (lesson.type === "TASK" && quizCourseId) {
+    return h("a", {
+      className: "preview-resource-link",
+      href: `/learn/courses/${encodeURIComponent(quizCourseId)}/tasks/${encodeURIComponent(lesson.id)}`,
+    }, "Taak openen");
+  }
+  if (isTextLesson(lesson.type)) {
     const text = lesson.content !== null && "text" in lesson.content
       ? lesson.content.text
       : null;
@@ -98,6 +104,7 @@ const learnerLessonTypes: Record<CoursePreviewLesson["type"], string> = {
   IMAGE: "Afbeelding",
   LINK: "Link",
   QUIZ: "Toets",
+  TASK: "Taak",
 };
 
 export function CourseContentView({
