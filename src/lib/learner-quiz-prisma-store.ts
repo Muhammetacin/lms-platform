@@ -4,6 +4,7 @@ import { scoreQuiz, validQuizAddress, type LearnerQuizStore } from "./learner-qu
 import { sameQuizSelections } from "./quiz-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
 
+import { issueCourseAward, lockAwardProgress } from "./course-award-prisma-store.ts";
 import { qualifyingQuizAttempt } from "./quiz-passing-sql.ts";
 
 async function quizPassed(transaction: Prisma.TransactionClient, organizationId: string, quizId: string, membershipId: string) {
@@ -68,6 +69,7 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
       return db.$transaction(async (transaction) => {
         const member = await activeLearnerMembership(transaction, identity);
         if (!member) return { kind: "missing" };
+        const award = await lockAwardProgress(transaction, identity.organizationId, address.courseId, member.id);
         const quiz = await transaction.quiz.findFirst({
           where: availableQuiz(identity, address),
           select: {
@@ -94,6 +96,7 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
           select: { score: true, totalQuestions: true, selections: true },
         });
         if (!sameQuizSelections(saved.selections, submission.selections)) return { kind: "conflict" };
+        await issueCourseAward(transaction, award);
         return {
           kind: "scored",
           result: {

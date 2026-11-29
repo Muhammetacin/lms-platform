@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { awardLabels, formatAwardDate } from "@/lib/course-award-core";
 import { CourseContentView } from "@/components/course-preview";
 import { LearnerCourseProgress } from "@/components/learner-course-progress";
 import { LearnerLessonProgress } from "@/components/learner-lesson-progress";
@@ -37,6 +38,12 @@ export default async function AssignedCoursePage({ params }: { params: Promise<{
         {course.description ? <p>{course.description}</p> : null}
         <LearnerCourseProgress progress={course.progress} />
       </header>
+      {course.award ? (
+        <section className="course-description-panel" aria-labelledby="course-award-heading">
+          <h2 id="course-award-heading">{awardLabels[course.award.kind]} behaald</h2>
+          <p>{course.award.organizationName} · <time dateTime={course.award.issuedAt.toISOString()}>{formatAwardDate(course.award.issuedAt)}</time></p>
+        </section>
+      ) : null}
       <CourseContentView
         modules={course.modules}
         language="nl"

@@ -16,6 +16,7 @@ export async function readCoursePreviewRecord(
       status: true,
       publishedAt: true,
       catalogListed: true,
+      awardKind: true,
       createdAt: true,
       updatedAt: true,
     },

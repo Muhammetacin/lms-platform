@@ -1,4 +1,4 @@
-import type { CourseStatus } from "../generated/prisma/enums.ts";
+import type { CourseAwardKind, CourseStatus } from "../generated/prisma/enums.ts";
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import type { Course } from "./course-core.ts";
 import { isCourseId } from "./course-core.ts";
@@ -18,7 +18,7 @@ export type CourseBuilderData = {
 };
 
 export type CourseBuilderResult =
-  | { kind: "ok"; course: Course; builder: CourseBuilderData; catalogListed: boolean }
+  | { kind: "ok"; course: Course; builder: CourseBuilderData; catalogListed: boolean; awardKind: CourseAwardKind | null }
   | { kind: "not_found" };
 
 export type CourseBuilderDependencies = {
@@ -43,6 +43,7 @@ export async function loadManagedCourseBuilder(
   return {
     kind: "ok",
     catalogListed: record.catalogListed,
+    awardKind: record.awardKind,
     course: {
       id: record.id,
       title: record.title,

@@ -6,6 +6,7 @@ import {
 import { CourseDeleteControl } from "@/components/course-delete-control";
 import { CourseForm } from "@/components/course-form";
 import { CourseManagementDetailView } from "@/components/course-management-view";
+import { CourseAwardControl } from "@/components/course-award-control";
 import { CourseBuilder } from "@/components/course-builder";
 import { CourseCatalogControl } from "@/components/course-catalog-control";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
@@ -41,6 +42,7 @@ export default async function CourseManagementPage({ params }: CoursePageProps) 
           initialDescription={course.description}
         />
       }
+      awardControl={<CourseAwardControl courseId={course.id} initialKind={result.awardKind} editable={course.status === "DRAFT"} />}
       builder={<CourseBuilder builder={result.builder} />}
       catalogControl={course.status === "PUBLISHED" ? <CourseCatalogControl courseId={course.id} initialListing={result.catalogListed} /> : null}
       deleteControl={<CourseDeleteControl courseId={course.id} allowDelete={course.status === "DRAFT"} />}

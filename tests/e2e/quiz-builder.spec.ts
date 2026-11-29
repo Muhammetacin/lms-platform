@@ -8,6 +8,9 @@ test("an administrator publishes a quiz and an assigned learner can score and re
   await login(page, e2e.users.adminA);
   const { courseId } = await createCourse(page, title);
   const courseApi = `/api/organizations/courses/${courseId}`;
+  await page.getByLabel("Bewijs bij afronding").selectOption("BADGE");
+  await page.getByRole("button", { name: "Cursusbewijs opslaan" }).click();
+  await expect(page.getByText("Cursusbewijs opgeslagen.", { exact: true })).toBeVisible();
   await addModule(page, "Quiz module");
   await addLesson(page, "Quiz module", quizTitle, "QUIZ");
   expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(409);
@@ -89,6 +92,8 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     })).body).toEqual({ result: { score: 0, totalQuestions: 2, passed: true } });
     await page.reload();
     await expect(page.getByText("1 van 1 les afgerond", { exact: true })).toBeVisible();
+    await learnerPage.goto(`/learn/courses/${courseId}`);
+    await expect(learnerPage.getByRole("heading", { name: "Badge behaald" })).toBeVisible();
 
 
     expect((await apiRequest(page, `${courseApi}/assignments`, "DELETE", target)).status).toBe(200);

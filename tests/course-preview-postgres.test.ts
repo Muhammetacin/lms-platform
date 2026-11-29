@@ -244,6 +244,7 @@ test("PostgreSQL Course Preview enforces hierarchy, permissions, tenant scope, a
         status: "DRAFT",
         publishedAt: null,
         catalogListed: false,
+        awardKind: null,
         createdAt: snapshotCourse.createdAt,
         updatedAt: snapshotCourse.updatedAt,
         modules: [{

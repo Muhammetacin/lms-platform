@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
+import { courseAwardDisplay, issueCourseAward, lockAwardProgress } from "./course-award-prisma-store.ts";
 import { isCourseId } from "./course-core.ts";
 import { toCoursePreview } from "./course-preview-core.ts";
 import { readCoursePreviewRecord } from "./course-preview-prisma-store.ts";
@@ -60,7 +61,11 @@ export function createPrismaLearnerCourseStore(db: PrismaClient) {
         const activity = await readLessonActivity(transaction, identity.organizationId, [courseId], [member.id]);
         const { total, completedByMember } = activity.get(courseId)!;
         const completedLessons = completedByMember.get(member.id) ?? new Set<string>();
-        return { ...toCoursePreview(record), completedLessons, progress: { completed: completedLessons.size, total } };
+        const award = record.awardKind === null ? null : await transaction.courseAward.findUnique({
+          where: { courseId_membershipId: { courseId, membershipId: member.id }, organizationId: identity.organizationId },
+          select: courseAwardDisplay,
+        });
+        return { ...toCoursePreview(record), award, completedLessons, progress: { completed: completedLessons.size, total } };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
 
@@ -69,6 +74,7 @@ export function createPrismaLearnerCourseStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         const member = await activeLearnerMembership(transaction, identity);
         if (!member) return false;
+        const award = await lockAwardProgress(transaction, identity.organizationId, courseId, member.id);
         const lesson = await transaction.lesson.findFirst({
           where: {
             id: lessonId,
@@ -83,6 +89,7 @@ export function createPrismaLearnerCourseStore(db: PrismaClient) {
           data: { organizationId: identity.organizationId, lessonId: lesson.id, membershipId: member.id },
           skipDuplicates: true,
         });
+        await issueCourseAward(transaction, award);
         return true;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
     },

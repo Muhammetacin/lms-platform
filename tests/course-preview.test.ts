@@ -23,6 +23,7 @@ const courseRecord: CoursePreviewRecord = {
   status: "DRAFT",
   publishedAt: null,
   catalogListed: false,
+  awardKind: null,
   createdAt: new Date("2026-10-01T12:00:00.000Z"),
   updatedAt: new Date("2026-10-02T12:00:00.000Z"),
   modules: [{

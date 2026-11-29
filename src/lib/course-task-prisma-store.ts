@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { accessibleCourseWhere, activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
 import { validTaskAddress, type TaskAddress, type TaskReview } from "./course-task-core.ts";
+import { issueCourseAward, lockAwardProgress } from "./course-award-prisma-store.ts";
 import { isCourseId } from "./course-core.ts";
 
 function publishedTask(organizationId: string, { courseId, lessonId }: TaskAddress): Prisma.LessonWhereInput {
@@ -77,11 +78,22 @@ export function createCourseTaskStore(db: PrismaClient) {
       if (!validTaskAddress(address) || !isCourseId(submissionId)) return "missing";
       return db.$transaction(async (transaction) => {
         const scope = { id: submissionId, organizationId, lesson: publishedTask(organizationId, address) };
+        const submission = await transaction.taskSubmission.findFirst({
+          where: scope,
+          select: { membershipId: true },
+        });
+        if (!submission) return "missing";
+        const award = review.status === "APPROVED"
+          ? await lockAwardProgress(transaction, organizationId, address.courseId, submission.membershipId)
+          : null;
         const result = await transaction.taskSubmission.updateMany({
           where: { ...scope, status: "PENDING" },
           data: { ...review, reviewedAt: new Date(), reviewerId },
         });
-        if (result.count) return "saved";
+        if (result.count) {
+          await issueCourseAward(transaction, award);
+          return "saved";
+        }
         const saved = await transaction.taskSubmission.findFirst({
           where: scope,
           select: { status: true, feedback: true, reviewerId: true },
@@ -89,7 +101,7 @@ export function createCourseTaskStore(db: PrismaClient) {
         if (!saved) return "missing";
         return saved.status === review.status && saved.feedback === review.feedback && saved.reviewerId === reviewerId
           ? "saved" : "conflict";
-      });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
     },
   };
 }

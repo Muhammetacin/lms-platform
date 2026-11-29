@@ -42,12 +42,14 @@ export function CourseManagementDetailView({
   deleteControl,
   builder,
   catalogControl,
+  awardControl,
 }: {
   course: Course;
   form?: ReactNode;
   deleteControl?: ReactNode;
   builder?: ReactNode;
   catalogControl?: ReactNode;
+  awardControl?: ReactNode;
 }) {
   const publishedAt = course.publishedAt?.toISOString() ?? null;
   return h("div", { className: "admin-page course-detail-page" },
@@ -99,6 +101,7 @@ export function CourseManagementDetailView({
       form,
     ),
     catalogControl,
+    awardControl,
     builder,
     h("section", { className: "danger-zone", "aria-labelledby": "danger-zone-heading" },
       h("div", null,

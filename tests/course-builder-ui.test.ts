@@ -474,6 +474,7 @@ test("initial builder data is loaded after trusted tenant and MANAGE_COURSES aut
             status: "DRAFT",
             publishedAt: null,
             catalogListed: false,
+            awardKind: null,
             createdAt: now,
             updatedAt: now,
             modules: [],

@@ -1,6 +1,6 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import { isTextLesson } from "./lesson-core.ts";
-import type { CourseStatus, LessonType } from "../generated/prisma/enums.ts";
+import type { CourseAwardKind, CourseStatus, LessonType } from "../generated/prisma/enums.ts";
 import { isCourseId } from "./course-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
@@ -30,6 +30,7 @@ export type CoursePreviewRecord = {
   status: CourseStatus;
   publishedAt: Date | null;
   catalogListed: boolean;
+  awardKind: CourseAwardKind | null;
   createdAt: Date;
   updatedAt: Date;
   modules: CoursePreviewModuleRecord[];

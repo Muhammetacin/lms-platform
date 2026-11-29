@@ -112,6 +112,7 @@ model OrganizationMembership {
   @@index([organizationId, role])
   @@index([organizationId, createdAt, id])
   taskSubmissions TaskSubmission[]
+  courseAwards CourseAward[]
 }
 
 model EmployeeInvitation {
@@ -156,6 +157,7 @@ model Course {
   description    String?
   status         CourseStatus @default(DRAFT)
   publishedAt    DateTime?
+  awardKind      CourseAwardKind?
   catalogListed  Boolean      @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -163,6 +165,7 @@ model Course {
   memberAssignments CourseMemberAssignment[]
   teamAssignments CourseTeamAssignment[]
   enrollments CourseEnrollment[]
+  awards CourseAward[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -352,6 +355,28 @@ model QuizAttempt {
   @@unique([quizId, membershipId, submissionId])
   @@index([quizId, membershipId, createdAt])
   @@index([organizationId, membershipId])
+}
+
+enum CourseAwardKind {
+  BADGE
+  CERTIFICATE
+}
+
+model CourseAward {
+  id               String @id @default(uuid()) @db.Uuid
+  organizationId   String @db.Uuid
+  courseId         String @db.Uuid
+  membershipId     String @db.Uuid
+  kind             CourseAwardKind
+  courseTitle      String
+  organizationName String
+  recipientName    String
+  issuedAt         DateTime @default(now())
+  course           Course @relation(fields: [courseId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  membership       OrganizationMembership @relation(fields: [membershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([courseId, membershipId])
+  @@index([organizationId, membershipId, issuedAt])
 }
 
 model LoginAttemptBucket {
