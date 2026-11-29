@@ -1,13 +1,15 @@
 import { expect, test } from "./support/fixtures.ts";
-import { addLesson, addModule, apiRequest, assertNoHorizontalOverflow, createCourse, login, saveLessonText } from "./support/flows.ts";
+import { addLesson, addModule, apiRequest, assertControlReachable, assertNoHorizontalOverflow, createCourse, login, saveLessonText } from "./support/flows.ts";
 
 const coursesPath = "/api/organizations/courses";
 const teamsPath = "/api/organizations/teams";
 
+test.use({ hasTouch: true });
+
 test("assignment management grants direct and team access and revokes the last path", async ({ page, browser, baseURL, e2e }) => {
   const suffix = crypto.randomUUID().slice(0, 8);
   const courseTitle = `LMS-099 course ${suffix}`;
-  const teamName = `LMS-099 team ${suffix}`;
+  const teamName = `LMS-099 team ${suffix} voor opleidingen, kwaliteitscontrole en begeleiding op de werkvloer`;
   const lessonContent = `Learner-only course content ${suffix}`;
   await login(page, e2e.users.adminA);
   const { courseId } = await createCourse(page, courseTitle);
@@ -24,9 +26,6 @@ test("assignment management grants direct and team access and revokes the last p
   await page.reload();
   await manage.click();
   await expect(page.getByRole("heading", { name: "Toewijzingen", exact: true })).toBeVisible();
-  await page.setViewportSize({ width: 375, height: 812 });
-  await assertNoHorizontalOverflow(page);
-
   const employees = await apiRequest(page, "/api/organizations/employees", "GET");
   const member = (employees.body as { employees: Array<{ id: string; email: string }> }).employees
     .find(({ email }) => email === e2e.users.memberA.email);
@@ -45,18 +44,30 @@ test("assignment management grants direct and team access and revokes the last p
     expect((await learner.goto(learnerPath))?.status()).toBe(404);
     await learner.goto("/learn");
 
-    await page.getByLabel("Zoeken").fill(e2e.users.memberA.email);
-    await page.getByRole("button", { name: "Zoeken", exact: true }).click();
-    await page.getByLabel("Kies een medewerker").selectOption(member!.id);
-    await page.getByRole("button", { name: "Toewijzen", exact: true }).click();
+    const query = page.getByLabel("Zoeken");
+    const memberSelect = page.getByLabel("Kies een medewerker");
+    const grantButton = page.getByRole("button", { name: "Toewijzen", exact: true });
+    await expect(memberSelect.locator(`option[value="${member!.id}"]`)).toBeAttached();
+    for (const width of [320, 375, 768]) {
+      await page.setViewportSize({ width, height: 812 });
+      await assertNoHorizontalOverflow(page);
+      await assertControlReachable(page, memberSelect);
+      await assertControlReachable(page, grantButton);
+    }
+    await page.setViewportSize({ width: 320, height: 812 });
+    await query.fill(e2e.users.memberA.email);
+    await query.press("Enter");
+    await memberSelect.selectOption(member!.id);
+    await grantButton.press("Enter");
     await expect(page.getByText("Cursus toegewezen.", { exact: true })).toBeVisible();
     await expect(page.getByText(e2e.users.memberA.email, { exact: true })).toBeVisible();
 
     await page.getByLabel("Toewijzen aan").selectOption("team");
     await page.getByLabel("Zoeken").fill(teamName);
-    await page.getByRole("button", { name: "Zoeken", exact: true }).click();
+    await page.getByRole("button", { name: "Zoeken", exact: true }).tap();
     await page.getByLabel("Kies een team").selectOption(team.id);
-    await page.getByRole("button", { name: "Toewijzen", exact: true }).click();
+    await assertNoHorizontalOverflow(page);
+    await grantButton.tap();
     await expect(page.getByText(teamName, { exact: true })).toBeVisible();
     const repeat = await apiRequest(page, assignmentsPath, "PUT", { type: "team", targetId: team.id });
     expect(repeat.status).toBe(200);
