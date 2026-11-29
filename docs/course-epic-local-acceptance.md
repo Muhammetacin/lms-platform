@@ -116,7 +116,7 @@ Publishing locks Module and Lesson structure. Use a disposable Course for the su
 
 ## CEO acceptance record
 
-This record is intentionally unsigned. Code completion, passing tests, a merged change, or silence does not constitute CEO acceptance. The CEO reviews the exact branch commit, CI result, and local browser walk-through, records any blocking finding, and explicitly chooses ACCEPT or REJECT. Keep the Course Epic at **ACCEPTANCE PENDING** until the CEO records ACCEPT below.
+Muhammet Cin formally accepted the merged Course Epic on 29 November 2026 as part of the closeout recorded in [PR #33](https://github.com/Muhammetacin/lms-platform/pull/33). The checklist remains available for future walkthroughs.
 
 ### Hands-on acceptance checklist
 
@@ -140,10 +140,10 @@ This record is intentionally unsigned. Code completion, passing tests, a merged 
 
 | Acceptance detail | CEO record |
 | --- | --- |
-| Final decision: ACCEPTED / REJECTED |  |
-| CEO name and date |  |
-| Repository and branch | `codex/lms-087-course-epic-acceptance` |
-| Reviewed commit SHA |  |
+| Final decision: ACCEPTED / REJECTED | ACCEPTED |
+| CEO name and date | Muhammet Cin, 29 November 2026 |
+| Repository and branch | `Muhammetacin/lms-platform`, `main` |
+| Reviewed commit SHA | `773604910d0f8e5bd3674053dd9bce5540cad5cd` |
 | CI run URL and result on that exact SHA |  |
 | Test date |  |
 | Local OS, browser, app URL, and database migration state |  |
