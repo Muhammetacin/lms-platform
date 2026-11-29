@@ -57,8 +57,11 @@ export default async function CourseReportPage({ params, searchParams }: {
                   <td>
                     {scores.length ? (
                       <ul className="report-quiz-scores">
-                        {scores.map(({ lessonId, quizTitle, score, totalQuestions }) => (
-                          <li key={lessonId}><strong>{quizTitle}</strong> · {score} van {totalQuestions}</li>
+                        {scores.map(({ lessonId, quizTitle, score, totalQuestions, minimumScore, passed }) => (
+                          <li key={lessonId}>
+                            <strong>{quizTitle}</strong> · {score} van {totalQuestions}
+                            {minimumScore !== undefined ? ` · ${passed ? "Geslaagd" : "Nog niet geslaagd"} (slaaggrens ${minimumScore}%)` : null}
+                          </li>
                         ))}
                       </ul>
                     ) : "Geen quizinzending"}

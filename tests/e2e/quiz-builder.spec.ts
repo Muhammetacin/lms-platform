@@ -32,10 +32,12 @@ test("an administrator publishes a quiz and an assigned learner can score and re
   await second.getByLabel("Optie 1").fill("Ja");
   await second.getByLabel("Optie 2").fill("Nee");
   await second.getByRole("radio", { name: "Juist antwoord 1" }).check();
+  await page.getByLabel("Slaaggrens (%)").fill("75");
   await save.click();
   await expect(page.getByRole("status").filter({ hasText: "Quiz opgeslagen." })).toBeVisible();
   await page.reload();
   await expect(first.getByLabel("Vraagtekst")).toHaveValue("Wat is twee plus twee?");
+  await expect(page.getByLabel("Slaaggrens (%)")).toHaveValue("75");
   expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
   await page.reload();
   await expect(page.getByText(/Gepubliceerde quiz/)).toBeVisible();
@@ -71,6 +73,9 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     await learnerPage.getByRole("radio", { name: "Nee", exact: true }).check();
     await submit.click();
     await expect(learnerPage.getByRole("status").filter({ hasText: "1 van 2 punten" })).toBeVisible();
+    await expect(learnerPage.getByText("Nog niet geslaagd · Slaaggrens 75%")).toBeVisible();
+    await page.goto(`/admin/reports/${courseId}`);
+    await expect(page.getByText("0 van 1 les afgerond", { exact: true })).toBeVisible();
     await learnerPage.reload();
     await expect(learnerPage.getByRole("status").filter({ hasText: "1 van 2 punten" })).toBeVisible();
     await learnerPage.getByRole("button", { name: "Opnieuw proberen" }).click();
@@ -78,6 +83,13 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     await learnerPage.getByRole("radio", { name: "Ja", exact: true }).check();
     await submit.click();
     await expect(learnerPage.getByRole("status").filter({ hasText: "2 van 2 punten" })).toBeVisible();
+    await expect(learnerPage.getByText("Geslaagd · Slaaggrens 75%", { exact: true })).toBeVisible();
+    expect((await apiRequest(learnerPage, attemptPath, "POST", {
+      submissionId: crypto.randomUUID(), selections: [0, 1],
+    })).body).toEqual({ result: { score: 0, totalQuestions: 2, passed: true } });
+    await page.reload();
+    await expect(page.getByText("1 van 1 les afgerond", { exact: true })).toBeVisible();
+
 
     expect((await apiRequest(page, `${courseApi}/assignments`, "DELETE", target)).status).toBe(200);
     expect((await apiRequest(learnerPage, attemptPath, "POST", {

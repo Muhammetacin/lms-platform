@@ -4,6 +4,19 @@ import { scoreQuiz, validQuizAddress, type LearnerQuizStore } from "./learner-qu
 import { sameQuizSelections } from "./quiz-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
 
+import { qualifyingQuizAttempt } from "./quiz-passing-sql.ts";
+
+async function quizPassed(transaction: Prisma.TransactionClient, organizationId: string, quizId: string, membershipId: string) {
+  const [row] = await transaction.$queryRaw<{ passed: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM "QuizAttempt" attempt JOIN "Quiz" quiz ON quiz.id = attempt."quizId"
+      WHERE attempt."organizationId" = ${organizationId}::uuid AND quiz.id = ${quizId}::uuid
+        AND attempt."membershipId" = ${membershipId}::uuid AND ${qualifyingQuizAttempt}
+    ) AS passed
+  `;
+  return row!.passed;
+}
+
 function availableQuiz(identity: LearnerIdentity, address: QuizAddress): Prisma.QuizWhereInput {
   return {
     organizationId: identity.organizationId,
@@ -26,6 +39,8 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
         const quiz = await transaction.quiz.findFirst({
           where: availableQuiz(identity, address),
           select: {
+            id: true,
+            minimumScore: true,
             lesson: { select: { title: true } },
             questions: { orderBy: { position: "asc" }, select: { prompt: true, options: true } },
             attempts: {
@@ -36,11 +51,16 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
             },
           },
         });
-        return quiz ? {
+        if (!quiz) return null;
+        const latest = quiz.attempts[0] ?? null;
+        return {
           title: quiz.lesson.title,
           questions: quiz.questions,
-          latestResult: quiz.attempts[0] ?? null,
-        } : null;
+          ...(quiz.minimumScore === null ? {} : { minimumScore: quiz.minimumScore }),
+          latestResult: latest && quiz.minimumScore !== null
+            ? { ...latest, passed: await quizPassed(transaction, identity.organizationId, quiz.id, member.id) }
+            : latest,
+        };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
     async submit(identity, address, submission) {
@@ -52,6 +72,7 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
           where: availableQuiz(identity, address),
           select: {
             id: true,
+            minimumScore: true,
             questions: {
               orderBy: { position: "asc" },
               select: { prompt: true, options: true, correctIndex: true },
@@ -73,7 +94,16 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
           select: { score: true, totalQuestions: true, selections: true },
         });
         if (!sameQuizSelections(saved.selections, submission.selections)) return { kind: "conflict" };
-        return { kind: "scored", result: { score: saved.score, totalQuestions: saved.totalQuestions } };
+        return {
+          kind: "scored",
+          result: {
+            score: saved.score,
+            totalQuestions: saved.totalQuestions,
+            ...(quiz.minimumScore === null ? {} : {
+              passed: await quizPassed(transaction, identity.organizationId, quiz.id, member.id),
+            }),
+          },
+        };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
     },
   };

@@ -5,7 +5,16 @@ export const MAX_QUIZ_OPTION_LENGTH = 180;
 
 export type QuizQuestion = { prompt: string; options: string[] };
 export type AuthorQuizQuestion = QuizQuestion & { correctIndex: number };
-export type QuizResult = { score: number; totalQuestions: number };
+export type QuizResult = { score: number; totalQuestions: number; passed?: boolean };
+
+export function parseQuizMinimumScore(input: unknown): number | null | undefined {
+  if (!isRecord(input) || !("minimumScore" in input)) return undefined;
+  const score = input.minimumScore;
+  if (score === null) return null;
+  return typeof score === "number" && Number.isInteger(score) && score >= 1 && score <= 100
+    ? score
+    : undefined;
+}
 
 export function sameQuizSelections(first: number[], second: number[]): boolean {
   return first.length === second.length && first.every((answer, index) => answer === second[index]);
@@ -24,7 +33,9 @@ function quizText(value: unknown, max: number): string | null {
 }
 
 export function parseQuizDefinition(input: unknown): AuthorQuizQuestion[] | null {
-  if (!isRecord(input) || Object.keys(input).length !== 1 || !Array.isArray(input.questions)) return null;
+  if (!isRecord(input) || !Array.isArray(input.questions) ||
+    Object.keys(input).some((key) => key !== "questions" && key !== "minimumScore") ||
+    ("minimumScore" in input && parseQuizMinimumScore(input) === undefined)) return null;
   if (input.questions.length === 0 || input.questions.length > MAX_QUIZ_QUESTIONS) return null;
 
   const questions: AuthorQuizQuestion[] = [];

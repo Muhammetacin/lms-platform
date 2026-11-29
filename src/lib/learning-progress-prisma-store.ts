@@ -1,6 +1,8 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { isCourseId } from "./course-core.ts";
 
+import { qualifyingQuizAttempt } from "./quiz-passing-sql.ts";
+
 type CourseActivity = {
   total: number;
   completedByMember: Map<string, Set<string>>;
@@ -26,10 +28,17 @@ export async function readLessonActivity(
       where: { ...memberScope, lesson: { ...lessonScope, type: { not: "QUIZ" } } },
       select: { lessonId: true, membershipId: true },
     }),
-    transaction.quizAttempt.groupBy({
-      by: ["quizId", "membershipId"],
-      where: { ...memberScope, quiz: { lesson: { ...lessonScope, type: "QUIZ" } } },
-    }),
+    transaction.$queryRaw<{ quizId: string; membershipId: string }[]>`
+      SELECT DISTINCT attempt."quizId", attempt."membershipId"
+      FROM "QuizAttempt" attempt
+      JOIN "Quiz" quiz ON quiz.id = attempt."quizId"
+      JOIN "Lesson" lesson ON lesson.id = quiz."lessonId"
+      JOIN "CourseModule" module ON module.id = lesson."moduleId"
+      WHERE attempt."organizationId" = ${organizationId}::uuid AND lesson.type = 'QUIZ'
+        AND module."courseId" = ANY(${courseIds}::uuid[])
+        AND attempt."membershipId" = ANY(${membershipIds}::uuid[])
+        AND ${qualifyingQuizAttempt}
+    `,
   ]);
 
   const courseByLesson = new Map<string, CourseActivity>();

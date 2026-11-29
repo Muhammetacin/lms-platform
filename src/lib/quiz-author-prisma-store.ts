@@ -16,6 +16,7 @@ export function createPrismaQuizAuthorStore(db: PrismaClient): QuizAuthorStore {
           module: { select: { course: { select: { status: true } } } },
           quiz: {
             select: {
+              minimumScore: true,
               questions: { orderBy: { position: "asc" }, select: { prompt: true, options: true, correctIndex: true } },
             },
           },
@@ -24,10 +25,11 @@ export function createPrismaQuizAuthorStore(db: PrismaClient): QuizAuthorStore {
       return lesson ? {
         title: lesson.title,
         editable: lesson.module.course.status === "DRAFT",
+        ...(lesson.quiz?.minimumScore != null ? { minimumScore: lesson.quiz.minimumScore } : {}),
         questions: lesson.quiz?.questions ?? [],
       } : null;
     },
-    replace(organizationId, address, questions) {
+    replace(organizationId, address, questions, minimumScore) {
       return db.$transaction(async (transaction) => {
         const course = await lockCourseStructure(transaction, organizationId, address.courseId);
         if (!course) return "missing";
@@ -39,8 +41,8 @@ export function createPrismaQuizAuthorStore(db: PrismaClient): QuizAuthorStore {
         if (course.status === "PUBLISHED") return "locked";
         const quiz = await transaction.quiz.upsert({
           where: { lessonId_organizationId: { lessonId: lesson.id, organizationId } },
-          create: { organizationId, lessonId: lesson.id },
-          update: {},
+          create: { organizationId, lessonId: lesson.id, minimumScore },
+          update: { minimumScore },
           select: { id: true },
         });
         await transaction.quizQuestion.deleteMany({ where: { organizationId, quizId: quiz.id } });

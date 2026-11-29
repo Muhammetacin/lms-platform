@@ -12,7 +12,13 @@ const questions = [{ prompt: "Question", options: ["One", "Two"], correctIndex: 
 
 test("quiz definitions normalize text and validate option and answer bounds", () => {
   assert.deepEqual(parseQuizDefinition({ questions: [{ ...questions[0], prompt: " Question ", options: ["One ", "Two"] }] }), questions);
+  assert.deepEqual(parseQuizDefinition({ questions, minimumScore: 75 }), questions);
+  assert.deepEqual(parseQuizDefinition({ questions, minimumScore: null }), questions);
   for (const input of [
+    { questions, minimumScore: 101 },
+    { questions, minimumScore: 0 },
+    { questions, minimumScore: 50.5 },
+    { questions, minimumScore: "75" },
     { questions: [] },
     { questions: Array(21).fill(questions[0]) },
     { questions: [{ ...questions[0], prompt: " " }] },
