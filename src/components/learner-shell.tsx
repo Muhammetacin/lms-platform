@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoutButton } from "@/components/logout-button";
 
-export function LearnerShell({ children, home = false, catalog = false }: {
+export function LearnerShell({ children, home = false, catalog = false, profile = false }: {
   children: ReactNode;
   home?: boolean;
   catalog?: boolean;
+  profile?: boolean;
 }) {
   return (
     <div className="learner-shell" lang="nl">
@@ -19,6 +20,9 @@ export function LearnerShell({ children, home = false, catalog = false }: {
             </Link>
             <Link className="learner-catalog-link" href="/learn/catalog" aria-current={catalog ? "page" : undefined}>
               Catalogus
+            </Link>
+            <Link className="learner-catalog-link" href="/learn/profile" prefetch={false} aria-current={profile ? "page" : undefined}>
+              Profiel
             </Link>
           </nav>
           <LogoutButton language="nl" />

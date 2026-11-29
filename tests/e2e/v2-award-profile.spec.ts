@@ -1,0 +1,144 @@
+import type { BrowserContext } from "@playwright/test";
+import { Pool } from "pg";
+import { hashPassword } from "../../src/lib/auth-core.ts";
+import { assertCurrentDatabase, validateE2EDatabaseUrl } from "./support/database-url.ts";
+import { expect, test, type E2EUser } from "./support/fixtures.ts";
+import { addLesson, addModule, apiRequest, createCourse, lessonCard, login, saveLessonText } from "./support/flows.ts";
+
+async function seedColleague(db: Pool, organizationId: string, id: string, name: string): Promise<E2EUser> {
+  const email = `${id}@example.test`;
+  const password = `Lms121-${crypto.randomUUID()}-pass`;
+  const passwordHash = await hashPassword(password);
+  await db.query(`
+    WITH account AS (
+      INSERT INTO "User" (id, email, name, "updatedAt") VALUES ($1, $2, $3, now()) RETURNING id
+    ), credential AS (
+      INSERT INTO "PasswordCredential" (id, "userId", "passwordHash", "updatedAt")
+      SELECT $4, id, $5, now() FROM account
+    )
+    INSERT INTO "OrganizationMembership" (id, "userId", "organizationId", "updatedAt")
+    SELECT $6, id, $7, now() FROM account
+  `, [id, email, name, crypto.randomUUID(), passwordHash, crypto.randomUUID(), organizationId]);
+  return { email, password, role: "MEMBER" };
+}
+
+test("an enrolled learner earns a private certificate and controls colleague access", async ({ page, browser, baseURL, e2e }) => {
+  test.setTimeout(110_000);
+  const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
+  const ids = [crypto.randomUUID(), crypto.randomUUID()] as const;
+  const contexts: BrowserContext[] = [];
+  let courseId: string | undefined;
+  let verified = false;
+  try {
+    const { rows } = await db.query<{ name: string }>("SELECT current_database() AS name");
+    assertCurrentDatabase(rows[0]?.name ?? "");
+    verified = true;
+    const colleague = await seedColleague(db, e2e.organizationA.id, ids[0], "Voorbeeldcollega");
+    const outsider = await seedColleague(db, e2e.organizationB.id, ids[1], "Andere deelnemer");
+
+    await login(page, e2e.users.adminA);
+    const title = `LMS-121 ${crypto.randomUUID().slice(0, 8)}`;
+    ({ courseId } = await createCourse(page, title));
+    const courseApi = `/api/organizations/courses/${courseId}`;
+    expect((await apiRequest(page, `${courseApi}/award`, "PUT", { awardKind: "CERTIFICATE" })).status).toBe(200);
+    await addModule(page, "Leertraject");
+    await addLesson(page, "Leertraject", "Theorie");
+    await saveLessonText(page, "Theorie", "Lees het materiaal.");
+    const quizId = await addLesson(page, "Leertraject", "Eindtoets", "QUIZ");
+    expect((await apiRequest(page, `${courseApi}/quizzes/${quizId}`, "PUT", {
+      questions: [{ prompt: "Kies ja.", options: ["Ja", "Nee"], correctIndex: 0 }], minimumScore: 100,
+    })).status).toBe(200);
+    const taskId = await addLesson(page, "Leertraject", "Toepassing", "TASK");
+    await lessonCard(page, "Toepassing").getByRole("button", { name: "Edit content" }).click();
+    await page.getByRole("textbox", { name: "Taakinstructies" }).fill("Geef een toepassing.");
+    await page.getByRole("button", { name: "Save content" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Lesinhoud opgeslagen" })).toBeVisible();
+    expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
+    expect((await apiRequest(page, `${courseApi}/catalog`, "PUT", { catalogListed: true })).status).toBe(200);
+    expect((await apiRequest(page, `${courseApi}/award`, "PUT", { awardKind: "BADGE" })).status).toBe(409);
+
+    const learnerContext = await browser.newContext({ baseURL });
+    contexts.push(learnerContext);
+    const learner = await learnerContext.newPage();
+    await login(learner, e2e.users.memberA);
+    await learner.getByRole("navigation", { name: "Leeromgeving" }).getByRole("link", { name: "Catalogus", exact: true }).click();
+    const entry = learner.getByRole("listitem").filter({ has: learner.getByRole("heading", { name: title }) });
+    await entry.getByRole("button", { name: "Start cursus" }).click();
+    const coursePath = `/learn/courses/${courseId}`;
+    await expect(learner).toHaveURL(new RegExp(`${coursePath}$`));
+    await learner.getByRole("button", { name: "Markeer als afgerond" }).click();
+    await expect(learner.getByText("1 van 3 lessen afgerond")).toBeVisible();
+
+    await learner.getByRole("link", { name: "Quiz maken" }).click();
+    const submitQuiz = learner.getByRole("button", { name: "Quiz indienen" });
+    await learner.getByRole("radio", { name: "Nee" }).check();
+    await submitQuiz.click();
+    await expect(learner.getByText("Nog niet geslaagd · Slaaggrens 100%")).toBeVisible();
+    await learner.getByRole("button", { name: "Opnieuw proberen" }).click();
+    await learner.getByRole("radio", { name: "Ja" }).check();
+    await submitQuiz.click();
+    await expect(learner.getByText("Geslaagd · Slaaggrens 100%", { exact: true })).toBeVisible();
+
+    await learner.goto(coursePath);
+    await learner.getByRole("link", { name: "Taak openen" }).click();
+    await learner.getByRole("textbox", { name: "Jouw antwoord" }).fill("Mijn praktische toepassing.");
+    await learner.getByRole("button", { name: "Taak indienen" }).click();
+    await expect(learner.getByRole("heading", { name: "Wacht op beoordeling" })).toBeVisible();
+
+    await learner.getByRole("link", { name: "Profiel", exact: true }).click();
+    const certificate = learner.getByRole("article", { name: title });
+    await expect(certificate).toHaveCount(0);
+    await page.goto(`/admin/courses/${courseId}/tasks/${taskId}`);
+    await page.getByRole("button", { name: "Goedkeuren" }).click();
+    await expect(page.getByText("Goedgekeurd", { exact: true })).toBeVisible();
+
+    await learner.reload();
+    await expect(certificate.getByText("Privé", { exact: true })).toBeVisible();
+    await expect(certificate.getByText(/Certificaat/)).toBeVisible();
+    const { rows: awards } = await db.query<{ id: string; membershipId: string }>(
+      'SELECT id, "membershipId" FROM "CourseAward" WHERE "organizationId" = $1 AND "courseId" = $2',
+      [e2e.organizationA.id, courseId],
+    );
+    expect(awards).toHaveLength(1);
+    const award = awards[0]!;
+    const sharedPath = `/learn/profiles/${award.membershipId}`;
+
+    const colleagueContext = await browser.newContext({ baseURL });
+    contexts.push(colleagueContext);
+    const peer = await colleagueContext.newPage();
+    await login(peer, colleague);
+    expect((await peer.goto(sharedPath))?.status()).toBe(404);
+    expect((await apiRequest(peer, `/api/learn/profile/awards/${award.id}`, "PUT", { sharedWithColleagues: true })).status).toBe(404);
+
+    await certificate.getByRole("button", { name: "Delen met collega’s" }).click();
+    await expect(certificate.getByText("Zichtbaar voor collega’s")).toBeVisible();
+    await peer.goto("/learn/profile");
+    await peer.getByRole("link", { name: "MEMBER", exact: true }).click();
+    await expect(peer).toHaveURL(new RegExp(`${sharedPath}$`));
+    await expect(peer.getByRole("article", { name: title })).toBeVisible();
+    await expect(peer.getByText(/Bewijsnummer/)).toHaveCount(0);
+
+    const outsideContext = await browser.newContext({ baseURL });
+    contexts.push(outsideContext);
+    const outside = await outsideContext.newPage();
+    await login(outside, outsider);
+    expect((await outside.goto(sharedPath))?.status()).toBe(404);
+    expect((await apiRequest(outside, `/api/learn/profile/awards/${award.id}`, "PUT", { sharedWithColleagues: false })).status).toBe(404);
+
+    await certificate.getByRole("button", { name: "Delen uitschakelen" }).click();
+    await expect(certificate.getByText("Privé", { exact: true })).toBeVisible();
+    expect((await peer.reload())?.status()).toBe(404);
+    await peer.goto("/learn/profile");
+    await expect(peer.getByRole("link", { name: "MEMBER", exact: true })).toHaveCount(0);
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+    try {
+      if (verified) {
+        if (courseId) await db.query('DELETE FROM "Course" WHERE id = $1 AND "organizationId" = $2', [courseId, e2e.organizationA.id]);
+        await db.query('DELETE FROM "User" WHERE id = ANY($1::uuid[])', [ids]);
+      }
+    } finally {
+      await db.end();
+    }
+  }
+});
