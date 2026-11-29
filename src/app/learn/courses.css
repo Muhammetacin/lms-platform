@@ -21,9 +21,63 @@
   font-size: 20px;
 }
 
-.learner-course-list a {
+.learner-course-list a:not(.primary-action):not(.secondary-action) {
   color: var(--green-dark);
   text-underline-offset: 4px;
+}
+
+.learner-home-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.learner-home-courses {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.learner-course-card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: start;
+  gap: 16px;
+}
+
+.learner-course-card .learner-course-progress {
+  width: 100%;
+  margin-top: 0;
+}
+
+.learner-course-card .learner-course-progress p,
+.learner-course-card-next p {
+  margin-top: 0;
+}
+
+.learner-course-card .learner-course-progress progress {
+  width: 100%;
+}
+
+.learner-course-card-next {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f0f5ee;
+  line-height: 1.5;
+}
+
+.learner-course-card-next p {
+  font-size: 14px;
+}
+
+.learner-course-card > a {
+  align-self: end;
+}
+
+.learner-award[id],
+.preview-lesson[id] {
+  scroll-margin-top: 20px;
 }
 
 .learner-course-list a:focus-visible {

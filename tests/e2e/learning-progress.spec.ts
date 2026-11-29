@@ -43,7 +43,7 @@ test("learner completion and quiz attempts update the administrator's progress v
 
     await learner.goto("/learn");
     await expect(learner.getByText("0 van 2 lessen afgerond")).toBeVisible();
-    await learner.getByRole("link", { name: title }).click();
+    await learner.getByRole("link", { name: title, exact: true }).click();
     expect((await apiRequest(learner, completionPath, "PUT", { membershipId: member.id })).status).toBe(400);
     expect((await apiRequest(learner, quizCompletionPath, "PUT", {})).status).toBe(404);
     await learner.getByRole("button", { name: "Markeer als afgerond" }).click();

@@ -54,7 +54,7 @@ test("a learner starts an available course and their progress reaches the admin 
     await learner.goto("/learn/catalog");
     await expect(card).toHaveCount(0);
     await learner.goto("/learn");
-    await expect(learner.getByRole("link", { name: title })).toBeVisible();
+    await expect(learner.getByRole("link", { name: title, exact: true })).toBeVisible();
     await expect(learner.getByText("2 van 2 lessen afgerond")).toBeVisible();
 
     await page.goto(`/admin/reports/${courseId}`);

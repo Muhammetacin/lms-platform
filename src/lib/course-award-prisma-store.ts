@@ -62,7 +62,7 @@ export async function issueCourseAward(transaction: Prisma.TransactionClient, aw
 
   const activity = await readLessonActivity(transaction, organizationId, [courseId], [membershipId]);
   const progress = activity.get(courseId);
-  if (!progress || progress.total === 0 || progress.completedByMember.get(membershipId)?.size !== progress.total) return;
+  if (!progress || progress.lessons.length === 0 || progress.completedByMember.get(membershipId)?.size !== progress.lessons.length) return;
 
   await transaction.courseAward.createMany({ data: award, skipDuplicates: true });
 }
