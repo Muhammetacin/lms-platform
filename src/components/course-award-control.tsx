@@ -3,6 +3,13 @@
 import { useState, type FormEvent } from "react";
 import type { CourseAwardKind } from "@/generated/prisma/enums";
 import { awardLabels } from "@/lib/course-award-core";
+import { CourseBuilderSelect } from "./course-builder-select";
+
+const awardOptions = [
+  { value: "", label: "Geen bewijs" },
+  { value: "BADGE", label: awardLabels.BADGE },
+  { value: "CERTIFICATE", label: awardLabels.CERTIFICATE },
+] satisfies { value: CourseAwardKind | ""; label: string }[];
 
 export function CourseAwardControl({ courseId, initialKind, editable }: {
   courseId: string;
@@ -17,6 +24,7 @@ export function CourseAwardControl({ courseId, initialKind, editable }: {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending || kind === savedKind) return;
     setPending(true);
     setError("");
     setSaved(false);
@@ -46,21 +54,29 @@ export function CourseAwardControl({ courseId, initialKind, editable }: {
     <section className="course-description-panel" aria-labelledby="course-award-settings" lang="nl">
       <h2 id="course-award-settings">Cursusbewijs</h2>
       {editable ? (
-        <form onSubmit={save}>
+        <form className="course-form course-award-form" aria-busy={pending} onSubmit={save}>
           <div className="form-field">
-            <label htmlFor="course-award-kind">Bewijs bij afronding</label>
-            <select id="course-award-kind" value={kind ?? ""} disabled={pending} onChange={(event) => {
-              const value = event.currentTarget.value;
-              setKind(value === "BADGE" || value === "CERTIFICATE" ? value : null);
-              setSaved(false);
-            }}>
-              <option value="">Geen bewijs</option>
-              <option value="BADGE">Badge</option>
-              <option value="CERTIFICATE">Certificaat</option>
-            </select>
+            <label id="course-award-kind-label" htmlFor="course-award-kind">Bewijs bij afronding</label>
+            <CourseBuilderSelect
+              id="course-award-kind"
+              labelId="course-award-kind-label"
+              name="awardKind"
+              value={kind ?? ""}
+              options={awardOptions}
+              disabled={pending}
+              onValueChange={(value) => {
+                setKind(value || null);
+                setSaved(false);
+                setError("");
+              }}
+            />
           </div>
-          <button className="secondary-action" type="submit" disabled={pending || kind === savedKind}>Cursusbewijs opslaan</button>
-          {saved ? <p role="status">Cursusbewijs opgeslagen.</p> : null}
+          <div className="form-actions">
+            <button className="primary-action" type="submit" disabled={pending || kind === savedKind}>
+              {pending ? "Opslaan…" : "Cursusbewijs opslaan"}
+            </button>
+          </div>
+          {saved ? <p className="success-message" role="status">Cursusbewijs opgeslagen.</p> : null}
           {error ? <p className="error-message" role="alert">{error}</p> : null}
         </form>
       ) : initialKind ? <p>{awardLabels[initialKind]} bij afronding</p> : null}

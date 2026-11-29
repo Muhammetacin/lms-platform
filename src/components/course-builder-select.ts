@@ -2,10 +2,9 @@
 
 import { createElement as h, Fragment, useEffect, useId, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import type { LessonTypeValue } from "../lib/lesson-core.ts";
 
-export type LessonTypeOption = {
-  value: LessonTypeValue;
+type SelectOption<Value> = {
+  value: Value;
   label: string;
 };
 
@@ -25,7 +24,7 @@ function calculatePopupStyle(rect: DOMRect, optionCount: number): CSSProperties 
   return { top, left, width, maxHeight: height };
 }
 
-export function LessonTypeSelect({
+export function CourseBuilderSelect<Value extends string>({
   id,
   labelId,
   name,
@@ -37,13 +36,13 @@ export function LessonTypeSelect({
   id: string;
   labelId: string;
   name: string;
-  value: LessonTypeValue;
-  options: LessonTypeOption[];
+  value: Value;
+  options: SelectOption<Value>[];
   disabled?: boolean;
-  onValueChange?(value: LessonTypeValue): void;
+  onValueChange?(value: Value): void;
 }) {
   const uniqueId = useId();
-  const listboxId = `${uniqueId}-lesson-types`;
+  const listboxId = `${uniqueId}-options`;
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState(value);
   const [popupStyle, setPopupStyle] = useState<CSSProperties>();
@@ -66,7 +65,7 @@ export function LessonTypeSelect({
     setActiveValue(value);
   }
 
-  function selectOption(nextValue: LessonTypeValue) {
+  function selectOption(nextValue: Value) {
     onValueChange?.(nextValue);
     setOpen(false);
     document.getElementById(id)?.focus();

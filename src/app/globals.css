@@ -1321,6 +1321,14 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+.course-award-form {
+  margin-top: 16px;
+}
+
+.course-award-form[aria-busy="false"] .primary-action:disabled {
+  cursor: default;
+}
+
 .course-description-text,
 .course-description-empty,
 .danger-zone-note {
@@ -1360,7 +1368,8 @@ h1 {
   margin-bottom: 6px;
 }
 
-.course-settings .course-form {
+.course-settings .course-form,
+.course-award-form {
   width: min(100%, 760px);
 }
 

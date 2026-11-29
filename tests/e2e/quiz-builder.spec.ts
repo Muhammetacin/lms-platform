@@ -1,6 +1,50 @@
 import { expect, test } from "./support/fixtures.ts";
 import { addLesson, addModule, apiRequest, assertNoHorizontalOverflow, createCourse, login } from "./support/flows.ts";
 
+test("the course award selector stops showing a pending save when the request completes", async ({ page, e2e }) => {
+  await login(page, e2e.users.adminA);
+  const { courseId } = await createCourse(page, `Cursusbewijs ${crypto.randomUUID().slice(0, 8)}`);
+  const save = page.getByRole("button", { name: "Cursusbewijs opslaan" });
+  const picker = page.getByRole("combobox", { name: "Bewijs bij afronding" });
+  await expect(save).toHaveCSS("cursor", "default");
+  await picker.press("Enter");
+  const options = page.getByRole("listbox", { name: "Bewijs bij afronding" });
+  await expect(options.getByRole("option")).toHaveCount(3);
+  await picker.press("End");
+  await picker.press("Enter");
+  await expect(picker).toHaveText("Certificaat");
+
+  const { promise: waitForRelease, resolve: release } = Promise.withResolvers<void>();
+  await page.route(`**/courses/${courseId}/award`, async (route) => {
+    await waitForRelease;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await save.click();
+    await expect(page.getByRole("button", { name: "Opslaan…" })).toHaveCSS("cursor", "wait");
+    await expect(picker).toBeDisabled();
+  } finally {
+    release();
+  }
+  await expect(page.getByText("Cursusbewijs opgeslagen.", { exact: true })).toBeVisible();
+  await expect(save).toBeDisabled();
+  await expect(save).toHaveCSS("cursor", "default");
+  await expect(picker).toBeEnabled();
+  await page.reload();
+  await expect(picker).toHaveText("Certificaat");
+
+  await page.route(`**/courses/${courseId}/award`, (route) => route.abort(), { times: 1 });
+  await picker.click();
+  await options.getByRole("option", { name: "Geen bewijs" }).click();
+  await save.click();
+  await expect(page.getByText("De server is niet bereikbaar. Probeer opnieuw.")).toBeVisible();
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(page.getByText("Cursusbewijs opgeslagen.", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(picker).toHaveText("Geen bewijs");
+});
+
 test("an administrator publishes a quiz and an assigned learner can score and retry", async ({ page, browser, baseURL, e2e }) => {
   const suffix = crypto.randomUUID().slice(0, 8);
   const title = `LMS-104 course ${suffix}`;
@@ -8,7 +52,8 @@ test("an administrator publishes a quiz and an assigned learner can score and re
   await login(page, e2e.users.adminA);
   const { courseId } = await createCourse(page, title);
   const courseApi = `/api/organizations/courses/${courseId}`;
-  await page.getByLabel("Bewijs bij afronding").selectOption("BADGE");
+  await page.getByRole("combobox", { name: "Bewijs bij afronding" }).click();
+  await page.getByRole("listbox", { name: "Bewijs bij afronding" }).getByRole("option", { name: "Badge" }).click();
   await page.getByRole("button", { name: "Cursusbewijs opslaan" }).click();
   await expect(page.getByText("Cursusbewijs opgeslagen.", { exact: true })).toBeVisible();
   await addModule(page, "Quiz module");

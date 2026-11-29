@@ -2,7 +2,7 @@ import { createElement as h, type FormEvent, type ReactNode } from "react";
 import type { CoursePreviewLesson } from "../lib/course-preview-core.ts";
 import { lessonTypes, type LessonTypeValue } from "../lib/lesson-core.ts";
 import { lessonTypeLabels } from "../lib/course-builder-ui-core.ts";
-import { LessonTypeSelect } from "./lesson-type-select.ts";
+import { CourseBuilderSelect } from "./course-builder-select.ts";
 import { CourseBuilderActionsMenu } from "./course-builder-actions-menu.ts";
 import { CourseBuilderDialog } from "./course-builder-dialog.ts";
 
@@ -104,7 +104,7 @@ export function LessonEditorView({
         ),
         h("div", { className: "form-field" },
           h("label", { id: `lesson-${lesson.id}-type-label`, htmlFor: `lesson-${lesson.id}-type` }, "Type"),
-          h(LessonTypeSelect, {
+          h(CourseBuilderSelect<LessonTypeValue>, {
             id: `lesson-${lesson.id}-type`,
             labelId: `lesson-${lesson.id}-type-label`,
             name: "type",
@@ -193,7 +193,7 @@ export function AddLessonFormView({
         ),
         h("div", { className: "form-field" },
           h("label", { id: `${typeId}-label`, htmlFor: typeId }, "Type"),
-          h(LessonTypeSelect, {
+          h(CourseBuilderSelect<LessonTypeValue>, {
             id: typeId,
             labelId: `${typeId}-label`,
             name: "type",
