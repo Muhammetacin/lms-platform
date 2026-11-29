@@ -1,4 +1,5 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
+import { isTextLesson } from "./lesson-core.ts";
 import type { CourseStatus, LessonType } from "../generated/prisma/enums.ts";
 import { isCourseId } from "./course-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
@@ -82,7 +83,7 @@ export function toCoursePreview(record: CoursePreviewRecord): CoursePreview {
         type: lesson.type,
         position: lesson.position,
         ...(lesson.quizConfigured === undefined ? {} : { quizConfigured: lesson.quizConfigured }),
-        content: lesson.type === "TEXT"
+        content: isTextLesson(lesson.type)
           ? { text: lesson.textContent }
           : lesson.type === "QUIZ"
             ? null

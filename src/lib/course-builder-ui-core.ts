@@ -1,4 +1,4 @@
-import { lessonTypes, type LessonTypeValue } from "./lesson-core.ts";
+import { isTextLesson, lessonTypes, type LessonTypeValue } from "./lesson-core.ts";
 import type { CourseBuilderData } from "./course-builder-core.ts";
 
 const invalidTitleCharacters = /[\u0000-\u001f\u007f-\u009f\p{Cs}]/u;
@@ -11,6 +11,7 @@ export const lessonTypeLabels: Record<LessonTypeValue, string> = {
   IMAGE: "Image",
   LINK: "Link",
   QUIZ: "Quiz",
+  TASK: "Taak",
 };
 
 export function isLessonType(value: unknown): value is LessonTypeValue {
@@ -294,5 +295,5 @@ export function lessonHasConfiguredContent(
   content: { text: string | null } | { url: string | null } | null,
 ): boolean {
   if (type === "QUIZ" || content === null) return false;
-  return type === "TEXT" ? Boolean("text" in content && content.text?.trim()) : Boolean("url" in content && content.url?.trim());
+  return isTextLesson(type) ? Boolean("text" in content && content.text?.trim()) : Boolean("url" in content && content.url?.trim());
 }

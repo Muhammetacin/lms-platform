@@ -19,13 +19,13 @@ export async function readLessonActivity(
   );
   const lessonScope = { organizationId, module: { courseId: { in: courseIds } } };
   const memberScope = { organizationId, membershipId: { in: membershipIds } };
-  const [lessons, completions, attempts] = await Promise.all([
+  const [lessons, completions, attempts, approvedTasks] = await Promise.all([
     transaction.lesson.findMany({
       where: lessonScope,
       select: { id: true, module: { select: { courseId: true } }, quiz: { select: { id: true } } },
     }),
     transaction.lessonCompletion.findMany({
-      where: { ...memberScope, lesson: { ...lessonScope, type: { not: "QUIZ" } } },
+      where: { ...memberScope, lesson: { ...lessonScope, type: { notIn: ["QUIZ", "TASK"] } } },
       select: { lessonId: true, membershipId: true },
     }),
     transaction.$queryRaw<{ quizId: string; membershipId: string }[]>`
@@ -39,6 +39,10 @@ export async function readLessonActivity(
         AND attempt."membershipId" = ANY(${membershipIds}::uuid[])
         AND ${qualifyingQuizAttempt}
     `,
+    transaction.taskSubmission.findMany({
+      where: { ...memberScope, status: "APPROVED", lesson: { ...lessonScope, type: "TASK" } },
+      select: { lessonId: true, membershipId: true },
+    }),
   ]);
 
   const courseByLesson = new Map<string, CourseActivity>();
@@ -58,6 +62,7 @@ export async function readLessonActivity(
   }
 
   for (const row of completions) addCompletion(row.lessonId, row.membershipId);
+  for (const row of approvedTasks) addCompletion(row.lessonId, row.membershipId);
   for (const row of attempts) addCompletion(lessonByQuiz.get(row.quizId)!, row.membershipId);
   return activity;
 }

@@ -208,8 +208,8 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   const listbox = page.getByRole("listbox", { name: "Type", exact: true });
   const options = page.getByRole("option");
   await expect(listbox).toBeVisible();
-  await expect(options).toHaveCount(6);
-  for (const label of ["Text", "Video", "PDF", "Image", "Link", "Quiz"]) {
+  await expect(options).toHaveCount(7);
+  for (const label of ["Text", "Video", "PDF", "Image", "Link", "Quiz", "Taak"]) {
     await expect(page.getByRole("option", { name: label, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("option", { name: "Text", exact: true })).toHaveAttribute("aria-selected", "true");

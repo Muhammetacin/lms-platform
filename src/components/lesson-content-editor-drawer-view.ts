@@ -1,5 +1,5 @@
 import { createElement as h, type FormEvent } from "react";
-import type { LessonTypeValue } from "../lib/lesson-core.ts";
+import { isTextLesson, type LessonTypeValue } from "../lib/lesson-core.ts";
 import { lessonTypeLabels } from "../lib/course-builder-ui-core.ts";
 import { CourseBuilderDialog } from "./course-builder-dialog.ts";
 
@@ -11,6 +11,7 @@ export function LessonContentEditorDrawerView({
   dirty = false,
   configured,
   quizHref,
+  taskReviewHref,
   text = "",
   url = "",
   savedUrl = "",
@@ -32,6 +33,7 @@ export function LessonContentEditorDrawerView({
   dirty?: boolean;
   configured: boolean;
   quizHref?: string;
+  taskReviewHref?: string;
   text?: string;
   url?: string;
   savedUrl?: string;
@@ -53,10 +55,11 @@ export function LessonContentEditorDrawerView({
     );
   }
 
-  const readOnlySummary = type === "TEXT"
+  const readOnlySummary = isTextLesson(type)
     ? h("div", { className: "lesson-content-panel" },
         h("p", { className: "content-status" }, configured ? "Content configured" : "Content not configured"),
         summary ? h("p", { className: "lesson-content-summary" }, summary) : null,
+        taskReviewHref ? h("a", { className: "secondary-action", href: taskReviewHref }, "Inzendingen beoordelen") : null,
       )
     : h("div", { className: "lesson-content-panel" },
         h("p", { className: "content-status" }, configured ? "Content configured" : "Content not configured"),
@@ -73,7 +76,7 @@ export function LessonContentEditorDrawerView({
 
   if (!editable) return readOnlySummary;
 
-  const fieldId = `lesson-${lessonId}-${type === "TEXT" ? "text" : "url"}`;
+  const fieldId = `lesson-${lessonId}-${isTextLesson(type) ? "text" : "url"}`;
   const errorId = `${fieldId}-error`;
   return h("div", { className: "lesson-content-edit" },
     h("div", { className: "lesson-content-overview" },
@@ -82,7 +85,7 @@ export function LessonContentEditorDrawerView({
     ),
     h(CourseBuilderDialog, {
       open: editing,
-      title: type === "TEXT" ? "Edit lesson content" : `Edit ${lessonTypeLabels[type]} resource`,
+      title: isTextLesson(type) ? "Edit lesson content" : `Edit ${lessonTypeLabels[type]} resource`,
       description: "Update the plain text or HTTPS resource URL for this lesson.",
       size: "drawer",
       dirty,
@@ -94,9 +97,9 @@ export function LessonContentEditorDrawerView({
           h("p", { className: "content-status" }, configured ? "Content configured" : "Content not configured"),
         ),
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
-        type === "TEXT"
+        isTextLesson(type)
           ? h("div", { className: "form-field lesson-content-field" },
-              h("label", { htmlFor: fieldId }, "Lesson content"),
+              h("label", { htmlFor: fieldId }, type === "TASK" ? "Taakinstructies" : "Lesson content"),
               h("textarea", {
                 id: fieldId,
                 name: "text",

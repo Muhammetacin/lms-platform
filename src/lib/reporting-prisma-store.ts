@@ -94,7 +94,7 @@ function reportProgress(organizationId: string, filters: ReportFilters, courseId
     completed_lessons AS (
       SELECT assigned."courseId", assigned."membershipId", false AS quiz, true AS completed
       FROM "LessonCompletion" completion
-      JOIN lessons lesson ON lesson.id = completion."lessonId" AND lesson.type <> 'QUIZ'
+      JOIN lessons lesson ON lesson.id = completion."lessonId" AND lesson.type NOT IN ('QUIZ', 'TASK')
       JOIN assignees assigned ON assigned."courseId" = lesson."courseId"
         AND assigned."membershipId" = completion."membershipId"
       WHERE completion."organizationId" = ${org}
@@ -107,6 +107,13 @@ function reportProgress(organizationId: string, filters: ReportFilters, courseId
         AND attempt."organizationId" = quiz."organizationId"
       WHERE quiz."organizationId" = ${org}
       GROUP BY assigned."courseId", assigned."membershipId", quiz.id
+      UNION ALL
+      SELECT assigned."courseId", assigned."membershipId", false, true
+      FROM "TaskSubmission" task
+      JOIN lessons lesson ON lesson.id = task."lessonId" AND lesson.type = 'TASK'
+      JOIN assignees assigned ON assigned."courseId" = lesson."courseId"
+        AND assigned."membershipId" = task."membershipId"
+      WHERE task."organizationId" = ${org} AND task.status = 'APPROVED'
     ),
     completion_totals AS (
       SELECT "courseId", "membershipId", (count(*) FILTER (WHERE completed))::int AS completed, bool_or(quiz) AS "hasQuiz"

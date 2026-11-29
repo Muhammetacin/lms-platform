@@ -73,7 +73,7 @@ export function createPrismaLearnerCourseStore(db: PrismaClient) {
           where: {
             id: lessonId,
             organizationId: identity.organizationId,
-            type: { not: "QUIZ" },
+            type: { notIn: ["QUIZ", "TASK"] },
             module: { course: { id: courseId, AND: accessibleCourseWhere(identity) } },
           },
           select: { id: true },

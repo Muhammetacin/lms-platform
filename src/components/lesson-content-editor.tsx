@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { isTextLesson } from "@/lib/lesson-core";
 import type { CoursePreviewLesson } from "@/lib/course-preview-core";
 import { lessonHasConfiguredContent, updateLessonContentRequest, validateLessonText, validateLessonUrl } from "@/lib/course-builder-ui-core";
 import { LessonContentEditorDrawerView } from "@/components/lesson-content-editor-drawer-view";
@@ -72,7 +73,7 @@ export function LessonContentEditor({
   async function saveContent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFieldError(null);
-    if (lesson.type === "TEXT") {
+    if (isTextLesson(lesson.type)) {
       const validated = validateLessonText(text);
       if (!validated.valid) {
         setFieldError(validated.error);
@@ -100,7 +101,7 @@ export function LessonContentEditor({
     }
   }
 
-  const safeUrl = lesson.type === "TEXT" || lesson.type === "QUIZ" ? null : validateLessonUrl(savedUrl);
+  const safeUrl = isTextLesson(lesson.type) || lesson.type === "QUIZ" ? null : validateLessonUrl(savedUrl);
   const safeLink = safeUrl?.valid ? safeUrl.value : null;
 
   return (
@@ -112,12 +113,13 @@ export function LessonContentEditor({
       dirty={dirty}
       configured={savedConfigured}
       quizHref={lesson.type === "QUIZ" ? `/admin/courses/${encodeURIComponent(courseId)}/quizzes/${encodeURIComponent(lesson.id)}` : undefined}
+      taskReviewHref={lesson.type === "TASK" && !editable ? `/admin/courses/${encodeURIComponent(courseId)}/tasks/${encodeURIComponent(lesson.id)}` : undefined}
       text={text}
       url={url}
       savedUrl={safeLink?.href ?? ""}
-      summary={lesson.type === "TEXT" ? textSummary(savedText) : null}
+      summary={isTextLesson(lesson.type) ? textSummary(savedText) : null}
       hostname={safeLink?.hostname ?? null}
-      resourceUnavailable={lesson.type !== "TEXT" && lesson.type !== "QUIZ" && savedConfigured && safeLink === null}
+      resourceUnavailable={!isTextLesson(lesson.type) && lesson.type !== "QUIZ" && savedConfigured && safeLink === null}
       pending={mutation.pending}
       errorMessage={fieldError ?? mutation.errorMessage}
       onEdit={() => {

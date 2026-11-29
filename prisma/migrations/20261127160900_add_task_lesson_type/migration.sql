@@ -1,0 +1,1 @@
+ALTER TYPE "LessonType" ADD VALUE 'TASK';

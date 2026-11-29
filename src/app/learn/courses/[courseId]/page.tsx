@@ -43,7 +43,7 @@ export default async function AssignedCoursePage({ params }: { params: Promise<{
         quizCourseId={course.id}
         renderLessonProgress={(lesson) => {
           const completed = course.completedLessons.has(lesson.id);
-          if (lesson.type === "QUIZ") {
+          if (lesson.type === "QUIZ" || lesson.type === "TASK") {
             return completed ? <p className="learner-lesson-completed">Les afgerond</p> : null;
           }
           return <LearnerLessonProgress courseId={course.id} lessonId={lesson.id} completed={completed} />;

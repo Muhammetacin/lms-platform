@@ -25,6 +25,7 @@ enum LessonType {
   IMAGE
   LINK
   QUIZ
+  TASK
 }
 
 model User {
@@ -110,6 +111,7 @@ model OrganizationMembership {
   @@unique([organizationId, employeeNumber])
   @@index([organizationId, role])
   @@index([organizationId, createdAt, id])
+  taskSubmissions TaskSubmission[]
 }
 
 model EmployeeInvitation {
@@ -203,6 +205,7 @@ model Lesson {
   module       CourseModule @relation(fields: [moduleId, organizationId], references: [id, organizationId], onDelete: Cascade)
   quiz         Quiz?
   completions  LessonCompletion[]
+  taskSubmissions TaskSubmission[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -210,6 +213,31 @@ model Lesson {
   @@unique([id, organizationId])
   @@unique([moduleId, position])
   @@index([organizationId, moduleId, position])
+}
+
+enum TaskSubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model TaskSubmission {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  lessonId       String @db.Uuid
+  membershipId   String @db.Uuid
+  requestId      String @db.Uuid
+  text           String
+  status         TaskSubmissionStatus @default(PENDING)
+  feedback       String?
+  reviewedAt     DateTime?
+  reviewerId     String? @db.Uuid
+  createdAt      DateTime @default(now())
+  lesson         Lesson @relation(fields: [lessonId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  membership     OrganizationMembership @relation(fields: [membershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([lessonId, membershipId, requestId])
+  @@index([organizationId, lessonId, status])
 }
 
 model LessonCompletion {
