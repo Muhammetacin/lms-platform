@@ -6,9 +6,9 @@ export function PortalAccessNotice({ reason }: { reason: "forbidden" | "unavaila
   return (
     <main className="admin-unavailable">
       <section className="admin-unavailable-card portal-access-notice" aria-labelledby="portal-access-title">
-        <h1 id="portal-access-title">{forbidden ? "Access unavailable" : "Portal temporarily unavailable"}</h1>
-        <p>{forbidden ? "An active organization membership is required." : "Please try again in a little while."}</p>
-        <LogoutButton />
+        <h1 id="portal-access-title">{forbidden ? "Geen toegang" : "Leeromgeving tijdelijk niet beschikbaar"}</h1>
+        <p>{forbidden ? "Je hebt een actief lidmaatschap nodig om verder te gaan." : "Probeer het zo opnieuw."}</p>
+        <LogoutButton language="nl" />
       </section>
     </main>
   );

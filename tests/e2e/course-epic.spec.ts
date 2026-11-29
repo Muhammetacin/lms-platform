@@ -177,7 +177,7 @@ test("005 lesson type confirmation cancels safely and accepts exactly one metada
   await selectLessonType(typeLesson, "VIDEO");
   await page.getByRole("button", { name: "Les opslaan" }).click();
   const response = page.waitForResponse((candidate) => candidate.url().includes(mutationPath) && candidate.request().method() === "PATCH");
-  await page.getByRole("button", { name: "Type wijzigen" }).click();
+  await page.getByRole("button", { name: "Type wijzigen", exact: true }).click();
   expect((await response).ok()).toBe(true);
   await lessonCard(page, "Type lesson").getByRole("button", { name: "Inhoud bewerken" }).click();
   await expect(page.getByRole("dialog", { name: "Bron bewerken · Video" })).toBeVisible();
@@ -569,7 +569,7 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
   await discardModuleDialog.getByRole("button", { name: "Verder bewerken" }).click();
   await expect(moduleTitle).toHaveValue("Unsaved module");
   await moduleTitle.press("Escape");
-  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();
   await expect(addModuleDialog).toHaveCount(0);
   await expect(addModuleTrigger).toBeFocused();
 
@@ -585,7 +585,7 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
   const addLessonDialog = page.getByRole("dialog", { name: "Les toevoegen" });
   await addLessonDialog.getByLabel("Lestitel").fill("Unsaved lesson");
   await page.keyboard.press("Escape");
-  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();
   await expect(addLessonDialog).toHaveCount(0);
   await expect(addLessonTrigger).toBeFocused();
 
@@ -599,7 +599,7 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
   await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Verder bewerken" }).click();
   await expect(editedTitle).toHaveValue("Unsaved metadata");
   await editLessonDialog.getByRole("button", { name: "Annuleren" }).click();
-  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();
   await expect(lesson.getByRole("heading", { name: "Dialog lesson" })).toBeVisible();
 
   await lesson.getByRole("button", { name: "Les bewerken" }).click();

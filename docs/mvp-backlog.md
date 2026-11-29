@@ -10,7 +10,6 @@ Op 29 november 2026 gaf Muhammet Cin formeel akkoord voor de technisch afgeslote
 
 | Open epic | Tickets |
 | --- | --- |
-| [#34 Frontendreview na de MVP](https://github.com/Muhammetacin/lms-platform/issues/34) | #38–#41 |
 | [#35 Productievoorbereiding en operationele verificatie](https://github.com/Muhammetacin/lms-platform/issues/35) | #42–#46 |
 | [#36 Pilot en commerciële voorbereiding](https://github.com/Muhammetacin/lms-platform/issues/36) | #47–#48 |
 | [#37 Echte uitnodigingsmail via Brevo](https://github.com/Muhammetacin/lms-platform/issues/37) | #49–#50, latere release |
@@ -138,9 +137,7 @@ De uitbreiding voor zelfgestuurd leren is opgenomen in [V2 — Zelfgestuurd lere
 
 ## Post-MVP frontend review
 
-| Epic | Current status | Dependencies | Next action | Acceptance criteria |
-| --- | --- | --- | --- | --- |
-| Full frontend review | `PLANNED` | Functional MVP complete and accepted, including Admin, Learner, Quiz, employee management, and reporting experiences. This review follows the functional MVP and is not a release prerequisite. | After the MVP is functionally complete, review the full product across visual consistency, responsive behavior, accessibility, and end-to-end task clarity. | Findings cover Admin, Learner, Quiz, employee management, reporting, responsive behavior, visual consistency, and accessibility; each finding has severity and an owner or explicit disposition; agreed follow-up work is prioritized separately from the completed MVP. |
+[Epic #34](https://github.com/Muhammetacin/lms-platform/issues/34) bundelt de frontendreview (#38–#41) en de verbeteringen voor mobiele toewijzingen, cursuskaarten, cursusbouwer, mobiele rapportage en gedeelde frontendstijl (#52–#56). [PR #57](https://github.com/Muhammetacin/lms-platform/pull/57) bevat de oplevering en de testresultaten.
 
 ## Planning rules
 

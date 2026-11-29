@@ -159,9 +159,9 @@ test("draft detail has editable metadata and explicit delete confirmation; publi
 
   const racedPublished = renderToStaticMarkup(createElement(CourseDeleteControlView, {
     allowDelete: false,
-    errorMessage: "This course is published and can no longer be deleted.",
+    errorMessage: "Je kunt alleen conceptcursussen verwijderen.",
   }));
-  assert.match(racedPublished, /role="alert">This course is published and can no longer be deleted\./);
+  assert.match(racedPublished, /role="alert">Je kunt alleen conceptcursussen verwijderen\./);
   assert.doesNotMatch(racedPublished, /Cursus verwijderen|Definitief verwijderen/);
 });
 
@@ -177,7 +177,7 @@ test("forms expose pending, success, and safe error feedback", () => {
   assert.match(success, /role="status">Wijzigingen opgeslagen\./);
 
   const fieldError = renderToStaticMarkup(createElement(CourseFormView, {
-    mode: "create", title: "x", description: "", titleError: "Enter a title with at least 2 characters.",
+    mode: "create", title: "x", description: "", titleError: "Vul een titel in met minstens 2 tekens.",
   }));
   assert.match(fieldError, /aria-invalid="true"/);
   assert.match(fieldError, /aria-describedby="course-title-hint course-title-error"/);
@@ -186,20 +186,20 @@ test("forms expose pending, success, and safe error feedback", () => {
   const generalError = renderToStaticMarkup(createElement(CourseDeleteControlView, {
     confirming: true,
     pending: true,
-    errorMessage: "This course is published and can no longer be deleted.",
+    errorMessage: "Je kunt alleen conceptcursussen verwijderen.",
   }));
   assert.match(generalError, /role="alert"/);
   assert.match(generalError, /disabled=""[^>]*>Verwijderen…/);
 });
 
 test("API error mapping uses known codes only and never renders server-provided messages", () => {
-  assert.equal(courseApiErrorMessage(400, { error: "invalid_request" }, "create"), "Check the course details and try again.");
+  assert.equal(courseApiErrorMessage(400, { error: "invalid_request" }, "create"), "Controleer de cursusgegevens en probeer opnieuw.");
   assert.equal(courseApiErrorMessage(403, { error: "forbidden" }, "update"), "Je hebt geen toegang meer tot het beheer van deze cursus.");
-  assert.equal(courseApiErrorMessage(404, { error: "course_not_found" }, "update"), "This course is no longer available. Return to Courses.");
-  assert.equal(courseApiErrorMessage(503, { error: "course_management_unavailable" }, "create"), "Course management is temporarily unavailable.");
-  assert.equal(courseApiErrorMessage(409, { error: "published_course_delete_forbidden" }, "delete"), "This course is published and can no longer be deleted.");
+  assert.equal(courseApiErrorMessage(404, { error: "course_not_found" }, "update"), "Deze cursus is niet meer beschikbaar. Ga terug naar Cursussen.");
+  assert.equal(courseApiErrorMessage(503, { error: "course_management_unavailable" }, "create"), "Cursusbeheer is tijdelijk niet beschikbaar.");
+  assert.equal(courseApiErrorMessage(409, { error: "published_course_delete_forbidden" }, "delete"), "Je kunt alleen conceptcursussen verwijderen.");
   const untrusted = courseApiErrorMessage(400, { error: "invalid_request", message: "database password: secret" }, "create");
-  assert.equal(untrusted, "Check the course details and try again.");
+  assert.equal(untrusted, "Controleer de cursusgegevens en probeer opnieuw.");
   assert.doesNotMatch(untrusted, /secret|database/);
 });
 
