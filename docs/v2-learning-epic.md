@@ -1,6 +1,6 @@
 # V2 — Zelfgestuurd leren en certificering
 
-Status **Technisch gesloten op main · formeel CEO-akkoord open**
+Status **DONE · gemerged en formeel geaccepteerd**
 
 Medewerkers kiezen binnen hun organisatie een cursus, volgen lessen, maken toetsen en dienen taken in. Wie alle verplichte onderdelen behaalt, krijgt een bewijs dat terug te vinden is op het eigen profiel.
 
@@ -16,7 +16,7 @@ Medewerkers kiezen binnen hun organisatie een cursus, volgen lessen, maken toets
 
 [PR #32](https://github.com/Muhammetacin/lms-platform/pull/32) bevat de acceptatiecommit, de CI-run en de bevindingen op staging. De geautomatiseerde V2-ketentest staat in `tests/e2e/v2-award-profile.spec.ts`.
 
-Op 29 november 2026 bevestigde de producteigenaar dat het certificaat voor **Test 1** na afronding op het stagingprofiel verscheen en gaf hij opdracht tot integratie. De geteste commit `1e47a9f` is gemerged naar `main` in `d77d879`. De [CI-run](https://github.com/Muhammetacin/lms-platform/actions/runs/46289343284) slaagde met 46 browsertests en 2 controles op de productiebuild. Het formele CEO-akkoord volgt op `main`.
+Op 29 november 2026 bevestigde de producteigenaar dat het certificaat voor **Test 1** na afronding op het stagingprofiel verscheen en gaf hij opdracht tot integratie. De geteste commit `1e47a9f` is gemerged naar `main` in `d77d879`. De [CI-run](https://github.com/Muhammetacin/lms-platform/actions/runs/46289343284) slaagde met 46 browsertests en 2 controles op de productiebuild. Muhammet Cin gaf op 29 november 2026 formeel akkoord na verificatie van de integratie op `main`.
 
 - De beheerder publiceert een cursus en stelt die beschikbaar in de catalogus. Een medewerker uit dezelfde organisatie schrijft zichzelf in, ziet de cursus onder **Mijn cursussen** en opent de cursus.
 - De medewerker voltooit lessen, behaalt de verplichte toets en dient een taak in. Het rapport toont de voortgang en het resultaat. De cursus is pas behaald zodra de benodigde beoordeling en score zijn geregistreerd.
