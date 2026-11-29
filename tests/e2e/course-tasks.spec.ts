@@ -12,9 +12,9 @@ test("a required task counts after approval and returned work can be resubmitted
   const taskPath = `/learn/courses/${courseId}/tasks/${lessonId}`;
   const submissions = `/api${taskPath}/submissions`;
   expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(409);
-  await lessonCard(page, "Praktijktaak").getByRole("button", { name: "Edit content" }).click();
+  await lessonCard(page, "Praktijktaak").getByRole("button", { name: "Inhoud bewerken" }).click();
   await page.getByRole("textbox", { name: "Taakinstructies" }).fill("Beschrijf je aanpak.");
-  await page.getByRole("button", { name: "Save content" }).click();
+  await page.getByRole("button", { name: "Lesinhoud opslaan" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Lesinhoud opgeslagen" })).toBeVisible();
   expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
 

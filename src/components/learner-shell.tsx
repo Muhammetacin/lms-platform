@@ -10,6 +10,7 @@ export function LearnerShell({ children, home = false, catalog = false, profile 
 }) {
   return (
     <div className="learner-shell" lang="nl">
+      <a className="skip-link" href="#learner-main">Naar hoofdinhoud</a>
       <header className="learner-header">
         <div className="learner-header-inner">
           <nav className="learner-navigation" aria-label="Leeromgeving">
@@ -28,7 +29,7 @@ export function LearnerShell({ children, home = false, catalog = false, profile 
           <LogoutButton language="nl" />
         </div>
       </header>
-      <main className="learner-main">{children}</main>
+      <main id="learner-main" className="learner-main" tabIndex={-1}>{children}</main>
     </div>
   );
 }

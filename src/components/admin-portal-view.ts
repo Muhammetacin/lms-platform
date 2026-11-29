@@ -5,21 +5,22 @@ import type {
   AdminPortalProfile,
 } from "../lib/admin-portal-core.ts";
 import type { OrganizationRole } from "../generated/prisma/enums.ts";
+import { CourseStatusBadge, displayDate } from "./course-management-view.ts";
 
 export function AccessUnavailableView() {
   return h("main", { className: "admin-unavailable" },
     h("section", { className: "admin-unavailable-card", "aria-labelledby": "access-unavailable-title" },
       h("p", { className: "admin-eyebrow" }, "LMS Platform"),
-      h("h1", { id: "access-unavailable-title" }, "Access unavailable"),
-      h("p", null, "This administration area is not available for your account."),
+      h("h1", { id: "access-unavailable-title" }, "Geen toegang"),
+      h("p", null, "Je account heeft geen toegang tot deze beheeromgeving."),
     ),
   );
 }
 
 export function AdminDataUnavailableView() {
   return h("section", { className: "admin-data-unavailable", role: "alert" },
-    h("h1", null, "Admin portal temporarily unavailable"),
-    h("p", null, "Please try again in a little while."),
+    h("h1", null, "Beheer tijdelijk niet beschikbaar"),
+    h("p", null, "Probeer het zo opnieuw."),
   );
 }
 
@@ -30,7 +31,7 @@ export function AdminNavigationView({ pathname }: { pathname: string }) {
   const reportsActive = pathname === "/admin/reports" || pathname.startsWith("/admin/reports/");
   const teamsActive = pathname === "/admin/teams" || pathname.startsWith("/admin/teams/");
 
-  return h("nav", { className: "admin-nav", "aria-label": "Administration" },
+  return h("nav", { className: "admin-nav", "aria-label": "Beheer" },
     h("ul", null,
       h("li", null, h("a", {
         href: "/admin",
@@ -41,12 +42,12 @@ export function AdminNavigationView({ pathname }: { pathname: string }) {
         href: "/admin/courses",
         className: coursesActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": coursesActive ? "page" : undefined,
-      }, "Courses")),
+      }, "Cursussen")),
       h("li", null, h("a", {
         href: "/admin/employees",
         className: employeesActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": employeesActive ? "page" : undefined,
-      }, "Employees")),
+      }, "Medewerkers")),
       h("li", null, h("a", {
         href: "/admin/teams",
         className: teamsActive ? "admin-nav-link is-active" : "admin-nav-link",
@@ -95,6 +96,7 @@ export function AdminShellView({
 }) {
   const displayName = profile.name?.trim() || profile.email;
   return h("div", { className: "admin-shell" },
+    h("a", { className: "skip-link", href: "#admin-main" }, "Naar hoofdinhoud"),
     h("header", { className: "admin-header" },
       h("a", { className: "admin-brand", href: "/admin", "aria-label": "LMS Platform dashboard" },
         h("span", { className: "admin-brand-mark", "aria-hidden": true }, "L"),
@@ -102,7 +104,7 @@ export function AdminShellView({
       ),
       h("div", { className: "admin-header-details" },
         h("div", { className: "admin-organization" },
-          h("span", { className: "admin-header-label" }, "Organization"),
+          h("span", { className: "admin-header-label" }, "Organisatie"),
           h("strong", null, profile.organizationName),
         ),
         h("div", { className: "admin-user" },
@@ -112,12 +114,12 @@ export function AdminShellView({
       ),
     ),
     h("div", { className: "admin-layout" },
-      h("aside", { className: "admin-sidebar", "aria-label": "Admin workspace" },
-        h("p", { className: "admin-sidebar-label" }, "Workspace"),
+      h("aside", { className: "admin-sidebar", "aria-label": "Beheeromgeving" },
+        h("p", { className: "admin-sidebar-label" }, "Werkruimte"),
         navigation,
         h("div", { className: "admin-sidebar-footer" }, logoutControl),
       ),
-      h("main", { className: "admin-main" }, children),
+      h("main", { className: "admin-main", id: "admin-main", tabIndex: -1 }, children),
     ),
   );
 }
@@ -131,17 +133,17 @@ export function AdminDashboardView({
 }) {
   const displayName = profile.name?.trim() || profile.email;
   const cards: Array<[string, string | number, string]> = [
-    ["Organization", profile.organizationName, "admin-stat-organization"],
-    ["Courses", counts.total, ""],
-    ["Draft", counts.draft, ""],
-    ["Published", counts.published, ""],
+    ["Organisatie", profile.organizationName, "admin-stat-organization"],
+    ["Cursussen", counts.total, ""],
+    ["Concept", counts.draft, ""],
+    ["Gepubliceerd", counts.published, ""],
   ];
 
   return h("div", { className: "admin-page dashboard-page" },
     h("p", { className: "admin-eyebrow" }, "Dashboard"),
-    h("h1", null, "Welcome back"),
+    h("h1", null, "Welkom terug"),
     h("p", { className: "admin-welcome-name" }, displayName),
-    h("section", { className: "admin-stat-grid", "aria-label": "Organization course summary" },
+    h("section", { className: "admin-stat-grid", "aria-label": "Cursusoverzicht van de organisatie" },
       cards.map(([label, value, className]) => h("article", {
         className: `admin-stat-card ${className}`.trim(),
         key: label,
@@ -153,28 +155,23 @@ export function AdminDashboardView({
   );
 }
 
-function displayDate(value: Date): string {
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(value);
-}
-
 export function AdminCourseListView({ courses }: { courses: Course[] }) {
   return h("div", { className: "admin-page courses-page" },
     h("header", { className: "admin-page-header" },
       h("div", null,
-        h("p", { className: "admin-eyebrow" }, "Administration"),
-        h("h1", null, "Courses"),
+        h("p", { className: "admin-eyebrow" }, "Beheer"),
+        h("h1", null, "Cursussen"),
       ),
-      h("a", { className: "primary-action", href: "/admin/courses/new" }, "New course"),
+      h("a", { className: "primary-action", href: "/admin/courses/new" }, "Nieuwe cursus"),
     ),
     courses.length === 0
       ? h("section", { className: "admin-empty-state", "aria-labelledby": "empty-courses-title" },
-          h("h2", { id: "empty-courses-title" }, "No courses yet."),
-          h("p", null, "Create your first course to start building training content."),
-          h("a", { className: "primary-action empty-state-action", href: "/admin/courses/new" }, "Create course"),
+          h("h2", { id: "empty-courses-title" }, "Er zijn nog geen cursussen."),
+          h("p", null, "Maak je eerste cursus aan om lessen toe te voegen."),
+          h("a", { className: "primary-action empty-state-action", href: "/admin/courses/new" }, "Cursus aanmaken"),
         )
-      : h("ul", { className: "admin-course-list", "aria-label": "Courses" },
+      : h("ul", { className: "admin-course-list", "aria-label": "Cursussen" },
           courses.map((course) => {
-            const statusClass = course.status === "PUBLISHED" ? "is-published" : "is-draft";
             const publishedAt = course.publishedAt?.toISOString() ?? null;
             return h("li", { key: course.id },
               h("article", { className: "admin-course-row" },
@@ -182,22 +179,22 @@ export function AdminCourseListView({ courses }: { courses: Course[] }) {
                 h("dl", { className: "admin-course-meta" },
                   h("div", null,
                     h("dt", null, "Status"),
-                    h("dd", null, h("span", { className: `admin-status-badge ${statusClass}` }, course.status)),
+                    h("dd", null, h(CourseStatusBadge, { status: course.status })),
                   ),
                   h("div", null,
-                    h("dt", null, "Last updated"),
+                    h("dt", null, "Laatst gewijzigd"),
                     h("dd", null, h("time", { dateTime: course.updatedAt.toISOString() }, displayDate(course.updatedAt))),
                   ),
                   h("div", null,
-                    h("dt", null, "Published date"),
+                    h("dt", null, "Gepubliceerd op"),
                     h("dd", null, publishedAt
                       ? h("time", { dateTime: publishedAt }, displayDate(course.publishedAt!))
                       : "—"),
                   ),
                 ),
                 h("div", { className: "course-row-actions" },
-                  h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}` }, "Manage"),
-                  h("a", { className: "admin-preview-link", href: `/courses/${encodeURIComponent(course.id)}/preview` }, "Preview"),
+                  h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}` }, "Beheren"),
+                  h("a", { className: "admin-preview-link", href: `/courses/${encodeURIComponent(course.id)}/preview` }, "Voorbeeld"),
                 ),
               ),
             );

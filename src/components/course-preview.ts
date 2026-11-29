@@ -135,7 +135,11 @@ export function CourseContentView({
                 ? h("p", { className: "preview-placeholder" }, dutch ? "Deze module heeft nog geen lessen." : "No lessons have been added to this module yet.")
                 : h("ol", { className: "preview-lesson-list" }, courseModule.lessons.map((lesson, lessonIndex) =>
                     h("li", { key: lesson.id },
-                      h("article", { className: "preview-lesson" },
+                      h("article", {
+                        className: "preview-lesson",
+                        id: quizCourseId ? `lesson-${lesson.id}` : undefined,
+                        tabIndex: quizCourseId ? -1 : undefined,
+                      },
                         h("div", { className: "preview-lesson-heading" },
                           h("h4", null, lesson.title),
                           h("span", { className: "preview-type" }, dutch ? learnerLessonTypes[lesson.type] : lesson.type),

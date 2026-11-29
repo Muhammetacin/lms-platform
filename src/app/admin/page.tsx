@@ -6,6 +6,8 @@ import {
 } from "@/components/admin-portal-view";
 import { getAdminDashboardCounts, getAdminPortalAccess } from "@/lib/admin-portal-server";
 
+export const metadata = { title: "Dashboard | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 

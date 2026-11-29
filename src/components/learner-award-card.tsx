@@ -16,8 +16,8 @@ export function LearnerAwardCard({ award, children }: {
 }) {
   return (
     <li>
-      <article aria-labelledby={`award-${award.id}`}>
-        <h3 id={`award-${award.id}`}>{award.courseTitle}</h3>
+      <article id={`award-${award.id}`} className="learner-award" tabIndex={-1} aria-labelledby={`award-title-${award.id}`}>
+        <h3 id={`award-title-${award.id}`}>{award.courseTitle}</h3>
         <p>{awardLabels[award.kind]} · {award.organizationName} · <time dateTime={award.issuedAt.toISOString()}>{formatAwardDate(award.issuedAt)}</time></p>
         {award.recipientName !== undefined ? (
           <p>Op naam van {award.recipientName} · Bewijsnummer {award.id}</p>

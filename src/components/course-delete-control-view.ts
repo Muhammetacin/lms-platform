@@ -25,12 +25,12 @@ export function CourseDeleteControlView({
       ? null
       : confirming
       ? h("section", { className: "confirmation-panel", "aria-labelledby": "delete-course-title" },
-          h("h3", { id: "delete-course-title" }, "Delete course?"),
-          h("p", null, "This permanently deletes the draft course and its modules and lessons."),
+          h("h3", { id: "delete-course-title" }, "Cursus verwijderen?"),
+          h("p", null, "Dit verwijdert de conceptcursus met alle modules en lessen definitief."),
           h("div", { className: "form-actions" },
-            h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancel }, "Cancel"),
+            h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancel }, "Annuleren"),
             h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirm },
-              pending ? "Deleting…" : "Delete permanently",
+              pending ? "Verwijderen…" : "Definitief verwijderen",
             ),
           ),
         )
@@ -39,7 +39,7 @@ export function CourseDeleteControlView({
             className: "destructive-action",
             type: "button",
             onClick: onRequestDelete,
-          }, "Delete course"),
+          }, "Cursus verwijderen"),
         ),
   );
 }

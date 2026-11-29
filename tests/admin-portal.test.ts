@@ -142,8 +142,8 @@ test("OWNER and ADMIN satisfy MANAGE_COURSES; MEMBER gets a safe access state be
   assert.equal(profileReads, 0);
 
   const denied = renderToStaticMarkup(createElement(AccessUnavailableView));
-  assert.match(denied, /Access unavailable/);
-  assert.match(denied, /This administration area is not available for your account\./);
+  assert.match(denied, /Geen toegang/);
+  assert.match(denied, /Je account heeft geen toegang tot deze beheeromgeving\./);
 });
 
 test("admin shell shows the current user, organization, role, and accessible navigation", () => {
@@ -158,9 +158,9 @@ test("admin shell shows the current user, organization, role, and accessible nav
   assert.match(markup, /Northwind Safety/);
   assert.match(markup, /OWNER/);
   assert.match(markup, /<header/);
-  assert.match(markup, /<aside[^>]*aria-label="Admin workspace"/);
-  assert.match(markup, /<nav[^>]*aria-label="Administration"/);
-  assert.match(markup, /<main class="admin-main">/);
+  assert.match(markup, /<aside[^>]*aria-label="Beheeromgeving"/);
+  assert.match(markup, /<nav[^>]*aria-label="Beheer"/);
+  assert.match(markup, /<main class="admin-main"[^>]*>/);
   assert.match(markup, /href="\/admin"[^>]*>Dashboard/);
   assert.match(markup, /href="\/admin\/courses"[^>]*aria-current="page"/);
   assert.doesNotMatch(markup, new RegExp(organizationId));
@@ -173,7 +173,7 @@ test("dashboard renders organization-scoped counts", () => {
     profile,
     counts: { total: 7, draft: 4, published: 3 },
   }));
-  assert.match(markup, /Welcome back/);
+  assert.match(markup, /Welkom terug/);
   assert.match(markup, /Northwind Safety/);
   assert.match(markup, />7</);
   assert.match(markup, />4</);
@@ -210,21 +210,21 @@ test("Course rows include status, dates, preview links, and no mutation controls
   }));
   assert.match(markup, /Safety Training/);
   assert.match(markup, /Fire Safety/);
-  assert.match(markup, /admin-status-badge is-draft[^>]*>DRAFT/);
-  assert.match(markup, /admin-status-badge is-published[^>]*>PUBLISHED/);
-  assert.match(markup, /Last updated/);
-  assert.match(markup, /Published date/);
+  assert.match(markup, /admin-status-badge is-draft[^>]*>Concept/);
+  assert.match(markup, /admin-status-badge is-published[^>]*>Gepubliceerd/);
+  assert.match(markup, /Laatst gewijzigd/);
+  assert.match(markup, /Gepubliceerd op/);
   assert.match(markup, new RegExp(`/courses/${draftId}/preview`));
   assert.match(markup, new RegExp(`/courses/${publishedId}/preview`));
-  assert.equal((markup.match(/>Preview<\/a>/g) ?? []).length, 2);
-  assert.doesNotMatch(markup, /Create course|Edit course|Delete course|Publish course/i);
+  assert.equal((markup.match(/>Voorbeeld<\/a>/g) ?? []).length, 2);
+  assert.doesNotMatch(markup, /Cursus aanmaken|Edit course|Cursus verwijderen|Cursus publiceren/i);
 });
 
 test("empty Course state is clear and the responsive views use one main landmark", () => {
   const emptyCourses = renderToStaticMarkup(createElement(AdminCourseListView, { courses: [] }));
-  assert.match(emptyCourses, /No courses yet\./);
-  assert.match(emptyCourses, /Create your first course to start building training content\./);
-  assert.match(emptyCourses, /href="\/admin\/courses\/new"[^>]*>Create course/);
+  assert.match(emptyCourses, /Er zijn nog geen cursussen\./);
+  assert.match(emptyCourses, /Maak je eerste cursus aan om lessen toe te voegen\./);
+  assert.match(emptyCourses, /href="\/admin\/courses\/new"[^>]*>Cursus aanmaken/);
   assert.doesNotMatch(emptyCourses, /Preview/);
 
   const shell = renderToStaticMarkup(createElement(AdminShellView, {
@@ -232,7 +232,7 @@ test("empty Course state is clear and the responsive views use one main landmark
     role: "ADMIN",
     navigation: createElement(AdminNavigationView, { pathname: "/admin" }),
     logoutControl: createElement(LogoutButtonView),
-  }, createElement("h1", null, "Welcome back")));
+  }, createElement("h1", null, "Welkom terug")));
   assert.equal((shell.match(/<main\b/g) ?? []).length, 1);
   assert.equal((shell.match(/<h1\b/g) ?? []).length, 1);
 });

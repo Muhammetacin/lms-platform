@@ -1,10 +1,10 @@
-import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
+import { Prisma, type LessonType, type PrismaClient } from "../generated/prisma/client.ts";
 import { isCourseId } from "./course-core.ts";
 
 import { qualifyingQuizAttempt } from "./quiz-passing-sql.ts";
 
 type CourseActivity = {
-  total: number;
+  lessons: Array<{ id: string; title: string; type: LessonType }>;
   completedByMember: Map<string, Set<string>>;
 };
 
@@ -15,14 +15,15 @@ export async function readLessonActivity(
   membershipIds: string[],
 ) {
   const activity = new Map<string, CourseActivity>(
-    courseIds.map((courseId) => [courseId, { total: 0, completedByMember: new Map() }]),
+    courseIds.map((courseId) => [courseId, { lessons: [], completedByMember: new Map() }]),
   );
   const lessonScope = { organizationId, module: { courseId: { in: courseIds } } };
   const memberScope = { organizationId, membershipId: { in: membershipIds } };
   const [lessons, completions, attempts, approvedTasks] = await Promise.all([
     transaction.lesson.findMany({
       where: lessonScope,
-      select: { id: true, module: { select: { courseId: true } }, quiz: { select: { id: true } } },
+      select: { id: true, title: true, type: true, module: { select: { courseId: true } }, quiz: { select: { id: true } } },
+      orderBy: [{ module: { position: "asc" } }, { position: "asc" }, { id: "asc" }],
     }),
     transaction.lessonCompletion.findMany({
       where: { ...memberScope, lesson: { ...lessonScope, type: { notIn: ["QUIZ", "TASK"] } } },
@@ -49,7 +50,7 @@ export async function readLessonActivity(
   const lessonByQuiz = new Map<string, string>();
   for (const lesson of lessons) {
     const course = activity.get(lesson.module.courseId)!;
-    course.total += 1;
+    course.lessons.push({ id: lesson.id, title: lesson.title, type: lesson.type });
     courseByLesson.set(lesson.id, course);
     if (lesson.quiz) lessonByQuiz.set(lesson.quiz.id, lesson.id);
   }
@@ -101,7 +102,8 @@ export function readAssignedCourseProgress(db: PrismaClient, organizationId: str
       select: { id: true, employeeName: true, user: { select: { email: true, name: true } } },
     });
     const activity = await readLessonActivity(transaction, organizationId, [courseId], members.map(({ id }) => id));
-    const { total, completedByMember } = activity.get(courseId)!;
+    const { lessons, completedByMember } = activity.get(courseId)!;
+    const total = lessons.length;
     return {
       course,
       page,

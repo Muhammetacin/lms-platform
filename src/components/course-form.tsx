@@ -98,7 +98,7 @@ export function CourseForm({
         return;
       }
 
-      setSuccessMessage("Changes saved.");
+      setSuccessMessage("Wijzigingen opgeslagen.");
       router.refresh();
     } catch {
       setErrorMessage("Course management is temporarily unavailable.");

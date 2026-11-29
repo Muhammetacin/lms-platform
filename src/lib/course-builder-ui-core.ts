@@ -212,20 +212,20 @@ export function knownBuilderError(body: unknown): string | null {
 
 export function builderApiErrorMessage(status: number, body: unknown, action: BuilderErrorAction): string {
   const code = knownBuilderError(body);
-  if (status === 400 && code === "invalid_request") return "Check the course content and try again.";
-  if (status === 401 || code === "unauthenticated") return "Your session has ended. Sign in to continue.";
-  if (status === 403 && code === "forbidden") return "You no longer have permission to manage this course.";
+  if (status === 400 && code === "invalid_request") return "Controleer de cursusinhoud en probeer opnieuw.";
+  if (status === 401 || code === "unauthenticated") return "Je sessie is verlopen. Meld je opnieuw aan.";
+  if (status === 403 && code === "forbidden") return "Je hebt geen toegang meer tot het beheer van deze cursus.";
   if (status === 404 && code && ["course_not_found", "module_not_found", "lesson_not_found"].includes(code)) {
-    return "This course content is no longer available. The page has been refreshed.";
+    return "Deze cursusinhoud is niet meer beschikbaar. De pagina is vernieuwd.";
   }
   if (status === 409 && code === "published_course_structure_locked") {
-    return "This course has been published. Its structure can no longer be changed.";
+    return "De inhoud van deze gepubliceerde cursus staat vast.";
   }
   if (status === 409 && code === "quiz_content_not_available") {
-    return "Quiz configuration is not available yet.";
+    return "Stel de quiz eerst in.";
   }
   if (status === 409 && code === "course_not_publishable") {
-    return "Resolve the publishing issues below before publishing this course.";
+    return "Los de punten hieronder op om de cursus te publiceren.";
   }
   if (status === 503 && code && [
     "course_module_management_unavailable",
@@ -233,12 +233,12 @@ export function builderApiErrorMessage(status: number, body: unknown, action: Bu
     "course_publishing_unavailable",
     "authorization_unavailable",
   ].includes(code)) {
-    return action === "publish" ? "Publishing is temporarily unavailable." : "Course content is temporarily unavailable.";
+    return action === "publish" ? "Publiceren is tijdelijk niet beschikbaar." : "Cursusinhoud is tijdelijk niet beschikbaar.";
   }
-  if (action === "publish") return "The course could not be published. Please try again.";
-  if (action === "module") return "The module could not be saved. Please try again.";
-  if (action === "lesson") return "The lesson could not be saved. Please try again.";
-  return "Lesson content could not be saved. Please try again.";
+  if (action === "publish") return "Publiceren is mislukt. Probeer opnieuw.";
+  if (action === "module") return "Opslaan van de module is mislukt. Probeer opnieuw.";
+  if (action === "lesson") return "Opslaan van de les is mislukt. Probeer opnieuw.";
+  return "Opslaan van de lesinhoud is mislukt. Probeer opnieuw.";
 }
 
 export type PublishIssueMessages = { messages: string[]; truncated: boolean };
@@ -252,33 +252,33 @@ function recordValue(value: unknown): Record<string, unknown> | null {
 export function mapPublishIssues(body: unknown, builder: CourseBuilderData): PublishIssueMessages {
   const response = recordValue(body);
   if (!response || response.error !== "course_not_publishable" || !Array.isArray(response.issues)) {
-    return { messages: ["The course still contains content that prevents publishing."], truncated: false };
+    return { messages: ["Werk de cursusinhoud af om te publiceren."], truncated: false };
   }
 
   const moduleTitles = new Map(builder.modules.map((module) => [module.id, module.title]));
   const lessonTitles = new Map(builder.modules.flatMap((module) => module.lessons.map((lesson) => [lesson.id, lesson.title] as const)));
-  const generic = "The course still contains content that prevents publishing.";
+  const generic = "Werk de cursusinhoud af om te publiceren.";
   const messages = response.issues.map((unknownIssue) => {
     const issue = recordValue(unknownIssue);
     if (!issue || typeof issue.code !== "string") return generic;
-    if (issue.code === "course_requires_module") return "Add at least one module.";
-    if (issue.code === "module_order_invalid") return "Module ordering is invalid. Reorder the course modules.";
+    if (issue.code === "course_requires_module") return "Voeg minstens één module toe.";
+    if (issue.code === "module_order_invalid") return "Controleer de volgorde van de modules.";
     if (issue.code === "module_requires_lesson" && typeof issue.moduleId === "string") {
       const title = moduleTitles.get(issue.moduleId);
-      return title ? `Add at least one lesson to “${title}”.` : generic;
+      return title ? `Voeg minstens één les toe aan “${title}”.` : generic;
     }
     if (issue.code === "lesson_order_invalid" && typeof issue.moduleId === "string") {
       const title = moduleTitles.get(issue.moduleId);
-      return title ? `Lesson ordering is invalid in “${title}”.` : generic;
+      return title ? `Controleer de volgorde van de lessen in “${title}”.` : generic;
     }
     if (issue.code === "lesson_content_missing" && typeof issue.lessonId === "string") {
       const title = lessonTitles.get(issue.lessonId);
-      return title ? `Add content to “${title}”.` : generic;
+      return title ? `Voeg inhoud toe aan “${title}”.` : generic;
     }
     if (issue.code === "quiz_not_configured" && typeof issue.lessonId === "string") {
       const title = lessonTitles.get(issue.lessonId);
       return title
-        ? `Configure or remove quiz lesson “${title}”. Add at least one question in Quiz Builder.`
+        ? `Stel de quiz in of verwijder “${title}”. Voeg minstens één vraag toe in de quizbouwer.`
         : generic;
     }
     return generic;

@@ -15,15 +15,15 @@ export function validateCourseDetails(title: string, description: string): Cours
   const errors: { title?: string; description?: string } = {};
 
   if (invalidTextCharacters.test(title) || [...normalizedTitle].length < 2) {
-    errors.title = "Enter a title with at least 2 characters.";
+    errors.title = "Vul een titel in met minstens 2 tekens.";
   } else if ([...normalizedTitle].length > 160) {
-    errors.title = "Titles can be up to 160 characters.";
+    errors.title = "Een titel mag maximaal 160 tekens bevatten.";
   }
 
   if (invalidTextCharacters.test(description)) {
-    errors.description = "Remove unsupported characters from the description.";
+    errors.description = "Verwijder ongeldige tekens uit de beschrijving.";
   } else if ([...normalizedDescription].length > 4000) {
-    errors.description = "Descriptions can be up to 4,000 characters.";
+    errors.description = "Een beschrijving mag maximaal 4.000 tekens bevatten.";
   }
 
   if (Object.keys(errors).length) return { valid: false, errors };
@@ -88,18 +88,18 @@ export function courseErrorCode(body: unknown): string | null {
 
 export function courseApiErrorMessage(status: number, body: unknown, action: "create" | "update" | "delete"): string {
   const code = courseErrorCode(body);
-  if (status === 400 && code === "invalid_request") return "Check the course details and try again.";
-  if (status === 403 && code === "forbidden") return "You no longer have permission to manage this course.";
-  if (status === 404 && code === "course_not_found") return "This course is no longer available. Return to Courses.";
+  if (status === 400 && code === "invalid_request") return "Controleer de cursusgegevens en probeer opnieuw.";
+  if (status === 403 && code === "forbidden") return "Je hebt geen toegang meer tot het beheer van deze cursus.";
+  if (status === 404 && code === "course_not_found") return "Deze cursus is niet meer beschikbaar. Ga terug naar Cursussen.";
   if (status === 409 && code === "published_course_delete_forbidden" && action === "delete") {
-    return "This course is published and can no longer be deleted.";
+    return "Je kunt alleen conceptcursussen verwijderen.";
   }
   if (status === 503 && (code === "course_management_unavailable" || code === "authorization_unavailable")) {
-    return "Course management is temporarily unavailable.";
+    return "Cursusbeheer is tijdelijk niet beschikbaar.";
   }
   return action === "delete"
-    ? "The course could not be deleted. Please try again."
-    : "The course could not be saved. Please try again.";
+    ? "Verwijderen is mislukt. Probeer opnieuw."
+    : "Opslaan is mislukt. Probeer opnieuw.";
 }
 
 export type CourseDetailDependencies = {

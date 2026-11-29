@@ -39,12 +39,31 @@ export function createPrismaLearnerCourseStore(db: PrismaClient) {
           orderBy: [{ title: "asc" }, { id: "asc" }],
         });
         if (!courses.length) return [];
-        const activity = await readLessonActivity(
-          transaction, identity.organizationId, courses.map(({ id }) => id), [member.id],
-        );
+        const courseIds = courses.map(({ id }) => id);
+        const memberScope = { organizationId: identity.organizationId, membershipId: member.id };
+        const [activity, pendingTasks, awards] = await Promise.all([
+          readLessonActivity(transaction, identity.organizationId, courseIds, [member.id]),
+          transaction.taskSubmission.findMany({
+            where: { ...memberScope, status: "PENDING", lesson: { module: { courseId: { in: courseIds } } } },
+            select: { lessonId: true },
+          }),
+          transaction.courseAward.findMany({
+            where: { ...memberScope, courseId: { in: courseIds } },
+            select: { id: true, courseId: true, kind: true },
+          }),
+        ]);
+        const pending = new Set(pendingTasks.map(({ lessonId }) => lessonId));
+        const awardsByCourse = new Map(awards.map((award) => [award.courseId, award]));
         return courses.map((course) => {
-          const { total, completedByMember } = activity.get(course.id)!;
-          return { ...course, progress: { completed: completedByMember.get(member.id)?.size ?? 0, total } };
+          const { lessons, completedByMember } = activity.get(course.id)!;
+          const completed = completedByMember.get(member.id);
+          const nextLesson = lessons.find(({ id }) => !completed?.has(id));
+          return {
+            ...course,
+            progress: { completed: completed?.size ?? 0, total: lessons.length },
+            nextLesson: nextLesson ? { ...nextLesson, waitingForReview: pending.has(nextLesson.id) } : null,
+            award: awardsByCourse.get(course.id) ?? null,
+          };
         });
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
@@ -59,13 +78,13 @@ export function createPrismaLearnerCourseStore(db: PrismaClient) {
         );
         if (!record) return null;
         const activity = await readLessonActivity(transaction, identity.organizationId, [courseId], [member.id]);
-        const { total, completedByMember } = activity.get(courseId)!;
+        const { lessons, completedByMember } = activity.get(courseId)!;
         const completedLessons = completedByMember.get(member.id) ?? new Set<string>();
         const award = record.awardKind === null ? null : await transaction.courseAward.findUnique({
           where: { courseId_membershipId: { courseId, membershipId: member.id }, organizationId: identity.organizationId },
           select: courseAwardDisplay,
         });
-        return { ...toCoursePreview(record), award, completedLessons, progress: { completed: completedLessons.size, total } };
+        return { ...toCoursePreview(record), award, completedLessons, progress: { completed: completedLessons.size, total: lessons.length } };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
 

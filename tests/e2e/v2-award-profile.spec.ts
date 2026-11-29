@@ -42,16 +42,17 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     const courseApi = `/api/organizations/courses/${courseId}`;
     expect((await apiRequest(page, `${courseApi}/award`, "PUT", { awardKind: "CERTIFICATE" })).status).toBe(200);
     await addModule(page, "Leertraject");
-    await addLesson(page, "Leertraject", "Theorie");
+    const theoryId = await addLesson(page, "Leertraject", "Theorie");
     await saveLessonText(page, "Theorie", "Lees het materiaal.");
     const quizId = await addLesson(page, "Leertraject", "Eindtoets", "QUIZ");
     expect((await apiRequest(page, `${courseApi}/quizzes/${quizId}`, "PUT", {
       questions: [{ prompt: "Kies ja.", options: ["Ja", "Nee"], correctIndex: 0 }], minimumScore: 100,
     })).status).toBe(200);
-    const taskId = await addLesson(page, "Leertraject", "Toepassing", "TASK");
-    await lessonCard(page, "Toepassing").getByRole("button", { name: "Edit content" }).click();
+    await addModule(page, "In de praktijk");
+    const taskId = await addLesson(page, "In de praktijk", "Toepassing", "TASK");
+    await lessonCard(page, "Toepassing").getByRole("button", { name: "Inhoud bewerken" }).click();
     await page.getByRole("textbox", { name: "Taakinstructies" }).fill("Geef een toepassing.");
-    await page.getByRole("button", { name: "Save content" }).click();
+    await page.getByRole("button", { name: "Lesinhoud opslaan" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Lesinhoud opgeslagen" })).toBeVisible();
     expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
     expect((await apiRequest(page, `${courseApi}/catalog`, "PUT", { catalogListed: true })).status).toBe(200);
@@ -66,10 +67,20 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     await entry.getByRole("button", { name: "Start cursus" }).click();
     const coursePath = `/learn/courses/${courseId}`;
     await expect(learner).toHaveURL(new RegExp(`${coursePath}$`));
-    await learner.getByRole("button", { name: "Markeer als afgerond" }).click();
+    const myCourses = learner.getByRole("navigation", { name: "Leeromgeving" })
+      .getByRole("link", { name: /Mijn cursussen/ });
+    await myCourses.click();
+    await learner.getByRole("link", { name: /Begin met leren/ }).click();
+    await expect(learner).toHaveURL(`/learn/courses/${courseId}#lesson-${theoryId}`);
+    await expect(learner.locator(`#lesson-${theoryId}`)).toBeInViewport();
+    await learner.getByRole("button", { name: "Markeer als afgerond" }).press("Enter");
+    await expect(learner.getByRole("status").filter({ hasText: "Les afgerond" })).toBeFocused();
     await expect(learner.getByText("1 van 3 lessen afgerond")).toBeVisible();
 
-    await learner.getByRole("link", { name: "Quiz maken" }).click();
+    await myCourses.click();
+    await expect(entry.getByText("Eindtoets", { exact: true })).toBeVisible();
+    await learner.getByRole("link", { name: /Verder leren/ }).click();
+    await expect(learner).toHaveURL(`${coursePath}/quizzes/${quizId}`);
     const submitQuiz = learner.getByRole("button", { name: "Quiz indienen" });
     await learner.getByRole("radio", { name: "Nee" }).check();
     await submitQuiz.click();
@@ -79,12 +90,17 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     await submitQuiz.click();
     await expect(learner.getByText("Geslaagd · Slaaggrens 100%", { exact: true })).toBeVisible();
 
-    await learner.goto(coursePath);
-    await learner.getByRole("link", { name: "Taak openen" }).click();
+    await myCourses.click();
+    await learner.getByRole("link", { name: /Verder leren/ }).click();
+    await expect(learner).toHaveURL(`${coursePath}/tasks/${taskId}`);
     await learner.getByRole("textbox", { name: "Jouw antwoord" }).fill("Mijn praktische toepassing.");
     await learner.getByRole("button", { name: "Taak indienen" }).click();
     await expect(learner.getByRole("heading", { name: "Wacht op beoordeling" })).toBeVisible();
 
+    await myCourses.click();
+    await expect(entry.getByText("Wacht op beoordeling", { exact: true })).toBeVisible();
+    await learner.getByRole("link", { name: /Bekijk inzending/ }).click();
+    await expect(learner).toHaveURL(`${coursePath}/tasks/${taskId}`);
     await learner.getByRole("link", { name: "Profiel", exact: true }).click();
     const certificate = learner.getByRole("article", { name: title });
     await expect(certificate).toHaveCount(0);
@@ -92,7 +108,8 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     await page.getByRole("button", { name: "Goedkeuren" }).click();
     await expect(page.getByText("Goedgekeurd", { exact: true })).toBeVisible();
 
-    await learner.reload();
+    await myCourses.click();
+    await learner.getByRole("link", { name: /Bekijk je certificaat/ }).click();
     await expect(certificate.getByText("Privé", { exact: true })).toBeVisible();
     await expect(certificate.getByText(/Certificaat/)).toBeVisible();
     const { rows: awards } = await db.query<{ id: string; membershipId: string }>(
@@ -101,6 +118,7 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     );
     expect(awards).toHaveLength(1);
     const award = awards[0]!;
+    await expect(learner).toHaveURL(`/learn/profile#award-${award.id}`);
     const sharedPath = `/learn/profiles/${award.membershipId}`;
 
     const colleagueContext = await browser.newContext({ baseURL });

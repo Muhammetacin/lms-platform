@@ -1,5 +1,7 @@
 import { TeamDetailPage } from "@/components/team-management";
 
+export const metadata = { title: "Teambeheer | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 

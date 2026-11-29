@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "LMS Platform",
-  description: "A learning platform built for organizations and their learners.",
+  description: "Leerplatform voor organisaties en hun medewerkers.",
 };
 
 export default function RootLayout({
@@ -12,7 +12,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="nl-BE">
       <body>{children}</body>
     </html>
   );

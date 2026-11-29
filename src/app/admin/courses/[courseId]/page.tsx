@@ -12,6 +12,8 @@ import { CourseCatalogControl } from "@/components/course-catalog-control";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { getManagedCourseBuilder } from "@/lib/course-builder-server";
 
+export const metadata = { title: "Cursusbeheer | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 

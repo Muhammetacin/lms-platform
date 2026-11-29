@@ -88,21 +88,21 @@ test("Course detail validation matches backend Unicode limits and normalizes bla
 
 test("course overview has the primary create action, empty-state CTA, Manage, and Preview links", () => {
   const empty = renderToStaticMarkup(createElement(AdminCourseListView, { courses: [] }));
-  assert.match(empty, /href="\/admin\/courses\/new"[^>]*>New course/);
-  assert.match(empty, /No courses yet\./);
-  assert.match(empty, /Create your first course to start building training content\./);
-  assert.match(empty, /href="\/admin\/courses\/new"[^>]*>Create course/);
+  assert.match(empty, /href="\/admin\/courses\/new"[^>]*>Nieuwe cursus/);
+  assert.match(empty, /Er zijn nog geen cursussen\./);
+  assert.match(empty, /Maak je eerste cursus aan om lessen toe te voegen\./);
+  assert.match(empty, /href="\/admin\/courses\/new"[^>]*>Cursus aanmaken/);
 
   const rows = renderToStaticMarkup(createElement(AdminCourseListView, { courses: [
     course({ status: "DRAFT" }),
     course({ id: "22345678-1234-4234-8234-123456789abc", title: "Published", status: "PUBLISHED", publishedAt: now }),
   ] }));
-  assert.match(rows, /href="\/admin\/courses\/12345678-1234-4234-8234-123456789abc"[^>]*>Manage/);
-  assert.match(rows, /href="\/courses\/12345678-1234-4234-8234-123456789abc\/preview"[^>]*>Preview/);
-  assert.match(rows, /DRAFT/);
-  assert.match(rows, /PUBLISHED/);
-  assert.match(rows, /Last updated/);
-  assert.match(rows, /Published date/);
+  assert.match(rows, /href="\/admin\/courses\/12345678-1234-4234-8234-123456789abc"[^>]*>Beheren/);
+  assert.match(rows, /href="\/courses\/12345678-1234-4234-8234-123456789abc\/preview"[^>]*>Voorbeeld/);
+  assert.match(rows, /Concept/);
+  assert.match(rows, /Gepubliceerd/);
+  assert.match(rows, /Laatst gewijzigd/);
+  assert.match(rows, /Gepubliceerd op/);
   assert.match(rows, /<time dateTime="2026-10-08T12:00:00.000Z"/);
 });
 
@@ -112,14 +112,14 @@ test("create form labels fields, explains limits, links back, and accepts no ten
     title: "",
     description: "",
   }));
-  assert.match(markup, /<label for="course-title">Title<\/label>/);
+  assert.match(markup, /<label for="course-title">Titel<\/label>/);
   assert.match(markup, /<input[^>]*name="title"/);
-  assert.match(markup, /<label for="course-description">Description<\/label>/);
+  assert.match(markup, /<label for="course-description">Beschrijving<\/label>/);
   assert.match(markup, /<textarea[^>]*name="description"/);
-  assert.match(markup, /2–160 characters/);
-  assert.match(markup, /up to 4,000 characters/);
-  assert.match(markup, /href="\/admin\/courses"[^>]*>Cancel/);
-  assert.match(markup, /Create course/);
+  assert.match(markup, /2–160 tekens/);
+  assert.match(markup, /maximaal 4.000 tekens/);
+  assert.match(markup, /href="\/admin\/courses"[^>]*>Annuleren/);
+  assert.match(markup, /Cursus aanmaken/);
   assert.match(markup, /aria-describedby="course-title-hint"/);
   assert.match(markup, /aria-describedby="course-description-hint"/);
   assert.doesNotMatch(markup, /name="(?:organizationId|tenantId|status|publishedAt|createdAt|updatedAt)"/);
@@ -133,51 +133,51 @@ test("draft detail has editable metadata and explicit delete confirmation; publi
     deleteControl: createElement(CourseDeleteControlView, {}),
   }));
   assert.match(draft, /Fire safety basics/);
-  assert.match(draft, /DRAFT/);
-  assert.match(draft, /href="\/courses\/12345678-1234-4234-8234-123456789abc\/preview"[^>]*>Preview course/);
-  assert.match(draft, /Course settings/);
-  assert.match(draft, /Save changes/);
-  assert.match(draft, /Danger zone/);
-  assert.match(draft, />Delete course<\/button>/);
+  assert.match(draft, /Concept/);
+  assert.match(draft, /href="\/courses\/12345678-1234-4234-8234-123456789abc\/preview"[^>]*>Voorbeeld bekijken/);
+  assert.match(draft, /Instellingen/);
+  assert.match(draft, /Wijzigingen opslaan/);
+  assert.match(draft, /Cursus verwijderen/);
+  assert.match(draft, />Cursus verwijderen<\/button>/);
   assert.match(draft, /<time dateTime="2026-10-08T12:00:00.000Z"/);
 
   const confirmation = renderToStaticMarkup(createElement(CourseDeleteControlView, { confirming: true }));
-  assert.match(confirmation, /Delete course\?/);
-  assert.match(confirmation, /permanently deletes the draft course and its modules and lessons/i);
-  assert.match(confirmation, />Cancel<\/button>/);
-  assert.match(confirmation, />Delete permanently<\/button>/);
+  assert.match(confirmation, /Cursus verwijderen\?/);
+  assert.match(confirmation, /verwijdert de conceptcursus met alle modules en lessen definitief/i);
+  assert.match(confirmation, />Annuleren<\/button>/);
+  assert.match(confirmation, />Definitief verwijderen<\/button>/);
 
   const published = renderToStaticMarkup(createElement(CourseManagementDetailView, {
     course: course({ status: "PUBLISHED", publishedAt: now }),
-    form: createElement(CourseFormView, { mode: "edit", title: "Published course", description: "Editable" }),
+    form: createElement(CourseFormView, { mode: "edit", title: "Cursus gepubliceerd", description: "Editable" }),
     deleteControl: createElement(CourseDeleteControlView, { allowDelete: false }),
   }));
-  assert.match(published, /PUBLISHED/);
-  assert.match(published, /Published courses cannot be deleted\./);
-  assert.doesNotMatch(published, />Delete course<\/button>|Delete permanently/);
-  assert.match(published, /Save changes/);
+  assert.match(published, /Gepubliceerd/);
+  assert.match(published, /Gepubliceerde cursussen blijven beschikbaar voor beheer\./);
+  assert.doesNotMatch(published, />Cursus verwijderen<\/button>|Definitief verwijderen/);
+  assert.match(published, /Wijzigingen opslaan/);
 
   const racedPublished = renderToStaticMarkup(createElement(CourseDeleteControlView, {
     allowDelete: false,
-    errorMessage: "This course is published and can no longer be deleted.",
+    errorMessage: "Je kunt alleen conceptcursussen verwijderen.",
   }));
-  assert.match(racedPublished, /role="alert">This course is published and can no longer be deleted\./);
-  assert.doesNotMatch(racedPublished, /Delete course|Delete permanently/);
+  assert.match(racedPublished, /role="alert">Je kunt alleen conceptcursussen verwijderen\./);
+  assert.doesNotMatch(racedPublished, /Cursus verwijderen|Definitief verwijderen/);
 });
 
 test("forms expose pending, success, and safe error feedback", () => {
   const pending = renderToStaticMarkup(createElement(CourseFormView, {
-    mode: "edit", title: "Title", description: "", pending: true,
+    mode: "edit", title: "Titel", description: "", pending: true,
   }));
-  assert.match(pending, /disabled=""[^>]*>Saving…/);
+  assert.match(pending, /disabled=""[^>]*>Opslaan…/);
 
   const success = renderToStaticMarkup(createElement(CourseFormView, {
-    mode: "edit", title: "Title", description: "", successMessage: "Changes saved.",
+    mode: "edit", title: "Titel", description: "", successMessage: "Wijzigingen opgeslagen.",
   }));
-  assert.match(success, /role="status">Changes saved\./);
+  assert.match(success, /role="status">Wijzigingen opgeslagen\./);
 
   const fieldError = renderToStaticMarkup(createElement(CourseFormView, {
-    mode: "create", title: "x", description: "", titleError: "Enter a title with at least 2 characters.",
+    mode: "create", title: "x", description: "", titleError: "Vul een titel in met minstens 2 tekens.",
   }));
   assert.match(fieldError, /aria-invalid="true"/);
   assert.match(fieldError, /aria-describedby="course-title-hint course-title-error"/);
@@ -186,20 +186,20 @@ test("forms expose pending, success, and safe error feedback", () => {
   const generalError = renderToStaticMarkup(createElement(CourseDeleteControlView, {
     confirming: true,
     pending: true,
-    errorMessage: "This course is published and can no longer be deleted.",
+    errorMessage: "Je kunt alleen conceptcursussen verwijderen.",
   }));
   assert.match(generalError, /role="alert"/);
-  assert.match(generalError, /disabled=""[^>]*>Deleting…/);
+  assert.match(generalError, /disabled=""[^>]*>Verwijderen…/);
 });
 
 test("API error mapping uses known codes only and never renders server-provided messages", () => {
-  assert.equal(courseApiErrorMessage(400, { error: "invalid_request" }, "create"), "Check the course details and try again.");
-  assert.equal(courseApiErrorMessage(403, { error: "forbidden" }, "update"), "You no longer have permission to manage this course.");
-  assert.equal(courseApiErrorMessage(404, { error: "course_not_found" }, "update"), "This course is no longer available. Return to Courses.");
-  assert.equal(courseApiErrorMessage(503, { error: "course_management_unavailable" }, "create"), "Course management is temporarily unavailable.");
-  assert.equal(courseApiErrorMessage(409, { error: "published_course_delete_forbidden" }, "delete"), "This course is published and can no longer be deleted.");
+  assert.equal(courseApiErrorMessage(400, { error: "invalid_request" }, "create"), "Controleer de cursusgegevens en probeer opnieuw.");
+  assert.equal(courseApiErrorMessage(403, { error: "forbidden" }, "update"), "Je hebt geen toegang meer tot het beheer van deze cursus.");
+  assert.equal(courseApiErrorMessage(404, { error: "course_not_found" }, "update"), "Deze cursus is niet meer beschikbaar. Ga terug naar Cursussen.");
+  assert.equal(courseApiErrorMessage(503, { error: "course_management_unavailable" }, "create"), "Cursusbeheer is tijdelijk niet beschikbaar.");
+  assert.equal(courseApiErrorMessage(409, { error: "published_course_delete_forbidden" }, "delete"), "Je kunt alleen conceptcursussen verwijderen.");
   const untrusted = courseApiErrorMessage(400, { error: "invalid_request", message: "database password: secret" }, "create");
-  assert.equal(untrusted, "Check the course details and try again.");
+  assert.equal(untrusted, "Controleer de cursusgegevens en probeer opnieuw.");
   assert.doesNotMatch(untrusted, /secret|database/);
 });
 

@@ -67,7 +67,7 @@ test("a newly invited employee activates once and completes a course visible in 
     })).status).toBe(200);
 
     await login(learner, { email, password, role: "MEMBER" });
-    await learner.getByRole("link", { name: title }).click();
+    await learner.getByRole("link", { name: title, exact: true }).click();
     await learner.getByRole("button", { name: "Markeer als afgerond" }).click();
     await expect(learner.getByText("1 van 2 lessen afgerond")).toBeVisible();
     await learner.getByRole("link", { name: "Quiz maken" }).click();

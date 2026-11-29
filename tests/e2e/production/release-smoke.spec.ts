@@ -36,7 +36,7 @@ test("production sessions and course activity survive a PostgreSQL restore", asy
 
   expect((await apiRequest(page, "/api/auth/logout", "POST", {})).status).toBe(200);
   await login(page, e2e.users.memberA);
-  await page.getByRole("link", { name: title }).click();
+  await page.getByRole("link", { name: title, exact: true }).click();
   await page.getByRole("button", { name: "Markeer als afgerond" }).click();
   await expect(page.getByText("1 van 1 les afgerond")).toBeVisible();
   expect((await apiRequest(page, "/api/organizations/courses", "GET")).status).toBe(403);

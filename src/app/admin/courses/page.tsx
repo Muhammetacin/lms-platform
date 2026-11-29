@@ -6,6 +6,8 @@ import {
 } from "@/components/admin-portal-view";
 import { getAdminCourses, getAdminPortalAccess } from "@/lib/admin-portal-server";
 
+export const metadata = { title: "Cursussen | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 

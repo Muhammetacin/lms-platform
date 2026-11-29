@@ -251,7 +251,7 @@ export function TeamOverview() {
   }
 
   return (
-    <div className="admin-page team-page">
+    <div className="admin-page team-page" lang="en">
       <header className="admin-page-header team-page-header">
         <div>
           <p className="admin-eyebrow">Organization</p>
@@ -320,6 +320,7 @@ export function TeamOverview() {
       ) : null}
 
       <CourseBuilderDialog
+        language="en"
         open={dialogMode !== null}
         title={dialogMode === "edit" ? "Edit team" : "Create team"}
         description={dialogMode === "edit" ? "Update the team name and description." : "Create a team for employees in your organization."}
@@ -347,6 +348,7 @@ export function TeamOverview() {
       </CourseBuilderDialog>
 
       <CourseBuilderDialog
+        language="en"
         open={deleteTarget !== null}
         title="Delete team?"
         description="Deleting this team permanently removes its team memberships. Employee accounts are not deleted."
@@ -539,10 +541,10 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
     }
   }
 
-  if (teamLoading) return <div className="admin-page team-detail-page"><p className="team-state" role="status">Loading team…</p></div>;
+  if (teamLoading) return <div className="admin-page team-detail-page" lang="en"><p className="team-state" role="status">Loading team…</p></div>;
   if (teamError || !team) {
     return (
-      <div className="admin-page team-detail-page">
+      <div className="admin-page team-detail-page" lang="en">
         <Link className="back-link" href="/admin/teams">← Back to teams</Link>
         <section className="team-error-panel" role="alert">
           <h1>Team unavailable</h1>
@@ -554,7 +556,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
   }
 
   return (
-    <div className="admin-page team-detail-page">
+    <div className="admin-page team-detail-page" lang="en">
       <Link className="back-link" href="/admin/teams">← Back to teams</Link>
       <header className="team-detail-header">
         <div className="team-detail-heading">
@@ -617,6 +619,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       </section>
 
       <CourseBuilderDialog
+        language="en"
         open={addOpen}
         title="Add employee to team"
         description="Choose an active employee. An employee can belong to multiple teams."
@@ -650,6 +653,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       </CourseBuilderDialog>
 
       <CourseBuilderDialog
+        language="en"
         open={removeTarget !== null}
         title="Remove employee from team?"
         description="This only removes the membership in this team. It does not deactivate or delete the employee."

@@ -50,28 +50,28 @@ export function LessonContentEditorDrawerView({
 }) {
   if (type === "QUIZ") {
     return h("div", { className: "lesson-content-panel" },
-      h("p", { className: "content-status" }, configured ? "Quiz configured" : "Quiz not configured"),
+      h("p", { className: "content-status" }, configured ? "Quiz ingesteld" : "Quiz ontbreekt"),
       quizHref ? h("a", { className: "secondary-action", href: quizHref }, editable ? "Quiz bewerken" : "Quiz bekijken") : null,
     );
   }
 
   const readOnlySummary = isTextLesson(type)
     ? h("div", { className: "lesson-content-panel" },
-        h("p", { className: "content-status" }, configured ? "Content configured" : "Content not configured"),
+        h("p", { className: "content-status" }, configured ? "Inhoud toegevoegd" : "Inhoud ontbreekt"),
         summary ? h("p", { className: "lesson-content-summary" }, summary) : null,
         taskReviewHref ? h("a", { className: "secondary-action", href: taskReviewHref }, "Inzendingen beoordelen") : null,
       )
     : h("div", { className: "lesson-content-panel" },
-        h("p", { className: "content-status" }, configured ? "Content configured" : "Content not configured"),
-        hostname ? h("p", null, "Resource host: ", hostname) : null,
-        resourceUnavailable ? h("p", null, "Resource unavailable") : null,
+        h("p", { className: "content-status" }, configured ? "Inhoud toegevoegd" : "Inhoud ontbreekt"),
+        hostname ? h("p", null, "Host van de bron: ", hostname) : null,
+        resourceUnavailable ? h("p", null, "Bron niet beschikbaar") : null,
         savedUrl ? h("a", {
           className: "secondary-action",
           href: savedUrl,
           target: "_blank",
           rel: "noopener noreferrer",
           referrerPolicy: "no-referrer",
-        }, "Open resource") : null,
+        }, "Bron openen") : null,
       );
 
   if (!editable) return readOnlySummary;
@@ -81,25 +81,25 @@ export function LessonContentEditorDrawerView({
   return h("div", { className: "lesson-content-edit" },
     h("div", { className: "lesson-content-overview" },
       readOnlySummary,
-      h("button", { className: "secondary-action", type: "button", onClick: onEdit }, "Edit content"),
+      h("button", { className: "secondary-action", type: "button", onClick: onEdit }, "Inhoud bewerken"),
     ),
     h(CourseBuilderDialog, {
       open: editing,
-      title: isTextLesson(type) ? "Edit lesson content" : `Edit ${lessonTypeLabels[type]} resource`,
-      description: "Update the plain text or HTTPS resource URL for this lesson.",
+      title: isTextLesson(type) ? "Lesinhoud bewerken" : `Bron bewerken · ${lessonTypeLabels[type]}`,
+      description: "Bewerk de tekst of de HTTPS-link van deze les.",
       size: "drawer",
       dirty,
       pending,
       onClose: onClose ?? (() => {}),
       children: (requestClose) => h("form", { className: "lesson-content-form", onSubmit, noValidate: true },
         h("div", { className: "lesson-content-heading" },
-          h("p", { className: "admin-eyebrow" }, "Lesson content"),
-          h("p", { className: "content-status" }, configured ? "Content configured" : "Content not configured"),
+          h("p", { className: "admin-eyebrow" }, "Lesinhoud"),
+          h("p", { className: "content-status" }, configured ? "Inhoud toegevoegd" : "Inhoud ontbreekt"),
         ),
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
         isTextLesson(type)
           ? h("div", { className: "form-field lesson-content-field" },
-              h("label", { htmlFor: fieldId }, type === "TASK" ? "Taakinstructies" : "Lesson content"),
+              h("label", { htmlFor: fieldId }, type === "TASK" ? "Taakinstructies" : "Lesinhoud"),
               h("textarea", {
                 id: fieldId,
                 name: "text",
@@ -110,11 +110,11 @@ export function LessonContentEditorDrawerView({
                 "aria-describedby": errorMessage ? errorId : undefined,
                 "aria-invalid": errorMessage ? "true" : undefined,
               }),
-              h("p", { className: "form-hint" }, "Plain text · up to 100,000 characters"),
+              h("p", { className: "form-hint" }, "Platte tekst · maximaal 100.000 tekens"),
               errorMessage ? h("p", { className: "field-error", id: errorId }, errorMessage) : null,
             )
           : h("div", { className: "form-field" },
-              h("label", { htmlFor: fieldId }, "Resource URL"),
+              h("label", { htmlFor: fieldId }, "URL van de bron"),
               h("input", {
                 id: fieldId,
                 name: "url",
@@ -132,8 +132,8 @@ export function LessonContentEditorDrawerView({
               errorMessage ? h("p", { className: "field-error", id: errorId }, errorMessage) : null,
             ),
         h("div", { className: "form-actions lesson-content-form__actions" },
-          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: requestClose }, "Cancel"),
-          h("button", { className: "primary-action", type: "submit", disabled: pending }, pending ? "Saving…" : "Save content"),
+          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: requestClose }, "Annuleren"),
+          h("button", { className: "primary-action", type: "submit", disabled: pending }, pending ? "Opslaan…" : "Lesinhoud opslaan"),
         ),
       ),
     }),

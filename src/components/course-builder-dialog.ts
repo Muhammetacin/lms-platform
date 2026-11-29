@@ -9,6 +9,7 @@ type BuilderDialogProps = {
   size?: "standard" | "drawer" | "confirmation";
   dirty?: boolean;
   pending?: boolean;
+  language?: "nl" | "en";
   children: ReactNode | ((requestClose: () => void) => ReactNode);
   onClose(): void;
 };
@@ -20,9 +21,11 @@ export function CourseBuilderDialog({
   size = "standard",
   dirty = false,
   pending = false,
+  language = "nl",
   children,
   onClose,
 }: BuilderDialogProps): ReactElement | null {
+  const dutch = language === "nl";
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const dialogId = useId();
   const titleId = useId();
@@ -108,15 +111,16 @@ export function CourseBuilderDialog({
         className: "course-builder-dialog__close",
         type: "button",
         disabled: pending,
-        "aria-label": `Close ${title}`,
+        "aria-label": `${dutch ? "Sluit" : "Close"} ${title}`,
         onClick: requestClose,
       }, "×"),
     ),
     h("div", { className: "course-builder-dialog__body" }, content),
     h(CourseBuilderDialog, {
       open: confirmDiscard,
-      title: "Discard unsaved changes?",
-      description: "Your unsaved changes will be lost if you discard them.",
+      title: dutch ? "Wijzigingen verwerpen?" : "Discard unsaved changes?",
+      description: dutch ? "Je wijzigingen zijn nog niet opgeslagen." : "Your unsaved changes will be lost if you discard them.",
+      language,
       size: "confirmation",
       onClose: () => setConfirmDiscard(false),
       children: h("div", { className: "form-actions" },
@@ -124,7 +128,7 @@ export function CourseBuilderDialog({
           className: "secondary-action",
           type: "button",
           onClick: () => setConfirmDiscard(false),
-        }, "Continue editing"),
+        }, dutch ? "Verder bewerken" : "Continue editing"),
         h("button", {
           className: "destructive-action",
           type: "button",
@@ -132,7 +136,7 @@ export function CourseBuilderDialog({
             setConfirmDiscard(false);
             onClose();
           },
-        }, "Discard changes"),
+        }, dutch ? "Wijzigingen verwerpen" : "Discard changes"),
       ),
     }),
   );

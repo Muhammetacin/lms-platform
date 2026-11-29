@@ -7,6 +7,8 @@ import { readReportFilters, reportHref } from "@/lib/reporting-core";
 import { getCourseReports } from "@/lib/reporting-server";
 import "./reports.css";
 
+export const metadata = { title: "Rapportage | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 
 const path = "/admin/reports";
@@ -32,9 +34,9 @@ export default async function ReportsPage({
       <ReportFilters path={path} filters={filters} />
       {result.rows.length ? (
         <div className="report-table" role="region" aria-label="Cursusrapporten" tabIndex={0}>
-          <table aria-label="Voortgang per cursus">
+          <table role="table" aria-label="Voortgang per cursus">
             <thead>
-              <tr>
+              <tr role="row">
                 <th scope="col">Cursus</th>
                 <th scope="col">Medewerkers met toegang</th>
                 <th scope="col">Nog niet gestart</th>
@@ -43,15 +45,15 @@ export default async function ReportsPage({
                 <th scope="col">Quizdeelnemers</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {result.rows.map((course) => (
-                <tr key={course.id}>
-                  <th scope="row"><Link href={reportHref(`${path}/${course.id}`, filters)} prefetch={false}>{course.title}</Link></th>
-                  <td>{course.assigned}</td>
-                  <td>{course.notStarted}</td>
-                  <td>{course.inProgress}</td>
-                  <td>{course.completed}</td>
-                  <td>{course.quizParticipants}</td>
+                <tr key={course.id} role="row">
+                  <th scope="row" role="rowheader"><Link href={reportHref(`${path}/${course.id}`, filters)} prefetch={false}>{course.title}</Link></th>
+                  <td role="cell"><span aria-hidden="true" data-report-label="Met toegang" />{course.assigned}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label="Nog niet gestart" />{course.notStarted}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label="Bezig" />{course.inProgress}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label="Afgerond" />{course.completed}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label="Quizdeelnemers" />{course.quizParticipants}</td>
                 </tr>
               ))}
             </tbody>

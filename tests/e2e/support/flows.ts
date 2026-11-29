@@ -13,9 +13,9 @@ export async function login(page: Page, user: E2EUser, destination = user.role =
 
 export async function createCourse(page: Page, title: string, description = "E2E course description") {
   await page.goto("/admin/courses/new");
-  await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Description").fill(description);
-  await page.getByRole("button", { name: "Create course" }).click();
+  await page.getByLabel("Titel").fill(title);
+  await page.getByLabel("Beschrijving").fill(description);
+  await page.getByRole("button", { name: "Cursus aanmaken" }).click();
   await page.waitForURL(/\/admin\/courses\/[0-9a-f-]+$/i);
   const courseId = new URL(page.url()).pathname.split("/").at(-1);
   if (!courseId) throw new Error("Course creation did not navigate to the course builder.");
@@ -31,16 +31,16 @@ export function lessonCard(page: Page, title: string) {
 }
 
 export function lessonContentInput(page: Page) {
-  return page.getByRole("textbox", { name: "Lesson content", exact: true });
+  return page.getByRole("textbox", { name: "Lesinhoud", exact: true });
 }
 
 export function lessonResourceInput(page: Page) {
-  return page.getByRole("textbox", { name: "Resource URL", exact: true });
+  return page.getByRole("textbox", { name: "URL van de bron", exact: true });
 }
 
 export async function moduleAction(page: Page, moduleTitle: string, action: string) {
   const courseModule = moduleCard(page, moduleTitle);
-  await courseModule.getByRole("button", { name: `More actions for ${moduleTitle}` }).click();
+  await courseModule.getByRole("button", { name: `Meer acties voor ${moduleTitle}` }).click();
   const accessibleAction = action === "Move up" || action === "Move down"
     ? `Move ${moduleTitle} ${action.slice("Move ".length)}`
     : action;
@@ -49,7 +49,7 @@ export async function moduleAction(page: Page, moduleTitle: string, action: stri
 
 export async function lessonAction(page: Page, lessonTitle: string, action: string) {
   const lesson = lessonCard(page, lessonTitle);
-  await lesson.getByRole("button", { name: `More actions for ${lessonTitle}` }).click();
+  await lesson.getByRole("button", { name: `Meer acties voor ${lessonTitle}` }).click();
   const accessibleAction = action === "Move up" || action === "Move down"
     ? `Move ${lessonTitle} ${action.slice("Move ".length)}`
     : action;
@@ -62,10 +62,10 @@ export async function selectLessonType(scope: Locator, type: LessonTypeValue) {
 }
 
 export async function addModule(page: Page, title: string) {
-  await page.getByRole("button", { name: "+ Add module" }).click();
-  await page.getByLabel("Module title").fill(title);
+  await page.getByRole("button", { name: "+ Module toevoegen" }).click();
+  await page.getByLabel("Moduletitel").fill(title);
   const responsePromise = page.waitForResponse((response) => response.request().method() === "POST" && /\/api\/organizations\/courses\/[^/]+\/modules$/.test(response.url()));
-  await page.getByRole("button", { name: "Add module", exact: true }).click();
+  await page.getByRole("button", { name: "Module toevoegen", exact: true }).click();
   await page.getByRole("heading", { name: title, exact: true }).waitFor();
   const body = await (await responsePromise).json() as { module?: { id?: string } };
   if (!body.module?.id) throw new Error("Module creation did not return its ID.");
@@ -74,11 +74,11 @@ export async function addModule(page: Page, title: string) {
 
 export async function addLesson(page: Page, moduleTitle: string, title: string, type: LessonTypeValue = "TEXT") {
   const courseModule = moduleCard(page, moduleTitle);
-  await courseModule.getByRole("button", { name: "+ Add lesson" }).click();
-  await page.getByLabel("Lesson title").fill(title);
+  await courseModule.getByRole("button", { name: "+ Les toevoegen" }).click();
+  await page.getByLabel("Lestitel").fill(title);
   await selectLessonType(courseModule, type);
   const responsePromise = page.waitForResponse((response) => response.request().method() === "POST" && /\/api\/organizations\/courses\/[^/]+\/modules\/[^/]+\/lessons$/.test(response.url()));
-  await page.getByRole("button", { name: "Add lesson", exact: true }).click();
+  await page.getByRole("button", { name: "Les toevoegen", exact: true }).click();
   await lessonCard(page, title).waitFor();
   const body = await (await responsePromise).json() as { lesson?: { id?: string } };
   if (!body.lesson?.id) throw new Error("Lesson creation did not return its ID.");
@@ -87,13 +87,13 @@ export async function addLesson(page: Page, moduleTitle: string, title: string, 
 
 export async function saveLessonText(page: Page, title: string, text: string) {
   const lesson = lessonCard(page, title);
-  await lesson.getByRole("button", { name: "Edit content" }).click();
+  await lesson.getByRole("button", { name: "Inhoud bewerken" }).click();
   await lessonContentInput(page).fill(text);
   const responsePromise = page.waitForResponse((response) => response.url().includes("/content") && response.request().method() === "PUT");
-  await page.getByRole("button", { name: "Save content" }).click();
+  await page.getByRole("button", { name: "Lesinhoud opslaan" }).click();
   if (!(await responsePromise).ok()) throw new Error("Saving lesson text did not succeed.");
   await expect(page.getByRole("status").filter({ hasText: "Lesinhoud opgeslagen" })).toBeVisible();
-  await expect(lesson.getByRole("button", { name: "Edit content" })).toBeVisible();
+  await expect(lesson.getByRole("button", { name: "Inhoud bewerken" })).toBeVisible();
   await expect(lesson.locator(".lesson-content-summary")).toContainText(text.slice(0, 220));
 }
 
