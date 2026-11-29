@@ -8,6 +8,8 @@ import { readReportFilters, reportHref } from "@/lib/reporting-core";
 import { getCourseReport } from "@/lib/reporting-server";
 import "../reports.css";
 
+export const metadata = { title: "Cursusrapport | LMS Platform" };
+
 export const dynamic = "force-dynamic";
 
 export default async function CourseReportPage({ params, searchParams }: {
@@ -39,22 +41,23 @@ export default async function CourseReportPage({ params, searchParams }: {
       </dl>
       {result.members.length ? (
         <div className="report-table" role="region" aria-label="Rapport per medewerker" tabIndex={0}>
-          <table aria-label="Voortgang en quizscores per medewerker">
+          <table role="table" aria-label="Voortgang en quizscores per medewerker">
             <thead>
-              <tr>
+              <tr role="row">
                 <th scope="col">Medewerker</th>
                 <th scope="col">Status</th>
                 <th scope="col">Lessen</th>
                 <th scope="col">Laatste score per quiz</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {result.members.map(({ membershipId, name, email, completed, total, scores }) => (
-                <tr key={membershipId}>
-                  <th scope="row">{name}{name !== email ? <span className="report-member-email">{email}</span> : null}</th>
-                  <td>{progressStatus({ completed, total })}</td>
-                  <td>{progressCount({ completed, total })}</td>
-                  <td>
+                <tr key={membershipId} role="row">
+                  <th scope="row" role="rowheader">{name}{name !== email ? <span className="report-member-email">{email}</span> : null}</th>
+                  <td role="cell"><span aria-hidden="true" data-report-label="Status" />{progressStatus({ completed, total })}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label="Lessen" />{progressCount({ completed, total })}</td>
+                  <td role="cell" className="report-detail-scores">
+                    <span aria-hidden="true" data-report-label="Laatste score per quiz" />
                     {scores.length ? (
                       <ul className="report-quiz-scores">
                         {scores.map(({ lessonId, quizTitle, score, totalQuestions, minimumScore, passed }) => (

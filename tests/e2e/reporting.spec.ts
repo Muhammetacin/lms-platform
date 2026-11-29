@@ -47,7 +47,7 @@ test("administrators filter course reports and see the latest quiz score for cur
     const viewer = await viewerContext.newPage();
     await login(viewer, e2e.users.memberA);
     await viewer.goto(reportPath);
-    await expect(viewer.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+    await expect(viewer.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
     const attemptPath = `/api/learn/courses/${courseId}/quizzes/${quizId}/attempts`;
     for (const choice of [0, 1]) {
       expect((await apiRequest(viewer, attemptPath, "POST", {
@@ -57,13 +57,28 @@ test("administrators filter course reports and see the latest quiz score for cur
 
     await page.reload();
     await expect(courseRow.getByRole("cell")).toHaveText(["1", "0", "0", "1", "1"]);
-    await courseRow.getByRole("link", { name: title }).click();
+    const courseDetail = courseRow.getByRole("link", { name: title });
+    for (const width of [320, 375, 768]) {
+      await page.setViewportSize({ width, height: 812 });
+      await assertNoHorizontalOverflow(page);
+      await expect(courseRow).toHaveCSS("display", "grid");
+      const completed = courseRow.getByRole("cell").nth(3);
+      await completed.scrollIntoViewIfNeeded();
+      await expect(completed).toBeInViewport();
+      await expect(completed.locator("[data-report-label]")).toHaveAttribute("data-report-label", "Afgerond");
+    }
+    await courseDetail.focus();
+    await courseDetail.press("Enter");
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
     await expect(page.getByLabel("Teamnaam")).toHaveValue(teamName);
     const learner = page.getByRole("row").filter({ hasText: member.email });
     await expect(learner.getByRole("cell")).toHaveText(["Afgerond", "1 van 1 les afgerond", "Report quiz · 0 van 1"]);
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page);
+    await expect(learner).toHaveCSS("display", "grid");
+    await learner.scrollIntoViewIfNeeded();
+    await expect(learner.getByText("Afgerond", { exact: true })).toBeInViewport();
+    await expect(learner.getByText("Report quiz · 0 van 1")).toBeVisible();
 
     expect((await apiRequest(page, `${courseApi}/assignments`, "DELETE", group)).status).toBe(200);
     await page.reload();
