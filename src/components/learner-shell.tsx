@@ -19,10 +19,10 @@ export function LearnerShell({ children, home = false, catalog = false, profile 
               <span className="admin-brand-mark" aria-hidden="true">L</span>
               <span>Mijn cursussen</span>
             </Link>
-            <Link className="learner-catalog-link" href="/learn/catalog" aria-current={catalog ? "page" : undefined}>
+            <Link className="learner-text-link" href="/learn/catalog" aria-current={catalog ? "page" : undefined}>
               Catalogus
             </Link>
-            <Link className="learner-catalog-link" href="/learn/profile" prefetch={false} aria-current={profile ? "page" : undefined}>
+            <Link className="learner-text-link" href="/learn/profile" prefetch={false} aria-current={profile ? "page" : undefined}>
               Profiel
             </Link>
           </nav>

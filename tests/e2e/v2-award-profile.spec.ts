@@ -158,7 +158,11 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     await certificate.getByRole("button", { name: "Delen met collega’s" }).click();
     await expect(certificate.getByText("Zichtbaar voor collega’s")).toBeVisible();
     await peer.goto("/learn/profile");
-    await peer.getByRole("link", { name: "MEMBER", exact: true }).click();
+    const colleagueLink = peer.getByRole("link", { name: "MEMBER", exact: true });
+    const profileLinkColor = await peer.getByRole("link", { name: "Profiel", exact: true })
+      .evaluate((link) => getComputedStyle(link).color);
+    await expect(colleagueLink).toHaveCSS("color", profileLinkColor);
+    await colleagueLink.press("Enter");
     await expect(peer).toHaveURL(new RegExp(`${sharedPath}$`));
     await expect(peer.getByRole("article", { name: title })).toBeVisible();
     await expect(peer.getByText(/Bewijsnummer/)).toHaveCount(0);
