@@ -1,0 +1,82 @@
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { expect, test } from "./support/fixtures.ts";
+import { addLesson, addModule, apiRequest, createCourse, lessonCard, login } from "./support/flows.ts";
+
+const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM1sAAAAASUVORK5CYII=", "base64");
+const fixtures = resolve("tests/e2e/fixtures/lesson-media");
+
+test("a course serves uploaded images, playable video and private document downloads", async ({ page, browser, baseURL, e2e }) => {
+  test.setTimeout(90_000);
+  await login(page, e2e.users.adminA);
+  const { courseId } = await createCourse(page, `Uploads ${crypto.randomUUID().slice(0, 8)}`);
+  const courseApi = `/api/organizations/courses/${courseId}`;
+  await addModule(page, "Lesbestanden");
+  const uploads = [
+    { type: "IMAGE", title: "Illustratie", filename: "image.png", mimeType: "image/png", bytes: tinyPng },
+    { type: "VIDEO", title: "Videoles", filename: "clip.webm", mimeType: "video/webm", bytes: await readFile(resolve(fixtures, "clip.webm")) },
+    { type: "PDF", title: "PDF-les", filename: "handout.pdf", mimeType: "application/pdf", bytes: await readFile(resolve(fixtures, "handout.pdf")) },
+    { type: "PDF", title: "Word-les", filename: "handout.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", bytes: await readFile(resolve(fixtures, "handout.docx")) },
+  ] as const;
+  const assets: string[] = [];
+  for (const asset of uploads) {
+    const id = await addLesson(page, "Lesbestanden", asset.title, asset.type);
+    assets.push(`/api/courses/${courseId}/lesson-files/${id}`);
+    const lesson = lessonCard(page, asset.title);
+    await lesson.getByText("Lesbestand uploaden", { exact: true }).click();
+    const input = lesson.getByLabel("Bestand", { exact: true });
+    if (asset.type === "IMAGE") {
+      await lesson.getByLabel("Alternatieve tekst").fill("Demobeeld");
+      await input.setInputFiles({ name: "fake.png", mimeType: "image/png", buffer: Buffer.from("unrecognized image content") });
+      await lesson.getByRole("button", { name: "Bestand uploaden" }).click();
+      await expect(lesson.getByRole("alert")).toContainText("toegestaan formaat");
+    }
+    await input.setInputFiles({ name: asset.filename, mimeType: asset.mimeType, buffer: asset.bytes });
+    await lesson.getByRole("button", { name: "Bestand uploaden" }).click();
+    await expect(lesson.getByText("Lesbestand opgeslagen.")).toBeVisible();
+    await expect(lesson.getByText(asset.filename, { exact: true })).toBeVisible();
+  }
+  await page.goto(`/courses/${courseId}/preview`);
+  await expect(page.getByRole("img", { name: "Demobeeld" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Document downloaden" })).toHaveCount(2);
+  expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
+
+  const learnerContext = await browser.newContext({ baseURL });
+  const otherContext = await browser.newContext({ baseURL });
+  try {
+    const learner = await learnerContext.newPage();
+    await login(learner, e2e.users.memberA);
+    expect((await learner.request.get(assets[0]!)).status()).toBe(404);
+    const list = await apiRequest(page, "/api/organizations/employees", "GET");
+    const employees = (list.body as { employees: { id: string; email: string }[] }).employees;
+    const member = employees.find(({ email }) => email === e2e.users.memberA.email)!;
+    expect((await apiRequest(page, `${courseApi}/assignments`, "PUT", { type: "member", targetId: member.id })).status).toBe(200);
+    await learner.goto(`/learn/courses/${courseId}`);
+    await expect.poll(() => learner.getByRole("img", { name: "Demobeeld" }).evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1);
+    const video = learner.locator("video");
+    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState)).toBeGreaterThan(0);
+    const partial = await learner.request.get(assets[1]!, { headers: { Range: "bytes=0-17" } });
+    expect(partial.status()).toBe(206);
+    expect(await partial.body()).toEqual(uploads[1].bytes.subarray(0, 18));
+    await expect(learner.locator("object[type='application/pdf']")).toBeVisible();
+    const downloads = learner.getByRole("link", { name: "Document downloaden" });
+    await expect(downloads).toHaveCount(2);
+    const downloadPromise = learner.waitForEvent("download");
+    await downloads.last().click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("handout.docx");
+    expect(await readFile((await download.path())!)).toEqual(uploads[3].bytes);
+
+    const outside = await otherContext.newPage();
+    await login(outside, e2e.users.ownerB);
+    expect((await outside.request.get(assets[2]!)).status()).toBe(404);
+    expect((await apiRequest(page, assets[0]!, "DELETE", {})).status).toBe(409);
+    expect((await apiRequest(page, `${courseApi}/publish`, "DELETE", {})).status).toBe(200);
+    expect((await learner.request.get(assets[0]!)).status()).toBe(404);
+    expect((await apiRequest(page, assets[0]!, "DELETE", {})).status).toBe(204);
+    expect((await page.request.get(assets[0]!)).status()).toBe(404);
+  } finally {
+    await learnerContext.close();
+    await otherContext.close();
+  }
+});

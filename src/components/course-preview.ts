@@ -1,8 +1,10 @@
 import { createElement as h, type ReactNode } from "react";
 import type { CoursePreview, CoursePreviewLesson } from "../lib/course-preview-core.ts";
 import { isTextLesson, parseLessonUrl } from "../lib/lesson-core.ts";
+import { LessonUploadView } from "./lesson-upload-view.ts";
 
-function lessonContent(lesson: CoursePreviewLesson, dutch: boolean, quizCourseId?: string): ReactNode {
+function lessonContent(lesson: CoursePreviewLesson, dutch: boolean, quizCourseId?: string, courseId = quizCourseId): ReactNode {
+  if (lesson.upload && courseId) return h(LessonUploadView, { courseId, lessonId: lesson.id, upload: lesson.upload });
   if (lesson.type === "TASK" && quizCourseId) {
     return h("a", {
       className: "preview-resource-link",
@@ -93,14 +95,14 @@ export function CoursePreviewView({ course }: { course: CoursePreview }) {
               ),
       ),
     ),
-    h(CourseContentView, { modules: course.modules }),
+    h(CourseContentView, { modules: course.modules, courseId: course.id }),
   );
 }
 
 const learnerLessonTypes: Record<CoursePreviewLesson["type"], string> = {
   TEXT: "Tekst",
   VIDEO: "Video",
-  PDF: "PDF",
+  PDF: "Document",
   IMAGE: "Afbeelding",
   LINK: "Link",
   QUIZ: "Toets",
@@ -111,11 +113,13 @@ export function CourseContentView({
   modules,
   language = "en",
   quizCourseId,
+  courseId,
   renderLessonProgress,
 }: {
   modules: CoursePreview["modules"];
   language?: "en" | "nl";
   quizCourseId?: string;
+  courseId?: string;
   renderLessonProgress?: (lesson: CoursePreviewLesson) => ReactNode;
 }) {
   const dutch = language === "nl";
@@ -145,7 +149,7 @@ export function CourseContentView({
                           h("span", { className: "preview-type" }, dutch ? learnerLessonTypes[lesson.type] : lesson.type),
                         ),
                         h("p", { className: "preview-lesson-index" }, `${dutch ? "Les" : "Lesson"} ${lessonIndex + 1}`),
-                        lessonContent(lesson, dutch, quizCourseId),
+                        lessonContent(lesson, dutch, quizCourseId, courseId),
                         renderLessonProgress?.(lesson),
                       ),
                     ),

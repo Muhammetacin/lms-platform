@@ -7,7 +7,7 @@ const invalidTextCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u0
 export const lessonTypeLabels: Record<LessonTypeValue, string> = {
   TEXT: "Text",
   VIDEO: "Video",
-  PDF: "PDF",
+  PDF: "Document (PDF/Word)",
   IMAGE: "Image",
   LINK: "Link",
   QUIZ: "Quiz",

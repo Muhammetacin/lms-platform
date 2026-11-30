@@ -4,6 +4,7 @@ import type { CourseAwardKind, CourseStatus, LessonType } from "../generated/pri
 import { isCourseId } from "./course-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import type { LessonUploadInfo } from "./lesson-upload-core.ts";
 
 export type CoursePreviewLessonRecord = {
   id: string;
@@ -12,6 +13,7 @@ export type CoursePreviewLessonRecord = {
   position: number;
   textContent: string | null;
   contentUrl: string | null;
+  upload?: LessonUploadInfo | null;
   quizConfigured?: boolean;
 };
 
@@ -42,6 +44,7 @@ export type CoursePreviewLesson = {
   type: LessonType;
   position: number;
   content: { text: string | null } | { url: string | null } | null;
+  upload?: LessonUploadInfo;
   quizConfigured?: boolean;
 };
 
@@ -84,6 +87,7 @@ export function toCoursePreview(record: CoursePreviewRecord): CoursePreview {
         type: lesson.type,
         position: lesson.position,
         ...(lesson.quizConfigured === undefined ? {} : { quizConfigured: lesson.quizConfigured }),
+        ...(lesson.upload ? { upload: lesson.upload } : {}),
         content: isTextLesson(lesson.type)
           ? { text: lesson.textContent }
           : lesson.type === "QUIZ"

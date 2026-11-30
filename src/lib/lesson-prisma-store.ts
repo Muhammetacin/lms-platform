@@ -211,6 +211,7 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
         if (input.type !== undefined && input.type !== existing.type) {
           data.textContent = null;
           data.contentUrl = null;
+          await transaction.lessonUpload.deleteMany({ where: { lessonId } });
         }
         const updated = await transaction.lesson.updateMany({
           where: { id: lessonId, moduleId, organizationId },
@@ -294,6 +295,7 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
           data: content,
         });
         if (updated.count !== 1) return result<LessonRecord>("lesson_not_found");
+        await transaction.lessonUpload.deleteMany({ where: { lessonId } });
         const lesson = await getRecord(transaction, organizationId, moduleId, lessonId);
         return lesson ? { kind: "ok", value: lesson } : result<LessonRecord>("lesson_not_found");
       });

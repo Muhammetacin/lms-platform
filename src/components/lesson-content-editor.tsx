@@ -6,6 +6,8 @@ import type { CoursePreviewLesson } from "@/lib/course-preview-core";
 import { lessonHasConfiguredContent, updateLessonContentRequest, validateLessonText, validateLessonUrl } from "@/lib/course-builder-ui-core";
 import { LessonContentEditorDrawerView } from "@/components/lesson-content-editor-drawer-view";
 import { useCourseBuilderMutation } from "@/components/use-course-builder-mutation";
+import { LessonUploadEditor } from "@/components/lesson-upload-editor";
+import { isUploadLesson } from "@/lib/lesson-upload-core";
 
 function lessonText(lesson: CoursePreviewLesson): string {
   return lesson.content && "text" in lesson.content ? lesson.content.text ?? "" : "";
@@ -104,14 +106,14 @@ export function LessonContentEditor({
   const safeUrl = isTextLesson(lesson.type) || lesson.type === "QUIZ" ? null : validateLessonUrl(savedUrl);
   const safeLink = safeUrl?.valid ? safeUrl.value : null;
 
-  return (
+  return <>
     <LessonContentEditorDrawerView
       lessonId={lesson.id}
       type={lesson.type}
       editable={editable}
       editing={editing}
       dirty={dirty}
-      configured={savedConfigured}
+      configured={savedConfigured || Boolean(lesson.upload)}
       quizHref={lesson.type === "QUIZ" ? `/admin/courses/${encodeURIComponent(courseId)}/quizzes/${encodeURIComponent(lesson.id)}` : undefined}
       taskReviewHref={lesson.type === "TASK" && !editable ? `/admin/courses/${encodeURIComponent(courseId)}/tasks/${encodeURIComponent(lesson.id)}` : undefined}
       text={text}
@@ -146,5 +148,8 @@ export function LessonContentEditor({
         mutation.setErrorMessage(null);
       }}
     />
-  );
+    {isUploadLesson(lesson.type) ? (
+      <LessonUploadEditor courseId={courseId} lessonId={lesson.id} type={lesson.type} upload={lesson.upload} editable={editable} />
+    ) : null}
+  </>;
 }

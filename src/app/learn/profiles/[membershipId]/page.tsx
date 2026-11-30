@@ -30,8 +30,8 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
       <h1>{profile.name}</h1>
       <section aria-labelledby="shared-awards">
         <h2 id="shared-awards">Gedeelde prestaties</h2>
-        <ul className="learner-course-list">
-          {profile.awards.map((award) => <LearnerAwardCard key={award.id} award={award} />)}
+        <ul className="learner-course-list learner-award-list">
+          {profile.awards.map((award) => <LearnerAwardCard key={award.id} award={award} sharedBy={profile} />)}
         </ul>
       </section>
     </LearnerShell>

@@ -28,7 +28,11 @@ The stable `Lesson_type_content_consistency_check` constraint allows draft conte
 
 `TEXT` is source text, not trusted HTML. The API preserves surrounding formatting whitespace, normalizes CRLF/CR to LF, turns blank text into `null`, allows ordinary tabs and newlines, rejects other controls and unpaired surrogates, and limits content to 100,000 Unicode code points. Future rendering must escape it safely; that rendering belongs to LMS-024.
 
-`VIDEO`, `PDF`, `IMAGE`, and `LINK` use an absolute HTTPS URL, limited to 2,048 characters, with a hostname and without URL credentials. Blank values become `null`. The server does not fetch URLs, resolve metadata, upload files, or serve remote assets. Secure managed storage is a separate future enhancement.
+`VIDEO`, `PDF`, `IMAGE`, and `LINK` support an absolute HTTPS URL, limited to 2,048 characters, with a hostname and without URL credentials. Blank values become `null`. The server does not fetch remote URLs.
+
+LMS-124 also allows one private file per image, video or PDF/Word lesson. Images accept JPEG, PNG or WebP up to 5 MiB and require alternative text. Video accepts MP4 or WebM up to 20 MiB. Documents accept PDF, DOC or DOCX up to 10 MiB. Files are stored in PostgreSQL and are served through the existing organization, course and learner-access checks. Media requests support byte ranges. Word files are served as downloads, and PDFs offer both inline viewing and download.
+
+Uploading a file replaces the existing source. Saving an external HTTPS source replaces the upload. Both changes require a draft course, and deleting the lesson or changing its type removes the upload.
 
 `QUIZ` has `content: null` in the Lesson API. Configure its questions and answer key in the [Quiz Builder](../tickets/LMS-025.md). The generic Lesson content endpoint returns `409 quiz_content_not_available` for this type.
 
@@ -66,7 +70,7 @@ Deleting a Lesson's Module deletes its Lessons. Deleting a Course cascades throu
 
 LMS-022 adds no learner page, preview, rich editor, publish endpoint, Quiz model, storage bucket, upload flow, asset proxy, or audit subsystem. LMS-024 owns safe content rendering and preview; LMS-023 owns publishing and completeness validation.
 
-LMS-024 renders TEXT Lesson source as escaped React text with preserved line breaks. VIDEO/PDF/IMAGE/LINK use an explicit resource link when `parseLessonUrl()` accepts the HTTPS value. The preview shows quiz configuration status. Assigned learners open the quiz in the Learner Portal. See [Course Preview](course-preview.md).
+LMS-024 renders TEXT Lesson source as escaped React text with preserved line breaks. VIDEO/PDF/IMAGE/LINK use an explicit resource link when `parseLessonUrl()` accepts the HTTPS value. Uploaded media uses the same display in the preview and Learner Portal. The preview shows quiz configuration status. Assigned learners open the quiz in the Learner Portal. See [Course Preview](course-preview.md).
 
 ## Course Builder UI (LMS-086)
 

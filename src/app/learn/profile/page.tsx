@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LearnerAwardCard } from "@/components/learner-award-card";
+import { LearnerAvatar, LearnerAwardCard } from "@/components/learner-award-card";
 import { LearnerAwardSharing } from "@/components/learner-award-sharing";
+import { LearnerProfilePhoto } from "@/components/learner-profile-photo";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
 import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server";
@@ -29,10 +30,11 @@ export default async function LearnerProfilePage() {
   return (
     <LearnerShell profile>
       <h1>Mijn profiel</h1>
+      <LearnerProfilePhoto name={profile.name} photoUrl={profile.photoUrl} />
       <section aria-labelledby="own-awards">
         <h2 id="own-awards">Mijn prestaties</h2>
         {profile.awards.length === 0 ? <p>Je hebt nog geen badges of certificaten behaald.</p> : (
-          <ul className="learner-course-list">
+          <ul className="learner-course-list learner-award-list">
             {profile.awards.map((award) => (
               <LearnerAwardCard key={award.id} award={award}>
                 <LearnerAwardSharing awardId={award.id} initiallyShared={award.sharedWithColleagues} />
@@ -42,12 +44,13 @@ export default async function LearnerProfilePage() {
         )}
       </section>
       {profile.colleagues.length > 0 ? (
-        <section aria-labelledby="colleague-awards">
+        <section className="learner-profile-section" aria-labelledby="colleague-awards">
           <h2 id="colleague-awards">Gedeelde prestaties van collega’s</h2>
-          <ul>
+          <ul className="learner-course-list">
             {profile.colleagues.map((colleague) => (
               <li key={colleague.id}>
-                <Link className="learner-text-link" href={`/learn/profiles/${colleague.id}`} prefetch={false}>
+                <Link className="learner-text-link learner-colleague-link" href={`/learn/profiles/${colleague.id}`} prefetch={false}>
+                  <LearnerAvatar {...colleague} />
                   {colleague.name}
                 </Link>
               </li>
