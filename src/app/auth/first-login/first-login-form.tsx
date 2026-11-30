@@ -40,7 +40,7 @@ export default function FirstLoginForm() {
         {sent ? (
           <p role="status">Als je account klaarstaat, ontvang je een e-mail met een link om je wachtwoord te kiezen.</p>
         ) : (
-          <form className="auth-form" onSubmit={requestLink}>
+          <form className="auth-form" method="post" action="/api/auth/invitations/request" onSubmit={requestLink}>
             <p>Gebruik het e-mailadres dat je organisatie voor je account heeft opgegeven.</p>
             <label htmlFor="first-login-email">E-mailadres</label>
             <input name="email" id="first-login-email" type="email" autoComplete="email" required disabled={pending} />
