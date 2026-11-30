@@ -220,12 +220,12 @@ test("ambiguous employee import failures ask administrators to check the list be
   });
   await dialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("Controleer de medewerkerslijst voordat je opnieuw probeert");
-  await expect(dialog.getByRole("alert")).not.toContainText("No employees were imported");
+  await expect(dialog.getByRole("alert")).not.toContainText("Er zijn geen medewerkers geïmporteerd");
   await expect(dialog.getByRole("alert")).not.toContainText("private database detail");
   failAsNetwork = true;
   await dialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("Controleer de medewerkerslijst voordat je opnieuw probeert");
-  await expect(dialog.getByRole("alert")).not.toContainText("No employees were imported");
+  await expect(dialog.getByRole("alert")).not.toContainText("Er zijn geen medewerkers geïmporteerd");
 });
 
 test("existing profile without an employee name can save other profile fields", async ({ page, e2e }) => {

@@ -1,4 +1,4 @@
-import { interfaceText } from "@/lib/interface-language";
+import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Form from "next/form";
 import Link from "next/link";
@@ -38,12 +38,13 @@ export async function ReportFilters({ path, filters, detail = false }: { path: s
 }
 
 export async function ReportPagination({ path, filters, hasNext }: { path: string; filters: Filters; hasNext: boolean }) {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   if (filters.page === 1 && !hasNext) return null;
   return (
     <nav className="report-pagination" aria-label={t("Rapportpagina’s", "Rapor sayfaları")}>
       {filters.page > 1 ? <Link href={reportHref(path, filters, filters.page - 1)}>{t("Vorige", "Önceki")}</Link> : null}
-      <span>{t("Pagina", "Sayfa")} {filters.page}</span>
+      <span>{t("Pagina", "Sayfa")} {interfaceNumber(language).format(filters.page)}</span>
       {hasNext ? <Link href={reportHref(path, filters, filters.page + 1)}>{t("Volgende", "Sonraki")}</Link> : null}
     </nav>
   );

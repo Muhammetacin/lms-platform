@@ -284,7 +284,7 @@ export function EmployeeOverview() {
             <h2 id="employee-list-heading">{t("Medewerkers van de organisatie", "Kuruluş çalışanları")}</h2>
             <p>{t("Er worden maximaal 100 medewerkers geladen. Zoeken en filteren gebeurt in deze lijst.", "En fazla 100 çalışan yüklenir. Arama ve filtreler bu listeye uygulanır.")}</p>
           </div>
-          <span className="employee-count">{employees.length} loaded</span>
+          <span className="employee-count">{t(`${interfaceNumber(language).format(employees.length)} geladen`, `${interfaceNumber(language).format(employees.length)} çalışan yüklendi`)}</span>
         </div>
 
         <div className="employee-filters" aria-label={t("Medewerkers zoeken en filteren", "Çalışan arama ve filtreler")}>

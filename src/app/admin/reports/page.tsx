@@ -1,4 +1,4 @@
-import { interfaceText } from "@/lib/interface-language";
+import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,7 +21,9 @@ const path = "/admin/reports";
 export default async function ReportsPage({
   searchParams,
 }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
+  const { format } = interfaceNumber(language);
   const filters = readReportFilters(await searchParams);
   let result: Awaited<ReturnType<typeof getCourseReports>>;
   try {
@@ -29,8 +31,8 @@ export default async function ReportsPage({
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
-    if (access === "denied") return <AccessUnavailableView />;
-    return <AdminDataUnavailableView />;
+    if (access === "denied") return <AccessUnavailableView language={language} />;
+    return <AdminDataUnavailableView language={language} />;
   }
 
   return (
@@ -55,11 +57,11 @@ export default async function ReportsPage({
               {result.rows.map((course) => (
                 <tr key={course.id} role="row">
                   <th scope="row" role="rowheader"><Link href={reportHref(`${path}/${course.id}`, filters)} prefetch={false}>{course.title}</Link></th>
-                  <td role="cell"><span aria-hidden="true" data-report-label={t("Met toegang", "Erişim var")} />{course.assigned}</td>
-                  <td role="cell"><span aria-hidden="true" data-report-label={t("Nog niet gestart", "Başlanmadı")} />{course.notStarted}</td>
-                  <td role="cell"><span aria-hidden="true" data-report-label={t("Bezig", "Devam ediyor")} />{course.inProgress}</td>
-                  <td role="cell"><span aria-hidden="true" data-report-label={t("Afgerond", "Tamamlandı")} />{course.completed}</td>
-                  <td role="cell"><span aria-hidden="true" data-report-label={t("Quizdeelnemers", "Test katılımcıları")} />{course.quizParticipants}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label={t("Met toegang", "Erişim var")} />{format(course.assigned)}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label={t("Nog niet gestart", "Başlanmadı")} />{format(course.notStarted)}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label={t("Bezig", "Devam ediyor")} />{format(course.inProgress)}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label={t("Afgerond", "Tamamlandı")} />{format(course.completed)}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label={t("Quizdeelnemers", "Test katılımcıları")} />{format(course.quizParticipants)}</td>
                 </tr>
               ))}
             </tbody>

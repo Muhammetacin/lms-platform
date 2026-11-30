@@ -1,6 +1,6 @@
 "use client";
 
-import { interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
+import { interfaceNumber, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -290,7 +290,7 @@ export function TeamOverview() {
               <h2 id="team-list-heading">{t("Teams van de organisatie", "Kuruluş ekipleri")}</h2>
               <p>{t("Er worden maximaal 100 teams geladen. Je zoekt binnen deze lijst.", "En fazla 100 ekip yüklenir. Arama bu listeyle sınırlıdır.")}</p>
             </div>
-            <span className="employee-count">{t(`${teams.length} geladen`, `${teams.length} ekip yüklendi`)}</span>
+            <span className="employee-count">{t(`${interfaceNumber(language).format(teams.length)} geladen`, `${interfaceNumber(language).format(teams.length)} ekip yüklendi`)}</span>
           </div>
           <div className="employee-filters team-filters">
             <div className="form-field">

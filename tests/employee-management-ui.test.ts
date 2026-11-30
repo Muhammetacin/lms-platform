@@ -81,13 +81,14 @@ test("API and CSV failures show actionable safe messages without leaking backend
     { row: 3, field: "email", code: "duplicate_email", value: "private@example.test" },
     { row: 0, field: "file", code: "file_too_large" },
   ] }), [
-    "Header, email: De kolommen email en name zijn verplicht.",
-    "Row 3, email: Dit e-mailadres komt meer dan één keer voor in het CSV-bestand.",
-    "File: Het CSV-bestand mag maximaal 1 MiB groot zijn.",
+    "Kolomkop, email: De kolommen email en name zijn verplicht.",
+    "Rij 3, email: Dit e-mailadres komt meer dan één keer voor in het CSV-bestand.",
+    "Bestand: Het CSV-bestand mag maximaal 1 MiB groot zijn.",
   ]);
   assert.deepEqual(employeeImportApiErrorMessage(503, { error: "employee_import_unavailable", message: "private database details" }), [
-    "The import outcome could not be confirmed. Check the employee list before retrying.",
+    "De import kon niet worden bevestigd. Controleer de medewerkerslijst voordat je opnieuw probeert.",
   ]);
+  assert.equal(employeeApiErrorMessage(503, { error: "invitation_delivery_failed" }, "tr"), "E-posta sağlayıcısı daveti kabul edemedi. Biraz sonra tekrar deneyin.");
   assert.doesNotMatch(JSON.stringify(employeeImportErrorMessages({ errors: [{ row: 2, field: "email", code: "duplicate_email", value: "private@example.test" }] })), /private@example\.test/);
 });
 
