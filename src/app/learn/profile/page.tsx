@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LearnerAvatar, LearnerAwardCard } from "@/components/learner-award-card";
+import { LearnerAwardCard } from "@/components/learner-award-card";
 import { LearnerAwardSharing } from "@/components/learner-award-sharing";
 import { LearnerProfilePhoto } from "@/components/learner-profile-photo";
 import { LearnerShell } from "@/components/learner-shell";
@@ -43,21 +43,10 @@ export default async function LearnerProfilePage() {
           </ul>
         )}
       </section>
-      {profile.colleagues.length > 0 ? (
-        <section className="learner-profile-section" aria-labelledby="colleague-awards">
-          <h2 id="colleague-awards">Gedeelde prestaties van collega’s</h2>
-          <ul className="learner-course-list">
-            {profile.colleagues.map((colleague) => (
-              <li key={colleague.id}>
-                <Link className="learner-text-link learner-colleague-link" href={`/learn/profiles/${colleague.id}`} prefetch={false}>
-                  <LearnerAvatar {...colleague} />
-                  {colleague.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <section className="learner-profile-section" aria-labelledby="colleague-awards">
+        <h2 id="colleague-awards">Gedeelde prestaties van collega’s</h2>
+        <Link className="learner-text-link" href="/learn/leaderboard" prefetch={false}>Bekijk het scorebord</Link>
+      </section>
     </LearnerShell>
   );
 }

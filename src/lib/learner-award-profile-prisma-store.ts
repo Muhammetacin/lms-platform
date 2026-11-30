@@ -17,22 +17,11 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         const member = await activeLearnerMembership(transaction, identity);
         if (!member) return null;
-        const [awards, colleagues, ownProfile] = await Promise.all([
+        const [awards, ownProfile] = await Promise.all([
           transaction.courseAward.findMany({
             where: { organizationId: identity.organizationId, membershipId: member.id },
             select: { ...courseAwardDisplay, sharedWithColleagues: true },
             orderBy: [...awardOrder],
-          }),
-          transaction.organizationMembership.findMany({
-            where: {
-              organizationId: identity.organizationId,
-              id: { not: member.id },
-              active: true,
-              role: "MEMBER",
-              courseAwards: { some: { organizationId: identity.organizationId, sharedWithColleagues: true } },
-            },
-            select: { id: true, ...colleagueNameFields, profilePhoto: photoPresence },
-            orderBy: [{ employeeName: "asc" }, { user: { name: "asc" } }, { id: "asc" }],
           }),
           transaction.organizationMembership.findUniqueOrThrow({
             where: { id: member.id },
@@ -43,10 +32,32 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
           awards,
           photoUrl: ownProfile.profilePhoto ? photoPath(member.id) : undefined,
           name: displayName(ownProfile),
-          colleagues: colleagues.map((colleague) => ({
-            id: colleague.id,
-            name: displayName(colleague),
-            photoUrl: colleague.profilePhoto ? photoPath(colleague.id) : undefined,
+        };
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+    },
+
+    getLeaderboard(identity: LearnerIdentity) {
+      const { organizationId } = identity;
+      const shared = { organizationId, sharedWithColleagues: true } as const;
+      return db.$transaction(async (transaction) => {
+        const viewer = await activeLearnerMembership(transaction, identity);
+        if (!viewer) return null;
+        const members = await transaction.organizationMembership.findMany({
+          where: { organizationId, active: true, role: "MEMBER", courseAwards: { some: shared } },
+          select: {
+            id: true,
+            ...colleagueNameFields,
+            profilePhoto: photoPresence,
+            courseAwards: { where: shared, select: { kind: true, courseTitle: true }, orderBy: awardOrder.slice() },
+          },
+        });
+        return {
+          viewerId: viewer.id,
+          members: members.map((member) => ({
+            id: member.id,
+            name: displayName(member),
+            photoUrl: member.profilePhoto ? photoPath(member.id) : undefined,
+            awards: member.courseAwards,
           })),
         };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });

@@ -167,6 +167,8 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     await certificate.getByRole("button", { name: "Delen met collega’s" }).click();
     await expect(certificate.getByText("Zichtbaar voor collega’s")).toBeVisible();
     await peer.goto("/learn/profile");
+    await peer.getByRole("link", { name: "Bekijk het scorebord" }).click();
+    await expect(peer.getByRole("table", { name: "Certificaten" }).getByText(title)).toBeVisible();
     const colleagueLink = peer.getByRole("link", { name: "MEMBER", exact: true });
     const profileLinkColor = await peer.getByRole("link", { name: "Profiel", exact: true })
       .evaluate((link) => getComputedStyle(link).color);
@@ -194,8 +196,9 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     expect((await peer.request.get(photoPath!)).status()).toBe(404);
     await learner.getByRole("button", { name: "Foto verwijderen" }).click();
     await expect(learner.getByText("Profielfoto verwijderd.")).toBeVisible();
-    await peer.goto("/learn/profile");
+    await peer.goto("/learn/leaderboard");
     await expect(peer.getByRole("link", { name: "MEMBER", exact: true })).toHaveCount(0);
+    await expect(peer.getByText("Er zijn nog geen certificaten gedeeld.")).toBeVisible();
 
     const history = await courseHistory(db, e2e.organizationA.id, courseId, award.membershipId);
     expect(history).toMatchObject({
@@ -244,5 +247,63 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     } finally {
       await db.end();
     }
+  }
+});
+
+test("the leaderboard ranks only shared awards within the organization", async ({ page, e2e }) => {
+  const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
+  const org = e2e.organizationA.id;
+  const courses: string[] = [];
+  const users: string[] = [];
+  let verified = false;
+
+  async function seedAwards(organizationId: string, name: string, active: boolean, awards: Array<[string, "BADGE" | "CERTIFICATE", boolean]>) {
+    const user = crypto.randomUUID();
+    await seedColleague(db, organizationId, user, name);
+    users.push(user);
+    const { rows: [member] } = await db.query<{ id: string }>(
+      'UPDATE "OrganizationMembership" SET active = $1 WHERE "userId" = $2 RETURNING id', [active, user],
+    );
+    for (const [title, kind, shared] of awards) {
+      const course = crypto.randomUUID();
+      await db.query('INSERT INTO "Course" (id, "organizationId", title, "updatedAt") VALUES ($1, $2, $3, now())', [course, organizationId, title]);
+      courses.push(course);
+      await db.query(`
+        INSERT INTO "CourseAward" (id, "organizationId", "courseId", "membershipId", kind,
+          "courseTitle", "organizationName", "recipientName", "sharedWithColleagues")
+        VALUES ($1, $2, $3, $4, $5, $6, 'Demo', $7, $8)
+      `, [crypto.randomUUID(), organizationId, course, member.id, kind, title, name, shared]);
+    }
+  }
+
+  try {
+    const { rows: [database] } = await db.query<{ name: string }>("SELECT current_database() AS name");
+    assertCurrentDatabase(database.name);
+    verified = true;
+    await seedAwards(org, "Adam", true, [["Cursus Alpha", "BADGE", true], ["Cursus Beta", "BADGE", true], ["Cursus Privé", "CERTIFICATE", false]]);
+    await seedAwards(org, "Bo", true, [["Cursus Gamma", "BADGE", true], ["Cursus Delta", "BADGE", true]]);
+    await seedAwards(org, "Cleo", true, [["Cursus Sigma", "BADGE", true], ["Cursus Diploma", "CERTIFICATE", true]]);
+    await seedAwards(org, "Inactieve collega", false, [["Cursus Inactief", "CERTIFICATE", true]]);
+    await seedAwards(e2e.organizationB.id, "Andere organisatie", true, [["Cursus Extern", "BADGE", true]]);
+
+    await login(page, e2e.users.memberA);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.getByRole("navigation", { name: "Leeromgeving" }).getByRole("link", { name: "Scorebord" }).click();
+    const badges = page.getByRole("table", { name: "Badges", exact: true });
+    const certificates = page.getByRole("table", { name: "Certificaten", exact: true });
+    await expect(badges.locator(".ranking-place")).toHaveText(["1", "1", "3"]);
+    await expect(badges.locator(".ranking-count")).toHaveText(["2", "2", "1"]);
+    await expect(badges.getByRole("link")).toHaveText(["Adam", "Bo", "Cleo"]);
+    await expect(badges.getByText("Cursus Alpha")).toBeVisible();
+    await expect(certificates.getByRole("link")).toHaveText(["Cleo"]);
+    await expect(certificates.getByText("Cursus Diploma")).toBeVisible();
+    await expect(page.getByText(/Cursus (Privé|Inactief|Extern)/)).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  } finally {
+    if (verified) {
+      await db.query('DELETE FROM "Course" WHERE id = ANY($1::uuid[])', [courses]);
+      await db.query('DELETE FROM "User" WHERE id = ANY($1::uuid[])', [users]);
+    }
+    await db.end();
   }
 });
