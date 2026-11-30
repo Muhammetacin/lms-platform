@@ -8,10 +8,22 @@ if (process.env.CI !== "true" || !certificateDirectory) {
   throw new Error("The production test proxy requires the CI TLS fixture.");
 }
 
+const protectedActivationPaths = new Set([
+  "/auth/activate",
+  "/api/auth/invitations/validate",
+  "/api/auth/invitations/activate",
+]);
+const gatewayAuthorization = "Basic " + Buffer.from("activation-test:gateway-credential").toString("base64");
+
 createServer({
   cert: readFileSync(join(certificateDirectory, "cert.pem")),
   key: readFileSync(join(certificateDirectory, "key.pem")),
 }, (incoming, outgoing) => {
+  if (protectedActivationPaths.has(incoming.url?.split("?")[0]) && incoming.headers.authorization !== gatewayAuthorization) {
+    outgoing.writeHead(401, { "www-authenticate": 'Basic realm="LMS staging test"' }).end();
+    return;
+  }
+
   const upstream = request({
     hostname: "127.0.0.1",
     port: 3101,

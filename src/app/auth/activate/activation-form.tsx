@@ -55,7 +55,7 @@ export default function ActivationForm() {
     void fetch("/api/auth/invitations/validate", {
       method: "POST",
       cache: "no-store",
-      credentials: "omit",
+      credentials: "same-origin",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ token: invitationToken }),
     }).then(async (response) => {
@@ -78,7 +78,7 @@ export default function ActivationForm() {
       const response = await fetch("/api/auth/invitations/activate", {
         method: "POST",
         cache: "no-store",
-        credentials: "omit",
+        credentials: "same-origin",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ token, password, confirmPassword }),
       });
