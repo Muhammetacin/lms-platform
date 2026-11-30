@@ -195,15 +195,11 @@
   transform: rotate(-8deg);
 }
 
-.learner-award-colleague,
-.learner-colleague-link {
+.learner-award-colleague {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
-}
-
-.learner-award-colleague {
   margin-bottom: 16px;
   font-weight: 600;
 }

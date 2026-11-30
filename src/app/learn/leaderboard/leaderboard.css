@@ -1,0 +1,98 @@
+.ranking-header {
+  margin-bottom: 24px;
+}
+
+.ranking-header > p {
+  color: #4e6055;
+  line-height: 1.65;
+}
+
+.learner-ranking {
+  margin-block: 20px;
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid #dce5dc;
+  border-radius: 16px;
+  background: #fffffd;
+}
+
+.learner-ranking h2 {
+  margin-top: 0;
+  scroll-margin-top: 20px;
+}
+
+.learner-ranking table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.learner-ranking th,
+.learner-ranking td {
+  padding: 10px clamp(4px, 1.5vw, 14px);
+  text-align: left;
+}
+
+.learner-ranking th {
+  color: var(--green-dark);
+  background: #e8f1e5;
+}
+
+.learner-ranking td {
+  border-bottom: 1px solid #dce5dc;
+  overflow-wrap: anywhere;
+}
+
+.learner-ranking tr:last-child td {
+  border-bottom: 0;
+}
+
+.ranking-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ranking-person .learner-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.ranking-person .learner-text-link {
+  display: inline;
+}
+
+.ranking-own,
+.learner-ranking ul {
+  color: #4e6055;
+}
+
+.learner-ranking ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+}
+
+.learner-ranking .ranking-place,
+.learner-ranking .ranking-count {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.ranking-place span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding-inline: 4px;
+  border-radius: 8px;
+  background: #e8f1e5;
+  color: var(--green-dark);
+}
+
+.ranking-place[data-rank="1"] span {
+  background: #f5ead0;
+  color: #6d5529;
+}
+
+.learner-ranking tbody tr:hover {
+  background: #f4f7f1;
+}

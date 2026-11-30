@@ -76,6 +76,8 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Profiel", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Scorebord", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(logout).toBeFocused();
   await expect(logout).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Enter");

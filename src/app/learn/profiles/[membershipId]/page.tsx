@@ -26,7 +26,7 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
 
   return (
     <LearnerShell>
-      <Link href="/learn/profile" className="back-link">← Mijn profiel</Link>
+      <Link href="/learn/leaderboard" className="back-link" prefetch={false}>← Scorebord</Link>
       <h1>{profile.name}</h1>
       <section aria-labelledby="shared-awards">
         <h2 id="shared-awards">Gedeelde prestaties</h2>
