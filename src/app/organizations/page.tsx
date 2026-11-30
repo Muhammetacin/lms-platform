@@ -10,12 +10,12 @@ import { getTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { updateOrganization } from "./actions";
 
 export default async function OrganizationsPage({ searchParams }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; organization?: string }>;
 }) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
 
-  const [language, directory, tenant, { status }] = await Promise.all([
+  const [language, directory, tenant, { status, organization }] = await Promise.all([
     readInterfaceLanguage(),
     listOrganizations(user.id),
     getTenantContext().catch((error: unknown) => {
@@ -93,7 +93,7 @@ export default async function OrganizationsPage({ searchParams }: {
                     </details>
                   )}
                   {directory.platformAdmin && (
-                    <details>
+                    <details open={status === "invalid_confirmation" && organization === id || undefined}>
                       <summary>{t("Organisatie verwijderen", "Kuruluşu kaldır")}</summary>
                       <form action={updateOrganization} className="organization-form">
                         <input type="hidden" name="organizationId" value={id} />

@@ -52,5 +52,8 @@ export async function updateOrganization(form: FormData) {
     await setSelection(result.organizationId);
     redirect("/organizations?status=created");
   }
+  if (result === "invalid_confirmation" && change.kind === "archive") {
+    redirect(`/organizations?status=invalid_confirmation&organization=${change.id}`);
+  }
   redirect(`/organizations?status=${result}`);
 }
