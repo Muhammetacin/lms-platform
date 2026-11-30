@@ -1,13 +1,15 @@
+import { interfaceLocale, interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, type ReactNode } from "react";
 import type { Course } from "../lib/course-core.ts";
 
-export function displayDate(value: Date): string {
-  return new Intl.DateTimeFormat("nl-BE", { dateStyle: "medium", timeZone: "UTC" }).format(value);
+export function displayDate(value: Date, language: InterfaceLanguage = "nl"): string {
+  return new Intl.DateTimeFormat(interfaceLocale(language), { dateStyle: "medium", timeZone: "UTC" }).format(value);
 }
 
-export function CourseStatusBadge({ status }: { status: Course["status"] }) {
+export function CourseStatusBadge({ status, language = "nl" }: { status: Course["status"]; language?: InterfaceLanguage }) {
+  const t = interfaceText(language);
   const statusClass = status === "PUBLISHED" ? "is-published" : "is-draft";
-  return h("span", { className: `admin-status-badge ${statusClass}` }, status === "PUBLISHED" ? "Gepubliceerd" : "Concept");
+  return h("span", { className: `admin-status-badge ${statusClass}` }, status === "PUBLISHED" ? t("Gepubliceerd", "Yayımlandı") : t("Concept", "Taslak"));
 }
 
 export function CourseManagementPageHeader({
@@ -28,11 +30,12 @@ export function CourseManagementPageHeader({
   );
 }
 
-export function CreateCoursePageView({ form }: { form: ReactNode }) {
+export function CreateCoursePageView({ form, language = "nl" }: { form: ReactNode; language?: InterfaceLanguage }) {
+  const t = interfaceText(language);
   return h("div", { className: "admin-page course-create-page" },
-    h("a", { className: "back-link", href: "/admin/courses" }, "← Terug naar cursussen"),
-    h(CourseManagementPageHeader, { title: "Cursus aanmaken", eyebrow: "Cursussen" }),
-    h("section", { className: "course-form-card", "aria-label": "Cursusgegevens invoeren" }, form),
+    h("a", { className: "back-link", href: "/admin/courses" }, t("← Terug naar cursussen", "← Kurslara dön")),
+    h(CourseManagementPageHeader, { title: t("Cursus aanmaken", "Kurs oluştur"), eyebrow: t("Cursussen", "Kurslar") }),
+    h("section", { className: "course-form-card", "aria-label": t("Cursusgegevens invoeren", "Kurs bilgilerini girin") }, form),
   );
 }
 
@@ -43,6 +46,7 @@ export function CourseManagementDetailView({
   builder,
   catalogControl,
   awardControl,
+  language = "nl",
 }: {
   course: Course;
   form?: ReactNode;
@@ -50,66 +54,69 @@ export function CourseManagementDetailView({
   builder?: ReactNode;
   catalogControl?: ReactNode;
   awardControl?: ReactNode;
+  language?: InterfaceLanguage;
 }) {
+  const t = interfaceText(language);
   const publishedAt = course.publishedAt?.toISOString() ?? null;
   const published = course.status === "PUBLISHED";
   return h("div", { className: "admin-page course-detail-page" },
-    h("a", { className: "back-link", href: "/admin/courses" }, "← Terug naar cursussen"),
+    h("a", { className: "back-link", href: "/admin/courses" }, t("← Terug naar cursussen", "← Kurslara dön")),
     h("header", { className: "course-detail-header" },
       h("div", { className: "course-detail-title" },
         h("h1", null, course.title),
-        h(CourseStatusBadge, { status: course.status }),
+        h(CourseStatusBadge, { status: course.status, language }),
         course.description ? h("p", { className: "course-description-text" }, course.description) : null,
       ),
       h("div", { className: "course-actions" },
         h("a", {
           className: "secondary-action",
           href: `/courses/${encodeURIComponent(course.id)}/preview`,
-        }, "Voorbeeld bekijken"),
-        !published && builder ? h("a", { className: "primary-action", href: "#course-publishing-heading" }, "Naar publicatie") : null,
+        }, t("Voorbeeld bekijken", "Önizlemeyi aç")),
+        !published && builder ? h("a", { className: "primary-action", href: "#course-publishing-heading" }, t("Naar publicatie", "Yayımlamaya git")) : null,
       ),
     ),
-    h("nav", { className: "course-section-nav", "aria-label": "Cursusbeheer" },
-      builder ? h("a", { href: "#course-content-heading" }, "Inhoud") : null,
-      h("a", { href: "#course-settings-heading" }, "Instellingen"),
-      published ? h("a", { href: "#course-participants-heading" }, "Deelnemers") : null,
-      h("a", { href: "#danger-zone-heading" }, "Verwijderen"),
+    h("nav", { className: "course-section-nav", "aria-label": t("Cursusbeheer", "Kurs yönetimi") },
+      builder ? h("a", { href: "#course-content-heading" }, t("Inhoud", "İçerik")) : null,
+      h("a", { href: "#course-settings-heading" }, t("Instellingen", "Ayarlar")),
+      published ? h("a", { href: "#course-participants-heading" }, t("Deelnemers", "Katılımcılar")) : null,
+      h("a", { href: "#danger-zone-heading" }, t("Verwijderen", "Sil")),
     ),
     builder,
     h("section", { className: "course-settings", "aria-labelledby": "course-settings-heading" },
-      h("h2", { className: "section-heading", id: "course-settings-heading", tabIndex: -1 }, "Instellingen"),
+      h("h2", { className: "section-heading", id: "course-settings-heading", tabIndex: -1 }, t("Instellingen", "Ayarlar")),
       h("dl", { className: "course-date-meta" },
         h("div", null,
-          h("dt", null, "Laatst gewijzigd"),
-          h("dd", null, h("time", { dateTime: course.updatedAt.toISOString() }, displayDate(course.updatedAt))),
+          h("dt", null, t("Laatst gewijzigd", "Son değişiklik")),
+          h("dd", null, h("time", { dateTime: course.updatedAt.toISOString() }, displayDate(course.updatedAt, language))),
         ),
         publishedAt ? h("div", null,
-          h("dt", null, "Gepubliceerd op"),
-          h("dd", null, h("time", { dateTime: publishedAt }, displayDate(course.publishedAt!))),
+          h("dt", null, t("Gepubliceerd op", "Yayınlanma tarihi")),
+          h("dd", null, h("time", { dateTime: publishedAt }, displayDate(course.publishedAt!, language))),
         ) : null,
       ),
       form,
     ),
     catalogControl,
     awardControl,
+  language = "nl",
     published ? h("section", { className: "course-description-panel", "aria-labelledby": "course-participants-heading" },
-      h("h2", { id: "course-participants-heading", tabIndex: -1 }, "Deelnemers"),
+      h("h2", { id: "course-participants-heading", tabIndex: -1 }, t("Deelnemers", "Katılımcılar")),
       h("div", { className: "course-participant-actions" },
-        h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}/assignments` }, "Toewijzingen"),
-        h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}/progress` }, "Leervoortgang"),
+        h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}/assignments` }, t("Toewijzingen", "Atamalar")),
+        h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}/progress` }, t("Leervoortgang", "Öğrenme ilerlemesi")),
       ),
     ) : null,
     h("section", { className: "danger-zone", "aria-labelledby": "danger-zone-heading" },
       h("div", null,
-        h("p", { className: "admin-eyebrow" }, "Definitief"),
-        h("h2", { id: "danger-zone-heading", tabIndex: -1 }, "Cursus verwijderen"),
+        h("p", { className: "admin-eyebrow" }, t("Definitief", "Kalıcı işlem")),
+        h("h2", { id: "danger-zone-heading", tabIndex: -1 }, t("Cursus verwijderen", "Kursu sil")),
         published
-          ? h("p", { className: "danger-zone-note" }, "Zet de cursus eerst offline. Daarna verschijnt hier de optie om de cursus definitief te verwijderen.")
-          : h("p", { className: "danger-zone-note" }, "Bij verwijderen verdwijnen de cursus en alle modules en lessen definitief."),
+          ? h("p", { className: "danger-zone-note" }, t("Zet de cursus eerst offline. Daarna verschijnt hier de optie om de cursus definitief te verwijderen.", "Önce kursu yayından kaldırın. Ardından kalıcı olarak silme seçeneği burada görünür."))
+          : h("p", { className: "danger-zone-note" }, t("Bij verwijderen verdwijnen de cursus en alle modules en lessen definitief.", "Kurs, tüm modülleri ve dersleriyle birlikte kalıcı olarak silinir.")),
       ),
       published && builder
         ? h("div", { className: "danger-zone-actions" },
-            h("a", { className: "secondary-action", href: "#course-publishing-heading" }, "Naar offline zetten"),
+            h("a", { className: "secondary-action", href: "#course-publishing-heading" }, t("Naar offline zetten", "Yayından kaldırmaya git")),
           )
         : null,
       deleteControl,

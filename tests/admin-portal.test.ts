@@ -53,18 +53,18 @@ function course(overrides: Partial<Course> & Pick<Course, "id" | "title" | "stat
 test("login form has labelled email and password fields without echoing credentials", () => {
   const markup = renderToStaticMarkup(createElement(LoginFormView, {
     pending: false,
-    errorMessage: "Email or password is incorrect.",
+    errorMessage: "E-mailadres of wachtwoord is onjuist.",
     onSubmit: () => {},
   }));
 
   assert.match(markup, /LMS Platform/);
-  assert.match(markup, /Sign in to your workspace/);
-  assert.match(markup, /<label for="email">Email<\/label>/);
+  assert.match(markup, /Meld je aan bij je werkruimte/);
+  assert.match(markup, /<label for="email">E-mailadres<\/label>/);
   assert.match(markup, /<input[^>]*type="email"[^>]*autocomplete="username"/i);
-  assert.match(markup, /<label for="password">Password<\/label>/);
+  assert.match(markup, /<label for="password">Wachtwoord<\/label>/);
   assert.match(markup, /<input[^>]*type="password"[^>]*autocomplete="current-password"/i);
   assert.match(markup, /role="alert"/);
-  assert.match(markup, /type="submit">Sign in<\/button>/);
+  assert.match(markup, /type="submit">Aanmelden<\/button>/);
   assert.doesNotMatch(markup, /value=/i);
   assert.doesNotMatch(markup, /known-password-sentinel/);
 });
@@ -81,10 +81,10 @@ test("login submits JSON to the existing endpoint and maps errors without accoun
     password: "known-password-sentinel",
   });
   assert.equal(request.credentials, "same-origin");
-  assert.equal(loginErrorMessage("invalid_credentials"), "Email or password is incorrect.");
-  assert.equal(loginErrorMessage("invalid_request"), "Sign-in failed. Please try again.");
-  assert.equal(loginErrorMessage("authentication_unavailable"), "Sign in is temporarily unavailable.");
-  assert.equal(loginErrorMessage("unexpected"), "Sign-in failed. Please try again.");
+  assert.equal(loginErrorMessage("invalid_credentials"), "E-mailadres of wachtwoord is onjuist.");
+  assert.equal(loginErrorMessage("invalid_request"), "Aanmelden is mislukt. Probeer het opnieuw.");
+  assert.equal(loginErrorMessage("authentication_unavailable"), "Aanmelden is tijdelijk niet beschikbaar.");
+  assert.equal(loginErrorMessage("unexpected"), "Aanmelden is mislukt. Probeer het opnieuw.");
 
   const source = await readFile(new URL("../src/app/login/login-form.tsx", import.meta.url), "utf8");
   assert.match(source, /router\.replace\("\/"\)/);

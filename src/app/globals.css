@@ -3366,3 +3366,88 @@ h1 {
   gap: 10px;
   overflow-wrap: anywhere;
 }
+
+.admin-sidebar {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  height: calc(100dvh - 120px);
+  min-height: 0;
+}
+
+.admin-sidebar-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+}
+
+.admin-sidebar-footer {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.language-picker,
+.learner-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.language-picker button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #c7d7c8;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--green-dark);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.language-picker button[aria-pressed="true"] {
+  border-color: var(--green-dark);
+  background: #e8f1e5;
+}
+
+.language-picker button:focus-visible {
+  outline: 2px solid var(--green-dark);
+  outline-offset: 2px;
+}
+
+.language-picker svg {
+  width: 21px;
+  height: 14px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #0002;
+}
+
+.auth-card > .language-picker {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 640px) {
+  .admin-sidebar {
+    top: 0;
+    z-index: 3;
+    height: auto;
+    max-height: min(230px, 75dvh);
+    grid-template-rows: minmax(0, 1fr) auto;
+    background: #fffffd;
+  }
+
+  .admin-sidebar-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 4px;
+  }
+}

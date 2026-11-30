@@ -16,8 +16,8 @@ test("the login form reports throttling and authenticated team writes produce au
     const { rows: databases } = await pool.query<{ name: string }>("SELECT current_database() AS name");
     assertCurrentDatabase(databases[0]!.name);
     await page.goto("/login");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill("fixture-unused-password");
+    await page.getByLabel("E-mailadres").fill(email);
+    await page.getByLabel("Wachtwoord").fill("fixture-unused-password");
     await pool.query(`
       INSERT INTO "LoginAttemptBucket" ("key", "windowEnd", "attempts")
       SELECT $1, date_bin(interval '5 minutes', statement_timestamp(), timestamptz '2000-01-01 00:00:00Z')
@@ -25,10 +25,10 @@ test("the login form reports throttling and authenticated team writes produce au
       FROM unnest(ARRAY[5, 10]) AS offset_minutes
     `, [key, LOGIN_ACCOUNT_LIMIT]);
     const response = page.waitForResponse((candidate) => candidate.url().endsWith("/api/auth/login"));
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Aanmelden" }).click();
     expect((await response).status()).toBe(429);
     expect((await response).headers()["retry-after"]).toBe("300");
-    await expect(page.getByRole("alert").filter({ hasText: "Too many sign-in attempts" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Te veel aanmeldpogingen" })).toBeVisible();
 
     await login(page, e2e.users.adminA);
     const created = await apiRequest(page, "/api/organizations/teams", "POST", { name: `Audit ${crypto.randomUUID()}` });

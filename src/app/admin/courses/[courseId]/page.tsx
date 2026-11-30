@@ -1,3 +1,5 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { notFound, redirect } from "next/navigation";
 import {
   AccessUnavailableView,
@@ -12,7 +14,10 @@ import { CourseCatalogControl } from "@/components/course-catalog-control";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { getManagedCourseBuilder } from "@/lib/course-builder-server";
 
-export const metadata = { title: "Cursusbeheer | LMS Platform" };
+export async function generateMetadata() {
+  const t = interfaceText(await readInterfaceLanguage());
+  return { title: t("Cursusbeheer | LMS Platform", "Kurs yönetimi | LMS Platform") };
+}
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,6 +25,7 @@ export const revalidate = 0;
 type CoursePageProps = { params: Promise<{ courseId: string }> };
 
 export default async function CourseManagementPage({ params }: CoursePageProps) {
+  const language = await readInterfaceLanguage();
   const { courseId } = await params;
   let result: Awaited<ReturnType<typeof getManagedCourseBuilder>>;
   try {
@@ -27,14 +33,15 @@ export default async function CourseManagementPage({ params }: CoursePageProps) 
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
-    if (access === "denied") return <AccessUnavailableView />;
-    return <AdminDataUnavailableView />;
+    if (access === "denied") return <AccessUnavailableView language={language} />;
+    return <AdminDataUnavailableView language={language} />;
   }
   if (result.kind === "not_found") notFound();
 
   const course = result.course;
   return (
     <CourseManagementDetailView
+      language={language}
       course={course}
       form={
         <CourseForm

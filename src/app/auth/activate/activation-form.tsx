@@ -1,5 +1,7 @@
 "use client";
 
+import { LanguagePicker, useInterfaceLanguage } from "@/components/interface-language";
+import { interfaceText } from "@/lib/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type ViewState =
@@ -25,16 +27,17 @@ function stateFromError(error: unknown): ViewState {
   }
 }
 
-const stateCopy: Record<Exclude<ViewState, "loading" | "ready" | "complete">, string> = {
-  invalid: "This activation link is invalid. Ask your organization administrator to send a new invitation.",
-  expired: "This activation link has expired. Ask your organization administrator to send a new invitation.",
-  used: "This activation link has already been used.",
-  inactive: "This employee account is inactive. Contact your organization administrator.",
-  "already-activated": "This account already has a password. Sign in using your existing credentials.",
-  error: "We could not complete activation. Please try again later.",
+const stateCopy: Record<Exclude<ViewState, "loading" | "ready" | "complete">, [string, string]> = {
+  invalid: ["Deze activatielink is ongeldig. Vraag je beheerder om een nieuwe uitnodiging.", "Bu etkinleştirme bağlantısı geçersiz. Yöneticinizden yeni bir davet isteyin."],
+  expired: ["Deze activatielink is verlopen. Vraag je beheerder om een nieuwe uitnodiging.", "Bu etkinleştirme bağlantısının süresi doldu. Yöneticinizden yeni bir davet isteyin."],
+  used: ["Deze activatielink is al gebruikt.", "Bu etkinleştirme bağlantısı daha önce kullanıldı."],
+  inactive: ["Dit account is inactief. Neem contact op met je beheerder.", "Bu hesap etkin değil. Yöneticinizle iletişime geçin."],
+  "already-activated": ["Dit account heeft al een wachtwoord. Meld je aan met je bestaande gegevens.", "Bu hesabın zaten bir parolası var. Mevcut bilgilerinizle oturum açın."],
+  error: ["Activeren is mislukt. Probeer het later opnieuw.", "Hesap etkinleştirilemedi. Daha sonra tekrar deneyin."],
 };
 
 export default function ActivationForm() {
+  const t = interfaceText(useInterfaceLanguage());
   const tokenRef = useRef<string | null>(null);
   const [state, setState] = useState<ViewState>("loading");
   const [password, setPassword] = useState("");
@@ -92,12 +95,12 @@ export default function ActivationForm() {
       const body = await response.json().catch(() => null) as { error?: unknown } | null;
       if (body?.error === "password_mismatch") {
         setState("ready");
-        setFormError("The passwords do not match.");
+        setFormError(t("De wachtwoorden komen niet overeen.", "Parolalar eşleşmiyor."));
         return;
       }
       if (body?.error === "invalid_password") {
         setState("ready");
-        setFormError("Use at least 12 characters and keep the password within 1024 UTF-8 bytes.");
+        setFormError(t("Gebruik minstens 12 tekens en maximaal 1024 UTF-8-bytes.", "En az 12 karakter kullanın ve 1024 UTF-8 baytı aşmayın."));
         return;
       }
       setState(stateFromError(body?.error));
@@ -111,17 +114,18 @@ export default function ActivationForm() {
   return (
     <main className="page-shell">
       <section className="welcome-card activation-card" aria-labelledby="activation-title">
+        <LanguagePicker />
         <div className="brand-mark" aria-hidden="true">L</div>
-        <p className="eyebrow">Account activation</p>
+        <p className="eyebrow">{t("Account activeren", "Hesabı etkinleştirme")}</p>
         <h1 id="activation-title">
-          {state === "complete" ? "You’re all set." : "Set your password."}
+          {state === "complete" ? t("Je bent klaar.", "Hazırsınız.") : t("Kies je wachtwoord.", "Parolanızı belirleyin.")}
         </h1>
 
-        {state === "loading" && <p className="welcome-copy" role="status">Checking your invitation…</p>}
+        {state === "loading" && <p className="welcome-copy" role="status">{t("Uitnodiging controleren…", "Davetiniz kontrol ediliyor…")}</p>}
 
         {state === "ready" && (
           <form className="activation-form" onSubmit={activate}>
-            <label htmlFor="activation-password">Password</label>
+            <label htmlFor="activation-password">{t("Wachtwoord", "Parola")}</label>
             <input
               id="activation-password"
               name="password"
@@ -133,7 +137,7 @@ export default function ActivationForm() {
               value={password}
               onChange={(event) => { setPassword(event.target.value); setFormError(""); }}
             />
-            <label htmlFor="activation-confirm-password">Confirm password</label>
+            <label htmlFor="activation-confirm-password">{t("Bevestig je wachtwoord", "Parolanızı doğrulayın")}</label>
             <input
               id="activation-confirm-password"
               name="confirmPassword"
@@ -145,33 +149,33 @@ export default function ActivationForm() {
               value={confirmPassword}
               onChange={(event) => { setConfirmPassword(event.target.value); setFormError(""); }}
             />
-            <p className="activation-hint">Use at least 12 characters. Your password is saved securely.</p>
+            <p className="activation-hint">{t("Gebruik minstens 12 tekens. Je wachtwoord wordt veilig opgeslagen.", "En az 12 karakter kullanın. Parolanız güvenli biçimde saklanır.")}</p>
             {password !== confirmPassword && confirmPassword.length > 0 && (
-              <p className="activation-error" role="alert">The passwords do not match.</p>
+              <p className="activation-error" role="alert">{t("De wachtwoorden komen niet overeen.", "Parolalar eşleşmiyor.")}</p>
             )}
             {password.length > 0 && [...password].length < 12 && (
-              <p className="activation-error" role="alert">Use at least 12 characters.</p>
+              <p className="activation-error" role="alert">{t("Gebruik minstens 12 tekens.", "En az 12 karakter kullanın.")}</p>
             )}
             {formError && <p className="activation-error" role="alert">{formError}</p>}
             <button type="submit" disabled={submitting || password !== confirmPassword || [...password].length < 12}>
-              {submitting ? "Activating…" : "Activate account"}
+              {submitting ? t("Activeren…", "Etkinleştiriliyor…") : t("Account activeren", "Hesabı etkinleştir")}
             </button>
           </form>
         )}
 
         {state === "complete" && (
           <p className="welcome-copy" role="status">
-            Your account is active. You can now sign in with your email address and new password.
+            {t("Je account is actief. Meld je aan met je e-mailadres en je nieuwe wachtwoord.", "Hesabınız etkin. E-posta adresiniz ve yeni parolanızla oturum açabilirsiniz.")}
           </p>
         )}
 
         {state !== "loading" && state !== "ready" && state !== "complete" && (
-          <p className="activation-error" role="alert">{stateCopy[state]}</p>
+          <p className="activation-error" role="alert">{t(...stateCopy[state])}</p>
         )}
 
-        {state === "ready" && submitting && <p className="welcome-copy" role="status">Activating your account…</p>}
+        {state === "ready" && submitting && <p className="welcome-copy" role="status">{t("Je account activeren…", "Hesabınız etkinleştiriliyor…")}</p>}
       </section>
-      <footer className="page-footer">LMS Platform · Built for learning</footer>
+      <footer className="page-footer">{t("LMS Platform · Gemaakt om te leren", "LMS Platform · Öğrenmek için tasarlandı")}</footer>
     </main>
   );
 }

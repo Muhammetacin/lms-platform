@@ -1,3 +1,5 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { redirect } from "next/navigation";
 import {
   AccessUnavailableView,
@@ -6,22 +8,24 @@ import {
 } from "@/components/admin-portal-view";
 import { getAdminDashboardCounts, getAdminPortalAccess } from "@/lib/admin-portal-server";
 
-export const metadata = { title: "Dashboard | LMS Platform" };
+export async function generateMetadata() {
+  return { title: interfaceText(await readInterfaceLanguage())("Dashboard | LMS Platform", "Kontrol paneli | LMS Platform") };
+}
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function AdminDashboardPage() {
-  const access = await getAdminPortalAccess();
+  const [access, language] = await Promise.all([getAdminPortalAccess(), readInterfaceLanguage()]);
   if (access.kind === "unauthenticated") redirect("/login");
-  if (access.kind === "forbidden") return <AccessUnavailableView />;
-  if (access.kind === "unavailable") return <AdminDataUnavailableView />;
+  if (access.kind === "forbidden") return <AccessUnavailableView language={language} />;
+  if (access.kind === "unavailable") return <AdminDataUnavailableView language={language} />;
 
   let counts: Awaited<ReturnType<typeof getAdminDashboardCounts>>;
   try {
     counts = await getAdminDashboardCounts(access.tenant.organizationId);
   } catch {
-    return <AdminDataUnavailableView />;
+    return <AdminDataUnavailableView language={language} />;
   }
-  return <AdminDashboardView profile={access.profile} counts={counts} />;
+  return <AdminDashboardView language={language} profile={access.profile} counts={counts} />;
 }

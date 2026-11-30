@@ -15,14 +15,14 @@ test("a CSV-imported employee requests their first password from the sign-in pag
 
   await login(page, e2e.users.adminA);
   await page.goto("/admin/employees");
-  await page.getByRole("button", { name: "Import CSV" }).click();
-  const dialog = page.getByRole("dialog", { name: "Import employees" });
-  await dialog.getByLabel("CSV file").setInputFiles({
+  await page.getByRole("button", { name: "CSV importeren" }).click();
+  const dialog = page.getByRole("dialog", { name: "Medewerkers importeren" });
+  await dialog.getByLabel("CSV-bestand").setInputFiles({
     name: "employees.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(`email,name\n${email},First sign-in employee\n`),
   });
-  await dialog.getByRole("button", { name: "Import employees", exact: true }).click();
+  await dialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
 
   const learnerContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true, httpCredentials: gatewayCredentials });
@@ -44,10 +44,10 @@ test("a CSV-imported employee requests their first password from the sign-in pag
     expect(unknown.body).toEqual({ accepted: true });
 
     await learner.goto(link);
-    await learner.getByLabel("Password", { exact: true }).fill(password);
-    await learner.getByLabel("Confirm password", { exact: true }).fill(password);
-    await learner.getByRole("button", { name: "Activate account" }).click();
-    await expect(learner.getByRole("status")).toContainText("Your account is active");
+    await learner.getByLabel("Wachtwoord", { exact: true }).fill(password);
+    await learner.getByLabel("Bevestig je wachtwoord", { exact: true }).fill(password);
+    await learner.getByRole("button", { name: "Account activeren" }).click();
+    await expect(learner.getByRole("status")).toContainText("Je account is actief");
     await login(learner, { email, password, role: "MEMBER" });
   } finally {
     await learnerContext.close();
@@ -65,8 +65,8 @@ test("a newly invited employee activates once and completes a course visible in 
   expect(created.status).toBe(201);
   const employeeId = (created.body as { employee: { id: string } }).employee.id;
   await page.goto(`/admin/employees/${employeeId}`);
-  await page.getByRole("button", { name: "Send activation invitation" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Invitation email accepted" })).toBeVisible();
+  await page.getByRole("button", { name: "Activatie-uitnodiging versturen" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Uitnodigingsmail geaccepteerd" })).toBeVisible();
 
   const directory = process.env.E2E_MAIL_DIRECTORY;
   if (!directory) throw new Error("CI fixture mailbox is unavailable.");
@@ -89,14 +89,14 @@ test("a newly invited employee activates once and completes a course visible in 
   try {
     const learner = await learnerContext.newPage();
     await learner.goto(link);
-    await learner.getByLabel("Password", { exact: true }).fill(password);
-    await learner.getByLabel("Confirm password", { exact: true }).fill(password);
-    await learner.getByRole("button", { name: "Activate account" }).click();
-    await expect(learner.getByRole("status").filter({ hasText: "Your account is active" })).toBeVisible();
+    await learner.getByLabel("Wachtwoord", { exact: true }).fill(password);
+    await learner.getByLabel("Bevestig je wachtwoord", { exact: true }).fill(password);
+    await learner.getByRole("button", { name: "Account activeren" }).click();
+    await expect(learner.getByRole("status").filter({ hasText: "Je account is actief" })).toBeVisible();
 
     const secondUse = await learnerContext.newPage();
     await secondUse.goto(link);
-    await expect(secondUse.getByRole("alert").filter({ hasText: "This activation link has already been used." })).toBeVisible();
+    await expect(secondUse.getByRole("alert").filter({ hasText: "Deze activatielink is al gebruikt." })).toBeVisible();
     await secondUse.close();
 
     const title = `Invitation flow ${invitationId.slice(0, 8)}`;

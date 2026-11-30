@@ -1,3 +1,4 @@
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { notFound } from "next/navigation";
 import { AuthorizationError } from "@/lib/authorization-core";
 import { requireOrganizationPermission } from "@/lib/authorization";
@@ -12,6 +13,7 @@ export const revalidate = 0;
 export default async function CoursePreviewPage({
   params,
 }: { params: Promise<{ courseId: string }> }) {
+  const language = await readInterfaceLanguage();
   const { courseId } = await params;
   let organizationId: string;
 
@@ -23,7 +25,7 @@ export default async function CoursePreviewPage({
     if (!(error instanceof AuthorizationError) && !(error instanceof TenantContextError)) {
       console.error("Course preview authorization could not be completed.");
     }
-    return <CoursePreviewUnavailable />;
+    return <CoursePreviewUnavailable language={language} />;
   }
 
   let result;
@@ -31,9 +33,9 @@ export default async function CoursePreviewPage({
     result = await loadCoursePreview(coursePreviewStore, organizationId, courseId);
   } catch {
     console.error("Course preview page could not be loaded.");
-    return <CoursePreviewUnavailable />;
+    return <CoursePreviewUnavailable language={language} />;
   }
 
   if (result.kind === "not_found") notFound();
-  return <CoursePreviewView course={result.course} />;
+  return <CoursePreviewView language={language} course={result.course} />;
 }

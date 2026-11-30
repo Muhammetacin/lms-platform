@@ -1,3 +1,5 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LearnerAvatar } from "@/components/learner-award-card";
@@ -10,7 +12,10 @@ import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import "./leaderboard.css";
 
-export const metadata = { title: "Scorebord | LMS Platform" };
+export async function generateMetadata() {
+  const t = interfaceText(await readInterfaceLanguage());
+  return { title: t("Scorebord | LMS Platform", "Liderlik tablosu | LMS Platform") };
+}
 export const dynamic = "force-dynamic";
 
 type Leaderboard = NonNullable<Awaited<ReturnType<ReturnType<typeof createLearnerAwardProfileStore>["getLeaderboard"]>>>;
@@ -31,15 +36,16 @@ function rankMembers(members: Leaderboard["members"], kind: CourseAwardKind) {
   });
 }
 
-function Ranking({ id, title, kind, board }: { id: string; title: string; kind: CourseAwardKind; board: Leaderboard }) {
+async function Ranking({ id, title, kind, board }: { id: string; title: string; kind: CourseAwardKind; board: Leaderboard }) {
+  const t = interfaceText(await readInterfaceLanguage());
   const entries = rankMembers(board.members, kind);
   return (
     <section className="learner-ranking" aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
-      {entries.length === 0 ? <p>{kind === "BADGE" ? "Er zijn nog geen badges gedeeld." : "Er zijn nog geen certificaten gedeeld."}</p> : (
+      {entries.length === 0 ? <p>{kind === "BADGE" ? t("Er zijn nog geen badges gedeeld.", "Henüz rozet paylaşılmadı.") : t("Er zijn nog geen certificaten gedeeld.", "Henüz sertifika paylaşılmadı.")}</p> : (
         <table aria-labelledby={id}>
           <thead>
-            <tr><th scope="col">Plaats</th><th scope="col">Medewerker en cursussen</th><th scope="col">Aantal</th></tr>
+            <tr><th scope="col">{t("Plaats", "Sıra")}</th><th scope="col">{t("Medewerker en cursussen", "Çalışan ve kurslar")}</th><th scope="col">{t("Aantal", "Adet")}</th></tr>
           </thead>
           <tbody>
             {entries.map((entry) => {
@@ -52,7 +58,7 @@ function Ranking({ id, title, kind, board }: { id: string; title: string; kind: 
                       <LearnerAvatar name={entry.name} photoUrl={entry.photoUrl} />
                       <div>
                         <Link className="learner-text-link" href={own ? "/learn/profile" : `/learn/profiles/${entry.id}`} prefetch={false}>{entry.name}</Link>
-                        {own ? <span className="ranking-own"> (jij)</span> : null}
+                        {own ? <span className="ranking-own">{t(" (jij)", " (siz)")}</span> : null}
                       </div>
                     </div>
                     <ul>{entry.courses.map((course, index) => <li key={index}>{course}</li>)}</ul>
@@ -69,6 +75,7 @@ function Ranking({ id, title, kind, board }: { id: string; title: string; kind: 
 }
 
 export default async function LearnerLeaderboardPage() {
+  const t = interfaceText(await readInterfaceLanguage());
   const access = await resolvePortalAccess(getTenantContext);
   if (access.destination === "forbidden" || access.destination === "unavailable") {
     return <PortalAccessNotice reason={access.destination} />;
@@ -86,15 +93,15 @@ export default async function LearnerLeaderboardPage() {
   return (
     <LearnerShell leaderboard>
       <header className="ranking-header">
-        <h1>Scorebord</h1>
-        <p>Bekijk de gedeelde badges en certificaten in jouw organisatie.</p>
-        <nav className="course-section-nav" aria-label="Ranglijsten">
-          <a href="#badges">Badges</a>
-          <a href="#certificaten">Certificaten</a>
+        <h1>{t("Scorebord", "Liderlik tablosu")}</h1>
+        <p>{t("Bekijk de gedeelde badges en certificaten in jouw organisatie.", "Kuruluşunuzdaki paylaşılan rozetleri ve sertifikaları görüntüleyin.")}</p>
+        <nav className="course-section-nav" aria-label={t("Ranglijsten", "Sıralamalar")}>
+          <a href="#badges">{t("Badges", "Rozetler")}</a>
+          <a href="#certificaten">{t("Certificaten", "Sertifikalar")}</a>
         </nav>
       </header>
-      <Ranking id="badges" title="Badges" kind="BADGE" board={board} />
-      <Ranking id="certificaten" title="Certificaten" kind="CERTIFICATE" board={board} />
+      <Ranking id="badges" title={t("Badges", "Rozetler")} kind="BADGE" board={board} />
+      <Ranking id="certificaten" title={t("Certificaten", "Sertifikalar")} kind="CERTIFICATE" board={board} />
     </LearnerShell>
   );
 }

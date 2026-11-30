@@ -1,3 +1,5 @@
+import { interfaceText } from "../lib/interface-language.ts";
+import { useInterfaceLanguage } from "./interface-language-context.ts";
 import { createElement as h, type FormEvent, type ReactNode } from "react";
 import type { CoursePreviewLesson } from "../lib/course-preview-core.ts";
 import { lessonTypes, type LessonTypeValue } from "../lib/lesson-core.ts";
@@ -34,7 +36,10 @@ export type LessonEditorViewProps = {
   onTypeChange?(value: LessonTypeValue): void;
 };
 
-const lessonTypeOptions = lessonTypes.map((value) => ({ value, label: lessonTypeLabels[value] }));
+const turkishTypeLabels: Record<LessonTypeValue, string> = {
+  TEXT: "Metin", VIDEO: "Video", PDF: "Belge (PDF/Word)", IMAGE: "Görsel",
+  LINK: "Bağlantı", QUIZ: "Test", TASK: "Görev",
+};
 
 export function LessonEditorView({
   lesson,
@@ -63,35 +68,37 @@ export function LessonEditorView({
   onTitleChange,
   onTypeChange,
 }: LessonEditorViewProps) {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const titleErrorId = `lesson-${lesson.id}-title-error`;
   const dirty = title !== lesson.title || type !== lesson.type;
 
   return h("article", { className: "lesson-editor-card", "aria-labelledby": `lesson-${lesson.id}-heading` },
     h("header", { className: "lesson-editor-header" },
       h("div", { className: "lesson-editor-title" },
-        h("p", { className: "admin-eyebrow" }, `Lesson ${index + 1} · ${lessonTypeLabels[lesson.type]}`),
+        h("p", { className: "admin-eyebrow" }, `${t("Lesson", "Ders")} ${index + 1} · ${t(lessonTypeLabels[lesson.type], turkishTypeLabels[lesson.type])}`),
         h("h4", { id: `lesson-${lesson.id}-heading` }, lesson.title),
       ),
       editable ? h("div", { className: "lesson-editor-actions" },
-        h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onEdit }, "Les bewerken"),
+        h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onEdit }, t("Les bewerken", "Dersi düzenle")),
         h(CourseBuilderActionsMenu, { label: lesson.title },
-          h("button", { type: "button", disabled: pending || index === 0, onClick: onMoveUp, "aria-label": `Move ${lesson.title} up` }, "Move up"),
-          h("button", { type: "button", disabled: pending || index === lessonCount - 1, onClick: onMoveDown, "aria-label": `Move ${lesson.title} down` }, "Move down"),
-          h("button", { type: "button", disabled: pending, onClick: onDelete, className: "is-destructive" }, "Les verwijderen"),
+          h("button", { type: "button", disabled: pending || index === 0, onClick: onMoveUp, "aria-label": t(`Verplaats ${lesson.title} omhoog`, `${lesson.title} yukarı taşı`) }, t("Omhoog verplaatsen", "Yukarı taşı")),
+          h("button", { type: "button", disabled: pending || index === lessonCount - 1, onClick: onMoveDown, "aria-label": t(`Verplaats ${lesson.title} omlaag`, `${lesson.title} aşağı taşı`) }, t("Omlaag verplaatsen", "Aşağı taşı")),
+          h("button", { type: "button", disabled: pending, onClick: onDelete, className: "is-destructive" }, t("Les verwijderen", "Dersi sil")),
         ),
       ) : null,
     ),
     h("div", { className: "lesson-content-area" }, children),
     h(CourseBuilderDialog, {
       open: editing && editable,
-      title: "Les bewerken",
+      title: t("Les bewerken", "Dersi düzenle"),
       dirty,
       pending,
       onClose: onCancelEdit ?? (() => {}),
       children: (requestClose) => h("form", { className: "builder-edit-form lesson-metadata-form", onSubmit, noValidate: true },
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
         h("div", { className: "form-field" },
-          h("label", { htmlFor: `lesson-${lesson.id}-title` }, "Lestitel"),
+          h("label", { htmlFor: `lesson-${lesson.id}-title` }, t("Lestitel", "Ders başlığı")),
           h("input", {
             id: `lesson-${lesson.id}-title`,
             name: "title",
@@ -103,49 +110,49 @@ export function LessonEditorView({
           fieldError ? h("p", { className: "field-error", id: titleErrorId, role: "alert" }, fieldError) : null,
         ),
         h("div", { className: "form-field" },
-          h("label", { id: `lesson-${lesson.id}-type-label`, htmlFor: `lesson-${lesson.id}-type` }, "Type"),
+          h("label", { id: `lesson-${lesson.id}-type-label`, htmlFor: `lesson-${lesson.id}-type` }, t("Type", "Tür")),
           h(CourseBuilderSelect<LessonTypeValue>, {
             id: `lesson-${lesson.id}-type`,
             labelId: `lesson-${lesson.id}-type-label`,
             name: "type",
             value: type,
-            options: lessonTypeOptions,
+            options: lessonTypes.map((value) => ({ value, label: t(lessonTypeLabels[value], turkishTypeLabels[value]) })),
             disabled: pending,
             onValueChange: onTypeChange,
           }),
         ),
         h("div", { className: "form-actions" },
-          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: requestClose }, "Annuleren"),
-          h("button", { className: "primary-action", type: "submit", disabled: pending }, pending ? "Opslaan…" : "Les opslaan"),
+          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: requestClose }, t("Annuleren", "İptal")),
+          h("button", { className: "primary-action", type: "submit", disabled: pending }, pending ? t("Opslaan…", "Kaydediliyor…") : t("Les opslaan", "Dersi kaydet")),
         ),
       ),
     }),
     h(CourseBuilderDialog, {
       open: confirmingDelete && editable,
-      title: "Les verwijderen?",
-      description: "Dit verwijdert de les definitief.",
+      title: t("Les verwijderen?", "Ders silinsin mi?"),
+      description: t("Dit verwijdert de les definitief.", "Ders kalıcı olarak silinir."),
       size: "confirmation",
       pending,
       onClose: onCancelDelete ?? (() => {}),
       children: h("div", { className: "builder-confirmation" },
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
         h("div", { className: "form-actions" },
-          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancelDelete }, "Annuleren"),
-          h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirmDelete }, pending ? "Verwijderen…" : "Les verwijderen"),
+          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancelDelete }, t("Annuleren", "İptal")),
+          h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirmDelete }, pending ? t("Verwijderen…", "Siliniyor…") : t("Les verwijderen", "Dersi sil")),
         ),
       ),
     }),
     h(CourseBuilderDialog, {
       open: Boolean(proposedType) && editing && editable,
-      title: "Lestype wijzigen?",
-      description: "Bij wijziging van het lestype verdwijnt de huidige lesinhoud. Met Annuleren behoud je de inhoud en het type.",
+      title: t("Lestype wijzigen?", "Ders türü değiştirilsin mi?"),
+      description: t("Bij wijziging van het lestype verdwijnt de huidige lesinhoud. Met Annuleren behoud je de inhoud en het type.", "Ders türü değiştirilirse mevcut içerik silinir. İçeriği ve türü korumak için İptal’e basın."),
       size: "confirmation",
       pending,
       onClose: onCancelTypeChange ?? (() => {}),
       children: h("div", { className: "builder-confirmation" },
         h("div", { className: "form-actions" },
-          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancelTypeChange }, "Annuleren"),
-          h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirmTypeChange }, pending ? "Wijzigen…" : "Type wijzigen"),
+          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancelTypeChange }, t("Annuleren", "İptal")),
+          h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirmTypeChange }, pending ? t("Wijzigen…", "Değiştiriliyor…") : t("Type wijzigen", "Türü değiştir")),
         ),
       ),
     }),
@@ -177,35 +184,36 @@ export function AddLessonFormView({
   onTitleChange?(value: string): void;
   onTypeChange?(value: LessonTypeValue): void;
 }) {
+  const t = interfaceText(useInterfaceLanguage());
   return h("div", { className: "course-builder-add-lesson" },
-    h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onOpen }, "+ Les toevoegen"),
+    h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onOpen }, t("+ Les toevoegen", "+ Ders ekle")),
     h(CourseBuilderDialog, {
       open,
-      title: "Les toevoegen",
+      title: t("Les toevoegen", "Ders ekle"),
       dirty: Boolean(title || type !== "TEXT"),
       pending,
       onClose: onCancel ?? (() => {}),
       children: (requestClose) => h("form", { className: "builder-add-form lesson-add-form", onSubmit, noValidate: true },
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
         h("div", { className: "form-field" },
-          h("label", { htmlFor: "new-lesson-title" }, "Lestitel"),
+          h("label", { htmlFor: "new-lesson-title" }, t("Lestitel", "Ders başlığı")),
           h("input", { id: "new-lesson-title", name: "title", value: title, onChange: (event: { currentTarget: { value: string } }) => onTitleChange?.(event.currentTarget.value) }),
         ),
         h("div", { className: "form-field" },
-          h("label", { id: `${typeId}-label`, htmlFor: typeId }, "Type"),
+          h("label", { id: `${typeId}-label`, htmlFor: typeId }, t("Type", "Tür")),
           h(CourseBuilderSelect<LessonTypeValue>, {
             id: typeId,
             labelId: `${typeId}-label`,
             name: "type",
             value: type,
-            options: lessonTypeOptions,
+            options: lessonTypes.map((value) => ({ value, label: t(lessonTypeLabels[value], turkishTypeLabels[value]) })),
             disabled: pending,
             onValueChange: onTypeChange,
           }),
         ),
         h("div", { className: "form-actions" },
-          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: requestClose }, "Annuleren"),
-          h("button", { className: "primary-action", type: "submit", disabled: pending }, pending ? "Toevoegen…" : "Les toevoegen"),
+          h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: requestClose }, t("Annuleren", "İptal")),
+          h("button", { className: "primary-action", type: "submit", disabled: pending }, pending ? t("Toevoegen…", "Ekleniyor…") : t("Les toevoegen", "Ders ekle")),
         ),
       ),
     }),

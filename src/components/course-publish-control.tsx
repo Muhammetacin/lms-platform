@@ -1,5 +1,6 @@
 "use client";
 
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState } from "react";
 import type { CourseBuilderData } from "@/lib/course-builder-core";
 import { knownBuilderError, mapPublishIssues, publishCourseRequest, unpublishCourseRequest } from "@/lib/course-builder-ui-core";
@@ -7,6 +8,7 @@ import { CoursePublishControlView } from "@/components/course-publish-control-vi
 import { useCourseBuilderMutation } from "@/components/use-course-builder-mutation";
 
 export function CoursePublishControl({ builder }: { builder: CourseBuilderData }) {
+  const language = useInterfaceLanguage();
   const published = builder.status === "PUBLISHED";
   const mutation = useCourseBuilderMutation(published ? "unpublish" : "publish");
   const [confirming, setConfirming] = useState(false);
@@ -32,7 +34,7 @@ export function CoursePublishControl({ builder }: { builder: CourseBuilderData }
   }
 
   return (
-    <CoursePublishControlView
+    <CoursePublishControlView language={language}
       published={published}
       confirming={confirming}
       pending={mutation.pending}

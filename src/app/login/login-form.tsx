@@ -2,13 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { LanguagePicker, useInterfaceLanguage } from "@/components/interface-language";
 import { LoginFormView } from "@/components/login-form-view";
 import { createLoginRequest, loginErrorMessage } from "@/lib/login-form-core";
 
 export function LoginForm() {
+  const language = useInterfaceLanguage();
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<unknown>(undefined);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,12 +20,12 @@ export function LoginForm() {
     const email = values.get("email");
     const password = values.get("password");
     if (typeof email !== "string" || typeof password !== "string") {
-      setErrorMessage(loginErrorMessage("invalid_request"));
+      setErrorCode("invalid_request");
       return;
     }
 
     setPending(true);
-    setErrorMessage(null);
+    setErrorCode(undefined);
     try {
       const response = await fetch("/api/auth/login", createLoginRequest(email, password));
       if (!response.ok) {
@@ -36,18 +38,18 @@ export function LoginForm() {
         } catch {
           // The response body is untrusted; the same generic error is shown.
         }
-        setErrorMessage(loginErrorMessage(errorCode));
+        setErrorCode(errorCode ?? "unknown");
         return;
       }
 
       router.replace("/");
       router.refresh();
     } catch {
-      setErrorMessage(loginErrorMessage(null));
+      setErrorCode("unknown");
     } finally {
       setPending(false);
     }
   }
 
-  return <LoginFormView pending={pending} errorMessage={errorMessage} onSubmit={handleSubmit} />;
+  return <LoginFormView pending={pending} language={language} languageControl={<LanguagePicker />} errorMessage={errorCode === undefined ? null : loginErrorMessage(errorCode, language)} onSubmit={handleSubmit} />;
 }

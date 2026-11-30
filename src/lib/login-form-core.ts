@@ -1,8 +1,11 @@
-export function loginErrorMessage(code: unknown): string {
-  if (code === "invalid_credentials") return "Email or password is incorrect.";
-  if (code === "login_rate_limited") return "Too many sign-in attempts. Try again in a few minutes.";
-  if (code === "authentication_unavailable") return "Sign in is temporarily unavailable.";
-  return "Sign-in failed. Please try again.";
+import { interfaceText, type InterfaceLanguage } from "./interface-language.ts";
+
+export function loginErrorMessage(code: unknown, language: InterfaceLanguage = "nl"): string {
+  const t = interfaceText(language);
+  if (code === "invalid_credentials") return t("E-mailadres of wachtwoord is onjuist.", "E-posta adresi veya parola yanlış.");
+  if (code === "login_rate_limited") return t("Te veel aanmeldpogingen. Probeer het over enkele minuten opnieuw.", "Çok fazla giriş denemesi. Birkaç dakika sonra tekrar deneyin.");
+  if (code === "authentication_unavailable") return t("Aanmelden is tijdelijk niet beschikbaar.", "Şu anda oturum açılamıyor.");
+  return t("Aanmelden is mislukt. Probeer het opnieuw.", "Oturum açılamadı. Lütfen tekrar deneyin.");
 }
 
 export function createLoginRequest(email: string, password: string): RequestInit {

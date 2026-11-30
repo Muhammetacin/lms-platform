@@ -156,15 +156,15 @@ test("module validation mirrors Unicode boundaries and blank description normali
 
 test("Move up/down controls disable at the first and last positions", () => {
   const firstModule = render(moduleView({ index: 0, moduleCount: 2 }));
-  assert.match(firstModule, /disabled="" aria-label="Move Getting started up"/);
-  assert.doesNotMatch(firstModule, /disabled="" aria-label="Move Getting started down"/);
+  assert.match(firstModule, /disabled="" aria-label="Verplaats Getting started omhoog"/);
+  assert.doesNotMatch(firstModule, /disabled="" aria-label="Verplaats Getting started omlaag"/);
   const lastModule = render(moduleView({ index: 1, moduleCount: 2 }));
-  assert.match(lastModule, /disabled="" aria-label="Move Getting started down"/);
+  assert.match(lastModule, /disabled="" aria-label="Verplaats Getting started omlaag"/);
   const firstLesson = render(lessonView({ index: 0, lessonCount: 2 }));
-  assert.match(firstLesson, /disabled="" aria-label="Move Welcome up"/);
-  assert.doesNotMatch(firstLesson, /disabled="" aria-label="Move Welcome down"/);
+  assert.match(firstLesson, /disabled="" aria-label="Verplaats Welcome omhoog"/);
+  assert.doesNotMatch(firstLesson, /disabled="" aria-label="Verplaats Welcome omlaag"/);
   const lastLesson = render(lessonView({ index: 1, lessonCount: 2 }));
-  assert.match(lastLesson, /disabled="" aria-label="Move Welcome down"/);
+  assert.match(lastLesson, /disabled="" aria-label="Verplaats Welcome omlaag"/);
   assert.deepEqual(JSON.parse(moveLessonRequest(2).body), { position: 2 });
 });
 
@@ -317,7 +317,7 @@ test("URL editor accepts only HTTPS without credentials and sends only url", () 
     url: "https://video.example.test/watch/1",
   }));
   assert.match(markup, /URL van de bron/);
-  assert.match(markup, /HTTPS only/);
+  assert.match(markup, /alleen HTTPS/);
   assert.doesNotMatch(markup, /<iframe|<video|<img|<embed|<object/i);
   const publishedResource = render(h(LessonContentEditorView, {
     lessonId: videoLessonId,

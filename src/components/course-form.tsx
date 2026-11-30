@@ -1,5 +1,6 @@
 "use client";
 
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { courseApiErrorMessage, createCourseRequest, updateCourseRequest, validateCourseDetails } from "@/lib/course-management-core";
@@ -35,6 +36,7 @@ export function CourseForm({
   initialTitle = "",
   initialDescription = "",
 }: CourseFormProps) {
+  const language = useInterfaceLanguage();
   const router = useRouter();
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription ?? "");
@@ -109,7 +111,7 @@ export function CourseForm({
   }
 
   return (
-    <CourseFormView
+    <CourseFormView language={language}
       mode={mode}
       title={title}
       description={description}

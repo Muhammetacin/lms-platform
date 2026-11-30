@@ -1,22 +1,30 @@
+import { interfaceLocale, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, type ReactNode } from "react";
 import type { CoursePreview, CoursePreviewLesson } from "../lib/course-preview-core.ts";
 import { isTextLesson, parseLessonUrl } from "../lib/lesson-core.ts";
 import { LessonUploadView } from "./lesson-upload-view.ts";
 
-function lessonContent(lesson: CoursePreviewLesson, dutch: boolean, quizCourseId?: string, courseId = quizCourseId): ReactNode {
-  if (lesson.upload && courseId) return h(LessonUploadView, { courseId, lessonId: lesson.id, upload: lesson.upload });
+type PreviewLanguage = InterfaceLanguage | "en";
+
+function previewText(language: PreviewLanguage) {
+  return (english: string, dutch: string, turkish: string) => language === "en" ? english : language === "tr" ? turkish : dutch;
+}
+
+function lessonContent(lesson: CoursePreviewLesson, language: PreviewLanguage, quizCourseId?: string, courseId = quizCourseId): ReactNode {
+  const t = previewText(language);
+  if (lesson.upload && courseId) return h(LessonUploadView, { courseId, lessonId: lesson.id, upload: lesson.upload, language: language === "tr" ? "tr" : "nl" });
   if (lesson.type === "TASK" && quizCourseId) {
     return h("a", {
       className: "preview-resource-link",
       href: `/learn/courses/${encodeURIComponent(quizCourseId)}/tasks/${encodeURIComponent(lesson.id)}`,
-    }, "Taak openen");
+    }, t("Open task", "Taak openen", "Görevi aç"));
   }
   if (isTextLesson(lesson.type)) {
     const text = lesson.content !== null && "text" in lesson.content
       ? lesson.content.text
       : null;
     return text === null || text.trim().length === 0
-      ? h("p", { className: "preview-placeholder" }, dutch ? "Geen lesinhoud beschikbaar" : "Content not configured")
+      ? h("p", { className: "preview-placeholder" }, t("Content not configured", "Geen lesinhoud beschikbaar", "Ders içeriği yok"))
       : h("p", { className: "preview-text" }, text);
   }
 
@@ -25,21 +33,21 @@ function lessonContent(lesson: CoursePreviewLesson, dutch: boolean, quizCourseId
       return h("a", {
         className: "preview-resource-link",
         href: `/learn/courses/${encodeURIComponent(quizCourseId)}/quizzes/${encodeURIComponent(lesson.id)}`,
-      }, "Quiz maken");
+      }, t("Start quiz", "Quiz maken", "Testi yap"));
     }
-    if (lesson.quizConfigured) return h("p", { className: "preview-placeholder" }, "Quiz configured.");
-    return h("p", { className: "preview-placeholder" }, dutch ? "Deze toets is nog niet beschikbaar." : "Quiz configuration is not available yet.");
+    if (lesson.quizConfigured) return h("p", { className: "preview-placeholder" }, t("Quiz configured.", "Toets ingesteld.", "Test yapılandırıldı."));
+    return h("p", { className: "preview-placeholder" }, t("Quiz configuration is not available yet.", "Deze toets is nog niet beschikbaar.", "Bu test henüz kullanılamıyor."));
   }
 
   const url = lesson.content !== null && "url" in lesson.content
     ? lesson.content.url
     : null;
   if (url === null || url.trim().length === 0) {
-    return h("p", { className: "preview-placeholder" }, dutch ? "Geen bron beschikbaar" : "Resource not configured");
+    return h("p", { className: "preview-placeholder" }, t("Resource not configured", "Geen bron beschikbaar", "Kaynak yok"));
   }
   const parsed = parseLessonUrl(url);
   if (!parsed.valid || parsed.value === null) {
-    return h("p", { className: "preview-placeholder" }, dutch ? "Bron niet beschikbaar" : "Resource unavailable");
+    return h("p", { className: "preview-placeholder" }, t("Resource unavailable", "Bron niet beschikbaar", "Kaynak kullanılamıyor"));
   }
 
   const hostname = new URL(parsed.value).hostname;
@@ -51,21 +59,23 @@ function lessonContent(lesson: CoursePreviewLesson, dutch: boolean, quizCourseId
       rel: "noopener noreferrer",
       referrerPolicy: "no-referrer",
       className: "preview-resource-link",
-    }, dutch ? "Open bron ↗" : `Open ${lesson.type.toLowerCase()} resource ↗`),
+    }, t(`Open ${lesson.type.toLowerCase()} resource ↗`, "Open bron ↗", "Kaynağı aç ↗")),
   );
 }
 
-export function CoursePreviewUnavailable() {
+export function CoursePreviewUnavailable({ language = "en" }: { language?: PreviewLanguage } = {}) {
+  const t = previewText(language);
   return h("main", { className: "preview-shell" },
     h("section", { className: "preview-unavailable", "aria-labelledby": "preview-unavailable-title" },
-      h("p", { className: "preview-eyebrow" }, "Course preview"),
-      h("h1", { id: "preview-unavailable-title" }, "Preview unavailable"),
-      h("p", null, "This preview is not available for your account."),
+      h("p", { className: "preview-eyebrow" }, t("Course preview", "Cursusvoorbeeld", "Kurs önizlemesi")),
+      h("h1", { id: "preview-unavailable-title" }, t("Preview unavailable", "Voorbeeld niet beschikbaar", "Önizleme kullanılamıyor")),
+      h("p", null, t("This preview is not available for your account.", "Dit voorbeeld is niet beschikbaar voor je account.", "Bu önizleme hesabınız için kullanılamıyor.")),
     ),
   );
 }
 
-export function CoursePreviewView({ course }: { course: CoursePreview }) {
+export function CoursePreviewView({ course, language = "en" }: { course: CoursePreview; language?: PreviewLanguage }) {
+  const t = previewText(language);
   const isDraft = course.status === "DRAFT";
   const publishedDate = course.publishedAt === null ? null : new Date(course.publishedAt);
 
@@ -73,29 +83,29 @@ export function CoursePreviewView({ course }: { course: CoursePreview }) {
     h("a", {
       className: "preview-back-link",
       href: `/admin/courses/${encodeURIComponent(course.id)}`,
-    }, "← Back to Course Builder"),
+    }, t("← Back to Course Builder", "← Terug naar cursusbeheer", "← Kurs yönetimine dön")),
     h("header", { className: "preview-header" },
       h("div", { className: "preview-course-copy" },
-        h("p", { className: "preview-eyebrow" }, "Course preview"),
+        h("p", { className: "preview-eyebrow" }, t("Course preview", "Cursusvoorbeeld", "Kurs önizlemesi")),
         h("h1", null, course.title),
         course.description === null ? null : h("p", { className: "preview-description" }, course.description),
       ),
       h("div", { className: "preview-state" },
         h("span", { className: `preview-status ${isDraft ? "is-draft" : "is-published"}` },
-          isDraft ? "Draft preview" : "Published"),
+          isDraft ? t("Draft preview", "Conceptvoorbeeld", "Taslak önizleme") : t("Published", "Gepubliceerd", "Yayımlandı")),
         isDraft
-          ? h("p", { className: "preview-draft-notice" }, "This course is not published yet.")
+          ? h("p", { className: "preview-draft-notice" }, t("This course is not published yet.", "Deze cursus is nog niet gepubliceerd.", "Bu kurs henüz yayımlanmadı."))
           : publishedDate === null
             ? null
             : h("p", { className: "preview-published-at" },
-                "Published ",
+                t("Published ", "Gepubliceerd op ", "Yayınlanma tarihi "),
                 h("time", { dateTime: publishedDate.toISOString() },
-                  new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(publishedDate),
+                  new Intl.DateTimeFormat(language === "en" ? undefined : interfaceLocale(language), { dateStyle: "medium", timeStyle: "short" }).format(publishedDate),
                 ),
               ),
       ),
     ),
-    h(CourseContentView, { modules: course.modules, courseId: course.id }),
+    h(CourseContentView, { modules: course.modules, courseId: course.id, language }),
   );
 }
 
@@ -109,6 +119,10 @@ const learnerLessonTypes: Record<CoursePreviewLesson["type"], string> = {
   TASK: "Taak",
 };
 
+const turkishLessonTypes: Record<CoursePreviewLesson["type"], string> = {
+  TEXT: "Metin", VIDEO: "Video", PDF: "Belge", IMAGE: "Görsel", LINK: "Bağlantı", QUIZ: "Test", TASK: "Görev",
+};
+
 export function CourseContentView({
   modules,
   language = "en",
@@ -117,26 +131,26 @@ export function CourseContentView({
   renderLessonProgress,
 }: {
   modules: CoursePreview["modules"];
-  language?: "en" | "nl";
+  language?: PreviewLanguage;
   quizCourseId?: string;
   courseId?: string;
   renderLessonProgress?: (lesson: CoursePreviewLesson) => ReactNode;
 }) {
-  const dutch = language === "nl";
+  const t = previewText(language);
   return h("section", { className: "preview-content", "aria-labelledby": "preview-content-title" },
-    h("h2", { id: "preview-content-title" }, dutch ? "Cursusinhoud" : "Course contents"),
+    h("h2", { id: "preview-content-title" }, t("Course contents", "Cursusinhoud", "Kurs içeriği")),
     modules.length === 0
-      ? h("p", { className: "preview-placeholder preview-empty-course" }, dutch ? "Deze cursus heeft nog geen modules." : "No modules have been added yet.")
+      ? h("p", { className: "preview-placeholder preview-empty-course" }, t("No modules have been added yet.", "Deze cursus heeft nog geen modules.", "Bu kursa henüz modül eklenmedi."))
       : h("ol", { className: "preview-module-list" }, modules.map((courseModule, moduleIndex) =>
           h("li", { key: courseModule.id },
             h("section", { className: "preview-module", "aria-labelledby": `preview-module-${courseModule.id}` },
               h("h3", { id: `preview-module-${courseModule.id}` },
-                h("span", { className: "preview-index" }, `Module ${moduleIndex + 1}`),
+                h("span", { className: "preview-index" }, `${t("Module", "Module", "Modül")} ${moduleIndex + 1}`),
                 courseModule.title,
               ),
               courseModule.description === null ? null : h("p", { className: "preview-module-description" }, courseModule.description),
               courseModule.lessons.length === 0
-                ? h("p", { className: "preview-placeholder" }, dutch ? "Deze module heeft nog geen lessen." : "No lessons have been added to this module yet.")
+                ? h("p", { className: "preview-placeholder" }, t("No lessons have been added to this module yet.", "Deze module heeft nog geen lessen.", "Bu modüle henüz ders eklenmedi."))
                 : h("ol", { className: "preview-lesson-list" }, courseModule.lessons.map((lesson, lessonIndex) =>
                     h("li", { key: lesson.id },
                       h("article", {
@@ -146,10 +160,10 @@ export function CourseContentView({
                       },
                         h("div", { className: "preview-lesson-heading" },
                           h("h4", null, lesson.title),
-                          h("span", { className: "preview-type" }, dutch ? learnerLessonTypes[lesson.type] : lesson.type),
+                          h("span", { className: "preview-type" }, t(lesson.type, learnerLessonTypes[lesson.type], turkishLessonTypes[lesson.type])),
                         ),
-                        h("p", { className: "preview-lesson-index" }, `${dutch ? "Les" : "Lesson"} ${lessonIndex + 1}`),
-                        lessonContent(lesson, dutch, quizCourseId, courseId),
+                        h("p", { className: "preview-lesson-index" }, `${t("Lesson", "Les", "Ders")} ${lessonIndex + 1}`),
+                        lessonContent(lesson, language, quizCourseId, courseId),
                         renderLessonProgress?.(lesson),
                       ),
                     ),

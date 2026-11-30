@@ -1,6 +1,11 @@
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
+import { interfaceText } from "@/lib/interface-language";
 import { EmployeeProfilePage } from "@/components/employee-management";
 
-export const metadata = { title: "Medewerker | LMS Platform" };
+export async function generateMetadata() {
+  const t = interfaceText(await readInterfaceLanguage());
+  return { title: t("Medewerker | LMS Platform", "Çalışan | LMS Platform") };
+}
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

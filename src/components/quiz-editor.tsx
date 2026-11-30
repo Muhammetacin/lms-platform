@@ -1,5 +1,7 @@
 "use client";
 
+import { interfaceText } from "@/lib/interface-language";
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import type { AuthorQuiz, QuizAddress } from "@/lib/quiz-author-core";
@@ -9,6 +11,7 @@ type DraftQuestion = { key: number; prompt: string; options: string[]; correctIn
 const blankQuestion = (key: number): DraftQuestion => ({ key, prompt: "", options: ["", ""], correctIndex: null });
 
 export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: AuthorQuiz }) {
+  const t = interfaceText(useInterfaceLanguage());
   const router = useRouter();
   const [questions, setQuestions] = useState<DraftQuestion[]>(() =>
     quiz.questions.length ? quiz.questions.map((question, index) => ({ ...question, key: index })) : [blankQuestion(0)],
@@ -42,7 +45,7 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
     setNotice("");
     const threshold = minimumScore === "" ? null : Number(minimumScore);
     if (threshold !== null && (!Number.isInteger(threshold) || threshold < 1 || threshold > 100)) {
-      setError("Vul een slaaggrens tussen 1 en 100% in of laat het veld leeg.");
+      setError(t("Vul een slaaggrens tussen 1 en 100% in of laat het veld leeg.", "Geçme sınırını %1 ile %100 arasında girin veya boş bırakın."));
       return;
     }
     const definition = parseQuizDefinition({
@@ -82,8 +85,8 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
   }
 
   if (!quiz.editable) return (
-    <section aria-label="Gepubliceerde quiz">
-      <p>Gepubliceerde quiz · Alleen-lezen</p>
+    <section aria-label={t("Gepubliceerde quiz", "Yayımlanmış test")}>
+      <p>{t("Gepubliceerde quiz · Alleen-lezen", "Yayımlanmış test · Salt okunur")}</p>
       {quiz.minimumScore != null ? <p>Slaaggrens {quiz.minimumScore}%</p> : null}
       <ol className="quiz-readonly">
         {quiz.questions.map((question, index) => (
@@ -103,20 +106,20 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
   return (
     <form className="quiz-form" onSubmit={save} noValidate>
       <div className="form-field">
-        <label htmlFor="quiz-minimum-score">Slaaggrens (%)</label>
+        <label htmlFor="quiz-minimum-score">{t("Slaaggrens (%)", "Geçme sınırı (%)")}</label>
         <input id="quiz-minimum-score" type="number" step={1} min={1} max={100} value={minimumScore}
           disabled={pending} aria-describedby="quiz-minimum-help" onChange={(event) => {
             setMinimumScore(event.currentTarget.value);
             setNotice("");
             setError("");
           }} />
-        <small id="quiz-minimum-help">Laat leeg als elke ingediende poging meetelt voor afronding.</small>
+        <small id="quiz-minimum-help">{t("Laat leeg als elke ingediende poging meetelt voor afronding.", "Her gönderimin tamamlanma olarak sayılması için boş bırakın.")}</small>
       </div>
       {questions.map((question, index) => (
         <fieldset className="quiz-card" key={question.key} disabled={pending}>
           <legend>Vraag {index + 1}</legend>
           <div className="form-field">
-            <label htmlFor={`quiz-prompt-${question.key}`}>Vraagtekst</label>
+            <label htmlFor={`quiz-prompt-${question.key}`}>{t("Vraagtekst", "Soru metni")}</label>
             <input id={`quiz-prompt-${question.key}`} value={question.prompt} onChange={(event) => {
               const prompt = event.currentTarget.value;
               updateQuestion(question.key, (current) => ({ ...current, prompt }));
@@ -170,8 +173,8 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
             const question = blankQuestion(nextKey.current++);
             setNotice("");
             setQuestions((current) => [...current, question]);
-          }}>Vraag toevoegen</button>
-        <button type="submit" className="primary-action" disabled={pending}>{pending ? "Opslaan…" : "Quiz opslaan"}</button>
+          }}>{t("Vraag toevoegen", "Soru ekle")}</button>
+        <button type="submit" className="primary-action" disabled={pending}>{pending ? t("Opslaan…", "Kaydediliyor…") : t("Quiz opslaan", "Testi kaydet")}</button>
       </div>
     </form>
   );

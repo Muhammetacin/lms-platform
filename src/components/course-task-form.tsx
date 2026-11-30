@@ -1,10 +1,13 @@
 "use client";
 
+import { interfaceText } from "@/lib/interface-language";
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { TASK_FEEDBACK_LIMIT, TASK_TEXT_LIMIT, parseTaskReview, parseTaskSubmission } from "@/lib/course-task-core";
 
 export function CourseTaskForm({ endpoint, review = false }: { endpoint: string; review?: boolean }) {
+  const t = interfaceText(useInterfaceLanguage());
   const router = useRouter();
   const [text, setText] = useState("");
   const [pending, setPending] = useState(false);
@@ -42,16 +45,16 @@ export function CourseTaskForm({ endpoint, review = false }: { endpoint: string;
       if (response.status === 401) {
         router.replace("/login");
       } else if (response.status === 409) {
-        setError("De status is inmiddels gewijzigd. Controleer de bijgewerkte inzending.");
+        setError(t("De status is inmiddels gewijzigd. Controleer de bijgewerkte inzending.", "Durum değişti. Güncellenmiş gönderimi kontrol edin."));
         router.refresh();
       } else if (!response.ok) {
-        setError("Opslaan is niet gelukt. Probeer opnieuw.");
+        setError(t("Opslaan is niet gelukt. Probeer opnieuw.", "Kaydedilemedi. Tekrar deneyin."));
       } else {
         setSaved(true);
         router.refresh();
       }
     } catch {
-      setError("De server is niet bereikbaar. Probeer opnieuw.");
+      setError(t("De server is niet bereikbaar. Probeer opnieuw.", "Sunucuya ulaşılamıyor. Tekrar deneyin."));
     } finally {
       submitting.current = false;
       setPending(false);
@@ -62,20 +65,20 @@ export function CourseTaskForm({ endpoint, review = false }: { endpoint: string;
     <form className="quiz-form" onSubmit={submit}>
       <div className="form-field">
         <label>
-          {review ? "Feedback" : "Jouw antwoord"}
+          {review ? t("Feedback", "Geri bildirim") : t("Jouw antwoord", "Yanıtınız")}
           <textarea rows={5} maxLength={review ? TASK_FEEDBACK_LIMIT : TASK_TEXT_LIMIT} disabled={pending || saved}
             value={text} onChange={(event) => setText(event.currentTarget.value)} required={!review} />
         </label>
       </div>
       {error ? <p className="error-message" role="alert">{error}</p> : null}
-      {saved ? <p role="status">{review ? "Beoordeling opgeslagen." : "Inzending opgeslagen."}</p> : null}
+      {saved ? <p role="status">{review ? t("Beoordeling opgeslagen.", "Değerlendirme kaydedildi.") : t("Inzending opgeslagen.", "Gönderim kaydedildi.")}</p> : null}
       <div className="quiz-actions">
         {review ? (
           <>
-            <button type="submit" className="primary-action" value="APPROVED" disabled={pending || saved}>Goedkeuren</button>
-            <button type="submit" className="secondary-action" value="REJECTED" disabled={pending || saved}>Terugsturen</button>
+            <button type="submit" className="primary-action" value="APPROVED" disabled={pending || saved}>{t("Goedkeuren", "Onayla")}</button>
+            <button type="submit" className="secondary-action" value="REJECTED" disabled={pending || saved}>{t("Terugsturen", "Geri gönder")}</button>
           </>
-        ) : <button type="submit" className="primary-action" disabled={pending || saved}>Taak indienen</button>}
+        ) : <button type="submit" className="primary-action" disabled={pending || saved}>{t("Taak indienen", "Görevi gönder")}</button>}
       </div>
     </form>
   );

@@ -5,9 +5,9 @@ import type { LessonTypeValue } from "../../../src/lib/lesson-core.ts";
 
 export async function login(page: Page, user: E2EUser, destination = user.role === "MEMBER" ? "/learn" : "/admin") {
   await page.goto("/login");
-  await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password").fill(user.password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("E-mailadres").fill(user.email);
+  await page.getByLabel("Wachtwoord").fill(user.password);
+  await page.getByRole("button", { name: "Aanmelden" }).click();
   await page.waitForURL((url) => url.pathname === destination);
 }
 
@@ -42,7 +42,7 @@ export async function moduleAction(page: Page, moduleTitle: string, action: stri
   const courseModule = moduleCard(page, moduleTitle);
   await courseModule.getByRole("button", { name: `Meer acties voor ${moduleTitle}` }).click();
   const accessibleAction = action === "Move up" || action === "Move down"
-    ? `Move ${moduleTitle} ${action.slice("Move ".length)}`
+    ? `Verplaats ${moduleTitle} ${action === "Move up" ? "omhoog" : "omlaag"}`
     : action;
   await courseModule.getByRole("button", { name: accessibleAction, exact: true }).click();
 }
@@ -51,7 +51,7 @@ export async function lessonAction(page: Page, lessonTitle: string, action: stri
   const lesson = lessonCard(page, lessonTitle);
   await lesson.getByRole("button", { name: `Meer acties voor ${lessonTitle}` }).click();
   const accessibleAction = action === "Move up" || action === "Move down"
-    ? `Move ${lessonTitle} ${action.slice("Move ".length)}`
+    ? `Verplaats ${lessonTitle} ${action === "Move up" ? "omhoog" : "omlaag"}`
     : action;
   await lesson.getByRole("button", { name: accessibleAction, exact: true }).click();
 }

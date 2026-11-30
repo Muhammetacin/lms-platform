@@ -1,3 +1,5 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CourseTaskForm } from "@/components/course-task-form";
@@ -12,6 +14,7 @@ import "@/components/quiz.css";
 export const dynamic = "force-dynamic";
 
 export default async function LearnerTaskPage({ params }: { params: Promise<TaskAddress> }) {
+  const t = interfaceText(await readInterfaceLanguage());
   const access = await resolvePortalAccess(getTenantContext);
   if (access.destination === "forbidden" || access.destination === "unavailable") {
     return <PortalAccessNotice reason={access.destination} />;
@@ -29,7 +32,7 @@ export default async function LearnerTaskPage({ params }: { params: Promise<Task
 
   return (
     <LearnerShell>
-      <Link className="back-link" href={`/learn/courses/${address.courseId}`}>← Terug naar cursus</Link>
+      <Link className="back-link" href={`/learn/courses/${address.courseId}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
       <h1>{task.title}</h1>
       <p className="preview-text">{task.textContent}</p>
       {(!latest || latest.status === "REJECTED") ? (
@@ -37,13 +40,13 @@ export default async function LearnerTaskPage({ params }: { params: Promise<Task
           endpoint={`/api/learn/courses/${address.courseId}/tasks/${address.lessonId}/submissions`} />
       ) : null}
       {task.taskSubmissions.length > 0 ? (
-        <section className="quiz-form" aria-label="Jouw inzendingen">
-          <h2>Jouw inzendingen</h2>
+        <section className="quiz-form" aria-label={t("Jouw inzendingen", "Gönderimleriniz")}>
+          <h2>{t("Jouw inzendingen", "Gönderimleriniz")}</h2>
           {task.taskSubmissions.map((attempt) => (
             <article className="quiz-card" key={attempt.id}>
               <h3>{TASK_STATUS_LABELS[attempt.status]}</h3>
               <p className="preview-text">{attempt.text}</p>
-              {attempt.feedback ? <p className="preview-text"><strong>Feedback</strong> · {attempt.feedback}</p> : null}
+              {attempt.feedback ? <p className="preview-text"><strong>{t("Feedback", "Geri bildirim")}</strong> · {attempt.feedback}</p> : null}
             </article>
           ))}
         </section>
