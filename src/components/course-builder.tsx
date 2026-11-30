@@ -1,5 +1,6 @@
 "use client";
 
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState, type FormEvent } from "react";
 import type { CourseBuilderData } from "@/lib/course-builder-core";
 import { createModuleRequest, validateModuleDetails } from "@/lib/course-builder-ui-core";
@@ -11,6 +12,7 @@ import { useCourseBuilderMutation } from "@/components/use-course-builder-mutati
 import { CourseBuilderToastRegion } from "@/components/course-builder-toast-region";
 
 export function CourseBuilder({ builder }: { builder: CourseBuilderData }) {
+  const language = useInterfaceLanguage();
   const editable = builder.status === "DRAFT";
   const mutation = useCourseBuilderMutation("module");
   const [addModuleOpen, setAddModuleOpen] = useState(false);
@@ -46,7 +48,7 @@ export function CourseBuilder({ builder }: { builder: CourseBuilderData }) {
   }
 
   return (
-    <CourseBuilderView builder={builder}>
+    <CourseBuilderView language={language} builder={builder}>
       {editable ? (
         <div className="course-builder-actions">
           <AddModuleFormView

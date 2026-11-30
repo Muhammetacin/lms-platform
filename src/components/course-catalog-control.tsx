@@ -1,8 +1,11 @@
 "use client";
 
+import { interfaceText } from "@/lib/interface-language";
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState } from "react";
 
 export function CourseCatalogControl({ courseId, initialListing }: { courseId: string; initialListing: boolean }) {
+  const t = interfaceText(useInterfaceLanguage());
   const [listed, setListed] = useState(initialListing);
   const [status, setStatus] = useState<"idle" | "pending" | "error">("idle");
 
@@ -26,13 +29,13 @@ export function CourseCatalogControl({ courseId, initialListing }: { courseId: s
   }
 
   return (
-    <section className="course-description-panel" aria-labelledby="course-catalog-heading" lang="nl">
-      <h2 id="course-catalog-heading">Catalogus</h2>
-      <p role="status">{listed ? "Zichtbaar in de catalogus" : "Verborgen in de catalogus"}</p>
+    <section className="course-description-panel" aria-labelledby="course-catalog-heading">
+      <h2 id="course-catalog-heading">{t("Catalogus", "Katalog")}</h2>
+      <p role="status">{listed ? t("Zichtbaar in de catalogus", "Katalogda görünür") : t("Verborgen in de catalogus", "Katalogda gizli")}</p>
       <button className="secondary-action" type="button" disabled={status === "pending"} onClick={changeListing}>
-        {status === "pending" ? "Opslaan…" : listed ? "Verberg in catalogus" : "Toon in catalogus"}
+        {status === "pending" ? t("Opslaan…", "Kaydediliyor…") : listed ? t("Verberg in catalogus", "Katalogda gizle") : t("Toon in catalogus", "Katalogda göster")}
       </button>
-      {status === "error" ? <p role="alert">De instelling kon niet worden opgeslagen. Probeer opnieuw.</p> : null}
+      {status === "error" ? <p role="alert">{t("De instelling kon niet worden opgeslagen. Probeer opnieuw.", "Ayar kaydedilemedi. Tekrar deneyin.")}</p> : null}
     </section>
   );
 }

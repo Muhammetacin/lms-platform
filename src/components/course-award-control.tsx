@@ -1,5 +1,7 @@
 "use client";
 
+import { interfaceText } from "@/lib/interface-language";
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState, type FormEvent } from "react";
 import type { CourseAwardKind } from "@/generated/prisma/enums";
 import { awardLabels } from "@/lib/course-award-core";
@@ -16,6 +18,7 @@ export function CourseAwardControl({ courseId, initialKind, editable }: {
   initialKind: CourseAwardKind | null;
   editable: boolean;
 }) {
+  const t = interfaceText(useInterfaceLanguage());
   const [savedKind, setSavedKind] = useState(initialKind);
   const [kind, setKind] = useState(initialKind);
   const [pending, setPending] = useState(false);
@@ -38,12 +41,12 @@ export function CourseAwardControl({ courseId, initialKind, editable }: {
         setSavedKind(kind);
         setSaved(true);
       } else if (response.status === 409) {
-        setError("Deze instelling is vergrendeld na publicatie.");
+        setError(t("Deze instelling is vergrendeld na publicatie.", "Bu ayar yayımlamadan sonra kilitlenir."));
       } else {
-        setError("De instelling kon niet worden opgeslagen.");
+        setError(t("De instelling kon niet worden opgeslagen.", "Ayar kaydedilemedi."));
       }
     } catch {
-      setError("De server is niet bereikbaar. Probeer opnieuw.");
+      setError(t("De server is niet bereikbaar. Probeer opnieuw.", "Sunucuya ulaşılamıyor. Tekrar deneyin."));
     } finally {
       setPending(false);
     }
@@ -51,12 +54,12 @@ export function CourseAwardControl({ courseId, initialKind, editable }: {
 
   if (!editable && !initialKind) return null;
   return (
-    <section className="course-description-panel" aria-labelledby="course-award-settings" lang="nl">
-      <h2 id="course-award-settings">Cursusbewijs</h2>
+    <section className="course-description-panel" aria-labelledby="course-award-settings">
+      <h2 id="course-award-settings">{t("Cursusbewijs", "Kurs belgesi")}</h2>
       {editable ? (
         <form className="course-form course-award-form" aria-busy={pending} onSubmit={save}>
           <div className="form-field">
-            <label id="course-award-kind-label" htmlFor="course-award-kind">Bewijs bij afronding</label>
+            <label id="course-award-kind-label" htmlFor="course-award-kind">{t("Bewijs bij afronding", "Tamamlama belgesi")}</label>
             <CourseBuilderSelect
               id="course-award-kind"
               labelId="course-award-kind-label"
@@ -73,10 +76,10 @@ export function CourseAwardControl({ courseId, initialKind, editable }: {
           </div>
           <div className="form-actions">
             <button className="primary-action" type="submit" disabled={pending || kind === savedKind}>
-              {pending ? "Opslaan…" : "Cursusbewijs opslaan"}
+              {pending ? t("Opslaan…", "Kaydediliyor…") : t("Cursusbewijs opslaan", "Kurs belgesini kaydet")}
             </button>
           </div>
-          {saved ? <p className="success-message" role="status">Cursusbewijs opgeslagen.</p> : null}
+          {saved ? <p className="success-message" role="status">{t("Cursusbewijs opgeslagen.", "Kurs belgesi kaydedildi.")}</p> : null}
           {error ? <p className="error-message" role="alert">{error}</p> : null}
         </form>
       ) : initialKind ? <p>{awardLabels[initialKind]} bij afronding</p> : null}

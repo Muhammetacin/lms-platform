@@ -1,44 +1,50 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Form from "next/form";
 import Link from "next/link";
 import { progressLabels } from "@/lib/learning-progress";
 import { REPORT_SEARCH_LIMIT, reportHref, type ReportFilters as Filters } from "@/lib/reporting-core";
 
-export function ReportFilters({ path, filters, detail = false }: { path: string; filters: Filters; detail?: boolean }) {
+export async function ReportFilters({ path, filters, detail = false }: { path: string; filters: Filters; detail?: boolean }) {
+  const t = interfaceText(await readInterfaceLanguage());
   return (
-    <Form action={path} className="report-filters" key={reportHref(path, filters)} aria-label="Rapportfilters">
+    <Form action={path} className="report-filters" key={reportHref(path, filters)} aria-label={t("Rapportfilters", "Rapor filtreleri")}>
       {detail && filters.course ? <input type="hidden" name="course" value={filters.course} /> : null}
       {detail ? null : (
         <label className="form-field">
-          Cursusnaam
+          {t("Cursusnaam", "Kurs adı")}
           <input name="course" type="search" maxLength={REPORT_SEARCH_LIMIT} defaultValue={filters.course} />
         </label>
       )}
       <label className="form-field">
-        Teamnaam
+        {t("Teamnaam", "Ekip adı")}
         <input name="team" type="search" maxLength={REPORT_SEARCH_LIMIT} defaultValue={filters.team} />
       </label>
       <label className="form-field">
-        Voortgangsstatus
+        {t("Voortgangsstatus", "İlerleme durumu")}
         <select name="status" defaultValue={filters.status}>
-          <option value="">Alle statussen</option>
-          {Object.entries(progressLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          <option value="">{t("Alle statussen", "Tüm durumlar")}</option>
+          <option value="notStarted">{t(progressLabels.notStarted, "Başlanmadı")}</option>
+          <option value="inProgress">{t(progressLabels.inProgress, "Devam ediyor")}</option>
+          <option value="completed">{t(progressLabels.completed, "Tamamlandı")}</option>
         </select>
       </label>
       <div className="report-filter-actions">
-        <button className="primary-action" type="submit">Filters toepassen</button>
-        <Link className="secondary-action" href={detail ? reportHref(path, { ...filters, team: "", status: "" }) : path}>Wissen</Link>
+        <button className="primary-action" type="submit">{t("Filters toepassen", "Filtreleri uygula")}</button>
+        <Link className="secondary-action" href={detail ? reportHref(path, { ...filters, team: "", status: "" }) : path}>{t("Wissen", "Temizle")}</Link>
       </div>
     </Form>
   );
 }
 
-export function ReportPagination({ path, filters, hasNext }: { path: string; filters: Filters; hasNext: boolean }) {
+export async function ReportPagination({ path, filters, hasNext }: { path: string; filters: Filters; hasNext: boolean }) {
+  const t = interfaceText(await readInterfaceLanguage());
   if (filters.page === 1 && !hasNext) return null;
   return (
-    <nav className="report-pagination" aria-label="Rapportpagina’s">
-      {filters.page > 1 ? <Link href={reportHref(path, filters, filters.page - 1)}>Vorige</Link> : null}
-      <span>Pagina {filters.page}</span>
-      {hasNext ? <Link href={reportHref(path, filters, filters.page + 1)}>Volgende</Link> : null}
+    <nav className="report-pagination" aria-label={t("Rapportpagina’s", "Rapor sayfaları")}>
+      {filters.page > 1 ? <Link href={reportHref(path, filters, filters.page - 1)}>{t("Vorige", "Önceki")}</Link> : null}
+      <span>{t("Pagina", "Sayfa")} {filters.page}</span>
+      {hasNext ? <Link href={reportHref(path, filters, filters.page + 1)}>{t("Volgende", "Sonraki")}</Link> : null}
     </nav>
   );
 }

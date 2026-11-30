@@ -5,7 +5,7 @@ test("guests visiting the root or learner portal are redirected to sign-in", asy
   for (const path of ["/", "/learn"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Aanmelden" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Mijn cursussen" })).toHaveCount(0);
   }
 });

@@ -1,5 +1,7 @@
 "use client";
 
+import { interfaceText } from "@/lib/interface-language";
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState, type FormEvent } from "react";
 import { isTextLesson } from "@/lib/lesson-core";
 import type { CoursePreviewLesson } from "@/lib/course-preview-core";
@@ -43,6 +45,8 @@ export function LessonContentEditor({
   lesson: CoursePreviewLesson;
   editable: boolean;
 }) {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const mutation = useCourseBuilderMutation("content");
   const initialText = lessonText(lesson);
   const initialUrl = lessonUrl(lesson);
@@ -94,11 +98,11 @@ export function LessonContentEditor({
       return;
     }
     const code = (result?.body as { error?: string } | null)?.error;
-    if (code === "invalid_file_name") setFieldError("Kies een bestandsnaam van maximaal 180 tekens, zonder schuine strepen of stuurtekens.");
-    if (code === "invalid_alt_text") setFieldError("Vul een alternatieve tekst van maximaal 240 tekens in.");
+    if (code === "invalid_file_name") setFieldError(t("Kies een bestandsnaam van maximaal 180 tekens, zonder schuine strepen of stuurtekens.", "Eğik çizgi ve denetim karakteri içermeyen, en fazla 180 karakterlik bir dosya adı seçin."));
+    if (code === "invalid_alt_text") setFieldError(t("Vul een alternatieve tekst van maximaal 240 tekens in.", "En fazla 240 karakterlik bir alternatif metin girin."));
     if (result?.status === 413) setFieldError(`Kies een bestand van maximaal ${rules.limitMB} MB.`);
-    if (result?.status === 415) setFieldError("Dit bestand komt niet overeen met een toegestaan formaat voor deze les.");
-    if (result?.status === 409) setFieldError("Zet de cursus offline en open de les opnieuw om het bestand te wijzigen.");
+    if (result?.status === 415) setFieldError(t("Dit bestand komt niet overeen met een toegestaan formaat voor deze les.", "Dosya biçimi bu ders için desteklenmiyor."));
+    if (result?.status === 409) setFieldError(t("Zet de cursus offline en open de les opnieuw om het bestand te wijzigen.", "Dosyayı değiştirmek için kursu yayından kaldırıp dersi yeniden açın."));
   }
 
   async function saveContent(event: FormEvent<HTMLFormElement>) {
@@ -109,11 +113,11 @@ export function LessonContentEditor({
       const file = form.get("file");
       const altText = String(form.get("alt") ?? "").trim();
       if (!(file instanceof File) || !file.size) {
-        setFieldError("Kies een bestand om te uploaden.");
+        setFieldError(t("Kies een bestand om te uploaden.", "Yüklenecek bir dosya seçin."));
         return;
       }
       if (lesson.type === "IMAGE" && !altText) {
-        setFieldError("Beschrijf de afbeelding in het veld Alternatieve tekst.");
+        setFieldError(t("Beschrijf de afbeelding in het veld Alternatieve tekst.", "Görseli Alternatif metin alanında açıklayın."));
         return;
       }
       await saveFile(file, altText);
@@ -140,7 +144,7 @@ export function LessonContentEditor({
       return;
     }
     if (lesson.upload && !validated.value.value) {
-      setFieldError("Vul een HTTPS-link in om het huidige bestand te vervangen.");
+      setFieldError(t("Vul een HTTPS-link in om het huidige bestand te vervangen.", "Mevcut dosyayı değiştirmek için bir HTTPS bağlantısı girin."));
       return;
     }
     const result = await mutation.run(contentPath, updateLessonContentRequest({ type: lesson.type, url: validated.value.value }));
@@ -161,7 +165,7 @@ export function LessonContentEditor({
   }
 
   return (
-    <LessonContentEditorDrawerView
+    <LessonContentEditorDrawerView language={language}
       lessonId={lesson.id}
       type={lesson.type}
       editable={editable}
@@ -180,27 +184,27 @@ export function LessonContentEditor({
       errorMessage={fieldError ?? mutation.errorMessage}
       sourceChoice={rules ? (
         <fieldset className="lesson-source-choice" disabled={mutation.pending}>
-          <legend>Bron voor deze les</legend>
-          <label><input type="radio" name="lesson-source" checked={source === "link"} onChange={() => chooseSource("link")} /> HTTPS-link</label>
-          <label><input type="radio" name="lesson-source" checked={source === "file"} onChange={() => chooseSource("file")} /> Bestand uploaden</label>
+          <legend>{t("Bron voor deze les", "Ders kaynağı")}</legend>
+          <label><input type="radio" name="lesson-source" checked={source === "link"} onChange={() => chooseSource("link")} /> {t("HTTPS-link", "HTTPS bağlantısı")}</label>
+          <label><input type="radio" name="lesson-source" checked={source === "file"} onChange={() => chooseSource("file")} /> {t("Bestand uploaden", "Dosya yükle")}</label>
         </fieldset>
       ) : null}
       fileFields={rules && source === "file" ? (
         <div className="lesson-file-fields" onChange={() => { setFileDirty(true); setFieldError(null); mutation.setErrorMessage(null); }}>
-          {lesson.upload ? <p>Huidig bestand: {lesson.upload.name}</p> : null}
+          {lesson.upload ? <p>{t("Huidig bestand:", "Mevcut dosya:")} {lesson.upload.name}</p> : null}
           <div className="form-field">
-            <label htmlFor={`file-${lesson.id}`}>Bestand</label>
+            <label htmlFor={`file-${lesson.id}`}>{t("Bestand", "Dosya")}</label>
             <input id={`file-${lesson.id}`} name="file" type="file" accept={rules.extensions} disabled={mutation.pending} />
-            <p className="form-hint">{rules.extensions.replaceAll(".", "").replaceAll(",", ", ").toUpperCase()} · maximaal {rules.limitMB} MB</p>
+            <p className="form-hint">{rules.extensions.replaceAll(".", "").replaceAll(",", ", ").toUpperCase()} · {t("maximaal", "en fazla")} {rules.limitMB} MB</p>
           </div>
           {lesson.type === "IMAGE" ? <div className="form-field">
-            <label htmlFor={`alt-${lesson.id}`}>Alternatieve tekst</label>
+            <label htmlFor={`alt-${lesson.id}`}>{t("Alternatieve tekst", "Alternatif metin")}</label>
             <input id={`alt-${lesson.id}`} name="alt" defaultValue={lesson.upload?.altText ?? ""} maxLength={240} disabled={mutation.pending} />
           </div> : null}
-          {lesson.upload ? <button type="button" className="secondary-action" disabled={mutation.pending} onClick={() => { setFieldError(null); void saveFile(); }}>Bestand verwijderen</button> : null}
+          {lesson.upload ? <button type="button" className="secondary-action" disabled={mutation.pending} onClick={() => { setFieldError(null); void saveFile(); }}>{t("Bestand verwijderen", "Dosyayı kaldır")}</button> : null}
         </div>
       ) : null}
-      filePreview={lesson.upload ? <LessonUploadView courseId={courseId} lessonId={lesson.id} upload={lesson.upload} /> : null}
+      filePreview={lesson.upload ? <LessonUploadView language={language} courseId={courseId} lessonId={lesson.id} upload={lesson.upload} /> : null}
       onEdit={() => {
         setDraft((current) => ({ ...current, text: current.savedText, url: current.savedUrl }));
         setFieldError(null);

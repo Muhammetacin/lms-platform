@@ -23,7 +23,7 @@ export default async function AuthorQuizPage({ params }: { params: Promise<QuizA
   if (!quiz) notFound();
 
   return (
-    <div className="admin-page quiz-page" lang="nl">
+    <div className="admin-page quiz-page">
       <Link className="back-link" href={`/admin/courses/${address.courseId}`}>← Terug naar cursus</Link>
       <h1>{quiz.title}</h1>
       <QuizEditor address={address} quiz={quiz} />

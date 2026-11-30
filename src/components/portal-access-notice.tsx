@@ -1,13 +1,16 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { LogoutButton } from "@/components/logout-button";
 
-export function PortalAccessNotice({ reason }: { reason: "forbidden" | "unavailable" }) {
+export async function PortalAccessNotice({ reason }: { reason: "forbidden" | "unavailable" }) {
+  const t = interfaceText(await readInterfaceLanguage());
   const forbidden = reason === "forbidden";
 
   return (
     <main className="admin-unavailable">
       <section className="admin-unavailable-card portal-access-notice" aria-labelledby="portal-access-title">
-        <h1 id="portal-access-title">{forbidden ? "Geen toegang" : "Leeromgeving tijdelijk niet beschikbaar"}</h1>
-        <p>{forbidden ? "Je hebt een actief lidmaatschap nodig om verder te gaan." : "Probeer het zo opnieuw."}</p>
+        <h1 id="portal-access-title">{forbidden ? t("Geen toegang", "Erişim yok") : t("Leeromgeving tijdelijk niet beschikbaar", "Öğrenme alanı şu anda kullanılamıyor")}</h1>
+        <p>{forbidden ? t("Je hebt een actief lidmaatschap nodig om verder te gaan.", "Devam etmek için etkin bir üyeliğe ihtiyacınız var.") : t("Probeer het zo opnieuw.", "Biraz sonra tekrar deneyin.")}</p>
         <LogoutButton language="nl" />
       </section>
     </main>

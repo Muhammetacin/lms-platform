@@ -1,6 +1,8 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { awardLabels, formatAwardDate } from "@/lib/course-award-core";
+import { formatAwardDate } from "@/lib/course-award-core";
 import { CourseContentView } from "@/components/course-preview";
 import { LearnerCourseProgress } from "@/components/learner-course-progress";
 import { LearnerLessonProgress } from "@/components/learner-lesson-progress";
@@ -16,6 +18,8 @@ export const metadata = { title: "Cursus volgen | LMS Platform" };
 export const dynamic = "force-dynamic";
 
 export default async function AssignedCoursePage({ params }: { params: Promise<{ courseId: string }> }) {
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   const access = await resolvePortalAccess(getTenantContext);
   const { destination } = access;
   if (destination === "forbidden" || destination === "unavailable") {
@@ -34,7 +38,7 @@ export default async function AssignedCoursePage({ params }: { params: Promise<{
 
   return (
     <LearnerShell>
-      <Link className="back-link" href="/learn" prefetch={false}>← Mijn cursussen</Link>
+      <Link className="back-link" href="/learn" prefetch={false}>{t("← Mijn cursussen", "← Kurslarım")}</Link>
       <header className="learner-course-heading">
         <h1>{course.title}</h1>
         {course.description ? <p>{course.description}</p> : null}
@@ -42,18 +46,18 @@ export default async function AssignedCoursePage({ params }: { params: Promise<{
       </header>
       {course.award ? (
         <section className="course-description-panel" aria-labelledby="course-award-heading">
-          <h2 id="course-award-heading">{awardLabels[course.award.kind]} behaald</h2>
-          <p>{course.award.organizationName} · <time dateTime={course.award.issuedAt.toISOString()}>{formatAwardDate(course.award.issuedAt)}</time></p>
+          <h2 id="course-award-heading">{course.award.kind === "BADGE" ? t("Badge behaald", "Rozet kazanıldı") : t("Certificaat behaald", "Sertifika kazanıldı")}</h2>
+          <p>{course.award.organizationName} · <time dateTime={course.award.issuedAt.toISOString()}>{formatAwardDate(course.award.issuedAt, language)}</time></p>
         </section>
       ) : null}
       <CourseContentView
         modules={course.modules}
-        language="nl"
+        language={language}
         quizCourseId={course.id}
         renderLessonProgress={(lesson) => {
           const completed = course.completedLessons.has(lesson.id);
           if (lesson.type === "QUIZ" || lesson.type === "TASK") {
-            return completed ? <p className="learner-lesson-completed">Les afgerond</p> : null;
+            return completed ? <p className="learner-lesson-completed">{t("Les afgerond", "Ders tamamlandı")}</p> : null;
           }
           return <LearnerLessonProgress courseId={course.id} lessonId={lesson.id} completed={completed} />;
         }}

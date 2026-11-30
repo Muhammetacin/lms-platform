@@ -26,7 +26,7 @@ export default async function CourseAssignmentsPage({
   if (result.kind === "not_found" || result.course.status !== "PUBLISHED") notFound();
 
   return (
-    <div className="admin-page course-assignments" lang="nl">
+    <div className="admin-page course-assignments">
       <Link className="back-link" href={`/admin/courses/${result.course.id}`}>← Terug naar cursus</Link>
       <h1>Toewijzingen</h1>
       <p className="assignment-course-title">{result.course.title}</p>

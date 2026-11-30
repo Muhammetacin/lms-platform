@@ -1,4 +1,5 @@
 import type { CourseAwardKind } from "../generated/prisma/enums.ts";
+import { interfaceLocale, type InterfaceLanguage } from "./interface-language.ts";
 
 export const awardLabels: Record<CourseAwardKind, string> = {
   BADGE: "Badge",
@@ -13,6 +14,6 @@ export function parseCourseAwardSetting(input: unknown): CourseAwardKind | null 
   return awardKind === "BADGE" || awardKind === "CERTIFICATE" || awardKind === null ? awardKind : undefined;
 }
 
-export function formatAwardDate(date: Date) {
-  return new Intl.DateTimeFormat("nl-BE", { dateStyle: "long", timeZone: "UTC" }).format(date);
+export function formatAwardDate(date: Date, language: InterfaceLanguage = "nl") {
+  return new Intl.DateTimeFormat(interfaceLocale(language), { dateStyle: "long", timeZone: "UTC" }).format(date);
 }

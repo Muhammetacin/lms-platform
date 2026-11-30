@@ -1,5 +1,7 @@
 "use client";
 
+import { useInterfaceLanguage } from "./interface-language-context.ts";
+import { interfaceText } from "../lib/interface-language.ts";
 import { createElement as h, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 type BuilderDialogProps = {
@@ -25,7 +27,9 @@ export function CourseBuilderDialog({
   children,
   onClose,
 }: BuilderDialogProps): ReactElement | null {
-  const dutch = language === "nl";
+  const locale = useInterfaceLanguage();
+  const t = interfaceText(locale);
+  const english = locale === "nl" && language === "en";
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const dialogId = useId();
   const titleId = useId();
@@ -111,15 +115,15 @@ export function CourseBuilderDialog({
         className: "course-builder-dialog__close",
         type: "button",
         disabled: pending,
-        "aria-label": `${dutch ? "Sluit" : "Close"} ${title}`,
+        "aria-label": `${english ? "Close" : t("Sluit", "Kapat")} ${title}`,
         onClick: requestClose,
       }, "×"),
     ),
     h("div", { className: "course-builder-dialog__body" }, content),
     h(CourseBuilderDialog, {
       open: confirmDiscard,
-      title: dutch ? "Wijzigingen verwerpen?" : "Discard unsaved changes?",
-      description: dutch ? "Je wijzigingen zijn nog niet opgeslagen." : "Your unsaved changes will be lost if you discard them.",
+      title: english ? "Discard unsaved changes?" : t("Wijzigingen verwerpen?", "Değişiklikler atılsın mı?"),
+      description: english ? "Your unsaved changes will be lost if you discard them." : t("Je wijzigingen zijn nog niet opgeslagen.", "Değişiklikleriniz henüz kaydedilmedi."),
       language,
       size: "confirmation",
       onClose: () => setConfirmDiscard(false),
@@ -128,7 +132,7 @@ export function CourseBuilderDialog({
           className: "secondary-action",
           type: "button",
           onClick: () => setConfirmDiscard(false),
-        }, dutch ? "Verder bewerken" : "Continue editing"),
+        }, english ? "Continue editing" : t("Verder bewerken", "Düzenlemeye devam et")),
         h("button", {
           className: "destructive-action",
           type: "button",
@@ -136,7 +140,7 @@ export function CourseBuilderDialog({
             setConfirmDiscard(false);
             onClose();
           },
-        }, dutch ? "Wijzigingen verwerpen" : "Discard changes"),
+        }, english ? "Discard changes" : t("Wijzigingen verwerpen", "Değişiklikleri at")),
       ),
     }),
   );

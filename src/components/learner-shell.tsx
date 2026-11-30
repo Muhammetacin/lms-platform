@@ -1,36 +1,43 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoutButton } from "@/components/logout-button";
+import { LanguagePicker } from "@/components/interface-language";
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 
-export function LearnerShell({ children, home = false, catalog = false, profile = false, leaderboard = false }: {
+export async function LearnerShell({ children, home = false, catalog = false, profile = false, leaderboard = false }: {
   children: ReactNode;
   home?: boolean;
   catalog?: boolean;
   profile?: boolean;
   leaderboard?: boolean;
 }) {
+  const t = interfaceText(await readInterfaceLanguage());
   return (
-    <div className="learner-shell" lang="nl">
-      <a className="skip-link" href="#learner-main">Naar hoofdinhoud</a>
+    <div className="learner-shell">
+      <a className="skip-link" href="#learner-main">{t("Naar hoofdinhoud", "Ana içeriğe git")}</a>
       <header className="learner-header">
         <div className="learner-header-inner">
-          <nav className="learner-navigation" aria-label="Leeromgeving">
+          <nav className="learner-navigation" aria-label={t("Leeromgeving", "Öğrenme alanı")}>
             <Link className="admin-brand learner-home-link" href="/learn"
-              aria-current={home ? "page" : undefined} aria-label="LMS Platform — Mijn cursussen">
+              aria-current={home ? "page" : undefined} aria-label={t("LMS Platform — Mijn cursussen", "LMS Platform — Kurslarım")}>
               <span className="admin-brand-mark" aria-hidden="true">L</span>
-              <span>Mijn cursussen</span>
+              <span>{t("Mijn cursussen", "Kurslarım")}</span>
             </Link>
             <Link className="learner-text-link" href="/learn/catalog" aria-current={catalog ? "page" : undefined}>
-              Catalogus
+              {t("Catalogus", "Katalog")}
             </Link>
             <Link className="learner-text-link" href="/learn/profile" prefetch={false} aria-current={profile ? "page" : undefined}>
-              Profiel
+              {t("Profiel", "Profil")}
             </Link>
             <Link className="learner-text-link" href="/learn/leaderboard" prefetch={false} aria-current={leaderboard ? "page" : undefined}>
-              Scorebord
+              {t("Scorebord", "Liderlik tablosu")}
             </Link>
           </nav>
-          <LogoutButton language="nl" />
+          <div className="learner-header-actions">
+            <LogoutButton />
+            <LanguagePicker />
+          </div>
         </div>
       </header>
       <main id="learner-main" className="learner-main" tabIndex={-1}>{children}</main>

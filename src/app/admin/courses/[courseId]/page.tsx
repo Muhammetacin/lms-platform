@@ -1,3 +1,4 @@
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { notFound, redirect } from "next/navigation";
 import {
   AccessUnavailableView,
@@ -20,6 +21,7 @@ export const revalidate = 0;
 type CoursePageProps = { params: Promise<{ courseId: string }> };
 
 export default async function CourseManagementPage({ params }: CoursePageProps) {
+  const language = await readInterfaceLanguage();
   const { courseId } = await params;
   let result: Awaited<ReturnType<typeof getManagedCourseBuilder>>;
   try {
@@ -27,14 +29,15 @@ export default async function CourseManagementPage({ params }: CoursePageProps) 
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
-    if (access === "denied") return <AccessUnavailableView />;
-    return <AdminDataUnavailableView />;
+    if (access === "denied") return <AccessUnavailableView language={language} />;
+    return <AdminDataUnavailableView language={language} />;
   }
   if (result.kind === "not_found") notFound();
 
   const course = result.course;
   return (
     <CourseManagementDetailView
+      language={language}
       course={course}
       form={
         <CourseForm

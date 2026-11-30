@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { CourseAwardKind } from "@/generated/prisma/enums";
 import { awardLabels, formatAwardDate } from "@/lib/course-award-core";
+import { interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import type { ReactNode } from "react";
 import "@/app/learn/courses.css";
 
@@ -11,7 +12,7 @@ export function LearnerAvatar({ name, photoUrl }: { name: string; photoUrl?: str
   ) : <span className="learner-avatar" aria-hidden="true">{initials || "?"}</span>;
 }
 
-export function LearnerAwardCard({ award, children, sharedBy }: {
+export function LearnerAwardCard({ award, children, sharedBy, language = "nl" }: {
   award: {
     id: string;
     kind: CourseAwardKind;
@@ -21,8 +22,10 @@ export function LearnerAwardCard({ award, children, sharedBy }: {
     recipientName?: string;
   };
   children?: ReactNode;
+  language?: InterfaceLanguage;
   sharedBy?: { name: string; photoUrl?: string };
 }) {
+  const t = interfaceText(language);
   const certificate = award.kind === "CERTIFICATE";
   const recipient = award.recipientName ?? sharedBy?.name;
   return (
@@ -37,12 +40,12 @@ export function LearnerAwardCard({ award, children, sharedBy }: {
             </svg>
             {certificate ? <span>LMS</span> : null}
           </span>
-          <p className="learner-award-kind">{awardLabels[award.kind]}</p>
+          <p className="learner-award-kind">{t(awardLabels[award.kind], certificate ? "Sertifika" : "Rozet")}</p>
           {certificate && recipient ? <p className="learner-award-recipient">{recipient}</p> : null}
           <h3 id={`award-title-${award.id}`}>{award.courseTitle}</h3>
-          <p>{award.organizationName} · <time dateTime={award.issuedAt.toISOString()}>{formatAwardDate(award.issuedAt)}</time></p>
+          <p>{award.organizationName} · <time dateTime={award.issuedAt.toISOString()}>{formatAwardDate(award.issuedAt, language)}</time></p>
         </div>
-        {!sharedBy && award.recipientName !== undefined ? <p>Bewijsnummer {award.id}</p> : null}
+        {!sharedBy && award.recipientName !== undefined ? <p>{t("Bewijsnummer", "Belge numarası")} {award.id}</p> : null}
         {children}
       </article>
     </li>

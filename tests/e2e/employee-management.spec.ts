@@ -9,12 +9,12 @@ import {
 const employeesPath = "/api/organizations/employees";
 
 async function createEmployeeThroughUI(page: Parameters<typeof login>[0], name: string, email: string) {
-  await page.getByRole("button", { name: "Add employee", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Add employee" });
-  await dialog.getByLabel("Employee name").fill(name);
-  await dialog.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Medewerker toevoegen" });
+  await dialog.getByLabel("Naam medewerker").fill(name);
+  await dialog.getByLabel("E-mailadres").fill(email);
   const response = page.waitForResponse((candidate) => candidate.request().method() === "POST" && new URL(candidate.url()).pathname === employeesPath);
-  await dialog.getByRole("button", { name: "Add employee", exact: true }).click();
+  await dialog.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
   return response;
 }
 
@@ -23,8 +23,8 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await page.goto("/admin");
   await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Medewerkers" }).click();
   await expect(page).toHaveURL(/\/admin\/employees$/);
-  await expect(page.getByRole("heading", { name: "Employees", exact: true })).toBeVisible();
-  await expect(page.getByText("Activation invitations are sent from employee profiles.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medewerkers", exact: true })).toBeVisible();
+  await expect(page.getByText("Activatie-uitnodigingen verstuur je vanuit het medewerkersprofiel.")).toBeVisible();
   await expect(page.getByRole("button", { name: /invitation/i })).toHaveCount(0);
 
   const suffix = crypto.randomUUID().slice(0, 8);
@@ -35,22 +35,22 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await expect(page.getByRole("status").filter({ hasText: "Employee added" })).toBeVisible();
   const employeeCard = page.locator(".employee-card").filter({ hasText: employeeEmail });
   await expect(employeeCard.getByText("MEMBER", { exact: true })).toBeVisible();
-  await expect(employeeCard.getByText("Active", { exact: true })).toBeVisible();
-  await employeeCard.getByRole("link", { name: "View profile" }).click();
+  await expect(employeeCard.getByText("Actief", { exact: true })).toBeVisible();
+  await employeeCard.getByRole("link", { name: "Profiel bekijken" }).click();
   await expect(page).toHaveURL(/\/admin\/employees\/[0-9a-f-]+$/i);
   await expect(page.getByRole("heading", { name: employeeName, exact: true })).toBeVisible();
-  await expect(page.getByText("Activation invitations are sent from employee profiles.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Send activation invitation" })).toBeVisible();
+  await expect(page.getByText("Activatie-uitnodigingen verstuur je vanuit het medewerkersprofiel.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Activatie-uitnodiging versturen" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Edit profile" }).click();
-  const editDialog = page.getByRole("dialog", { name: "Edit employee profile" });
-  await editDialog.getByLabel("Employee name").fill(`${employeeName} Updated`);
-  await editDialog.getByLabel("Job title").fill("Learning specialist");
-  await editDialog.getByLabel("Department").fill("Learning");
-  await editDialog.getByLabel("Phone").fill("+32 2 555 01 23");
-  await editDialog.getByLabel("Employee number").fill(`EMP-${suffix}`);
+  await page.getByRole("button", { name: "Profiel bewerken" }).click();
+  const editDialog = page.getByRole("dialog", { name: "Medewerkersprofiel bewerken" });
+  await editDialog.getByLabel("Naam medewerker").fill(`${employeeName} Updated`);
+  await editDialog.getByLabel("Functietitel").fill("Learning specialist");
+  await editDialog.getByLabel("Afdeling").fill("Learning");
+  await editDialog.getByLabel("Telefoon").fill("+32 2 555 01 23");
+  await editDialog.getByLabel("Personeelsnummer").fill(`EMP-${suffix}`);
   const profilePatch = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/profile"));
-  await editDialog.getByRole("button", { name: "Save profile" }).click();
+  await editDialog.getByRole("button", { name: "Profiel opslaan" }).click();
   expect((await profilePatch).status()).toBe(200);
   await expect(page.getByRole("status").filter({ hasText: "Profile saved" })).toBeVisible();
   await expect(page.getByText("Learning specialist", { exact: true })).toBeVisible();
@@ -61,11 +61,11 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await expect(page.getByText("Learning", { exact: true })).toBeVisible();
 
   await page.goto("/admin/employees");
-  await page.getByRole("button", { name: "Add employee", exact: true }).click();
-  const duplicateDialog = page.getByRole("dialog", { name: "Add employee" });
-  await duplicateDialog.getByLabel("Employee name").fill(`Duplicate ${testInfo.title}`);
-  await duplicateDialog.getByLabel("Email").fill(employeeEmail);
-  await duplicateDialog.getByRole("button", { name: "Add employee", exact: true }).click();
+  await page.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
+  const duplicateDialog = page.getByRole("dialog", { name: "Medewerker toevoegen" });
+  await duplicateDialog.getByLabel("Naam medewerker").fill(`Duplicate ${testInfo.title}`);
+  await duplicateDialog.getByLabel("E-mailadres").fill(employeeEmail);
+  await duplicateDialog.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
   await expect(duplicateDialog.getByRole("alert")).toContainText("already exists in your organization");
   await expect(page.getByRole("status").filter({ hasText: "Employee added" })).toHaveCount(0);
 });
@@ -78,10 +78,10 @@ test("activation invitation UI prevents duplicate submissions and distinguishes 
   const created = await createEmployeeThroughUI(page, `LMS-052 ${suffix}`, email);
   expect(created.status()).toBe(201);
   const employeeCard = page.locator(".employee-card").filter({ hasText: email });
-  await employeeCard.getByRole("link", { name: "View profile" }).click();
+  await employeeCard.getByRole("link", { name: "Profiel bekijken" }).click();
   // The accessible name changes while the request is pending; keep the locator
   // matched across that state so the disabled assertion observes the same button.
-  const inviteButton = page.getByRole("button", { name: /Send activation invitation|Sending invitation…/ });
+  const inviteButton = page.getByRole("button", { name: /Activatie-uitnodiging versturen|Uitnodiging versturen…/ });
   let calls = 0;
   let releaseFirstResponse: (() => void) | undefined;
   await page.route("**/api/organizations/employees/*/invitation", async (route) => {
@@ -110,15 +110,15 @@ test("CSV import succeeds atomically and reports row validation failures", async
   await login(page, e2e.users.adminA);
   await page.goto("/admin/employees");
   const suffix = crypto.randomUUID().slice(0, 8);
-  await page.getByRole("button", { name: "Import CSV" }).click();
-  const dialog = page.getByRole("dialog", { name: "Import employees" });
+  await page.getByRole("button", { name: "CSV importeren" }).click();
+  const dialog = page.getByRole("dialog", { name: "Medewerkers importeren" });
   await dialog.locator('input[name="file"]').setInputFiles({
     name: "employees.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(`email,name,jobTitle,department,phone,employeeNumber\nimport-${suffix}@example.test,Imported ${suffix},Instructor,Training,+32 2 555 01 23,IMP-${suffix}\n`),
   });
   const importResponse = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/employees/import"));
-  await dialog.getByRole("button", { name: "Import employees", exact: true }).click();
+  await dialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   const imported = await importResponse;
   expect(imported.status()).toBe(200);
   await expect(page.getByRole("status").filter({ hasText: "Employees imported" })).toBeVisible();
@@ -126,19 +126,19 @@ test("CSV import succeeds atomically and reports row validation failures", async
   await expect(importedCard).toBeVisible();
   await expect(importedCard.getByText("Instructor", { exact: true })).toBeVisible();
   await expect(importedCard.getByText("Training", { exact: true })).toBeVisible();
-  await importedCard.getByRole("link", { name: "View profile" }).click();
+  await importedCard.getByRole("link", { name: "Profiel bekijken" }).click();
   await expect(page.getByText(`IMP-${suffix}`, { exact: true })).toBeVisible();
 
   await page.goto("/admin/employees");
-  await page.getByRole("button", { name: "Import CSV" }).click();
-  const invalidDialog = page.getByRole("dialog", { name: "Import employees" });
+  await page.getByRole("button", { name: "CSV importeren" }).click();
+  const invalidDialog = page.getByRole("dialog", { name: "Medewerkers importeren" });
   await invalidDialog.locator('input[name="file"]').setInputFiles({
     name: "invalid-employees.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(`email,name\nvalid-${suffix}@example.test,Valid ${suffix}\nnot-an-email,Invalid ${suffix}\n`),
   });
   const invalidResponse = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/employees/import"));
-  await invalidDialog.getByRole("button", { name: "Import employees", exact: true }).click();
+  await invalidDialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   expect((await invalidResponse).status()).toBe(400);
   await expect(invalidDialog.getByRole("alert")).toContainText("Row 3, email");
   await expect(invalidDialog.getByRole("alert")).toContainText("Enter a valid email address");
@@ -158,32 +158,32 @@ test("confirmed discard clears employee and CSV drafts before reopening", async 
     await route.continue();
   });
 
-  await page.getByRole("button", { name: "Add employee", exact: true }).click();
-  let createDialog = page.getByRole("dialog", { name: "Add employee" });
-  await createDialog.getByLabel("Employee name").fill("Discard this employee");
-  await createDialog.getByLabel("Email").fill("discard@example.test");
-  await createDialog.getByRole("button", { name: "Add employee", exact: true }).click();
+  await page.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
+  let createDialog = page.getByRole("dialog", { name: "Medewerker toevoegen" });
+  await createDialog.getByLabel("Naam medewerker").fill("Discard this employee");
+  await createDialog.getByLabel("E-mailadres").fill("discard@example.test");
+  await createDialog.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
   await expect(createDialog.getByRole("alert")).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Discard changes" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();
   await expect(createDialog).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Add employee", exact: true }).click();
-  createDialog = page.getByRole("dialog", { name: "Add employee" });
-  await expect(createDialog.getByLabel("Employee name")).toHaveValue("");
-  await expect(createDialog.getByLabel("Email")).toHaveValue("");
+  await page.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
+  createDialog = page.getByRole("dialog", { name: "Medewerker toevoegen" });
+  await expect(createDialog.getByLabel("Naam medewerker")).toHaveValue("");
+  await expect(createDialog.getByLabel("E-mailadres")).toHaveValue("");
   await expect(createDialog.getByRole("alert")).toHaveCount(0);
-  await createDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await createDialog.getByRole("button", { name: "Annuleren", exact: true }).click();
   await expect(createDialog).toHaveCount(0);
-  await page.getByRole("button", { name: "Add employee", exact: true }).click();
-  createDialog = page.getByRole("dialog", { name: "Add employee" });
-  await expect(createDialog.getByLabel("Employee name")).toHaveValue("");
-  await expect(createDialog.getByLabel("Email")).toHaveValue("");
-  await createDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
+  createDialog = page.getByRole("dialog", { name: "Medewerker toevoegen" });
+  await expect(createDialog.getByLabel("Naam medewerker")).toHaveValue("");
+  await expect(createDialog.getByLabel("E-mailadres")).toHaveValue("");
+  await createDialog.getByRole("button", { name: "Annuleren", exact: true }).click();
 
-  await page.getByRole("button", { name: "Import CSV", exact: true }).click();
-  let importDialog = page.getByRole("dialog", { name: "Import employees" });
-  const fileInput = importDialog.getByLabel("CSV file");
+  await page.getByRole("button", { name: "CSV importeren", exact: true }).click();
+  let importDialog = page.getByRole("dialog", { name: "Medewerkers importeren" });
+  const fileInput = importDialog.getByLabel("CSV-bestand");
   await fileInput.setInputFiles({
     name: "discard.csv",
     mimeType: "text/csv",
@@ -191,13 +191,13 @@ test("confirmed discard clears employee and CSV drafts before reopening", async 
   });
   await expect(fileInput).not.toHaveValue("");
   await page.keyboard.press("Escape");
-  await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Discard changes" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();
   await expect(importDialog).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Import CSV", exact: true }).click();
-  importDialog = page.getByRole("dialog", { name: "Import employees" });
-  await expect(importDialog.getByLabel("CSV file")).toHaveValue("");
-  await expect(importDialog.getByRole("button", { name: "Import employees", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "CSV importeren", exact: true }).click();
+  importDialog = page.getByRole("dialog", { name: "Medewerkers importeren" });
+  await expect(importDialog.getByLabel("CSV-bestand")).toHaveValue("");
+  await expect(importDialog.getByRole("button", { name: "Medewerkers importeren", exact: true })).toBeDisabled();
 });
 
 test("ambiguous employee import failures ask administrators to check the list before retrying", async ({ page, e2e }) => {
@@ -211,19 +211,19 @@ test("ambiguous employee import failures ask administrators to check the list be
     }
     await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "employee_import_unavailable", message: "private database detail" }) });
   });
-  await page.getByRole("button", { name: "Import CSV", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Import employees" });
-  await dialog.getByLabel("CSV file").setInputFiles({
+  await page.getByRole("button", { name: "CSV importeren", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Medewerkers importeren" });
+  await dialog.getByLabel("CSV-bestand").setInputFiles({
     name: "ambiguous.csv",
     mimeType: "text/csv",
     buffer: Buffer.from("email,name\ncheck@example.test,Check Result\n"),
   });
-  await dialog.getByRole("button", { name: "Import employees", exact: true }).click();
+  await dialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("Check the employee list before retrying");
   await expect(dialog.getByRole("alert")).not.toContainText("No employees were imported");
   await expect(dialog.getByRole("alert")).not.toContainText("private database detail");
   failAsNetwork = true;
-  await dialog.getByRole("button", { name: "Import employees", exact: true }).click();
+  await dialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("Check the employee list before retrying");
   await expect(dialog.getByRole("alert")).not.toContainText("No employees were imported");
 });
@@ -238,14 +238,14 @@ test("existing profile without an employee name can save other profile fields", 
   expect((initialProfile.body as { profile: { employeeName: string | null } }).profile.employeeName).toBeNull();
 
   await page.goto(`/admin/employees/${owner!.id}`);
-  await page.getByRole("button", { name: "Edit profile" }).click();
-  const editDialog = page.getByRole("dialog", { name: "Edit employee profile" });
-  const nameInput = editDialog.getByLabel("Employee name");
+  await page.getByRole("button", { name: "Profiel bewerken" }).click();
+  const editDialog = page.getByRole("dialog", { name: "Medewerkersprofiel bewerken" });
+  const nameInput = editDialog.getByLabel("Naam medewerker");
   await expect(nameInput).toHaveValue("");
   await expect(nameInput).not.toHaveAttribute("required");
-  await editDialog.getByLabel("Job title").fill("Organization owner");
+  await editDialog.getByLabel("Functietitel").fill("Organization owner");
   const profilePatch = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/profile"));
-  await editDialog.getByRole("button", { name: "Save profile", exact: true }).click();
+  await editDialog.getByRole("button", { name: "Profiel opslaan", exact: true }).click();
   const saved = await profilePatch;
   expect(saved.status()).toBe(200);
   expect(saved.request().postDataJSON()).not.toHaveProperty("employeeName");
@@ -262,19 +262,19 @@ test("an employee can be deactivated, reactivated, and permanently deleted while
   const response = await createEmployeeThroughUI(page, `Deactivate ${suffix}`, email);
   expect(response.status()).toBe(201);
   const card = page.locator(".employee-card").filter({ hasText: email });
-  await card.getByRole("button", { name: "Deactivate" }).click();
-  const confirmation = page.getByRole("dialog", { name: "Deactivate employee?" });
+  await card.getByRole("button", { name: "Deactiveren" }).click();
+  const confirmation = page.getByRole("dialog", { name: "Medewerker deactiveren?" });
   await expect(confirmation).toBeVisible();
-  await confirmation.getByRole("button", { name: "Cancel" }).click();
-  await expect(card.getByText("Active", { exact: true })).toBeVisible();
+  await confirmation.getByRole("button", { name: "Annuleren" }).click();
+  await expect(card.getByText("Actief", { exact: true })).toBeVisible();
 
-  await card.getByRole("button", { name: "Deactivate" }).click();
-  const finalConfirmation = page.getByRole("dialog", { name: "Deactivate employee?" });
+  await card.getByRole("button", { name: "Deactiveren" }).click();
+  const finalConfirmation = page.getByRole("dialog", { name: "Medewerker deactiveren?" });
   const deactivateResponse = page.waitForResponse((candidate) => candidate.request().method() === "POST" && candidate.url().endsWith("/deactivate"));
-  await finalConfirmation.getByRole("button", { name: "Deactivate employee", exact: true }).click();
+  await finalConfirmation.getByRole("button", { name: "Medewerker deactiveren", exact: true }).click();
   expect((await deactivateResponse).status()).toBe(200);
-  await expect(card.getByText("Inactive", { exact: true })).toBeVisible();
-  await expect(card.getByRole("button", { name: "Deactivate" })).toHaveCount(0);
+  await expect(card.getByText("Inactief", { exact: true })).toBeVisible();
+  await expect(card.getByRole("button", { name: "Deactiveren" })).toHaveCount(0);
 
   const list = await apiRequest(page, employeesPath, "GET");
   const owner = (list.body as { employees: Array<{ id: string; email: string; role: string }> }).employees.find((employee) => employee.email === e2e.users.ownerA.email);
@@ -283,32 +283,32 @@ test("an employee can be deactivated, reactivated, and permanently deleted while
   expect(lastOwner.status).toBe(409);
   expect(lastOwner.body).toEqual({ error: "last_owner_required" });
 
-  await card.getByRole("link", { name: "View profile" }).click();
-  const access = page.getByRole("region", { name: "Organization access" });
-  const reactivate = access.getByRole("button", { name: "Reactivate employee" });
-  const deleteEmployee = access.getByRole("button", { name: "Delete employee", exact: true });
+  await card.getByRole("link", { name: "Profiel bekijken" }).click();
+  const access = page.getByRole("region", { name: "Toegang tot de organisatie" });
+  const reactivate = access.getByRole("button", { name: "Medewerker heractiveren" });
+  const deleteEmployee = access.getByRole("button", { name: "Medewerker verwijderen", exact: true });
   await expect(reactivate).toBeVisible();
   await expect(deleteEmployee).toBeVisible();
   await reactivate.click();
-  await expect(access.getByText("This employee currently has access to this organization.")).toBeVisible();
+  await expect(access.getByText("Deze medewerker heeft toegang tot de organisatie.")).toBeVisible();
   await expect(deleteEmployee).toHaveCount(0);
   await page.reload();
-  await expect(access.getByRole("button", { name: "Deactivate employee" })).toBeVisible();
+  await expect(access.getByRole("button", { name: "Medewerker deactiveren" })).toBeVisible();
 
   const employeePath = `${employeesPath}/${new URL(page.url()).pathname.split("/").at(-1)}`;
   const activeDelete = await apiRequest(page, employeePath, "DELETE", {});
   expect(activeDelete).toEqual({ status: 409, body: { error: "employee_must_be_inactive" } });
-  await access.getByRole("button", { name: "Deactivate employee" }).click();
-  await confirmation.getByRole("button", { name: "Deactivate employee", exact: true }).click();
+  await access.getByRole("button", { name: "Medewerker deactiveren" }).click();
+  await confirmation.getByRole("button", { name: "Medewerker deactiveren", exact: true }).click();
   await deleteEmployee.click();
-  const deleteDialog = page.getByRole("dialog", { name: "Permanently delete employee?" });
-  await deleteDialog.getByRole("button", { name: "Cancel" }).click();
+  const deleteDialog = page.getByRole("dialog", { name: "Medewerker definitief verwijderen?" });
+  await deleteDialog.getByRole("button", { name: "Annuleren" }).click();
   await expect(deleteEmployee).toBeVisible();
   expect((await apiRequest(page, employeePath, "GET")).status).toBe(200);
   await deleteEmployee.click();
-  await deleteDialog.getByRole("button", { name: "Permanently delete employee", exact: true }).click();
+  await deleteDialog.getByRole("button", { name: "Medewerker definitief verwijderen", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/employees$/);
-  await expect(page.getByRole("heading", { name: "Organization employees" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medewerkers van de organisatie" })).toBeVisible();
   await expect(card).toHaveCount(0);
   expect((await apiRequest(page, employeePath, "GET")).status).toBe(404);
 });
@@ -327,7 +327,7 @@ test("invalid and foreign employee IDs return safe not-found behavior", async ({
   expect(foreignApi.body).toEqual(invalidApi.body);
   const foreignPage = await page.goto(`/admin/employees/${ownerB!.id}`);
   expect(foreignPage?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "Employee unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medewerker niet beschikbaar" })).toBeVisible();
 });
 
 test("MEMBER access remains restricted while OWNER and ADMIN can manage employees", async ({ page, e2e }) => {
@@ -339,8 +339,8 @@ test("MEMBER access remains restricted while OWNER and ADMIN can manage employee
   expect((await apiRequest(page, "/api/auth/logout", "POST", {})).status).toBe(200);
   await login(page, e2e.users.adminA);
   await page.goto("/admin/employees");
-  await expect(page.getByRole("heading", { name: "Employees", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add employee" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medewerkers", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Medewerker toevoegen" })).toBeVisible();
 });
 
 test("responsive layouts, keyboard dialogs, list failures, and unavailable email delivery", async ({ page, e2e }) => {
@@ -349,20 +349,20 @@ test("responsive layouts, keyboard dialogs, list failures, and unavailable email
   for (const width of [1440, 768, 375]) {
     await page.setViewportSize({ width, height: 812 });
     await assertNoHorizontalOverflow(page);
-    await assertControlReachable(page, page.getByRole("button", { name: "Add employee", exact: true }));
+    await assertControlReachable(page, page.getByRole("button", { name: "Medewerker toevoegen", exact: true }));
   }
 
-  const addButton = page.getByRole("button", { name: "Add employee", exact: true });
+  const addButton = page.getByRole("button", { name: "Medewerker toevoegen", exact: true });
   await addButton.click();
-  const dialog = page.getByRole("dialog", { name: "Add employee" });
-  await expect(dialog.getByLabel("Employee name")).toBeFocused();
-  await dialog.getByLabel("Employee name").fill("Unsaved employee");
+  const dialog = page.getByRole("dialog", { name: "Medewerker toevoegen" });
+  await expect(dialog.getByLabel("Naam medewerker")).toBeFocused();
+  await dialog.getByLabel("Naam medewerker").fill("Unsaved employee");
   await page.keyboard.press("Escape");
-  const discard = page.getByRole("dialog", { name: "Discard unsaved changes?" });
-  await discard.getByRole("button", { name: "Continue editing" }).click();
-  await expect(dialog.getByLabel("Employee name")).toHaveValue("Unsaved employee");
+  const discard = page.getByRole("dialog", { name: "Wijzigingen verwerpen?" });
+  await discard.getByRole("button", { name: "Verder bewerken" }).click();
+  await expect(dialog.getByLabel("Naam medewerker")).toHaveValue("Unsaved employee");
   await page.keyboard.press("Escape");
-  await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Discard changes" }).click();
+  await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(addButton).toBeFocused();
 
@@ -378,13 +378,13 @@ test("responsive layouts, keyboard dialogs, list failures, and unavailable email
     await route.continue();
   });
   await page.reload();
-  await expect(page.locator(".employee-error-panel")).toContainText("Employee data is temporarily unavailable");
-  await expect(page.getByText("Activation invitations are sent from employee profiles.")).toBeVisible();
-  await page.getByRole("button", { name: "Add employee", exact: true }).click();
-  const failedCreate = page.getByRole("dialog", { name: "Add employee" });
-  await failedCreate.getByLabel("Employee name").fill("Failure case");
-  await failedCreate.getByLabel("Email").fill(`failure-${crypto.randomUUID().slice(0, 8)}@example.test`);
-  await failedCreate.getByRole("button", { name: "Add employee", exact: true }).click();
+  await expect(page.locator(".employee-error-panel")).toContainText("Medewerkersgegevens zijn tijdelijk niet beschikbaar");
+  await expect(page.getByText("Activatie-uitnodigingen verstuur je vanuit het medewerkersprofiel.")).toBeVisible();
+  await page.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
+  const failedCreate = page.getByRole("dialog", { name: "Medewerker toevoegen" });
+  await failedCreate.getByLabel("Naam medewerker").fill("Failure case");
+  await failedCreate.getByLabel("E-mailadres").fill(`failure-${crypto.randomUUID().slice(0, 8)}@example.test`);
+  await failedCreate.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
   await expect(failedCreate.getByRole("alert")).toContainText("temporarily unavailable");
   await expect(failedCreate.getByRole("alert")).not.toContainText("private database detail");
   await expect(page.getByRole("status").filter({ hasText: "Employee added" })).toHaveCount(0);

@@ -1,3 +1,5 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LearnerShell } from "@/components/learner-shell";
@@ -13,6 +15,7 @@ import "@/components/quiz.css";
 export const dynamic = "force-dynamic";
 
 export default async function LearnerQuizPage({ params }: { params: Promise<QuizAddress> }) {
+  const t = interfaceText(await readInterfaceLanguage());
   const access = await resolvePortalAccess(getTenantContext);
   const { destination } = access;
   if (destination === "forbidden" || destination === "unavailable") {
@@ -31,7 +34,7 @@ export default async function LearnerQuizPage({ params }: { params: Promise<Quiz
   return (
     <LearnerShell>
       <div className="quiz-page">
-        <Link className="back-link" href={`/learn/courses/${address.courseId}`} prefetch={false}>← Terug naar cursus</Link>
+        <Link className="back-link" href={`/learn/courses/${address.courseId}`} prefetch={false}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
         <h1>{quiz.title}</h1>
         <QuizPlayer address={address} quiz={quiz} />
       </div>

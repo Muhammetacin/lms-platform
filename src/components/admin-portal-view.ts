@@ -6,58 +6,62 @@ import type {
 } from "../lib/admin-portal-core.ts";
 import type { OrganizationRole } from "../generated/prisma/enums.ts";
 import { CourseStatusBadge, displayDate } from "./course-management-view.ts";
+import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 
-export function AccessUnavailableView() {
+export function AccessUnavailableView({ language = "nl" }: { language?: InterfaceLanguage } = {}) {
+  const t = interfaceText(language);
   return h("main", { className: "admin-unavailable" },
     h("section", { className: "admin-unavailable-card", "aria-labelledby": "access-unavailable-title" },
       h("p", { className: "admin-eyebrow" }, "LMS Platform"),
-      h("h1", { id: "access-unavailable-title" }, "Geen toegang"),
-      h("p", null, "Je account heeft geen toegang tot deze beheeromgeving."),
+      h("h1", { id: "access-unavailable-title" }, t("Geen toegang", "Erişim yok")),
+      h("p", null, t("Je account heeft geen toegang tot deze beheeromgeving.", "Hesabınızın bu yönetim alanına erişimi yok.")),
     ),
   );
 }
 
-export function AdminDataUnavailableView() {
+export function AdminDataUnavailableView({ language = "nl" }: { language?: InterfaceLanguage } = {}) {
+  const t = interfaceText(language);
   return h("section", { className: "admin-data-unavailable", role: "alert" },
-    h("h1", null, "Beheer tijdelijk niet beschikbaar"),
-    h("p", null, "Probeer het zo opnieuw."),
+    h("h1", null, t("Beheer tijdelijk niet beschikbaar", "Yönetim alanı şu anda kullanılamıyor")),
+    h("p", null, t("Probeer het zo opnieuw.", "Biraz sonra tekrar deneyin.")),
   );
 }
 
-export function AdminNavigationView({ pathname }: { pathname: string }) {
+export function AdminNavigationView({ pathname, language = "nl" }: { pathname: string; language?: InterfaceLanguage }) {
+  const t = interfaceText(language);
   const dashboardActive = pathname === "/admin" || pathname === "/admin/";
   const coursesActive = pathname === "/admin/courses" || pathname.startsWith("/admin/courses/");
   const employeesActive = pathname === "/admin/employees" || pathname.startsWith("/admin/employees/");
   const reportsActive = pathname === "/admin/reports" || pathname.startsWith("/admin/reports/");
   const teamsActive = pathname === "/admin/teams" || pathname.startsWith("/admin/teams/");
 
-  return h("nav", { className: "admin-nav", "aria-label": "Beheer" },
+  return h("nav", { className: "admin-nav", "aria-label": t("Beheer", "Yönetim") },
     h("ul", null,
       h("li", null, h("a", {
         href: "/admin",
         className: dashboardActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": dashboardActive ? "page" : undefined,
-      }, "Dashboard")),
+      }, t("Dashboard", "Kontrol paneli"))),
       h("li", null, h("a", {
         href: "/admin/courses",
         className: coursesActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": coursesActive ? "page" : undefined,
-      }, "Cursussen")),
+      }, t("Cursussen", "Kurslar"))),
       h("li", null, h("a", {
         href: "/admin/employees",
         className: employeesActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": employeesActive ? "page" : undefined,
-      }, "Medewerkers")),
+      }, t("Medewerkers", "Çalışanlar"))),
       h("li", null, h("a", {
         href: "/admin/teams",
         className: teamsActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": teamsActive ? "page" : undefined,
-      }, "Teams")),
+      }, t("Teams", "Ekipler"))),
       h("li", null, h("a", {
         href: "/admin/reports",
         className: reportsActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": reportsActive ? "page" : undefined,
-      }, "Rapportage")),
+      }, t("Rapportage", "Raporlar"))),
     ),
   );
 }
@@ -86,25 +90,30 @@ export function AdminShellView({
   role,
   navigation,
   logoutControl,
+  languageControl,
+  language = "nl",
   children,
 }: {
   profile: AdminPortalProfile;
   role: OrganizationRole;
   navigation: ReactNode;
   logoutControl: ReactNode;
+  languageControl?: ReactNode;
+  language?: InterfaceLanguage;
   children?: ReactNode;
 }) {
   const displayName = profile.name?.trim() || profile.email;
+  const t = interfaceText(language);
   return h("div", { className: "admin-shell" },
-    h("a", { className: "skip-link", href: "#admin-main" }, "Naar hoofdinhoud"),
+    h("a", { className: "skip-link", href: "#admin-main" }, t("Naar hoofdinhoud", "Ana içeriğe git")),
     h("header", { className: "admin-header" },
-      h("a", { className: "admin-brand", href: "/admin", "aria-label": "LMS Platform dashboard" },
+      h("a", { className: "admin-brand", href: "/admin", "aria-label": t("LMS Platform dashboard", "LMS Platform kontrol paneli") },
         h("span", { className: "admin-brand-mark", "aria-hidden": true }, "L"),
         h("span", null, "LMS Platform"),
       ),
       h("div", { className: "admin-header-details" },
         h("div", { className: "admin-organization" },
-          h("span", { className: "admin-header-label" }, "Organisatie"),
+          h("span", { className: "admin-header-label" }, t("Organisatie", "Kuruluş")),
           h("strong", null, profile.organizationName),
         ),
         h("div", { className: "admin-user" },
@@ -114,10 +123,10 @@ export function AdminShellView({
       ),
     ),
     h("div", { className: "admin-layout" },
-      h("aside", { className: "admin-sidebar", "aria-label": "Beheeromgeving" },
-        h("p", { className: "admin-sidebar-label" }, "Werkruimte"),
-        navigation,
-        h("div", { className: "admin-sidebar-footer" }, logoutControl),
+      h("aside", { className: "admin-sidebar", "aria-label": t("Beheeromgeving", "Yönetim alanı") },
+        h("p", { className: "admin-sidebar-label" }, t("Werkruimte", "Çalışma alanı")),
+        h("div", { className: "admin-sidebar-scroll" }, navigation),
+        h("div", { className: "admin-sidebar-footer" }, languageControl, logoutControl),
       ),
       h("main", { className: "admin-main", id: "admin-main", tabIndex: -1 }, children),
     ),
@@ -127,23 +136,26 @@ export function AdminShellView({
 export function AdminDashboardView({
   profile,
   counts,
+  language = "nl",
 }: {
   profile: AdminPortalProfile;
   counts: AdminDashboardCounts;
+  language?: InterfaceLanguage;
 }) {
+  const t = interfaceText(language);
   const displayName = profile.name?.trim() || profile.email;
   const cards: Array<[string, string | number, string]> = [
-    ["Organisatie", profile.organizationName, "admin-stat-organization"],
-    ["Cursussen", counts.total, ""],
-    ["Concept", counts.draft, ""],
-    ["Gepubliceerd", counts.published, ""],
+    [t("Organisatie", "Kuruluş"), profile.organizationName, "admin-stat-organization"],
+    [t("Cursussen", "Kurslar"), counts.total, ""],
+    [t("Concept", "Taslak"), counts.draft, ""],
+    [t("Gepubliceerd", "Yayımlandı"), counts.published, ""],
   ];
 
   return h("div", { className: "admin-page dashboard-page" },
-    h("p", { className: "admin-eyebrow" }, "Dashboard"),
-    h("h1", null, "Welkom terug"),
+    h("p", { className: "admin-eyebrow" }, t("Dashboard", "Kontrol paneli")),
+    h("h1", null, t("Welkom terug", "Tekrar hoş geldiniz")),
     h("p", { className: "admin-welcome-name" }, displayName),
-    h("section", { className: "admin-stat-grid", "aria-label": "Cursusoverzicht van de organisatie" },
+    h("section", { className: "admin-stat-grid", "aria-label": t("Cursusoverzicht van de organisatie", "Kuruluşun kurs özeti") },
       cards.map(([label, value, className]) => h("article", {
         className: `admin-stat-card ${className}`.trim(),
         key: label,
@@ -155,22 +167,23 @@ export function AdminDashboardView({
   );
 }
 
-export function AdminCourseListView({ courses }: { courses: Course[] }) {
+export function AdminCourseListView({ courses, language = "nl" }: { courses: Course[]; language?: InterfaceLanguage }) {
+  const t = interfaceText(language);
   return h("div", { className: "admin-page courses-page" },
     h("header", { className: "admin-page-header" },
       h("div", null,
-        h("p", { className: "admin-eyebrow" }, "Beheer"),
-        h("h1", null, "Cursussen"),
+        h("p", { className: "admin-eyebrow" }, t("Beheer", "Yönetim")),
+        h("h1", null, t("Cursussen", "Kurslar")),
       ),
-      h("a", { className: "primary-action", href: "/admin/courses/new" }, "Nieuwe cursus"),
+      h("a", { className: "primary-action", href: "/admin/courses/new" }, t("Nieuwe cursus", "Yeni kurs")),
     ),
     courses.length === 0
       ? h("section", { className: "admin-empty-state", "aria-labelledby": "empty-courses-title" },
-          h("h2", { id: "empty-courses-title" }, "Er zijn nog geen cursussen."),
-          h("p", null, "Maak je eerste cursus aan om lessen toe te voegen."),
-          h("a", { className: "primary-action empty-state-action", href: "/admin/courses/new" }, "Cursus aanmaken"),
+          h("h2", { id: "empty-courses-title" }, t("Er zijn nog geen cursussen.", "Henüz kurs yok.")),
+          h("p", null, t("Maak je eerste cursus aan om lessen toe te voegen.", "Ders eklemek için ilk kursunuzu oluşturun.")),
+          h("a", { className: "primary-action empty-state-action", href: "/admin/courses/new" }, t("Cursus aanmaken", "Kurs oluştur")),
         )
-      : h("ul", { className: "admin-course-list", "aria-label": "Cursussen" },
+      : h("ul", { className: "admin-course-list", "aria-label": t("Cursussen", "Kurslar") },
           courses.map((course) => {
             const publishedAt = course.publishedAt?.toISOString() ?? null;
             return h("li", { key: course.id },
@@ -178,23 +191,23 @@ export function AdminCourseListView({ courses }: { courses: Course[] }) {
                 h("div", { className: "admin-course-title" }, h("h2", null, course.title)),
                 h("dl", { className: "admin-course-meta" },
                   h("div", null,
-                    h("dt", null, "Status"),
-                    h("dd", null, h(CourseStatusBadge, { status: course.status })),
+                    h("dt", null, t("Status", "Durum")),
+                    h("dd", null, h(CourseStatusBadge, { status: course.status, language })),
                   ),
                   h("div", null,
-                    h("dt", null, "Laatst gewijzigd"),
-                    h("dd", null, h("time", { dateTime: course.updatedAt.toISOString() }, displayDate(course.updatedAt))),
+                    h("dt", null, t("Laatst gewijzigd", "Son değişiklik")),
+                    h("dd", null, h("time", { dateTime: course.updatedAt.toISOString() }, displayDate(course.updatedAt, language))),
                   ),
                   h("div", null,
-                    h("dt", null, "Gepubliceerd op"),
+                    h("dt", null, t("Gepubliceerd op", "Yayınlanma tarihi")),
                     h("dd", null, publishedAt
-                      ? h("time", { dateTime: publishedAt }, displayDate(course.publishedAt!))
+                      ? h("time", { dateTime: publishedAt }, displayDate(course.publishedAt!, language))
                       : "—"),
                   ),
                 ),
                 h("div", { className: "course-row-actions" },
-                  h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}` }, "Beheren"),
-                  h("a", { className: "admin-preview-link", href: `/courses/${encodeURIComponent(course.id)}/preview` }, "Voorbeeld"),
+                  h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}` }, t("Beheren", "Yönet")),
+                  h("a", { className: "admin-preview-link", href: `/courses/${encodeURIComponent(course.id)}/preview` }, t("Voorbeeld", "Önizleme")),
                 ),
               ),
             );

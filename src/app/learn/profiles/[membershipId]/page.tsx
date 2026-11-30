@@ -1,3 +1,5 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LearnerAwardCard } from "@/components/learner-award-card";
@@ -10,6 +12,8 @@ import { getTenantContext } from "@/lib/tenant-context";
 export const dynamic = "force-dynamic";
 
 export default async function SharedLearnerProfilePage({ params }: { params: Promise<{ membershipId: string }> }) {
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   const access = await resolvePortalAccess(getTenantContext);
   if (access.destination === "forbidden" || access.destination === "unavailable") {
     return <PortalAccessNotice reason={access.destination} />;
@@ -26,12 +30,12 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
 
   return (
     <LearnerShell>
-      <Link href="/learn/leaderboard" className="back-link" prefetch={false}>← Scorebord</Link>
+      <Link href="/learn/leaderboard" className="back-link" prefetch={false}>{t("← Scorebord", "← Liderlik tablosu")}</Link>
       <h1>{profile.name}</h1>
       <section aria-labelledby="shared-awards">
-        <h2 id="shared-awards">Gedeelde prestaties</h2>
+        <h2 id="shared-awards">{t("Gedeelde prestaties", "Paylaşılan başarılar")}</h2>
         <ul className="learner-course-list learner-award-list">
-          {profile.awards.map((award) => <LearnerAwardCard key={award.id} award={award} sharedBy={profile} />)}
+          {profile.awards.map((award) => <LearnerAwardCard language={language} key={award.id} award={award} sharedBy={profile} />)}
         </ul>
       </section>
     </LearnerShell>

@@ -1,3 +1,5 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LearnerAwardCard } from "@/components/learner-award-card";
@@ -9,11 +11,16 @@ import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server"
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 
-export const metadata = { title: "Mijn profiel | LMS Platform" };
+export async function generateMetadata() {
+  const t = interfaceText(await readInterfaceLanguage());
+  return { title: t("Mijn profiel | LMS Platform", "Profilim | LMS Platform") };
+}
 
 export const dynamic = "force-dynamic";
 
 export default async function LearnerProfilePage() {
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   const access = await resolvePortalAccess(getTenantContext);
   if (access.destination === "forbidden" || access.destination === "unavailable") {
     return <PortalAccessNotice reason={access.destination} />;
@@ -29,14 +36,14 @@ export default async function LearnerProfilePage() {
 
   return (
     <LearnerShell profile>
-      <h1>Mijn profiel</h1>
+      <h1>{t("Mijn profiel", "Profilim")}</h1>
       <LearnerProfilePhoto name={profile.name} photoUrl={profile.photoUrl} />
       <section aria-labelledby="own-awards">
-        <h2 id="own-awards">Mijn prestaties</h2>
-        {profile.awards.length === 0 ? <p>Je hebt nog geen badges of certificaten behaald.</p> : (
+        <h2 id="own-awards">{t("Mijn prestaties", "Başarılarım")}</h2>
+        {profile.awards.length === 0 ? <p>{t("Je hebt nog geen badges of certificaten behaald.", "Henüz rozet veya sertifika kazanmadınız.")}</p> : (
           <ul className="learner-course-list learner-award-list">
             {profile.awards.map((award) => (
-              <LearnerAwardCard key={award.id} award={award}>
+              <LearnerAwardCard language={language} key={award.id} award={award}>
                 <LearnerAwardSharing awardId={award.id} initiallyShared={award.sharedWithColleagues} />
               </LearnerAwardCard>
             ))}
@@ -44,8 +51,8 @@ export default async function LearnerProfilePage() {
         )}
       </section>
       <section className="learner-profile-section" aria-labelledby="colleague-awards">
-        <h2 id="colleague-awards">Gedeelde prestaties van collega’s</h2>
-        <Link className="learner-text-link" href="/learn/leaderboard" prefetch={false}>Bekijk het scorebord</Link>
+        <h2 id="colleague-awards">{t("Gedeelde prestaties van collega’s", "Çalışma arkadaşlarının paylaşılan başarıları")}</h2>
+        <Link className="learner-text-link" href="/learn/leaderboard" prefetch={false}>{t("Bekijk het scorebord", "Liderlik tablosunu aç")}</Link>
       </section>
     </LearnerShell>
   );

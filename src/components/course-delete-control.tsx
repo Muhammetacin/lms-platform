@@ -1,5 +1,6 @@
 "use client";
 
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { courseApiErrorMessage, deleteCourseRequest } from "@/lib/course-management-core";
@@ -14,6 +15,7 @@ async function responseBody(response: Response): Promise<unknown> {
 }
 
 export function CourseDeleteControl({ courseId, allowDelete }: { courseId: string; allowDelete: boolean }) {
+  const language = useInterfaceLanguage();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
@@ -53,7 +55,7 @@ export function CourseDeleteControl({ courseId, allowDelete }: { courseId: strin
   }
 
   return (
-    <CourseDeleteControlView
+    <CourseDeleteControlView language={language}
       allowDelete={allowDelete}
       confirming={confirming}
       pending={pending}

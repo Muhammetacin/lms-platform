@@ -1,5 +1,7 @@
 "use client";
 
+import { interfaceText } from "@/lib/interface-language";
+import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
@@ -8,6 +10,7 @@ export function LearnerLessonProgress({ courseId, lessonId, completed }: {
   lessonId: string;
   completed: boolean;
 }) {
+  const t = interfaceText(useInterfaceLanguage());
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "pending" | "saved" | "error">("idle");
   const restoreFocus = useRef(false);
@@ -42,13 +45,13 @@ export function LearnerLessonProgress({ courseId, lessonId, completed }: {
     }
   }
 
-  if (completed || status === "saved") return <p ref={statusText} className="learner-lesson-completed" role="status" tabIndex={-1}>Les afgerond</p>;
+  if (completed || status === "saved") return <p ref={statusText} className="learner-lesson-completed" role="status" tabIndex={-1}>{t("Les afgerond", "Ders tamamlandı")}</p>;
   return (
     <div className="learner-lesson-action">
       <button ref={completionButton} className="secondary-action" type="button" disabled={status === "pending"} onClick={completeLesson}>
-        {status === "pending" ? "Afronding opslaan…" : "Markeer als afgerond"}
+        {status === "pending" ? t("Afronding opslaan…", "İlerleme kaydediliyor…") : t("Markeer als afgerond", "Tamamlandı olarak işaretle")}
       </button>
-      {status === "error" ? <p role="alert">Afronding kon niet worden opgeslagen. Probeer opnieuw.</p> : null}
+      {status === "error" ? <p role="alert">{t("Afronding kon niet worden opgeslagen. Probeer opnieuw.", "İlerleme kaydedilemedi. Tekrar deneyin.")}</p> : null}
     </div>
   );
 }

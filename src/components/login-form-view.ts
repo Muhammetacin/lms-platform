@@ -1,26 +1,32 @@
-import { createElement as h, type FormEvent } from "react";
+import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
+import { createElement as h, type FormEvent, type ReactNode } from "react";
 
 export function LoginFormView({
   pending,
   errorMessage,
   onSubmit,
+  language = "nl",
+  languageControl,
 }: {
   pending: boolean;
+  language?: InterfaceLanguage;
+  languageControl?: ReactNode;
   errorMessage: string | null;
   onSubmit(event: FormEvent<HTMLFormElement>): void;
 }) {
-  return h("main", { className: "auth-page", lang: "en" },
+  const t = interfaceText(language);
+  return h("main", { className: "auth-page" },
     h("section", { className: "auth-card", "aria-labelledby": "login-title" },
       h("div", { className: "auth-brand-mark", "aria-hidden": true }, "L"),
       h("p", { className: "auth-brand" }, "LMS Platform"),
-      h("h1", { id: "login-title" }, "Sign in to your workspace"),
+      h("h1", { id: "login-title" }, t("Meld je aan bij je werkruimte", "Çalışma alanınızda oturum açın")),
       h("form", {
         className: "auth-form",
         method: "post",
         action: "/api/auth/login",
         onSubmit,
       },
-      h("label", { htmlFor: "email" }, "Email"),
+      h("label", { htmlFor: "email" }, t("E-mailadres", "E-posta adresi")),
       h("input", {
         id: "email",
         name: "email",
@@ -30,7 +36,7 @@ export function LoginFormView({
         spellCheck: false,
         required: true,
       }),
-      h("label", { htmlFor: "password" }, "Password"),
+      h("label", { htmlFor: "password" }, t("Wachtwoord", "Parola")),
       h("input", {
         id: "password",
         name: "password",
@@ -39,9 +45,10 @@ export function LoginFormView({
         required: true,
       }),
       errorMessage ? h("p", { className: "auth-error", role: "alert" }, errorMessage) : null,
-      h("button", { type: "submit", disabled: pending }, pending ? "Signing in…" : "Sign in"),
+      h("button", { type: "submit", disabled: pending }, pending ? t("Bezig met aanmelden…", "Oturum açılıyor…") : t("Aanmelden", "Oturum aç")),
       ),
-      h("a", { className: "auth-link", href: "/auth/first-login", lang: "nl" }, "Eerste keer aanmelden?"),
+      h("a", { className: "auth-link", href: "/auth/first-login" }, t("Eerste keer aanmelden?", "İlk kez mi giriş yapıyorsunuz?")),
+      languageControl,
     ),
   );
 }
