@@ -1,0 +1,97 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { Prisma, type AuditAction } from "@/generated/prisma/client";
+import { canManageOrganizationSettings } from "@/lib/organization-directory-policy";
+
+export type OrganizationChange =
+  | { kind: "create"; name: string }
+  | { kind: "rename"; id: string; name: string }
+  | { kind: "archive"; id: string; confirmation: string }
+  | { kind: "restore"; id: string };
+
+export async function listOrganizations(userId: string) {
+  const { db } = await import("@/lib/db");
+  const account = await db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { platformAdmin: true },
+  });
+  const organizations = await db.organization.findMany({
+    where: account.platformAdmin ? undefined : {
+      archivedAt: null, memberships: { some: { userId, active: true } },
+    },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      archivedAt: true,
+      memberships: { where: { userId, active: true }, select: { role: true } },
+    },
+  });
+  return { ...account, organizations };
+}
+
+export async function changeOrganization(userId: string, change: OrganizationChange) {
+  const { db } = await import("@/lib/db");
+  return db.$transaction(async (transaction) => {
+    const account = await transaction.user.findUnique({
+      where: { id: userId }, select: { platformAdmin: true },
+    });
+    if (!account) return "forbidden";
+
+    async function audit(id: string, action: AuditAction) {
+      await transaction.auditEvent.create({
+        data: { organizationId: id, actorUserId: userId, action, targetId: id, createdAt: new Date() },
+      });
+    }
+
+    if (change.kind === "create") {
+      if (!account.platformAdmin) return "forbidden";
+      const organization = await transaction.organization.create({
+        data: {
+          name: change.name,
+          slug: `org-${randomUUID()}`,
+          memberships: { create: { userId, role: "OWNER" } },
+        },
+        select: { id: true },
+      });
+      await audit(organization.id, "ORGANIZATION_CREATED");
+      return { organizationId: organization.id };
+    }
+
+    const organization = await transaction.organization.findUnique({
+      where: { id: change.id },
+      select: {
+        name: true,
+        archivedAt: true,
+        memberships: { where: { userId, active: true }, select: { role: true } },
+      },
+    });
+    if (!organization) return "forbidden";
+
+    if (change.kind === "rename") {
+      if (organization.archivedAt || !canManageOrganizationSettings(account.platformAdmin, organization.memberships[0]?.role)) {
+        return "forbidden";
+      }
+      if (organization.name !== change.name) {
+        await transaction.organization.update({ where: { id: change.id }, data: { name: change.name } });
+        await audit(change.id, "ORGANIZATION_RENAMED");
+      }
+      return "renamed";
+    }
+
+    if (!account.platformAdmin) return "forbidden";
+    if (change.kind === "archive") {
+      if (organization.archivedAt) return "archived";
+      if (organization.name !== change.confirmation) return "invalid_confirmation";
+      await transaction.organization.update({ where: { id: change.id }, data: { archivedAt: new Date() } });
+      await audit(change.id, "ORGANIZATION_ARCHIVED");
+      return "archived";
+    }
+
+    if (organization.archivedAt) {
+      await transaction.organization.update({ where: { id: change.id }, data: { archivedAt: null } });
+      await audit(change.id, "ORGANIZATION_RESTORED");
+    }
+    return "restored";
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+}

@@ -1,4 +1,10 @@
 import "server-only";
+import { cookies, headers } from "next/headers";
+import {
+  isOrganizationId,
+  organizationContextHeader,
+  organizationSelectionCookie,
+} from "@/lib/organization-selection";
 import { getAuthenticatedUser } from "@/lib/auth-server";
 import { organizationMembershipStore } from "@/lib/organization-membership-store";
 import {
@@ -23,11 +29,21 @@ export async function getTenantContext(
 
   if (!user) return null;
 
-  return resolveTenantContext(
-    user,
-    organizationCandidate,
-    organizationMembershipStore,
-  );
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+  const selected = cookieStore.get(organizationSelectionCookie)?.value;
+  const candidate = organizationCandidate === undefined && isOrganizationId(selected) ? selected : organizationCandidate;
+  const context = await resolveTenantContext(user, candidate, organizationMembershipStore).catch((error: unknown) => {
+    if (organizationCandidate === undefined && error instanceof TenantContextError
+      && error.code === "invalid_organization_context") {
+      return resolveTenantContext(user, undefined, organizationMembershipStore);
+    }
+    throw error;
+  });
+  const expectedOrganization = requestHeaders.get(organizationContextHeader);
+  if (expectedOrganization !== null && expectedOrganization !== context.organizationId) {
+    throw new TenantContextError("invalid_organization_context");
+  }
+  return context;
 }
 
 /** Require a trusted tenant context; use this at protected server operations. */

@@ -97,7 +97,7 @@ test("employee UI sends invitations only from active employee profiles and never
   assert.match(source, /const employeesEndpoint = "\/api\/organizations\/employees"/);
   assert.match(source, /JSON\.stringify\(\{ email: createEmail, name: createName \}\)/);
   assert.match(source, /form\.append\("file", importFile\)/);
-  assert.match(source, /fetch\(`\$\{employeesEndpoint\}\/\$\{encodeURIComponent\(profile\.id\)\}\/profile`,\s*\{\s*method: "PATCH"/);
+  assert.match(source, /tenantFetch\(`\$\{employeesEndpoint\}\/\$\{encodeURIComponent\(profile\.id\)\}\/profile`,\s*\{\s*method: "PATCH"/);
   assert.match(source, /\/deactivate/);
   assert.match(source, /slice\(0, 100\)/);
   assert.match(source, /Zoeken en filteren gebeurt in deze lijst/);

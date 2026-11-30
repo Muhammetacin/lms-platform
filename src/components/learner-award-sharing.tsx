@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState } from "react";
@@ -14,7 +15,7 @@ export function LearnerAwardSharing({ awardId, initiallyShared }: { awardId: str
     setPending(true);
     setError("");
     try {
-      const response = await fetch(`/api/learn/profile/awards/${awardId}`, {
+      const response = await tenantFetch(`/api/learn/profile/awards/${awardId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sharedWithColleagues: !shared }),

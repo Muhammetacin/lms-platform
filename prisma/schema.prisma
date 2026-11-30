@@ -33,6 +33,7 @@ model User {
   email        String                   @unique
   name         String?
   memberships  OrganizationMembership[]
+  platformAdmin Boolean                 @default(false)
   passwordCredential PasswordCredential?
   sessions     Session[]
   invitations  EmployeeInvitation[]
@@ -78,6 +79,7 @@ model Organization {
   courseTeamAssignments CourseTeamAssignment[]
   quizzes Quiz[]
   auditEvents AuditEvent[]
+  archivedAt DateTime?
   createdAt    DateTime                 @default(now())
   updatedAt    DateTime                 @updatedAt
 
@@ -425,6 +427,10 @@ enum AuditAction {
   COURSE_TEAM_REVOKED
   EMPLOYEE_REACTIVATED
   EMPLOYEE_DELETED
+  ORGANIZATION_CREATED
+  ORGANIZATION_RENAMED
+  ORGANIZATION_ARCHIVED
+  ORGANIZATION_RESTORED
 }
 
 model AuditEvent {

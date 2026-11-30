@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
@@ -19,7 +20,7 @@ export function LearnerProfilePhoto({ name, photoUrl }: { name: string; photoUrl
     setError("");
     setStatus("");
     try {
-      const response = await fetch("/api/learn/profile/photo", {
+      const response = await tenantFetch("/api/learn/profile/photo", {
         method,
         headers: { "Content-Type": file?.type || "application/json" },
         body: file,

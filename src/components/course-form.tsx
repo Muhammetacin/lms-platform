@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 
 import { useInterfaceLanguage } from "@/components/interface-language";
@@ -78,7 +79,7 @@ export function CourseForm({
       const request = mode === "create"
         ? createCourseRequest(validation.value)
         : updateCourseRequest(validation.value);
-      const response = await fetch(path, request);
+      const response = await tenantFetch(path, request);
       const body = await responseBody(response);
 
       if (response.status === 401) {

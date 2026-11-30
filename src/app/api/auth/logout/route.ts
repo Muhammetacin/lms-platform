@@ -6,6 +6,8 @@ import {
   getSessionCookieOptions,
 } from "@/lib/auth-server";
 
+import { organizationSelectionCookie } from "@/lib/organization-selection";
+
 const privateJsonHeaders = {
   "Cache-Control": "no-store",
 };
@@ -22,6 +24,7 @@ export async function POST(request: Request) {
   try {
     await invalidateSessionToken(token, authStore);
     cookieStore.set(cookieName, "", getSessionCookieOptions());
+    cookieStore.set(organizationSelectionCookie, "", getSessionCookieOptions());
     return Response.json({ success: true }, { headers: privateJsonHeaders });
   } catch {
     console.error("Authentication request could not be completed.", { operation: "logout" });

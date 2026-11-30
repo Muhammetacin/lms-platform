@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText, organizationRoleLabel, interfaceNumber } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -106,7 +107,7 @@ export function EmployeeOverview() {
 
   useEffect(() => {
     let current = true;
-    void fetch(employeesEndpoint, { credentials: "same-origin", cache: "no-store" })
+    void tenantFetch(employeesEndpoint, { credentials: "same-origin", cache: "no-store" })
       .then(async (response) => {
         const body = await readResponseBody(response);
         if (!current) return;
@@ -153,7 +154,7 @@ export function EmployeeOverview() {
     createPendingRef.current = true;
     setCreatePending(true);
     try {
-      const response = await fetch(employeesEndpoint, {
+      const response = await tenantFetch(employeesEndpoint, {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -198,7 +199,7 @@ export function EmployeeOverview() {
     try {
       const form = new FormData();
       form.append("file", importFile);
-      const response = await fetch(`${employeesEndpoint}/import`, {
+      const response = await tenantFetch(`${employeesEndpoint}/import`, {
         method: "POST",
         credentials: "same-origin",
         body: form,
@@ -235,7 +236,7 @@ export function EmployeeOverview() {
     setDeactivatePending(true);
     setDeactivateError(null);
     try {
-      const response = await fetch(`${employeesEndpoint}/${encodeURIComponent(deactivateTarget.id)}/deactivate`, {
+      const response = await tenantFetch(`${employeesEndpoint}/${encodeURIComponent(deactivateTarget.id)}/deactivate`, {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -474,7 +475,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
 
   useEffect(() => {
     let current = true;
-    void fetch(`${employeesEndpoint}/${encodeURIComponent(employeeId)}/profile`, { credentials: "same-origin", cache: "no-store" })
+    void tenantFetch(`${employeesEndpoint}/${encodeURIComponent(employeeId)}/profile`, { credentials: "same-origin", cache: "no-store" })
       .then(async (response) => {
         const body = await readResponseBody(response);
         if (!current) return;
@@ -509,7 +510,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
     setInvitationPending(true);
     setInvitationError(null);
     try {
-      const response = await fetch(`${employeesEndpoint}/${encodeURIComponent(profile.id)}/invitation`, {
+      const response = await tenantFetch(`${employeesEndpoint}/${encodeURIComponent(profile.id)}/invitation`, {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -546,7 +547,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
     savePendingRef.current = true;
     setSavePending(true);
     try {
-      const response = await fetch(`${employeesEndpoint}/${encodeURIComponent(profile.id)}/profile`, {
+      const response = await tenantFetch(`${employeesEndpoint}/${encodeURIComponent(profile.id)}/profile`, {
         method: "PATCH",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -585,7 +586,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
     setAccessError(null);
     try {
       const employeePath = `${employeesEndpoint}/${encodeURIComponent(profile.id)}`;
-      const response = await fetch(action === "delete" ? employeePath : `${employeePath}/${action}`, {
+      const response = await tenantFetch(action === "delete" ? employeePath : `${employeePath}/${action}`, {
         method: action === "delete" ? "DELETE" : "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },

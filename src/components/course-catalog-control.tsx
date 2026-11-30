@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState } from "react";
@@ -12,7 +13,7 @@ export function CourseCatalogControl({ courseId, initialListing }: { courseId: s
   async function changeListing() {
     setStatus("pending");
     try {
-      const result = await fetch(`/api/organizations/courses/${courseId}/catalog`, {
+      const result = await tenantFetch(`/api/organizations/courses/${courseId}/catalog`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ catalogListed: !listed }),

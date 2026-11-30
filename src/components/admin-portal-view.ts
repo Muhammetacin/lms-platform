@@ -15,6 +15,7 @@ export function AccessUnavailableView({ language = "nl" }: { language?: Interfac
       h("p", { className: "admin-eyebrow" }, "LMS Platform"),
       h("h1", { id: "access-unavailable-title" }, t("Geen toegang", "Erişim yok")),
       h("p", null, t("Je account heeft geen toegang tot deze beheeromgeving.", "Hesabınızın bu yönetim alanına erişimi yok.")),
+      h("a", { className: "back-link", href: "/organizations" }, t("Organisaties", "Kuruluşlar")),
     ),
   );
 }
@@ -57,6 +58,9 @@ export function AdminNavigationView({ pathname, language = "nl" }: { pathname: s
         className: teamsActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": teamsActive ? "page" : undefined,
       }, t("Teams", "Ekipler"))),
+      h("li", null, h("a", {
+        href: "/organizations", className: "admin-nav-link",
+      }, t("Organisaties", "Kuruluşlar"))),
       h("li", null, h("a", {
         href: "/admin/reports",
         className: reportsActive ? "admin-nav-link is-active" : "admin-nav-link",
