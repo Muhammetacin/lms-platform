@@ -538,6 +538,20 @@ h1 {
   margin-top: 12px;
 }
 
+.auth-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--green-dark);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.auth-link:hover {
+  color: var(--green);
+}
+
 .auth-form button:hover:not(:disabled),
 .admin-logout button:hover:not(:disabled) {
   background: var(--green-dark);
@@ -551,6 +565,7 @@ h1 {
 
 .auth-form input:focus-visible,
 .auth-form button:focus-visible,
+.auth-link:focus-visible,
 .admin-nav-link:focus-visible,
 .admin-preview-link:focus-visible,
 .admin-brand:focus-visible,
