@@ -78,6 +78,8 @@ De interne demo gebruikt de afgeschermde [Railway-staging](https://staging-gatew
 | QA-03 | De uitgebreide Playwright-proef vergelijkt inschrijving, lesafronding, pogingen, taakbeoordeling en hetzelfde certificaat vóór en na offline zetten, een wijziging van de beschrijving en herpublicatie. Ook onbeschikbaarheid van de leerroute en rapportage tijdens offline staan wordt gecontroleerd. Een wijziging aan lessen, vragen of slaaggrenzen heeft eigen gevolgen voor historiek en valt buiten dit scenario. |
 | QA-04 | De applicatie, gateway en PostgreSQL staan op Railway online. Geverifieerde stagingrollen, de auditproef en herstel met een echte Railway-back-up blijven deel van [#35](https://github.com/Muhammetacin/lms-platform/issues/35). Voor de Railway Pro-proefmelding is de beslissing vastgelegd in [#46](https://github.com/Muhammetacin/lms-platform/issues/46). |
 
+De lokale PostgreSQL-proef bracht een afwijking in het audittijdstip aan het licht. Bij een PostgreSQL-sessie buiten UTC leverde de standaardwaarde een lokaal tijdstip op dat de applicatie als UTC las. Nieuwe auditregels krijgen daarom expliciet een UTC-tijdstip bij het schrijven. De integratietest draait die proef met sessietijdzone `Europe/Brussels`. Bestaande auditregels zijn tijdens deze proef niet aangepast.
+
 ### Demoscenario
 
 1. Open als beheerder **Medewerkers**. Toon handmatige toevoeging en CSV-import met fictieve gegevens.

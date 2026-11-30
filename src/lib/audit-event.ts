@@ -17,6 +17,8 @@ export async function recordAuditEvent(
   });
   if (!actor) throw new Error("Audit actor does not belong to the organization.");
   await transaction.auditEvent.create({
-    data: { organizationId, actorUserId, action, targetId, relatedId },
+    // Prisma reads timestamp-without-time-zone values as UTC. Use an explicit
+    // instant so PostgreSQL's session time zone cannot shift the stored value.
+    data: { organizationId, actorUserId, action, targetId, relatedId, createdAt: new Date() },
   });
 }
