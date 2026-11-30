@@ -414,7 +414,7 @@ model AuditEvent {
   action         AuditAction
   targetId       String      @db.Uuid
   relatedId      String?     @db.Uuid
-  createdAt      DateTime    @default(now())
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, createdAt, id])

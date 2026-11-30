@@ -1,9 +1,9 @@
 # Onafhankelijke QA- en codeaudit — 30 november 2026
 
-**Repository:** [Muhammetacin/lms-platform](https://github.com/Muhammetacin/lms-platform)  
-**Getoetste `main`-commit:** [`4468bebaccaca056131c74ae09f60ce7d25659f2`](https://github.com/Muhammetacin/lms-platform/commit/4468bebaccaca056131c74ae09f60ce7d25659f2) (PR #62)  
-**Laatste gecontroleerde main-CI:** [run 46332458794](https://github.com/Muhammetacin/lms-platform/actions/runs/46332458794): **SUCCESS**, beide jobs geslaagd.  
-**Status:** onafhankelijke repository-/code-/CI-review; **geen volledige onafhankelijke runtime- of penetratietest en geen productie-vrijgave**.
+- **Repository** [Muhammetacin/lms-platform](https://github.com/Muhammetacin/lms-platform)
+- **Getoetste `main`-commit** [`4468bebaccaca056131c74ae09f60ce7d25659f2`](https://github.com/Muhammetacin/lms-platform/commit/4468bebaccaca056131c74ae09f60ce7d25659f2) (PR #62)
+- **Laatste gecontroleerde main-CI** [run 46332458794](https://github.com/Muhammetacin/lms-platform/actions/runs/46332458794), beide jobs geslaagd.
+- **Status** Onafhankelijke repository-, code- en CI-review. Onafhankelijke runtime-acceptatie, penetratietest en productievrijgave staan open.
 
 ## Samenvatting en reikwijdte
 
@@ -78,7 +78,7 @@ De interne demo gebruikt de afgeschermde [Railway-staging](https://staging-gatew
 | QA-03 | De uitgebreide Playwright-proef vergelijkt inschrijving, lesafronding, pogingen, taakbeoordeling en hetzelfde certificaat vóór en na offline zetten, een wijziging van de beschrijving en herpublicatie. Ook onbeschikbaarheid van de leerroute en rapportage tijdens offline staan wordt gecontroleerd. Een wijziging aan lessen, vragen of slaaggrenzen heeft eigen gevolgen voor historiek en valt buiten dit scenario. |
 | QA-04 | De applicatie, gateway en PostgreSQL staan op Railway online. Geverifieerde stagingrollen, de auditproef en herstel met een echte Railway-back-up blijven deel van [#35](https://github.com/Muhammetacin/lms-platform/issues/35). Voor de Railway Pro-proefmelding is de beslissing vastgelegd in [#46](https://github.com/Muhammetacin/lms-platform/issues/46). |
 
-De lokale PostgreSQL-proef bracht een afwijking in het audittijdstip aan het licht. Bij een PostgreSQL-sessie buiten UTC leverde de standaardwaarde een lokaal tijdstip op dat de applicatie als UTC las. Nieuwe auditregels krijgen daarom expliciet een UTC-tijdstip bij het schrijven. De integratietest draait die proef met sessietijdzone `Europe/Brussels`. Bestaande auditregels zijn tijdens deze proef niet aangepast.
+De lokale PostgreSQL-proef bracht een afwijking in het audittijdstip aan het licht. Bij een PostgreSQL-sessie buiten UTC kon de waarde zonder tijdzone afwijken van het tijdstip van de handeling. De nieuwe migratie slaat het audittijdstip op met `TIMESTAMPTZ`. Bij de omzetting behouden bestaande waarden hun door de applicatie aangehouden UTC-interpretatie. De integratietest gebruikt sessietijdzone `Europe/Brussels`. Pas de migratie op Railway toe via de afgesproken back-up- en releaseprocedure.
 
 ### Demoscenario
 
