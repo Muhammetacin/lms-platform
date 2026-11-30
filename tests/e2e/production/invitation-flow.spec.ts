@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { expect, test } from "../support/fixtures.ts";
 import { addLesson, addModule, apiRequest, createCourse, login, saveLessonText } from "../support/flows.ts";
 
+const gatewayCredentials = { username: "activation-test", password: "gateway-credential" };
+
 test("a CSV-imported employee requests their first password from the sign-in page", async ({ page, browser, baseURL, e2e }) => {
   const invitationId = crypto.randomUUID().replaceAll("-", "");
   const email = `lms116-${invitationId}@example.test`;
@@ -23,7 +25,7 @@ test("a CSV-imported employee requests their first password from the sign-in pag
   await dialog.getByRole("button", { name: "Import employees", exact: true }).click();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
 
-  const learnerContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true });
+  const learnerContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true, httpCredentials: gatewayCredentials });
   try {
     const learner = await learnerContext.newPage();
     await learner.goto("/login");
@@ -83,7 +85,7 @@ test("a newly invited employee activates once and completes a course visible in 
   expect(new URLSearchParams(activationUrl.hash.slice(1)).get("token")).toMatch(/^[A-Za-z0-9_-]{43}$/);
   expect(message.htmlContent.includes(`href="${link}"`)).toBe(true);
 
-  const learnerContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true });
+  const learnerContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true, httpCredentials: gatewayCredentials });
   try {
     const learner = await learnerContext.newPage();
     await learner.goto(link);
