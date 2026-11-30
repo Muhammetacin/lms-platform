@@ -52,7 +52,7 @@ test("Turkish course validation and learner navigation use the selected language
 
   await signIn(e2e.users.memberA);
   await expect(page).toHaveURL(/\/learn$/);
-  await page.getByRole("link", { name: "Katalog" }).click();
+  await page.getByRole("navigation", { name: "Öğrenme alanı" }).getByRole("link", { name: "Katalog", exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/catalog$/);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
