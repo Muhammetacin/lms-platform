@@ -66,3 +66,21 @@ Alle tests op een **geïsoleerde test-/stagingdatabase** uitvoeren. Nooit E2E-se
 Dit document registreert observaties en rest-risico's; het herroept geen eerder formeel geaccepteerde epic. QA-01 t/m QA-04 zijn **geen bewezen productie-incidenten**. Een grondige onafhankelijke penetratietest, handmatige browseracceptatie, echte e-mailontvangst en hosted staging/backup-test zijn **niet** door deze audit uitgevoerd. Zie de bestaande issues voor uitvoering en ownership.
 
 **Aanbevolen volgorde:** eerst SHA/CI controleren → QA-01 en QA-03 als gerichte regressie-/ontwerptaken → QA-02 op betrouwbaarheid beoordelen → QA-04/issue #35 en #37 volledig afsluiten vóór pilot of publieke release.
+
+## Opvolging voor de interne demo
+
+De interne demo gebruikt de afgeschermde [Railway-staging](https://staging-gateway-staging-39b6fd6e.up.railway.app/login) en de bestaande testaccounts van één organisatie. De actieve LMS-deployment gebruikt commit `4468beb`. De demo begeleidt geen echte deelnemers. Het besluit voor een klantpilot blijft onderdeel van [#48](https://github.com/Muhammetacin/lms-platform/issues/48).
+
+| Bevinding | Opvolging |
+| --- | --- |
+| QA-01 | [#63](https://github.com/Muhammetacin/lms-platform/issues/63) volgt de organisatiekeuze op. Controleer bij het ontwerp dat een wissel de actieve organisatie en rol valideert. Test ook dat een formulier dat vóór de wissel is geopend geen gegevens in de andere organisatie kan aanmaken. De demo gebruikt één organisatie. |
+| QA-02 | Het demoaccount is al geactiveerd. De app gebruikt een generiek antwoord voor aanvragen en begrenst aanvragen per adres en bron. De bestaande unitproeven toetsen een providertime-out en verwerking van een mislukte verzending. Voor echte onboarding staan bezorging en herstelaanpak open in [#50](https://github.com/Muhammetacin/lms-platform/issues/50). |
+| QA-03 | De uitgebreide Playwright-proef vergelijkt inschrijving, lesafronding, pogingen, taakbeoordeling en hetzelfde certificaat vóór en na offline zetten, een wijziging van de beschrijving en herpublicatie. Ook onbeschikbaarheid van de leerroute en rapportage tijdens offline staan wordt gecontroleerd. Een wijziging aan lessen, vragen of slaaggrenzen heeft eigen gevolgen voor historiek en valt buiten dit scenario. |
+| QA-04 | De applicatie, gateway en PostgreSQL staan op Railway online. Geverifieerde stagingrollen, de auditproef en herstel met een echte Railway-back-up blijven deel van [#35](https://github.com/Muhammetacin/lms-platform/issues/35). Voor de Railway Pro-proefmelding is de beslissing vastgelegd in [#46](https://github.com/Muhammetacin/lms-platform/issues/46). |
+
+### Demoscenario
+
+1. Open als beheerder **Medewerkers**. Toon handmatige toevoeging en CSV-import met fictieve gegevens.
+2. Open als medewerker **Catalogus**, voltooi een les en toon een resultaat of bestaand certificaat onder **Prestaties**. Toon de voortgang vervolgens als beheerder in **Rapportage**.
+3. Zet als beheerder een aparte democursus offline. Toon dat de medewerker die niet meer kan openen. Gebruik voor definitief verwijderen alleen een cursus die voor deze proef is aangemaakt.
+4. Toon desgewenst **Eerste keer aanmelden?** als onderdeel van het aanmeldscherm. Voor een live e-mailproef moet [#50](https://github.com/Muhammetacin/lms-platform/issues/50) worden afgerond.
