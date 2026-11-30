@@ -48,7 +48,7 @@ export default function FirstLoginForm() {
             <button type="submit" disabled={pending}>{pending ? "Aanvragen…" : "Activatielink aanvragen"}</button>
           </form>
         )}
-        <Link href="/login">Terug naar aanmelden</Link>
+        <Link className="auth-link" href="/login">Terug naar aanmelden</Link>
       </section>
     </main>
   );
