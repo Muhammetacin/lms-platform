@@ -22,8 +22,35 @@ async function seedColleague(db: Pool, organizationId: string, id: string, name:
   return { email, password, role: "MEMBER" };
 }
 
+async function courseHistory(db: Pool, organizationId: string, courseId: string, membershipId: string) {
+  const { rows } = await db.query(`
+    WITH course_lessons AS (
+      SELECT lesson.id FROM "Lesson" lesson
+      JOIN "CourseModule" module ON module.id = lesson."moduleId"
+        AND module."organizationId" = lesson."organizationId"
+      WHERE module."organizationId" = $1 AND module."courseId" = $2
+    )
+    SELECT
+      (SELECT jsonb_agg(to_jsonb(e)) FROM "CourseEnrollment" e
+        WHERE e."organizationId" = $1 AND e."courseId" = $2 AND e."membershipId" = $3) AS enrollments,
+      (SELECT jsonb_agg(to_jsonb(c) ORDER BY c."lessonId") FROM "LessonCompletion" c
+        WHERE c."organizationId" = $1 AND c."membershipId" = $3
+          AND c."lessonId" IN (SELECT id FROM course_lessons)) AS completions,
+      (SELECT jsonb_agg(to_jsonb(a) ORDER BY a.id) FROM "QuizAttempt" a
+        JOIN "Quiz" q ON q.id = a."quizId" AND q."organizationId" = a."organizationId"
+        WHERE a."organizationId" = $1 AND a."membershipId" = $3
+          AND q."lessonId" IN (SELECT id FROM course_lessons)) AS attempts,
+      (SELECT jsonb_agg(to_jsonb(s) ORDER BY s.id) FROM "TaskSubmission" s
+        WHERE s."organizationId" = $1 AND s."membershipId" = $3
+          AND s."lessonId" IN (SELECT id FROM course_lessons)) AS submissions,
+      (SELECT jsonb_agg(to_jsonb(a) ORDER BY a.id) FROM "CourseAward" a
+        WHERE a."organizationId" = $1 AND a."courseId" = $2 AND a."membershipId" = $3) AS awards
+  `, [organizationId, courseId, membershipId]);
+  return rows[0];
+}
+
 test("an enrolled learner earns a private certificate and controls colleague access", async ({ page, browser, baseURL, e2e }) => {
-  test.setTimeout(110_000);
+  test.setTimeout(140_000);
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
   const ids = [crypto.randomUUID(), crypto.randomUUID()] as const;
   const contexts: BrowserContext[] = [];
@@ -148,6 +175,44 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     expect((await peer.reload())?.status()).toBe(404);
     await peer.goto("/learn/profile");
     await expect(peer.getByRole("link", { name: "MEMBER", exact: true })).toHaveCount(0);
+
+    const history = await courseHistory(db, e2e.organizationA.id, courseId, award.membershipId);
+    expect(history).toMatchObject({
+      enrollments: [expect.objectContaining({ courseId })],
+      completions: [expect.objectContaining({ lessonId: theoryId })],
+      attempts: expect.arrayContaining([expect.objectContaining({ score: 0 }), expect.objectContaining({ score: 1 })]),
+      submissions: [expect.objectContaining({ status: "APPROVED", lessonId: taskId })],
+      awards: [expect.objectContaining({ id: award.id, sharedWithColleagues: false })],
+    });
+
+    await test.step("Offline houden, beschrijving aanpassen en met dezelfde leerhistoriek herpubliceren", async () => {
+      expect((await apiRequest(page, `${courseApi}/publish`, "DELETE", {})).status).toBe(200);
+      const offlinePathChecks = [coursePath, `${coursePath}/quizzes/${quizId}`, `${coursePath}/tasks/${taskId}`];
+      for (const path of offlinePathChecks) {
+        expect((await learner.goto(path))?.status()).toBe(404);
+      }
+      await learner.goto("/learn/catalog");
+      await expect(entry).toHaveCount(0);
+      await learner.goto("/learn/profile");
+      await expect(certificate).toHaveCount(1);
+      expect((await page.goto(`/admin/reports/${courseId}`))?.status()).toBe(404);
+      expect(await courseHistory(db, e2e.organizationA.id, courseId!, award.membershipId)).toEqual(history);
+
+      const description = "Bijgewerkte beschrijving zonder aanpassing van de leerinhoud.";
+      expect((await apiRequest(page, courseApi, "PATCH", { description })).status).toBe(200);
+      expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
+      await learner.goto("/learn/catalog");
+      await expect(entry).toContainText(description);
+      await learner.goto(coursePath);
+      await expect(learner.getByText("3 van 3 lessen afgerond")).toBeVisible();
+      await learner.goto(`${coursePath}/tasks/${taskId}`);
+      await expect(learner.getByRole("heading", { name: "Goedgekeurd" })).toBeVisible();
+      await page.goto(`/admin/reports/${courseId}`);
+      const learnerRow = page.getByRole("row").filter({ hasText: e2e.users.memberA.email });
+      await expect(learnerRow).toContainText("Afgerond");
+      await expect(learnerRow).toContainText("Eindtoets · 1 van 1 · Geslaagd");
+      expect(await courseHistory(db, e2e.organizationA.id, courseId!, award.membershipId)).toEqual(history);
+    });
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     try {

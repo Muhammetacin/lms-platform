@@ -11,10 +11,12 @@ import { createLoginRateLimitStore, loginRateLimitKeys, LOGIN_ACCOUNT_LIMIT } fr
 const dbUrl = process.env.TEST_DATABASE_URL;
 const skip = !dbUrl && process.env.CI !== "true";
 
-function testClient() {
+function testClient(timeZone?: string) {
   if (!dbUrl) throw new Error("TEST_DATABASE_URL is required for release gate integration tests.");
   assert.equal(new URL(dbUrl).pathname, "/lms_platform_test");
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString: dbUrl }) });
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString: dbUrl, options: timeZone ? `-c timezone=${timeZone}` : undefined }),
+  });
 }
 
 async function checkDatabase(db: PrismaClient) {
@@ -73,11 +75,15 @@ test("PostgreSQL shares attempt limits across instances and cleans expired windo
 });
 
 test("audit events share the mutation transaction and retain actor and target IDs", { skip }, async () => {
-  const db = testClient();
+  const timeZone = "Europe/Brussels";
+  const db = testClient(timeZone);
+  const utcReader = testClient("UTC");
   const [organizationId, foreignOrgId, actorUserId, foreignUserId] = Array.from({ length: 4 }, () => crypto.randomUUID());
   let seeded = false;
   try {
     await checkDatabase(db);
+    const [session] = await db.$queryRaw<[{ timeZone: string }]>`SELECT current_setting('TimeZone') AS "timeZone"`;
+    assert.equal(session.timeZone, timeZone);
     seeded = true;
     await db.organization.createMany({
       data: [organizationId, foreignOrgId].map((id) => ({ id, slug: id, name: "Audit fixtures" })),
@@ -91,7 +97,9 @@ test("audit events share the mutation transaction and retain actor and target ID
     const employeeEmail = `${organizationId}@fixture.test`;
     await assert.rejects(employeeStore.create(organizationId, employeeEmail, "Fixture", foreignUserId));
     assert.equal(await db.user.findUnique({ where: { email: employeeEmail } }), null);
-    const [auditStart] = await db.$queryRaw<[{ time: Date }]>`SELECT clock_timestamp() AS time`;
+    const [auditStart] = await db.$queryRaw<[{ epochMs: number }]>`
+      SELECT floor(extract(epoch FROM clock_timestamp()) * 1000)::double precision AS "epochMs"
+    `;
     const employee = await employeeStore.create(organizationId, employeeEmail, "Fixture", actorUserId);
     const course = await db.course.create({ data: { organizationId, title: "Course", status: "PUBLISHED", publishedAt: new Date() } });
     const assignments = createPrismaCourseAssignmentStore(db);
@@ -110,7 +118,9 @@ test("audit events share the mutation transaction and retain actor and target ID
       where: { organizationId }, orderBy: { action: "asc" },
       select: { actorUserId: true, action: true, targetId: true, relatedId: true, createdAt: true },
     });
-    const [auditEnd] = await db.$queryRaw<[{ time: Date }]>`SELECT clock_timestamp() AS time`;
+    const [auditEnd] = await db.$queryRaw<[{ epochMs: number }]>`
+      SELECT ceil(extract(epoch FROM clock_timestamp()) * 1000)::double precision AS "epochMs"
+    `;
     assert.deepEqual(events.map(({ actorUserId, action, targetId, relatedId }) => ({
       actorUserId, action, targetId, relatedId,
     })), [
@@ -119,8 +129,15 @@ test("audit events share the mutation transaction and retain actor and target ID
       { actorUserId, action: "COURSE_MEMBER_REVOKED", targetId: course.id, relatedId: employee.id },
     ]);
     for (const { action, createdAt } of events) {
-      assert.ok(createdAt >= auditStart.time && createdAt <= auditEnd.time, `${action} timestamp falls outside the audit test window`);
+      assert.ok(
+        createdAt.getTime() >= auditStart.epochMs && createdAt.getTime() <= auditEnd.epochMs,
+        `${action} timestamp ${createdAt.toISOString()} falls outside the audit window`,
+      );
     }
+    const utcEvents = await utcReader.auditEvent.findMany({
+      where: { organizationId }, orderBy: { action: "asc" }, select: { createdAt: true },
+    });
+    assert.deepEqual(utcEvents.map(({ createdAt }) => createdAt), events.map(({ createdAt }) => createdAt));
     assert.equal(await db.auditEvent.count({ where: { organizationId: foreignOrgId } }), 0);
   } finally {
     try {
@@ -131,7 +148,7 @@ test("audit events share the mutation transaction and retain actor and target ID
         });
       }
     } finally {
-      await db.$disconnect();
+      await Promise.all([db.$disconnect(), utcReader.$disconnect()]);
     }
   }
 });

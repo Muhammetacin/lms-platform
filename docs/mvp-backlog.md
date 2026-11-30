@@ -1,5 +1,7 @@
 # MVP Backlog
 
+> **Onafhankelijke QA-audit (30 november 2026):** [bevindingen, prioriteiten en acceptatiematrix](independent-qa-review-2026-11-30.md). Dit verslag onderscheidt geverifieerde CI-resultaten van nog openstaande onafhankelijke runtime-, security- en stagingchecks.
+
 This document is the central planning view for the remaining functional MVP and the parallel business-readiness work. It was first prepared on 2026-10-25 after reviewing the 30 then-existing ticket files (`LMS-001`–`LMS-024` and `LMS-084`–`LMS-089`), and is updated here for LMS-090 and LMS-091 delivery.
 
 The detailed scope and implementation history stay in the ticket files. This backlog records epic order, current epic status, dependencies, next actions, and the evidence required to accept each epic.
