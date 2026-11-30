@@ -254,7 +254,7 @@ test("existing profile without an employee name can save other profile fields", 
   expect(updatedProfile.profile.jobTitle).toBe("Organization owner");
 });
 
-test("deactivation can be canceled, confirmed, and protects the last active owner", async ({ page, e2e }) => {
+test("an employee can be deactivated, reactivated, and permanently deleted while the last owner is protected", async ({ page, e2e }) => {
   await login(page, e2e.users.ownerA);
   await page.goto("/admin/employees");
   const suffix = crypto.randomUUID().slice(0, 8);
@@ -282,6 +282,35 @@ test("deactivation can be canceled, confirmed, and protects the last active owne
   const lastOwner = await apiRequest(page, `${employeesPath}/${owner!.id}/deactivate`, "POST", {});
   expect(lastOwner.status).toBe(409);
   expect(lastOwner.body).toEqual({ error: "last_owner_required" });
+
+  await card.getByRole("link", { name: "View profile" }).click();
+  const access = page.getByRole("region", { name: "Organization access" });
+  const reactivate = access.getByRole("button", { name: "Reactivate employee" });
+  const deleteEmployee = access.getByRole("button", { name: "Delete employee", exact: true });
+  await expect(reactivate).toBeVisible();
+  await expect(deleteEmployee).toBeVisible();
+  await reactivate.click();
+  await expect(access.getByText("This employee currently has access to this organization.")).toBeVisible();
+  await expect(deleteEmployee).toHaveCount(0);
+  await page.reload();
+  await expect(access.getByRole("button", { name: "Deactivate employee" })).toBeVisible();
+
+  const employeePath = `${employeesPath}/${new URL(page.url()).pathname.split("/").at(-1)}`;
+  const activeDelete = await apiRequest(page, employeePath, "DELETE", {});
+  expect(activeDelete).toEqual({ status: 409, body: { error: "employee_must_be_inactive" } });
+  await access.getByRole("button", { name: "Deactivate employee" }).click();
+  await confirmation.getByRole("button", { name: "Deactivate employee", exact: true }).click();
+  await deleteEmployee.click();
+  const deleteDialog = page.getByRole("dialog", { name: "Permanently delete employee?" });
+  await deleteDialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(deleteEmployee).toBeVisible();
+  expect((await apiRequest(page, employeePath, "GET")).status).toBe(200);
+  await deleteEmployee.click();
+  await deleteDialog.getByRole("button", { name: "Permanently delete employee", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/employees$/);
+  await expect(page.getByRole("heading", { name: "Organization employees" })).toBeVisible();
+  await expect(card).toHaveCount(0);
+  expect((await apiRequest(page, employeePath, "GET")).status).toBe(404);
 });
 
 test("invalid and foreign employee IDs return safe not-found behavior", async ({ page, e2e }) => {

@@ -19,6 +19,7 @@ export function CourseDeleteControlView({
   onCancel,
   onConfirm,
 }: CourseDeleteControlViewProps) {
+  if (!allowDelete && !errorMessage) return null;
   return h("div", { className: "course-delete-control" },
     errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
     !allowDelete
@@ -26,7 +27,7 @@ export function CourseDeleteControlView({
       : confirming
       ? h("section", { className: "confirmation-panel", "aria-labelledby": "delete-course-title" },
           h("h3", { id: "delete-course-title" }, "Cursus verwijderen?"),
-          h("p", null, "Dit verwijdert de conceptcursus met alle modules en lessen definitief. Ook toewijzingen, voortgang en cursusbewijzen worden verwijderd."),
+          h("p", null, "Dit verwijdert de cursus met alle modules en lessen definitief. Ook toewijzingen, voortgang en cursusbewijzen worden verwijderd."),
           h("div", { className: "form-actions" },
             h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancel }, "Annuleren"),
             h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirm },

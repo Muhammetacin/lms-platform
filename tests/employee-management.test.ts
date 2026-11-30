@@ -6,6 +6,7 @@ import {
   parseEmployeeCreate,
   parseEmployeeUpdate,
   type Employee,
+  type EmployeeDeleteResult,
   type EmployeeStore,
 } from "../src/lib/employee-management-core.ts";
 import type { AuthorizationStore } from "../src/lib/authorization-core.ts";
@@ -110,6 +111,23 @@ class MemoryStore implements EmployeeStore, TenantMembershipStore, Authorization
     }
     employee.active = false;
     return this.view(employee);
+  }
+
+  async reactivate(organizationId: string, employeeId: string) {
+    this.check();
+    const employee = this.memberships.get(employeeId);
+    if (!employee || employee.organizationId !== organizationId) return null;
+    employee.active = true;
+    return this.view(employee);
+  }
+
+  async delete(organizationId: string, employeeId: string): Promise<EmployeeDeleteResult> {
+    this.check();
+    const employee = this.memberships.get(employeeId);
+    if (!employee || employee.organizationId !== organizationId) return "not_found";
+    if (employee.active) return "active";
+    this.memberships.delete(employeeId);
+    return "deleted";
   }
 }
 
@@ -227,6 +245,9 @@ test("owner-only permission protects owner membership lifecycle and last active 
   assert.equal((await makeHandlers(store, admin, orgA).DEACTIVATE(request("POST"), employeeA)).status, 403);
   assert.equal((await makeHandlers(store, owner, orgA).DEACTIVATE(request("POST"), employeeA)).status, 409);
   assert.equal(store.memberships.get(employeeA)?.active, true);
+  store.add(employeeB, orgA, member, "OWNER", false);
+  assert.equal((await makeHandlers(store, admin, orgA).REACTIVATE(request("POST"), employeeB)).status, 403);
+  assert.equal((await makeHandlers(store, admin, orgA).DELETE(request("DELETE"), employeeB)).status, 403);
 });
 
 test("deactivation is organization-specific and leaves identity and other memberships intact", async () => {
@@ -240,6 +261,20 @@ test("deactivation is organization-specific and leaves identity and other member
   assert.equal(store.memberships.get(employeeB)?.active, true);
   assert.equal(store.identities.has(member.id), true);
   assert.equal(await store.findOrganizationRole(member.id, orgA), null);
+  assert.equal(await store.findOrganizationRole(member.id, orgB), "ADMIN");
+  assert.equal((await handlersA.DELETE(request("DELETE"), employeeB)).status, 404);
+  assert.equal((await handlersA.REACTIVATE(request("POST"), employeeB)).status, 404);
+  const reactivated = await handlersA.REACTIVATE(request("POST"), employeeA);
+  assert.equal(reactivated.status, 200);
+  assert.equal((await reactivated.json() as { employee: Employee }).employee.active, true);
+  const activeDelete = await handlersA.DELETE(request("DELETE"), employeeA);
+  assert.equal(activeDelete.status, 409);
+  assert.deepEqual(await activeDelete.json(), { error: "employee_must_be_inactive" });
+  assert.equal((await handlersA.DEACTIVATE(request("POST"), employeeA)).status, 200);
+  assert.equal((await handlersA.DELETE(request("DELETE"), employeeA)).status, 204);
+  assert.equal((await handlersA.DELETE(request("DELETE"), employeeA)).status, 404);
+  assert.equal((await handlersA.REACTIVATE(request("POST"), employeeA)).status, 404);
+  assert.equal(store.identities.has(member.id), true);
   assert.equal(await store.findOrganizationRole(member.id, orgB), "ADMIN");
 });
 

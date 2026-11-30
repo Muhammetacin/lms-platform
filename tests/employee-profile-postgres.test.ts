@@ -257,6 +257,50 @@ test("PostgreSQL enforces employee profile tenant scope, membership ownership, a
     assert.equal(duplicateNumberAfter.employeeNumber, duplicateNumberBefore.employeeNumber);
     assert.equal((await db.organizationMembership.findUniqueOrThrow({ where: { id: memberB.id } })).employeeNumber, "EMP-SHARED");
     assert.equal(adminA.role, "ADMIN");
+
+    const linkedMembership = await db.organizationMembership.create({
+      data: { organizationId: orgB, userId: users.otherMemberA.id, role: "MEMBER" },
+    });
+    const course = await db.course.create({ data: { organizationId: orgA, title: "Employee lifecycle course" } });
+    const courseModule = await db.courseModule.create({ data: { organizationId: orgA, courseId: course.id, title: "Module", position: 1 } });
+    const lesson = await db.lesson.create({ data: { organizationId: orgA, moduleId: courseModule.id, title: "Lesson", type: "TEXT", position: 1 } });
+    const learning = { organizationId: orgA, membershipId: otherMemberA.id };
+    await db.courseEnrollment.create({ data: { ...learning, courseId: course.id } });
+    await db.lessonCompletion.create({ data: { ...learning, lessonId: lesson.id } });
+    const audit = { organizationId: orgA, targetId: otherMemberA.id, actorUserId: users.adminA.id };
+    const adminManagement = makeManagementHandlers(asUser(users.adminA));
+    const post = new Request("https://lms.example.test", { method: "POST" });
+    const del = new Request("https://lms.example.test", { method: "DELETE" });
+
+    assert.equal((await adminManagement.DELETE(del, otherMemberA.id)).status, 409);
+    assert.equal((await adminManagement.DEACTIVATE(post, otherMemberA.id)).status, 200);
+    assert.equal((await adminManagement.REACTIVATE(post, otherMemberA.id)).status, 200);
+    assert.equal((await adminManagement.REACTIVATE(post, otherMemberA.id)).status, 200);
+    assert.equal(await db.auditEvent.count({ where: { ...audit, action: "EMPLOYEE_REACTIVATED" } }), 1);
+    assert.equal(await db.courseEnrollment.count({ where: learning }), 1);
+    assert.equal(await db.lessonCompletion.count({ where: learning }), 1);
+    assert.equal((await adminManagement.DEACTIVATE(post, otherMemberA.id)).status, 200);
+    assert.equal((await adminManagement.DELETE(del, otherMemberA.id)).status, 204);
+    assert.equal(await db.auditEvent.count({ where: { ...audit, action: "EMPLOYEE_DELETED" } }), 1);
+    assert.equal(await db.courseEnrollment.count({ where: learning }), 0);
+    assert.equal(await db.lessonCompletion.count({ where: learning }), 0);
+    assert.equal((await db.organizationMembership.findUniqueOrThrow({ where: { id: linkedMembership.id } })).active, true);
+    assert.equal((await db.user.findUniqueOrThrow({ where: { id: users.otherMemberA.id } })).email, users.otherMemberA.email);
+
+    assert.equal((await adminManagement.DEACTIVATE(post, memberA.id)).status, 200);
+    const [reactivated, deleted] = await Promise.all([
+      adminManagement.REACTIVATE(post, memberA.id),
+      adminManagement.DELETE(del, memberA.id),
+    ]);
+    const current = await store.get(orgA, memberA.id);
+    if (current) {
+      assert.equal(current.active, true);
+      assert.equal(reactivated.status, 200);
+      assert.equal(deleted.status, 409);
+    } else {
+      assert.equal(reactivated.status, 404);
+      assert.equal(deleted.status, 204);
+    }
   } finally {
     await db.organization.deleteMany({ where: { id: { in: [orgA, orgB] } } });
     await db.user.deleteMany({ where: { id: { in: Object.values(users).map(({ id }) => id) } } });

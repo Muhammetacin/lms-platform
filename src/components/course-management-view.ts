@@ -73,6 +73,7 @@ export function CourseManagementDetailView({
       builder ? h("a", { href: "#course-content-heading" }, "Inhoud") : null,
       h("a", { href: "#course-settings-heading" }, "Instellingen"),
       published ? h("a", { href: "#course-participants-heading" }, "Deelnemers") : null,
+      h("a", { href: "#danger-zone-heading" }, "Verwijderen"),
     ),
     builder,
     h("section", { className: "course-settings", "aria-labelledby": "course-settings-heading" },
@@ -101,11 +102,16 @@ export function CourseManagementDetailView({
     h("section", { className: "danger-zone", "aria-labelledby": "danger-zone-heading" },
       h("div", null,
         h("p", { className: "admin-eyebrow" }, "Definitief"),
-        h("h2", { id: "danger-zone-heading" }, "Cursus verwijderen"),
-        course.status === "PUBLISHED"
-          ? h("p", { className: "danger-zone-note" }, "Gepubliceerde cursussen blijven beschikbaar voor beheer.")
-          : h("p", { className: "danger-zone-note" }, "Bij verwijderen verdwijnen de conceptcursus en alle modules en lessen definitief."),
+        h("h2", { id: "danger-zone-heading", tabIndex: -1 }, "Cursus verwijderen"),
+        published
+          ? h("p", { className: "danger-zone-note" }, "Zet de cursus eerst offline. Daarna verschijnt hier de optie om de cursus definitief te verwijderen.")
+          : h("p", { className: "danger-zone-note" }, "Bij verwijderen verdwijnen de cursus en alle modules en lessen definitief."),
       ),
+      published && builder
+        ? h("div", { className: "danger-zone-actions" },
+            h("a", { className: "secondary-action", href: "#course-publishing-heading" }, "Naar offline zetten"),
+          )
+        : null,
       deleteControl,
     ),
   );
