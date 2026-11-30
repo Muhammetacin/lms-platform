@@ -41,6 +41,7 @@ export function LoginFormView({
       errorMessage ? h("p", { className: "auth-error", role: "alert" }, errorMessage) : null,
       h("button", { type: "submit", disabled: pending }, pending ? "Signing in…" : "Sign in"),
       ),
+      h("p", { lang: "nl" }, h("a", { href: "/auth/first-login" }, "Eerste keer aanmelden?")),
     ),
   );
 }

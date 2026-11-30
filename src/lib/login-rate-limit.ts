@@ -7,7 +7,7 @@ export const LOGIN_SOURCE_LIMIT = 150;
 export const LOGIN_RETRY_AFTER = 300;
 
 export function loginRateLimitKeys(headers: Headers, email: string, config: {
-  production: boolean; secret?: string; trustedHeader?: string;
+  production: boolean; secret?: string; trustedHeader?: string; purpose?: "activation";
 }) {
   const { production, secret, trustedHeader } = config;
   if (production && (!secret || Buffer.byteLength(secret) < 32 || !trustedHeader)) {
@@ -15,7 +15,8 @@ export function loginRateLimitKeys(headers: Headers, email: string, config: {
   }
   const key = (scope: string, value: string) => {
     const digest = secret ? createHmac("sha256", secret) : createHash("sha256");
-    return digest.update(scope + "\0" + value).digest("hex");
+    const namespace = config.purpose ? `${config.purpose}:${scope}` : scope;
+    return digest.update(namespace + "\0" + value).digest("hex");
   };
   let source: string | undefined;
   if (trustedHeader) {

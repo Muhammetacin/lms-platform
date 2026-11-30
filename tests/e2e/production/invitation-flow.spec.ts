@@ -3,6 +3,55 @@ import { join } from "node:path";
 import { expect, test } from "../support/fixtures.ts";
 import { addLesson, addModule, apiRequest, createCourse, login, saveLessonText } from "../support/flows.ts";
 
+test("a CSV-imported employee requests their first password from the sign-in page", async ({ page, browser, baseURL, e2e }) => {
+  const invitationId = crypto.randomUUID().replaceAll("-", "");
+  const email = `lms116-${invitationId}@example.test`;
+  const password = `Ci-only-${crypto.randomUUID()}`;
+  const directory = process.env.E2E_MAIL_DIRECTORY;
+  if (!directory) throw new Error("CI fixture mailbox is unavailable.");
+  const messagePath = join(directory, `${invitationId}.json`);
+
+  await login(page, e2e.users.adminA);
+  await page.goto("/admin/employees");
+  await page.getByRole("button", { name: "Import CSV" }).click();
+  const dialog = page.getByRole("dialog", { name: "Import employees" });
+  await dialog.getByLabel("CSV file").setInputFiles({
+    name: "employees.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(`email,name\n${email},First sign-in employee\n`),
+  });
+  await dialog.getByRole("button", { name: "Import employees", exact: true }).click();
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+
+  const learnerContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true });
+  try {
+    const learner = await learnerContext.newPage();
+    await learner.goto("/login");
+    await learner.getByRole("link", { name: "Eerste keer aanmelden?" }).click();
+    await learner.getByLabel("E-mailadres", { exact: true }).fill(email);
+    await learner.getByRole("button", { name: "Activatielink aanvragen" }).click();
+    await expect(learner.getByRole("status")).toContainText("Als je account klaarstaat");
+    await expect.poll(() => readFile(messagePath, "utf8").then(() => true, () => false)).toBe(true);
+    const message = JSON.parse(await readFile(messagePath, "utf8")) as { to: string; textContent: string };
+    expect(message.to).toBe(email);
+    const link = message.textContent.split("\n").find((line) => line.startsWith("https://"));
+    if (!link) throw new Error("The captured first sign-in email did not contain an activation link.");
+
+    const unknown = await apiRequest(learner, "/api/auth/invitations/request", "POST", { email: "missing@example.test" });
+    expect(unknown.status).toBe(202);
+    expect(unknown.body).toEqual({ accepted: true });
+
+    await learner.goto(link);
+    await learner.getByLabel("Password", { exact: true }).fill(password);
+    await learner.getByLabel("Confirm password", { exact: true }).fill(password);
+    await learner.getByRole("button", { name: "Activate account" }).click();
+    await expect(learner.getByRole("status")).toContainText("Your account is active");
+    await login(learner, { email, password, role: "MEMBER" });
+  } finally {
+    await learnerContext.close();
+  }
+});
+
 test("a newly invited employee activates once and completes a course visible in reporting", async ({ page, browser, baseURL, e2e }) => {
   const invitationId = crypto.randomUUID().replaceAll("-", "");
   const email = `lms116-${invitationId}@example.test`;
