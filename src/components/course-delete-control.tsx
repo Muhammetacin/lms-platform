@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 
 import { useInterfaceLanguage } from "@/components/interface-language";
@@ -31,7 +32,7 @@ export function CourseDeleteControl({ courseId, allowDelete }: { courseId: strin
     setPending(true);
     setErrorMessage(null);
     try {
-      const response = await fetch(
+      const response = await tenantFetch(
         `/api/organizations/courses/${encodeURIComponent(courseId)}`,
         deleteCourseRequest(),
       );

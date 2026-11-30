@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
@@ -13,7 +14,7 @@ export function StartCatalogCourse({ courseId }: { courseId: string }) {
   async function start() {
     setStatus("pending");
     try {
-      const result = await fetch(`/api/learn/courses/${courseId}/enrollment`, {
+      const result = await tenantFetch(`/api/learn/courses/${courseId}/enrollment`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: "{}",

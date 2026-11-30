@@ -12,6 +12,7 @@ import {
   getSessionCookieOptions,
 } from "@/lib/auth-server";
 
+import { organizationSelectionCookie } from "@/lib/organization-selection";
 import {
   createLoginRateLimitStore, loginRateLimitKeys, LOGIN_ACCOUNT_LIMIT, LOGIN_SOURCE_LIMIT, LOGIN_RETRY_AFTER,
 } from "@/lib/login-rate-limit";
@@ -66,6 +67,7 @@ export async function POST(request: Request) {
       result.sessionToken,
       getSessionCookieOptions(result.expiresAt),
     );
+    cookieStore.set(organizationSelectionCookie, "", getSessionCookieOptions());
     return Response.json({ user: result.user }, { headers: privateJsonHeaders });
   } catch {
     console.error("Authentication request could not be completed.", { operation: "login" });

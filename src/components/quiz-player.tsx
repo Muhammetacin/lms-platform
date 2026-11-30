@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
@@ -40,7 +41,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
       if (!submissionRef.current || !sameQuizSelections(submissionRef.current.selections, selections)) {
         submissionRef.current = { submissionId: crypto.randomUUID(), selections };
       }
-      const response = await fetch(`/api/learn/courses/${address.courseId}/quizzes/${address.lessonId}/attempts`, {
+      const response = await tenantFetch(`/api/learn/courses/${address.courseId}/quizzes/${address.lessonId}/attempts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(submissionRef.current),

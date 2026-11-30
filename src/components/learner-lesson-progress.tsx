@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
@@ -29,7 +30,7 @@ export function LearnerLessonProgress({ courseId, lessonId, completed }: {
     restoreFocus.current = document.activeElement === event.currentTarget;
     setStatus("pending");
     try {
-      const result = await fetch(`/api/learn/courses/${courseId}/lessons/${lessonId}/completion`, {
+      const result = await tenantFetch(`/api/learn/courses/${courseId}/lessons/${lessonId}/completion`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: "{}",

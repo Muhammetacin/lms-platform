@@ -59,3 +59,22 @@ tickets/                 Scoped development tickets and acceptance criteria
 ## Project guidance
 
 Read [AGENT_RULES.md](./AGENT_RULES.md) before making changes. The product direction and Course Epic completion gate are in [docs/00-product-vision.md](./docs/00-product-vision.md). The [central MVP backlog](./docs/mvp-backlog.md) records the remaining epic order, dependencies, acceptance criteria, and parallel commercial planning. Windows E2E setup and the CEO’s acceptance checklist are in [docs/course-epic-local-acceptance.md](./docs/course-epic-local-acceptance.md), with browser scenarios under `tests/e2e/`. The Course Epic remains **ACCEPTANCE PENDING** until the CEO explicitly signs off on the final reviewed commit.
+
+### Organisaties beheren
+
+Via **Organisaties** kiest een gebruiker een actief eigen lidmaatschap. De gekozen
+organisatie geldt voor de browsersessie. Beheerders en eigenaars kunnen hun eigen
+organisatie hernoemen. Bij een organisatiewissel moet een oud tabblad worden
+herladen voordat het opnieuw wijzigingen kan opslaan.
+
+De platformbeheerrol staat los van lidmaatschappen. Alleen een databasebeheerder
+kan die rol via het veld `User.platformAdmin` aan een expliciet aangewezen,
+bestaande account toekennen of intrekken. Toekenning verloopt per omgeving en
+wordt buiten het LMS geregistreerd. De rol geeft toegang tot de organisatiecatalogus
+en beheeracties. Voor toegang tot cursussen en medewerkers blijft een actief
+lidmaatschap nodig. Wie een organisatie aanmaakt, wordt daar eigenaar.
+
+Verwijderen archiveert de organisatie en blokkeert toegang voor leden. Een
+platformbeheerder kan de organisatie herstellen met behoud van cursus-,
+leer- en auditgegevens. Aanmaken, hernoemen, verwijderen en herstellen
+worden vastgelegd in het auditlog.

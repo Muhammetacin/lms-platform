@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
@@ -62,7 +63,7 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
     setPending(true);
     setError("");
     try {
-      const response = await fetch(`/api/organizations/courses/${address.courseId}/quizzes/${address.lessonId}`, {
+      const response = await tenantFetch(`/api/organizations/courses/${address.courseId}/quizzes/${address.lessonId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ questions: definition, minimumScore: threshold }),

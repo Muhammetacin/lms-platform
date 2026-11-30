@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
@@ -37,7 +38,7 @@ export function CourseTaskForm({ endpoint, review = false }: { endpoint: string;
     submitting.current = true;
     setPending(true);
     try {
-      const response = await fetch(endpoint, {
+      const response = await tenantFetch(endpoint, {
         method: review ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),

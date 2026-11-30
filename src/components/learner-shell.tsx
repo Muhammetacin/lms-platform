@@ -33,6 +33,7 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
             <Link className="learner-text-link" href="/learn/leaderboard" prefetch={false} aria-current={leaderboard ? "page" : undefined}>
               {t("Scorebord", "Liderlik tablosu")}
             </Link>
+            <a className="learner-text-link" href="/organizations">{t("Organisaties", "Kuruluşlar")}</a>
           </nav>
           <div className="learner-header-actions">
             <LogoutButton />

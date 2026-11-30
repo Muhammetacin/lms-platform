@@ -1,0 +1,154 @@
+import type { Page } from "@playwright/test";
+import { Pool } from "pg";
+import { assertCurrentDatabase, validateE2EDatabaseUrl } from "./support/database-url.ts";
+import { expect, test } from "./support/fixtures.ts";
+import { apiRequest, createCourse, login } from "./support/flows.ts";
+
+function organizationCard(page: Page, name: string) {
+  return page.getByRole("listitem").filter({ has: page.getByRole("heading", { name, exact: true }) });
+}
+
+async function testDatabase() {
+  const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
+  try {
+    const { rows } = await db.query<{ name: string }>("SELECT current_database() AS name");
+    assertCurrentDatabase(rows[0]?.name ?? "");
+    return db;
+  } catch (error) {
+    await db.end();
+    throw error;
+  }
+}
+
+test("organization selection respects active memberships and rejects changes from an old tab", async ({ page, context, e2e }) => {
+  const db = await testDatabase();
+  const membershipId = crypto.randomUUID();
+  const renamed = `${e2e.organizationA.name} gewijzigd`;
+  const courseTitle = `Organisatieproef ${crypto.randomUUID().slice(0, 8)}`;
+  const staleTitle = `${courseTitle} oud tabblad`;
+  const staleTab = await context.newPage();
+  try {
+    await login(page, e2e.users.adminA);
+    await page.getByRole("link", { name: "Organisaties", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Organisaties", exact: true })).toBeVisible();
+    await expect(organizationCard(page, e2e.organizationB.name)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Organisatie aanmaken" })).toHaveCount(0);
+    const original = organizationCard(page, e2e.organizationA.name);
+    await original.getByText("Naam wijzigen", { exact: true }).click();
+    await original.getByRole("textbox", { name: "Organisatienaam" }).fill(renamed);
+    await original.getByRole("button", { name: "Naam opslaan" }).click();
+    await expect(page.getByRole("status")).toHaveText("Organisatienaam opgeslagen.");
+
+    await db.query(`
+      INSERT INTO "OrganizationMembership" (id, "userId", "organizationId", role, active, "updatedAt")
+      SELECT $1, id, $2, 'ADMIN', false, NOW() FROM "User" WHERE email = $3
+    `, [membershipId, e2e.organizationB.id, e2e.users.adminA.email]);
+    await page.reload();
+    await expect(organizationCard(page, e2e.organizationB.name)).toHaveCount(0);
+    await db.query('UPDATE "OrganizationMembership" SET active = true WHERE id = $1', [membershipId]);
+
+    await staleTab.goto("/admin/courses/new");
+    await staleTab.getByLabel("Titel").fill(staleTitle);
+    await staleTab.getByLabel("Beschrijving").fill("Mag niet in de nieuwe organisatie worden opgeslagen.");
+    await page.reload();
+    await page.getByRole("button", { name: `Selecteer: ${e2e.organizationB.name}` }).click();
+    await expect(page).toHaveURL("/admin");
+    await expect(page.locator("body")).toHaveAttribute("data-organization-id", e2e.organizationB.id);
+    await page.reload();
+    await expect(page.locator("body")).toHaveAttribute("data-organization-id", e2e.organizationB.id);
+
+    const blocked = staleTab.waitForResponse((response) =>
+      response.url().endsWith("/api/organizations/courses") && response.request().method() === "POST");
+    await staleTab.getByRole("button", { name: "Cursus aanmaken" }).click();
+    expect((await blocked).status()).toBe(403);
+    expect((await apiRequest(page, "/api/organizations/courses", "POST", { title: staleTitle, description: staleTitle })).status).toBe(403);
+
+    await createCourse(page, courseTitle);
+    const { rows } = await db.query('SELECT title, "organizationId" FROM "Course" WHERE title IN ($1, $2)', [courseTitle, staleTitle]);
+    expect(rows).toEqual([{ title: courseTitle, organizationId: e2e.organizationB.id }]);
+
+    await db.query('UPDATE "OrganizationMembership" SET active = false WHERE id = $1', [membershipId]);
+    await page.goto("/organizations");
+    await expect(organizationCard(page, e2e.organizationB.name)).toHaveCount(0);
+    await expect(organizationCard(page, renamed).getByText("Huidige organisatie")).toBeVisible();
+
+    await db.query('UPDATE "OrganizationMembership" SET active = true, role = \'MEMBER\' WHERE id = $1', [membershipId]);
+    await page.goto("/");
+    await expect(page).toHaveURL("/learn");
+    await expect(page.locator("body")).toHaveAttribute("data-organization-id", e2e.organizationB.id);
+  } finally {
+    await db.query('DELETE FROM "Course" WHERE title IN ($1, $2)', [courseTitle, staleTitle]);
+    await db.query('UPDATE "Organization" SET name = $1 WHERE id = $2', [e2e.organizationA.name, e2e.organizationA.id]);
+    await db.query('DELETE FROM "OrganizationMembership" WHERE id = $1', [membershipId]);
+    await db.end();
+  }
+});
+
+test("only platform administrators can create, remove and restore organizations", async ({ page, browser, baseURL, e2e }) => {
+  const db = await testDatabase();
+  const name = `Proeforganisatie ${crypto.randomUUID().slice(0, 8)}`;
+  const courseName = `Bewaar ${name}`;
+  const memberContext = await browser.newContext({ baseURL });
+  try {
+    await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
+    await login(page, e2e.users.ownerA);
+    await page.goto("/organizations");
+    const external = organizationCard(page, e2e.organizationB.name);
+    await expect(external).toBeVisible();
+    await expect(external.getByRole("button", { name: /Selecteer/ })).toHaveCount(0);
+    const create = page.getByRole("region", { name: "Organisatie aanmaken" });
+    await create.getByRole("textbox", { name: "Organisatienaam" }).fill(name);
+    await create.getByRole("button", { name: "Aanmaken" }).click();
+    await expect(page.getByRole("status")).toHaveText("Organisatie aangemaakt.");
+    const card = organizationCard(page, name);
+    await expect(card.getByText("Huidige organisatie")).toBeVisible();
+    await page.getByRole("link", { name: "Naar mijn omgeving" }).click();
+    await expect(page).toHaveURL("/admin");
+    const { courseId } = await createCourse(page, courseName);
+
+    const member = await memberContext.newPage();
+    await login(member, e2e.users.memberA);
+    await member.getByRole("link", { name: "Organisaties", exact: true }).click();
+    await expect(member.getByRole("heading", { name: "Organisaties", exact: true })).toBeVisible();
+    await expect(organizationCard(member, name)).toHaveCount(0);
+    await expect(member.getByText("Naam wijzigen")).toHaveCount(0);
+
+    await page.goto("/organizations");
+    await card.getByText("Organisatie verwijderen", { exact: true }).click();
+    const confirm = card.getByRole("textbox", { name: "Typ de organisatienaam ter bevestiging" });
+    await confirm.fill("Verkeerde naam");
+    await card.getByRole("button", { name: "Verwijderen bevestigen" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText("Typ de huidige organisatienaam exact over.");
+    await confirm.fill(name);
+    await card.getByRole("button", { name: "Verwijderen bevestigen" }).click();
+    await expect(page.getByRole("status")).toHaveText("Organisatie verwijderd. Je kunt ze herstellen.");
+    const archived = page.getByRole("region", { name: "Verwijderde organisaties" });
+    await expect(archived.getByRole("heading", { name, exact: true })).toBeVisible();
+    expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(404);
+
+    await archived.getByRole("button", { name: `Herstel: ${name}` }).click();
+    await expect(page.getByRole("status")).toHaveText("Organisatie hersteld.");
+    await expect(page.locator("body")).toHaveAttribute("data-organization-id", await db.query<{ id: string }>(
+      'SELECT id FROM "Organization" WHERE name = $1', [name],
+    ).then(({ rows }) => rows[0]!.id));
+    await page.goto(`/admin/courses/${courseId}`);
+    await expect(page.getByRole("heading", { name: courseName, exact: true })).toBeVisible();
+
+    const events = await db.query(`
+      SELECT a.action FROM "AuditEvent" a JOIN "Organization" o ON o.id = a."organizationId"
+      WHERE o.name = $1 ORDER BY a."createdAt"
+    `, [name]);
+    expect(events.rows.map(({ action }) => action)).toEqual([
+      "ORGANIZATION_CREATED", "ORGANIZATION_ARCHIVED", "ORGANIZATION_RESTORED",
+    ]);
+
+    await page.goto("/organizations");
+    await page.getByRole("button", { name: "Türkçe" }).click();
+    await expect(page.getByRole("heading", { name: "Kuruluşlar", exact: true })).toBeVisible();
+  } finally {
+    await memberContext.close();
+    await db.query('DELETE FROM "Organization" WHERE name = $1', [name]);
+    await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
+    await db.end();
+  }
+});

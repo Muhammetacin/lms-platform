@@ -1,5 +1,6 @@
 import type { OrganizationRole } from "../generated/prisma/enums";
 import type { AuthenticatedUser } from "./auth-core";
+import { isOrganizationId } from "./organization-selection.ts";
 
 export type TenantContextErrorCode =
   | "unauthenticated"
@@ -64,13 +65,6 @@ const roles = new Set<OrganizationRole>(["OWNER", "ADMIN", "MEMBER"]);
 
 function isOrganizationRole(value: unknown): value is OrganizationRole {
   return typeof value === "string" && roles.has(value as OrganizationRole);
-}
-
-function isOrganizationId(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
-  );
 }
 
 function createTenantContext(

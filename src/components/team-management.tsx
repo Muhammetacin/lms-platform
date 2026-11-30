@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import Link from "next/link";
@@ -140,7 +141,7 @@ export function TeamOverview() {
 
   useEffect(() => {
     let cancelled = false;
-    void fetch(teamsEndpoint, { cache: "no-store" })
+    void tenantFetch(teamsEndpoint, { cache: "no-store" })
       .then(async (response) => {
         const body = await responseBody(response);
         if (!response.ok) throw new ApiFailure(response.status, body);
@@ -203,7 +204,7 @@ export function TeamOverview() {
     try {
       const isEditing = dialogMode === "edit" && editingTeam !== null;
       const url = isEditing ? teamsEndpoint + "/" + encodeURIComponent(editingTeam.id) : teamsEndpoint;
-      const response = await fetch(url, {
+      const response = await tenantFetch(url, {
         method: isEditing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -235,7 +236,7 @@ export function TeamOverview() {
     setDeleteError(null);
     setDeletePending(true);
     try {
-      const response = await fetch(teamsEndpoint + "/" + encodeURIComponent(deleteTarget.id), {
+      const response = await tenantFetch(teamsEndpoint + "/" + encodeURIComponent(deleteTarget.id), {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
       });
@@ -410,9 +411,9 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
     let cancelled = false;
     const load = async () => {
       const results = await Promise.allSettled([
-        fetch(teamsEndpoint + "/" + encodeURIComponent(teamId), { cache: "no-store" }),
-        fetch(teamsEndpoint + "/" + encodeURIComponent(teamId) + "/members", { cache: "no-store" }),
-        fetch(employeesEndpoint, { cache: "no-store" }),
+        tenantFetch(teamsEndpoint + "/" + encodeURIComponent(teamId), { cache: "no-store" }),
+        tenantFetch(teamsEndpoint + "/" + encodeURIComponent(teamId) + "/members", { cache: "no-store" }),
+        tenantFetch(employeesEndpoint, { cache: "no-store" }),
       ]);
       if (cancelled) return;
       const [teamResult, membersResult, employeesResult] = results;
@@ -506,7 +507,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
     setAddPending(true);
     setAddError(null);
     try {
-      const response = await fetch(teamsEndpoint + "/" + encodeURIComponent(teamId) + "/members", {
+      const response = await tenantFetch(teamsEndpoint + "/" + encodeURIComponent(teamId) + "/members", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ employeeId }),
@@ -531,7 +532,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
     setRemovePending(true);
     setRemoveError(null);
     try {
-      const response = await fetch(
+      const response = await tenantFetch(
         teamsEndpoint + "/" + encodeURIComponent(teamId) + "/members/" + encodeURIComponent(removeTarget.id),
         { method: "DELETE", headers: { "Content-Type": "application/json" } },
       );

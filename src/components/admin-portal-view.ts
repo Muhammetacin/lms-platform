@@ -58,6 +58,9 @@ export function AdminNavigationView({ pathname, language = "nl" }: { pathname: s
         "aria-current": teamsActive ? "page" : undefined,
       }, t("Teams", "Ekipler"))),
       h("li", null, h("a", {
+        href: "/organizations", className: "admin-nav-link",
+      }, t("Organisaties", "Kuruluşlar"))),
+      h("li", null, h("a", {
         href: "/admin/reports",
         className: reportsActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": reportsActive ? "page" : undefined,

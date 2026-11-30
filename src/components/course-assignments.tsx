@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
@@ -36,7 +37,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch(endpoint, { signal: controller.signal, cache: "no-store" });
+        const response = await tenantFetch(endpoint, { signal: controller.signal, cache: "no-store" });
         if (controller.signal.aborted) return;
         if (response.status === 401) {
           router.replace("/login");
@@ -61,7 +62,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
     const params = new URLSearchParams({ type: search.type, q: search.query });
     async function load() {
       try {
-        const response = await fetch(`${endpoint}?${params}`, { signal: controller.signal, cache: "no-store" });
+        const response = await tenantFetch(`${endpoint}?${params}`, { signal: controller.signal, cache: "no-store" });
         if (controller.signal.aborted) return;
         if (response.status === 401) {
           router.replace("/login");
@@ -101,7 +102,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
     setMutationError(null);
     setNotice("");
     try {
-      const response = await fetch(endpoint, {
+      const response = await tenantFetch(endpoint, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: target.type, targetId: target.targetId }),

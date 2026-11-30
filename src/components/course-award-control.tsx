@@ -1,5 +1,6 @@
 "use client";
 
+import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState, type FormEvent } from "react";
@@ -32,7 +33,7 @@ export function CourseAwardControl({ courseId, initialKind, editable }: {
     setError("");
     setSaved(false);
     try {
-      const response = await fetch(`/api/organizations/courses/${courseId}/award`, {
+      const response = await tenantFetch(`/api/organizations/courses/${courseId}/award`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ awardKind: kind }),
