@@ -20,6 +20,8 @@ import {
   validateEmployeeProfileDraft,
   type EmployeeProfileDraft,
 } from "@/lib/employee-management-ui-core";
+import { EmployeeRoleControl } from "@/components/employee-role-control";
+import { canChangeEmployeeRole } from "@/lib/employee-role-policy";
 import type { EmployeeProfile } from "@/lib/employee-profile-core";
 
 const employeesEndpoint = "/api/organizations/employees";
@@ -39,7 +41,7 @@ function employeeListFrom(value: unknown): Employee[] | null {
   if (!value.employees.every((item) => isRecord(item)
       && typeof item.id === "string" && typeof item.email === "string"
       && (typeof item.name === "string" || item.name === null)
-      && typeof item.active === "boolean" && ["OWNER", "ADMIN", "MEMBER"].includes(String(item.role))
+      && typeof item.active === "boolean" && ["OWNER", "ADMIN", "COACH", "MEMBER"].includes(String(item.role))
       && (item.jobTitle === undefined || typeof item.jobTitle === "string" || item.jobTitle === null)
       && (item.department === undefined || typeof item.department === "string" || item.department === null))) return null;
   return value.employees as Employee[];
@@ -49,7 +51,7 @@ function profileFrom(value: unknown): EmployeeProfile | null {
   if (!isRecord(value) || !isRecord(value.profile)) return null;
   const profile = value.profile;
   if (typeof profile.id !== "string" || typeof profile.email !== "string"
-      || typeof profile.active !== "boolean" || !["OWNER", "ADMIN", "MEMBER"].includes(String(profile.role))
+      || typeof profile.active !== "boolean" || !["OWNER", "ADMIN", "COACH", "MEMBER"].includes(String(profile.role))
       || !["employeeName", "jobTitle", "department", "phone", "employeeNumber"].every((field) =>
         profile[field] === undefined || profile[field] === null || typeof profile[field] === "string")) return null;
   return profile as unknown as EmployeeProfile;
@@ -71,7 +73,7 @@ function InvitationDeliveryNotice() {
   );
 }
 
-export function EmployeeOverview() {
+export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["role"] }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const router = useRouter();
@@ -307,6 +309,7 @@ export function EmployeeOverview() {
               <option value="all">{t("Alle rollen", "Tüm roller")}</option>
               <option value="OWNER">{t("Eigenaar", "Sahip")}</option>
               <option value="ADMIN">{t("Beheerder", "Yönetici")}</option>
+              <option value="COACH">{organizationRoleLabel("COACH", language)}</option>
               <option value="MEMBER">{t("Lid", "Üye")}</option>
             </select>
           </div>
@@ -349,8 +352,8 @@ export function EmployeeOverview() {
                     <div><dt>{t("Afdeling", "Departman")}</dt><dd>{employee.department || "—"}</dd></div>
                   </dl>
                   <div className="employee-card__actions">
-                    <Link className="secondary-action" href={`/admin/employees/${encodeURIComponent(employee.id)}`}>{t("Profiel bekijken", "Profili aç")}</Link>
-                    {employee.active ? <button className="employee-inline-danger" type="button" onClick={() => { setDeactivateError(null); setDeactivateTarget(employee); }}>{t("Deactiveren", "Devre dışı bırak")}</button> : null}
+                    {(actorRole !== "COACH" || employee.role === "MEMBER") && <Link className="secondary-action" href={`/admin/employees/${encodeURIComponent(employee.id)}`}>{t("Profiel bekijken", "Profili aç")}</Link>}
+                    {employee.active && (actorRole !== "COACH" || employee.role === "MEMBER") ? <button className="employee-inline-danger" type="button" onClick={() => { setDeactivateError(null); setDeactivateTarget(employee); }}>{t("Deactiveren", "Devre dışı bırak")}</button> : null}
                   </div>
                 </article>
               </li>
@@ -443,7 +446,7 @@ export function EmployeeOverview() {
 
 type EmployeeAccessAction = "deactivate" | "reactivate" | "delete";
 
-export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
+export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: string; actorRole: EmployeeProfile["role"] }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const router = useRouter();
@@ -662,7 +665,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         </div>
         <div className="employee-profile-actions">
           {profile.active && profile.role === "MEMBER" ? <button className="secondary-action" type="button" onClick={() => void sendInvitation()} disabled={invitationPending}>{invitationPending ? t("Uitnodiging versturen…", "Davet gönderiliyor…") : t("Activatie-uitnodiging versturen", "Etkinleştirme daveti gönder")}</button> : null}
-          <button className="secondary-action" type="button" onClick={() => { setDraft(profileDraftFrom(profile)); setFieldErrors({}); setSaveError(null); setEditing(true); }}>{t("Profiel bewerken", "Profili düzenle")}</button>
+          {(actorRole !== "COACH" || profile.role === "MEMBER") && <button className="secondary-action" type="button" onClick={() => { setDraft(profileDraftFrom(profile)); setFieldErrors({}); setSaveError(null); setEditing(true); }}>{t("Profiel bewerken", "Profili düzenle")}</button>}
         </div>
       </header>
 
@@ -683,7 +686,14 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         </dl>
       </section>
 
-      <section className="employee-profile-panel employee-profile-notes" aria-labelledby="employee-access-heading">
+      {profile.active && canChangeEmployeeRole(actorRole, profile.role) && (
+        <section className="employee-profile-panel" aria-label={t("Rol wijzigen", "Rolü değiştir")}>
+          <EmployeeRoleControl employee={profile} canAssignAdmin={actorRole === "OWNER"}
+            onSave={(role) => setProfile((current) => current && { ...current, role })} />
+        </section>
+      )}
+
+      {(actorRole !== "COACH" || profile.role === "MEMBER") && <section className="employee-profile-panel employee-profile-notes" aria-labelledby="employee-access-heading">
         <div>
           <p className="admin-eyebrow">{t("Toegang", "Erişim")}</p>
           <h2 id="employee-access-heading">{t("Toegang tot de organisatie", "Kuruluşa erişim")}</h2>
@@ -700,7 +710,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
             <button className="destructive-action" type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("delete")}>{t("Medewerker verwijderen", "Çalışanı sil")}</button>
           </div>
         )}
-      </section>
+      </section>}
 
       <CourseBuilderDialog
 

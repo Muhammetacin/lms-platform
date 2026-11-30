@@ -1,4 +1,5 @@
 import { recordAuditEvent } from "./audit-event.ts";
+import { AuthorizationError } from "./authorization-core.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import {
@@ -13,6 +14,21 @@ import {
   type EmployeeProfileStore,
   type EmployeeProfileUpdate,
 } from "./employee-profile-core.ts";
+
+async function employeeWriteScope(
+  transaction: Prisma.TransactionClient, organizationId: string, id: string, actorUserId?: string, allowMemberSelf = false,
+): Promise<Prisma.OrganizationMembershipWhereInput> {
+  const actor = actorUserId ? await transaction.organizationMembership.findUnique({
+    where: { userId_organizationId: { userId: actorUserId, organizationId } },
+    select: { role: true, active: true },
+  }) : null;
+  if (actorUserId && !actor?.active) throw new AuthorizationError("forbidden");
+  if (actor?.role === "MEMBER") {
+    if (!allowMemberSelf) throw new AuthorizationError("forbidden");
+    return { id, organizationId, userId: actorUserId, role: "MEMBER" };
+  }
+  return actor?.role === "COACH" ? { id, organizationId, role: "MEMBER" } : { id, organizationId };
+}
 
 /**
  * Build the production employee store over a Prisma client. Exported so the
@@ -120,7 +136,7 @@ export function createPrismaEmployeeManagementStore(
     async updateName(organizationId, employeeId, name, actorUserId) {
       return db.$transaction(async (transaction) => {
         const updated = await transaction.organizationMembership.updateMany({
-          where: { id: employeeId, organizationId },
+          where: await employeeWriteScope(transaction, organizationId, employeeId, actorUserId),
           data: { employeeName: name },
         });
         if (updated.count !== 1) return null;
@@ -156,7 +172,7 @@ export function createPrismaEmployeeManagementStore(
       try {
         return await db.$transaction(async (transaction) => {
           const updated = await transaction.organizationMembership.updateMany({
-            where: { id: employeeId, organizationId },
+            where: await employeeWriteScope(transaction, organizationId, employeeId, actorUserId, true),
             data,
           });
           if (updated.count !== 1) return null;
@@ -185,7 +201,7 @@ export function createPrismaEmployeeManagementStore(
 
     async deactivate(organizationId, employeeId, actorUserId) {
       return db.$transaction(async (transaction) => {
-        const where = { id: employeeId, organizationId };
+        const where = await employeeWriteScope(transaction, organizationId, employeeId, actorUserId);
         const target = await transaction.organizationMembership.findFirst({
           where,
           select: { id: true, role: true, active: true },
@@ -218,7 +234,7 @@ export function createPrismaEmployeeManagementStore(
 
     async reactivate(organizationId, employeeId, actorUserId) {
       return db.$transaction(async (transaction) => {
-        const where = { id: employeeId, organizationId };
+        const where = await employeeWriteScope(transaction, organizationId, employeeId, actorUserId);
         const updated = await transaction.organizationMembership.updateMany({
           where: { ...where, active: false },
           data: { active: true },
@@ -240,7 +256,7 @@ export function createPrismaEmployeeManagementStore(
 
     async delete(organizationId, employeeId, actorUserId) {
       return db.$transaction(async (transaction) => {
-        const where = { id: employeeId, organizationId };
+        const where = await employeeWriteScope(transaction, organizationId, employeeId, actorUserId);
         // Keep the inactive check in the delete predicate to guard concurrent reactivation.
         const deleted = await transaction.organizationMembership.deleteMany({
           where: { ...where, active: false },

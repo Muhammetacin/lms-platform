@@ -11,7 +11,7 @@ export type EmployeeProfile = {
   department: string | null;
   phone: string | null;
   employeeNumber: string | null;
-  role: "OWNER" | "ADMIN" | "MEMBER";
+  role: "OWNER" | "ADMIN" | "COACH" | "MEMBER";
   active: boolean;
 };
 
@@ -163,7 +163,7 @@ export function createEmployeeProfileHandlers(dependencies: EmployeeProfileDepen
         if (!isEmployeeId(employeeId)) return invalidEmployeeResponse();
 
         const record = await dependencies.store.getProfile(tenant.organizationId, employeeId);
-        if (!record || (isMember && record.userId !== tenant.userId)) {
+        if (!record || (isMember && record.userId !== tenant.userId) || (membership.role === "COACH" && record.role !== "MEMBER" && record.userId !== tenant.userId)) {
           return invalidEmployeeResponse();
         }
         return json({ profile: publicProfile(record) });
@@ -191,6 +191,8 @@ export function createEmployeeProfileHandlers(dependencies: EmployeeProfileDepen
         if (!existing || (isMember && existing.userId !== tenant.userId)) {
           return invalidEmployeeResponse();
         }
+
+        if (membership.role === "COACH" && existing.role !== "MEMBER") throw new AuthorizationError("forbidden");
 
         const update = parseEmployeeProfileUpdate(await dependencies.readBody(request), !isMember);
         if (!update) return invalidRequestResponse();

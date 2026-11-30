@@ -28,7 +28,7 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl" }: { pathname: string; language?: InterfaceLanguage }) {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true }: { pathname: string; language?: InterfaceLanguage; showReports?: boolean }) {
   const t = interfaceText(language);
   const dashboardActive = pathname === "/admin" || pathname === "/admin/";
   const coursesActive = pathname === "/admin/courses" || pathname.startsWith("/admin/courses/");
@@ -61,7 +61,7 @@ export function AdminNavigationView({ pathname, language = "nl" }: { pathname: s
       h("li", null, h("a", {
         href: "/organizations", className: "admin-nav-link",
       }, t("Organisaties", "Kuruluşlar"))),
-      h("li", null, h("a", {
+      showReports && h("li", null, h("a", {
         href: "/admin/reports",
         className: reportsActive ? "admin-nav-link is-active" : "admin-nav-link",
         "aria-current": reportsActive ? "page" : undefined,

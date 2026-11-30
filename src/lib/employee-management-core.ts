@@ -9,7 +9,7 @@ export type Employee = {
   id: string;
   email: string;
   name: string | null;
-  role: "OWNER" | "ADMIN" | "MEMBER";
+  role: "OWNER" | "ADMIN" | "COACH" | "MEMBER";
   active: boolean;
   /** Profile values are included in list responses only for authorized memberships. */
   jobTitle?: string | null;
@@ -150,6 +150,7 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
       if (!isEmployeeId(employeeId)) return json({ error: "employee_not_found" }, 404);
       const existing = await dependencies.store.get(tenant.organizationId, employeeId);
       if (!existing) return json({ error: "employee_not_found" }, 404);
+      if (tenant.role === "COACH" && existing.role !== "MEMBER") throw new AuthorizationError("forbidden");
       if (existing.role === "OWNER") {
         await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_OWNERSHIP");
       }
@@ -178,7 +179,7 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
         }
         const records = await dependencies.store.list(tenant.organizationId);
         const employees = records.map(({ userId, jobTitle, department, ...employee }) =>
-          canViewAllProfiles || userId === tenant.userId
+          (canViewAllProfiles && (membership.role !== "COACH" || employee.role === "MEMBER")) || userId === tenant.userId
             ? { ...employee, jobTitle, department }
             : employee,
         );
@@ -222,6 +223,10 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
         if (!isEmployeeId(employeeId)) return json({ error: "employee_not_found" }, 404);
         const update = parseEmployeeUpdate(await dependencies.readBody(request));
         if (!update) return json({ error: "invalid_request" }, 400);
+        if (tenant.role === "COACH") {
+          const existing = await dependencies.store.get(tenant.organizationId, employeeId);
+          if (!existing || existing.role !== "MEMBER") throw new AuthorizationError("forbidden");
+        }
         const employee = await dependencies.store.updateName(tenant.organizationId, employeeId, update.name, tenant.userId);
         if (!employee) return json({ error: "employee_not_found" }, 404);
         return json({ employee });

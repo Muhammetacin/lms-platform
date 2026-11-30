@@ -13,7 +13,7 @@ export async function resolvePortalAccess(
     const tenant = await getTenantContext();
     if (!tenant) return { destination: "/login" };
     if (tenant.role === "MEMBER") return { destination: "/learn", tenant };
-    return { destination: isAdminRole(tenant.role) ? "/admin" : "forbidden" };
+    return { destination: tenant.role === "COACH" || isAdminRole(tenant.role) ? "/admin" : "forbidden" };
   } catch (error) {
     return { destination: error instanceof TenantContextError && error.status === 403 ? "forbidden" : "unavailable" };
   }
