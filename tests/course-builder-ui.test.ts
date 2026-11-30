@@ -123,7 +123,7 @@ test("Modules and Lessons render in the supplied backend order with human type l
   assert.match(markup, /Welcome/);
   assert.match(markup, /Text/);
   assert.match(markup, /Watch this/);
-  assert.deepEqual(lessonTypeLabels, { TEXT: "Text", VIDEO: "Video", PDF: "PDF", IMAGE: "Image", LINK: "Link", QUIZ: "Quiz", TASK: "Taak" });
+  assert.deepEqual(lessonTypeLabels, { TEXT: "Text", VIDEO: "Video", PDF: "Document (PDF/Word)", IMAGE: "Image", LINK: "Link", QUIZ: "Quiz", TASK: "Taak" });
 });
 
 test("module create/edit/delete and move request contracts are exact allowlists", () => {

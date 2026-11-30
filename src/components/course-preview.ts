@@ -102,7 +102,7 @@ export function CoursePreviewView({ course }: { course: CoursePreview }) {
 const learnerLessonTypes: Record<CoursePreviewLesson["type"], string> = {
   TEXT: "Tekst",
   VIDEO: "Video",
-  PDF: "PDF",
+  PDF: "Document",
   IMAGE: "Afbeelding",
   LINK: "Link",
   QUIZ: "Toets",
