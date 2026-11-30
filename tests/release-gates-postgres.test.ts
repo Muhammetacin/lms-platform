@@ -91,6 +91,7 @@ test("audit events share the mutation transaction and retain actor and target ID
     const employeeEmail = `${organizationId}@fixture.test`;
     await assert.rejects(employeeStore.create(organizationId, employeeEmail, "Fixture", foreignUserId));
     assert.equal(await db.user.findUnique({ where: { email: employeeEmail } }), null);
+    const [auditStart] = await db.$queryRaw<[{ time: Date }]>`SELECT clock_timestamp() AS time`;
     const employee = await employeeStore.create(organizationId, employeeEmail, "Fixture", actorUserId);
     const course = await db.course.create({ data: { organizationId, title: "Course", status: "PUBLISHED", publishedAt: new Date() } });
     const assignments = createPrismaCourseAssignmentStore(db);
@@ -107,13 +108,19 @@ test("audit events share the mutation transaction and retain actor and target ID
     await db.organizationMembership.delete({ where: { id: employee.id } });
     const events = await db.auditEvent.findMany({
       where: { organizationId }, orderBy: { action: "asc" },
-      select: { actorUserId: true, action: true, targetId: true, relatedId: true },
+      select: { actorUserId: true, action: true, targetId: true, relatedId: true, createdAt: true },
     });
-    assert.deepEqual(events, [
+    const [auditEnd] = await db.$queryRaw<[{ time: Date }]>`SELECT clock_timestamp() AS time`;
+    assert.deepEqual(events.map(({ actorUserId, action, targetId, relatedId }) => ({
+      actorUserId, action, targetId, relatedId,
+    })), [
       { actorUserId, action: "EMPLOYEE_CREATED", targetId: employee.id, relatedId: null },
       { actorUserId, action: "COURSE_MEMBER_GRANTED", targetId: course.id, relatedId: employee.id },
       { actorUserId, action: "COURSE_MEMBER_REVOKED", targetId: course.id, relatedId: employee.id },
     ]);
+    for (const { action, createdAt } of events) {
+      assert.ok(createdAt >= auditStart.time && createdAt <= auditEnd.time, `${action} timestamp falls outside the audit test window`);
+    }
     assert.equal(await db.auditEvent.count({ where: { organizationId: foreignOrgId } }), 0);
   } finally {
     try {
