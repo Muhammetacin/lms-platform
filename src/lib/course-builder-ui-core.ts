@@ -186,7 +186,11 @@ export function publishCourseRequest(): JsonRequestOptions {
   return jsonRequest("POST", {});
 }
 
-export type BuilderErrorAction = "module" | "lesson" | "content" | "publish";
+export function unpublishCourseRequest(): JsonRequestOptions {
+  return jsonRequest("DELETE", {});
+}
+
+export type BuilderErrorAction = "module" | "lesson" | "content" | "publish" | "unpublish";
 
 const knownErrorCodes = new Set([
   "invalid_request",
@@ -233,8 +237,10 @@ export function builderApiErrorMessage(status: number, body: unknown, action: Bu
     "course_publishing_unavailable",
     "authorization_unavailable",
   ].includes(code)) {
+    if (action === "unpublish") return "Offline zetten is tijdelijk niet beschikbaar.";
     return action === "publish" ? "Publiceren is tijdelijk niet beschikbaar." : "Cursusinhoud is tijdelijk niet beschikbaar.";
   }
+  if (action === "unpublish") return "De cursus kon niet offline worden gezet. Probeer opnieuw.";
   if (action === "publish") return "Publiceren is mislukt. Probeer opnieuw.";
   if (action === "module") return "Opslaan van de module is mislukt. Probeer opnieuw.";
   if (action === "lesson") return "Opslaan van de les is mislukt. Probeer opnieuw.";

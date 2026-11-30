@@ -31,6 +31,9 @@ class StubStore implements CoursePublishingStore {
     this.calls.push({ organizationId, courseId: id });
     return this.result;
   }
+  async unpublish() {
+    return { ...course, status: "DRAFT", publishedAt: null } as const;
+  }
 }
 
 function request(body: string | undefined = "{}", extraHeaders: Record<string, string> = {}) {
@@ -155,6 +158,7 @@ test("completeness issues and truncation use the stable 409 response", async () 
 
 test("store failures return a generic safe error", async () => {
   const store: CoursePublishingStore = {
+    unpublish: async () => null,
     async publish() { throw new Error("postgres://secret database URL and SQL details"); },
   };
   const response = await handlersFor(store).POST(request(), courseId);

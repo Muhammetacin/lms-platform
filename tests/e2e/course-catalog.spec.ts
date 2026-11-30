@@ -60,6 +60,38 @@ test("a learner starts an available course and their progress reaches the admin 
     await page.goto(`/admin/reports/${courseId}`);
     const row = page.getByRole("row").filter({ hasText: e2e.users.memberA.email });
     await expect(row.getByRole("cell")).toHaveText(["Afgerond", "2 van 2 lessen afgerond", "Knowledge check · 1 van 1"]);
+
+    await page.goto(adminPath);
+    await page.getByRole("button", { name: "Toon in catalogus" }).click();
+    await expect(page.getByText("Zichtbaar in de catalogus", { exact: true })).toBeVisible();
+
+    async function takeOffline() {
+      const button = page.getByRole("button", { name: "Cursus offline zetten", exact: true });
+      await button.click();
+      await expect(page.getByRole("heading", { name: "Cursus offline zetten?" })).toBeVisible();
+      await button.click();
+      await expect(page.getByRole("button", { name: "Cursus verwijderen", exact: true })).toBeVisible();
+    }
+
+    await takeOffline();
+    await learner.goto("/learn/catalog");
+    await expect(card).toHaveCount(0);
+    await learner.goto("/learn");
+    await expect(learner.getByRole("link", { name: title, exact: true })).toHaveCount(0);
+    expect((await learner.goto(lessonPath))?.status()).toBe(404);
+
+    expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
+    await learner.goto("/learn");
+    await expect(learner.getByRole("link", { name: title, exact: true })).toBeVisible();
+    await expect(learner.getByText("2 van 2 lessen afgerond")).toBeVisible();
+
+    await page.reload();
+    await takeOffline();
+    await page.getByRole("button", { name: "Cursus verwijderen", exact: true }).click();
+    await expect(page.getByText(/Ook toewijzingen, voortgang en cursusbewijzen worden verwijderd/)).toBeVisible();
+    await page.getByRole("button", { name: "Definitief verwijderen", exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/courses$/);
+    expect((await page.goto(adminPath))?.status()).toBe(404);
   } finally {
     await context.close();
     const connectionString = validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href;
