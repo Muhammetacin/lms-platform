@@ -92,7 +92,7 @@ test("team overview creates, validates, edits, searches, and discards unsaved te
   let dialog = page.getByRole("dialog", { name: "Team aanmaken" });
   await expect(dialog.getByLabel("Teamnaam")).toHaveValue("");
   await dialog.getByRole("button", { name: "Team aanmaken", exact: true }).click();
-  await expect(dialog.getByRole("alert")).toContainText("Enter a team name between 2 and 120 characters");
+  await expect(dialog.getByRole("alert")).toContainText("Voer een teamnaam van 2 tot 120 tekens in");
 
   await dialog.getByLabel("Teamnaam").fill(teamName);
   await dialog.getByLabel("Beschrijving (optioneel)").fill("LMS-091 acceptance team");
@@ -112,7 +112,7 @@ test("team overview creates, validates, edits, searches, and discards unsaved te
   const duplicateResponse = page.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname === teamsPath);
   await dialog.getByRole("button", { name: "Team aanmaken", exact: true }).click();
   expect((await duplicateResponse).status()).toBe(409);
-  await expect(dialog.getByRole("alert")).toContainText("A team with this exact name already exists");
+  await expect(dialog.getByRole("alert")).toContainText("Er bestaat al een team met deze naam");
   await expect(page.getByRole("status").filter({ hasText: "Team aangemaakt" })).toHaveCount(0);
   await dialog.getByRole("button", { name: "Annuleren", exact: true }).click();
   let cancelConfirmation = page.getByRole("dialog", { name: "Wijzigingen verwerpen?" });

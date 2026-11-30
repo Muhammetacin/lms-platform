@@ -28,12 +28,12 @@ test("Admin navigation exposes Teams and activates the overview and detail route
 
 test("team form validation follows the Team API limits and trimming rules", () => {
   assert.deepEqual(validateTeamDraft("  Learning ", " Course authoring "), {});
-  assert.equal(validateTeamDraft(" ", "").name, "Enter a team name between 2 and 120 characters without control characters.");
-  assert.equal(validateTeamDraft("A", "").name, "Enter a team name between 2 and 120 characters without control characters.");
-  assert.equal(validateTeamDraft("A".repeat(121), "").name, "Enter a team name between 2 and 120 characters without control characters.");
-  assert.equal(validateTeamDraft("Learning\nTeam", "").name, "Enter a team name between 2 and 120 characters without control characters.");
-  assert.equal(validateTeamDraft("Learning", "x".repeat(501)).description, "Use up to 500 characters without control characters.");
-  assert.equal(validateTeamDraft("Learning", "Bad\u0000text").description, "Use up to 500 characters without control characters.");
+  assert.equal(validateTeamDraft(" ", "").name, "Voer een teamnaam van 2 tot 120 tekens in, zonder controletekens.");
+  assert.equal(validateTeamDraft("A", "").name, "Voer een teamnaam van 2 tot 120 tekens in, zonder controletekens.");
+  assert.equal(validateTeamDraft("A".repeat(121), "").name, "Voer een teamnaam van 2 tot 120 tekens in, zonder controletekens.");
+  assert.equal(validateTeamDraft("Learning\nTeam", "").name, "Voer een teamnaam van 2 tot 120 tekens in, zonder controletekens.");
+  assert.equal(validateTeamDraft("Learning", "x".repeat(501)).description, "Gebruik maximaal 500 tekens, zonder controletekens.");
+  assert.equal(validateTeamDraft("Learning", "Bad\u0000text").description, "Gebruik maximaal 500 tekens, zonder controletekens.");
 });
 
 test("team search is explicitly a local filter over the loaded API response", () => {
@@ -57,16 +57,16 @@ test("member picker excludes inactive and already assigned employees while suppo
 });
 
 test("API errors stay actionable without exposing server details", () => {
-  assert.match(teamApiErrorMessage(409, { error: "team_name_conflict" }), /exact name already exists/);
-  assert.match(teamApiErrorMessage(409, { error: "team_membership_conflict" }), /already a member/);
-  assert.match(teamApiErrorMessage(404, { error: "employee_not_found" }), /Only active employees/);
-  assert.match(teamApiErrorMessage(400, { error: "invalid_request" }), /Check the team details/);
-  assert.match(teamApiErrorMessage(503, { error: "private_db", details: "password" }), /temporarily unavailable/);
+  assert.match(teamApiErrorMessage(409, { error: "team_name_conflict" }), /al een team met deze naam/);
+  assert.match(teamApiErrorMessage(409, { error: "team_membership_conflict" }), /al lid/);
+  assert.match(teamApiErrorMessage(404, { error: "employee_not_found" }), /alleen actieve medewerkers/);
+  assert.match(teamApiErrorMessage(400, { error: "invalid_request" }), /Controleer de teamgegevens/);
+  assert.match(teamApiErrorMessage(503, { error: "private_db", details: "password" }), /tijdelijk niet beschikbaar/);
   assert.doesNotMatch(teamApiErrorMessage(503, { error: "private_db", details: "password" }), /password|private_db/);
-  assert.match(teamApiErrorMessage(401, { error: "unauthenticated" }), /session has ended/);
-  assert.match(teamApiErrorMessage(403, { error: "forbidden" }), /permission/);
-  assert.match(teamApiErrorMessage(404, { error: "route_not_found" }), /resource could not be found/);
-  assert.match(teamApiErrorMessage(404, { error: "team_not_found" }), /team is no longer available/);
+  assert.match(teamApiErrorMessage(401, { error: "unauthenticated" }), /sessie is verlopen/);
+  assert.match(teamApiErrorMessage(403, { error: "forbidden" }), /toestemming/);
+  assert.match(teamApiErrorMessage(404, { error: "route_not_found" }), /gegevens zijn niet gevonden/);
+  assert.match(teamApiErrorMessage(404, { error: "team_not_found" }), /team is niet meer beschikbaar/);
 });
 
 test("team pages reuse only the tenant-scoped Team, membership, and employee APIs", async () => {

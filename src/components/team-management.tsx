@@ -1,6 +1,6 @@
 "use client";
 
-import { interfaceText } from "@/lib/interface-language";
+import { interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -84,9 +84,9 @@ function employeesFromBody(body: unknown): TeamEmployeeOption[] | null {
   }).slice(0, 100);
 }
 
-function failureMessage(error: unknown): string {
-  if (error instanceof ApiFailure) return teamApiErrorMessage(error.status, error.body);
-  return teamApiErrorMessage(0, null);
+function failureMessage(error: unknown, language: InterfaceLanguage): string {
+  if (error instanceof ApiFailure) return teamApiErrorMessage(error.status, error.body, language);
+  return teamApiErrorMessage(0, null, language);
 }
 
 function readName(name: string | null, email: string): string {
@@ -114,7 +114,8 @@ function TeamIcon({ className }: { className: string }) {
 }
 
 export function TeamOverview() {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const [teams, setTeams] = useState<TeamListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -148,13 +149,13 @@ export function TeamOverview() {
         if (!cancelled) setTeams(list);
       })
       .catch((error: unknown) => {
-        if (!cancelled) setLoadError(failureMessage(error));
+        if (!cancelled) setLoadError(failureMessage(error, language));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
-  }, [reloadVersion]);
+  }, [reloadVersion, language]);
 
   const filteredTeams = useMemo(() => filterTeams(teams, search), [teams, search]);
   const teamDirty = dialogMode === "create"
@@ -194,7 +195,7 @@ export function TeamOverview() {
   async function submitTeam(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (teamPending || !dialogMode) return;
-    const validation = validateTeamDraft(teamName, teamDescription);
+    const validation = validateTeamDraft(teamName, teamDescription, language);
     setTeamErrors(validation);
     setTeamError(null);
     if (Object.keys(validation).length > 0) return;
@@ -223,7 +224,7 @@ export function TeamOverview() {
         message: t(`Je kunt “${savedTeam.name}” nu beheren.`, `“${savedTeam.name}” ekibini artık yönetebilirsiniz.`),
       });
     } catch (error) {
-      setTeamError(failureMessage(error));
+      setTeamError(failureMessage(error, language));
     } finally {
       setTeamPending(false);
     }
@@ -247,7 +248,7 @@ export function TeamOverview() {
       });
       setDeleteTarget(null);
     } catch (error) {
-      setDeleteError(failureMessage(error));
+      setDeleteError(failureMessage(error, language));
     } finally {
       setDeletePending(false);
     }
@@ -374,7 +375,8 @@ export function TeamOverview() {
 }
 
 export function TeamDetailPage({ teamId }: { teamId: string }) {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const [team, setTeam] = useState<TeamListItem | null>(null);
   const [members, setMembers] = useState<TeamMemberItem[]>([]);
   const [employees, setEmployees] = useState<TeamEmployeeOption[]>([]);
@@ -415,12 +417,12 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       if (cancelled) return;
       const [teamResult, membersResult, employeesResult] = results;
       if (teamResult.status === "rejected") {
-        setTeamError(failureMessage(teamResult.reason));
+        setTeamError(failureMessage(teamResult.reason, language));
         setTeam(null);
       } else {
         const body = await responseBody(teamResult.value);
         if (!teamResult.value.ok) {
-          setTeamError(teamApiErrorMessage(teamResult.value.status, body));
+          setTeamError(teamApiErrorMessage(teamResult.value.status, body, language));
           setTeam(null);
         } else {
           const loadedTeam = teamFromBody(body);
@@ -431,12 +433,12 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       setTeamLoading(false);
 
       if (membersResult.status === "rejected") {
-        setMembersError(failureMessage(membersResult.reason));
+        setMembersError(failureMessage(membersResult.reason, language));
       } else {
         const body = await responseBody(membersResult.value);
         if (!membersResult.value.ok) setMembersError(membersResult.value.status >= 500
           ? t("Teamlidmaatschappen zijn tijdelijk niet beschikbaar. Probeer opnieuw.", "Ekip üyelikleri geçici olarak kullanılamıyor. Tekrar deneyin.")
-          : teamApiErrorMessage(membersResult.value.status, body));
+          : teamApiErrorMessage(membersResult.value.status, body, language));
         else {
           const loadedMembers = membersFromBody(body);
           if (loadedMembers) setMembers(loadedMembers);
@@ -471,7 +473,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       setEmployeesLoading(false);
     });
     return () => { cancelled = true; };
-  }, [teamId, reloadVersion, t]);
+  }, [teamId, reloadVersion, language, t]);
 
   const addableEmployees = useMemo(
     () => filterAddableEmployees(employees, members, employeeSearch),
@@ -518,7 +520,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       closeAdd();
       announceCourseBuilderToast({ title: "Employee added to team", message: readName(added.employeeName, added.email) + " is now a member of " + (team?.name ?? "this team") + "." });
     } catch (error) {
-      setAddError(failureMessage(error));
+      setAddError(failureMessage(error, language));
     } finally {
       setAddPending(false);
     }
@@ -539,7 +541,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       announceCourseBuilderToast({ title: "Employee removed from team", message: readName(removeTarget.employeeName, removeTarget.email) + " remains in your organization and any other teams." });
       setRemoveTarget(null);
     } catch (error) {
-      setRemoveError(failureMessage(error));
+      setRemoveError(failureMessage(error, language));
     } finally {
       setRemovePending(false);
     }
