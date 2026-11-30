@@ -15,6 +15,7 @@ export function AccessUnavailableView({ language = "nl" }: { language?: Interfac
       h("p", { className: "admin-eyebrow" }, "LMS Platform"),
       h("h1", { id: "access-unavailable-title" }, t("Geen toegang", "Erişim yok")),
       h("p", null, t("Je account heeft geen toegang tot deze beheeromgeving.", "Hesabınızın bu yönetim alanına erişimi yok.")),
+      h("a", { className: "back-link", href: "/organizations" }, t("Organisaties", "Kuruluşlar")),
     ),
   );
 }
