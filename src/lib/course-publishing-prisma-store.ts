@@ -21,6 +21,7 @@ type LessonForPublication = {
   type: "TEXT" | "VIDEO" | "PDF" | "IMAGE" | "LINK" | "QUIZ" | "TASK";
   textContent: string | null;
   contentUrl: string | null;
+  upload?: { lessonId: string } | null;
   quiz: { _count: { questions: number } } | null;
 };
 type ModuleForPublication = { id: string; position: number };
@@ -72,7 +73,7 @@ function publicationIssues(
         }
       } else {
         const parsed = parseLessonUrl(lesson.contentUrl);
-        if (!parsed.valid || parsed.value === null) {
+        if (!lesson.upload && (!parsed.valid || parsed.value === null)) {
           add({
             code: "lesson_content_missing",
             moduleId: courseModule.id,
@@ -132,6 +133,7 @@ export function createPrismaCoursePublishingStore(db: PrismaClient): CoursePubli
               orderBy: [{ position: "asc" }, { id: "asc" }],
               select: {
                 id: true, moduleId: true, position: true, type: true, textContent: true, contentUrl: true,
+                upload: { select: { lessonId: true } },
                 quiz: { select: { _count: { select: { questions: true } } } },
               },
             });

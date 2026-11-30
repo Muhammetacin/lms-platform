@@ -139,6 +139,15 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     await learner.getByRole("link", { name: /Bekijk je certificaat/ }).click();
     await expect(certificate.getByText("Privé", { exact: true })).toBeVisible();
     await expect(certificate.getByText(/Certificaat/)).toBeVisible();
+    await expect(certificate.locator(".learner-award-mark")).toHaveText("LMS");
+    await expect(certificate.locator(".learner-award-recipient")).toHaveText("MEMBER");
+    await learner.getByLabel("Kies een foto").setInputFiles({
+      name: "photo.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM1sAAAAASUVORK5CYII=", "base64"),
+    });
+    await learner.getByRole("button", { name: "Foto opslaan" }).click();
+    await expect(learner.getByText("Profielfoto opgeslagen.")).toBeVisible();
     const { rows: awards } = await db.query<{ id: string; membershipId: string }>(
       'SELECT id, "membershipId" FROM "CourseAward" WHERE "organizationId" = $1 AND "courseId" = $2',
       [e2e.organizationA.id, courseId],
@@ -165,6 +174,10 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     await colleagueLink.press("Enter");
     await expect(peer).toHaveURL(new RegExp(`${sharedPath}$`));
     await expect(peer.getByRole("article", { name: title })).toBeVisible();
+    const photo = peer.getByRole("article", { name: title }).locator("img.learner-avatar");
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    const photoPath = await photo.getAttribute("src");
+    expect(photoPath).toBeTruthy();
     await expect(peer.getByText(/Bewijsnummer/)).toHaveCount(0);
 
     const outsideContext = await browser.newContext({ baseURL });
@@ -172,11 +185,15 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     const outside = await outsideContext.newPage();
     await login(outside, outsider);
     expect((await outside.goto(sharedPath))?.status()).toBe(404);
+    expect((await outside.request.get(photoPath!)).status()).toBe(404);
     expect((await apiRequest(outside, `/api/learn/profile/awards/${award.id}`, "PUT", { sharedWithColleagues: false })).status).toBe(404);
 
     await certificate.getByRole("button", { name: "Delen uitschakelen" }).click();
     await expect(certificate.getByText("Privé", { exact: true })).toBeVisible();
     expect((await peer.reload())?.status()).toBe(404);
+    expect((await peer.request.get(photoPath!)).status()).toBe(404);
+    await learner.getByRole("button", { name: "Foto verwijderen" }).click();
+    await expect(learner.getByText("Profielfoto verwijderd.")).toBeVisible();
     await peer.goto("/learn/profile");
     await expect(peer.getByRole("link", { name: "MEMBER", exact: true })).toHaveCount(0);
 

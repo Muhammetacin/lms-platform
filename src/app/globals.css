@@ -3290,3 +3290,45 @@ h1 {
 .skip-link:focus {
   transform: none;
 }
+
+.lesson-upload-editor {
+  margin-top: 16px;
+}
+
+.lesson-upload-editor summary {
+  color: var(--green-dark);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.lesson-upload-view {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 12px 0;
+}
+
+.lesson-upload-view :is(img, video, object) {
+  display: block;
+  max-width: 100%;
+  border-radius: 12px;
+  background: var(--canvas);
+}
+
+.lesson-upload-view :is(img, video) {
+  max-height: 65vh;
+  object-fit: contain;
+}
+
+.lesson-upload-view object {
+  width: 100%;
+  height: clamp(260px, 65vh, 720px);
+}
+
+.lesson-upload-view figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}

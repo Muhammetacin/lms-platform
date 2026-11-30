@@ -123,3 +123,98 @@
   color: #9b2929;
   margin-bottom: 0;
 }
+
+.learner-award-list .learner-award-item--certificate {
+  grid-column: 1 / -1;
+}
+
+.learner-award-body {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.learner-award-body h3,
+.learner-course-list .learner-award-body p {
+  margin: 0;
+}
+
+.learner-award--certificate .learner-award-body {
+  justify-items: center;
+  text-align: center;
+  padding: clamp(16px, 5vw, 42px);
+  border: 4px double #8a7650;
+  background: #fbf8ee;
+}
+
+.learner-award--certificate h3,
+.learner-course-list .learner-award-recipient {
+  font-family: Georgia, serif;
+}
+
+.learner-course-list .learner-award-recipient {
+  font-size: clamp(23px, 4vw, 36px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--green-dark);
+}
+
+.learner-award-kind {
+  font-weight: 700;
+}
+
+.learner-award-mark,
+.learner-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e8f1e5;
+  color: var(--green-dark);
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.learner-award-mark svg {
+  width: 26px;
+  height: 26px;
+}
+
+.learner-award--certificate .learner-award-mark {
+  grid-row: 5;
+  width: 70px;
+  height: 70px;
+  margin-top: 8px;
+  align-content: center;
+  border: 4px double currentColor;
+  background: #f5ead0;
+  color: #6d5529;
+  font-size: 12px;
+  transform: rotate(-8deg);
+}
+
+.learner-award-colleague,
+.learner-colleague-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.learner-award-colleague {
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.learner-profile-section {
+  margin-top: 28px;
+}
+
+.learner-photo-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}

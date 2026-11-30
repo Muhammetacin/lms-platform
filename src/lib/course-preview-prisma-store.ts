@@ -42,6 +42,7 @@ export async function readCoursePreviewRecord(
           position: true,
           textContent: true,
           contentUrl: true,
+          upload: { select: { name: true, mediaType: true, altText: true } },
           quiz: { select: { _count: { select: { questions: true } } } },
         },
       });
@@ -63,6 +64,7 @@ export async function readCoursePreviewRecord(
         position: lesson.position,
         textContent: lesson.textContent,
         contentUrl: lesson.contentUrl,
+        ...(lesson.upload ? { upload: lesson.upload } : {}),
         ...(lesson.type === "QUIZ" ? { quizConfigured: Boolean(lesson.quiz?._count.questions) } : {}),
       })),
     })),
