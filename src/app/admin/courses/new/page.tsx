@@ -1,3 +1,4 @@
+import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { redirect } from "next/navigation";
 import {
@@ -8,7 +9,10 @@ import { CreateCoursePageView } from "@/components/course-management-view";
 import { CourseForm } from "@/components/course-form";
 import { getAdminPortalAccess } from "@/lib/admin-portal-server";
 
-export const metadata = { title: "Cursus aanmaken | LMS Platform" };
+export async function generateMetadata() {
+  const t = interfaceText(await readInterfaceLanguage());
+  return { title: t("Cursus aanmaken | LMS Platform", "Kurs oluştur | LMS Platform") };
+}
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

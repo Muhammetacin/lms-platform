@@ -21,6 +21,10 @@ test("the language choice persists across authentication and sidebar scrolling",
   await expect(sidebar.getByRole("button", { name: "Nederlands" })).toBeInViewport();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
+  await expect(sidebar.getByRole("button", { name: "Nederlands" })).toBeInViewport();
   await sidebar.getByRole("button", { name: "Çıkış yap" }).click();
   await expect(page.getByRole("button", { name: "Oturum aç", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Nederlands" }).click();

@@ -317,7 +317,7 @@ test("URL editor accepts only HTTPS without credentials and sends only url", () 
     url: "https://video.example.test/watch/1",
   }));
   assert.match(markup, /URL van de bron/);
-  assert.match(markup, /HTTPS only/);
+  assert.match(markup, /alleen HTTPS/);
   assert.doesNotMatch(markup, /<iframe|<video|<img|<embed|<object/i);
   const publishedResource = render(h(LessonContentEditorView, {
     lessonId: videoLessonId,

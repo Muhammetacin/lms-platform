@@ -219,8 +219,8 @@ export function TeamOverview() {
         : [...current, savedTeam].sort((left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id)).slice(0, 100));
       closeTeamDialog();
       announceCourseBuilderToast({
-        title: isEditing ? "Team updated" : "Team created",
-        message: savedTeam.name + " is ready to manage.",
+        title: isEditing ? t("Team bijgewerkt", "Ekip güncellendi") : t("Team aangemaakt", "Ekip oluşturuldu"),
+        message: t(`Je kunt “${savedTeam.name}” nu beheren.`, `“${savedTeam.name}” ekibini artık yönetebilirsiniz.`),
       });
     } catch (error) {
       setTeamError(failureMessage(error));
@@ -242,8 +242,8 @@ export function TeamOverview() {
       if (!response.ok) throw new ApiFailure(response.status, body);
       setTeams((current) => current.filter((team) => team.id !== deleteTarget.id));
       announceCourseBuilderToast({
-        title: "Team deleted",
-        message: deleteTarget.name + " and its team memberships were removed.",
+        title: t("Team verwijderd", "Ekip silindi"),
+        message: t(`“${deleteTarget.name}” en de teamlidmaatschappen zijn verwijderd.`, `“${deleteTarget.name}” ekibi ve üyelikleri silindi.`),
       });
       setDeleteTarget(null);
     } catch (error) {
@@ -287,7 +287,7 @@ export function TeamOverview() {
           <div className="employee-list-panel__heading">
             <div>
               <h2 id="team-list-heading">{t("Teams van de organisatie", "Kuruluş ekipleri")}</h2>
-              <p>The API returns up to 100 teams. Search checks only the teams loaded here.</p>
+              <p>{t("Er worden maximaal 100 teams geladen. Je zoekt binnen deze lijst.", "En fazla 100 ekip yüklenir. Arama bu listeyle sınırlıdır.")}</p>
             </div>
             <span className="employee-count">{teams.length} loaded</span>
           </div>
@@ -297,7 +297,7 @@ export function TeamOverview() {
               <input id="team-search" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder={t("Naam of beschrijving", "Ad veya açıklama")} />
             </div>
           </div>
-          {filteredTeams.length === 0 ? <p className="employee-state" role="status">No teams match this search in the loaded list.</p> : (
+          {filteredTeams.length === 0 ? <p className="employee-state" role="status">{t("Geen teams gevonden in de geladen lijst.", "Yüklenen listede eşleşen ekip bulunamadı.")}</p> : (
             <ul className="employee-list team-list" aria-label={t("Teams", "Ekipler")}>
               {filteredTeams.map((team) => (
                 <li key={team.id}>
@@ -306,7 +306,7 @@ export function TeamOverview() {
                       <span className="team-card__mark"><TeamIcon className="team-card__icon" /></span>
                       <div className="employee-card__name">
                         <h3>{team.name}</h3>
-                        <p>{team.description || "No description"}</p>
+                        <p>{team.description || t("Geen beschrijving", "Açıklama yok")}</p>
                       </div>
                     </div>
                     <div className="team-card__actions">
@@ -326,7 +326,7 @@ export function TeamOverview() {
 
         open={dialogMode !== null}
         title={dialogMode === "edit" ? t("Team bewerken", "Ekibi düzenle") : t("Team aanmaken", "Ekip oluştur")}
-        description={dialogMode === "edit" ? "Update the team name and description." : "Create a team for employees in your organization."}
+        description={dialogMode === "edit" ? t("Werk de teamnaam en beschrijving bij.", "Ekip adını ve açıklamasını güncelleyin.") : t("Maak een team aan voor medewerkers in je organisatie.", "Kuruluşunuzdaki çalışanlar için ekip oluşturun.")}
         dirty={teamDirty}
         pending={teamPending}
         onClose={closeTeamDialog}
@@ -338,7 +338,7 @@ export function TeamOverview() {
             {teamErrors.name ? <p className="field-error" id="team-name-error" role="alert">{teamErrors.name}</p> : null}
           </div>
           <div className="form-field">
-            <label htmlFor="team-description">Description <span>{t("(optioneel)", "(isteğe bağlı)")}</span></label>
+            <label htmlFor="team-description">{t("Beschrijving", "Açıklama")} <span>{t("(optioneel)", "(isteğe bağlı)")}</span></label>
             <textarea id="team-description" name="description" rows={4} maxLength={500} aria-invalid={teamErrors.description ? "true" : undefined} aria-describedby={teamErrors.description ? "team-description-error" : "team-description-hint"} onChange={(event) => setTeamDescription(event.currentTarget.value)} value={teamDescription} />
             {teamErrors.description ? <p className="field-error" id="team-description-error" role="alert">{teamErrors.description}</p> : <p className="field-hint" id="team-description-hint">{t("Maximaal 500 tekens.", "En fazla 500 karakter.")}</p>}
           </div>
@@ -354,7 +354,7 @@ export function TeamOverview() {
 
         open={deleteTarget !== null}
         title={t("Team verwijderen?", "Ekip silinsin mi?")}
-        description="Deleting this team permanently removes its team memberships. Employee accounts are not deleted."
+        description={t("Hiermee verwijder je het team en de teamlidmaatschappen definitief. De medewerkersaccounts blijven bestaan.", "Ekip ve ekip üyelikleri kalıcı olarak silinir. Çalışan hesapları korunur.")}
         size="confirmation"
         pending={deletePending}
         onClose={() => { if (!deletePending) { setDeleteTarget(null); setDeleteError(null); } }}
@@ -425,7 +425,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
         } else {
           const loadedTeam = teamFromBody(body);
           if (loadedTeam) setTeam(loadedTeam);
-          else { setTeamError("This team is no longer available in your organization."); setTeam(null); }
+          else { setTeamError(t("Dit team is niet meer beschikbaar in je organisatie.", "Bu ekip artık kuruluşunuzda kullanılamıyor.")); setTeam(null); }
         }
       }
       setTeamLoading(false);
@@ -435,43 +435,43 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       } else {
         const body = await responseBody(membersResult.value);
         if (!membersResult.value.ok) setMembersError(membersResult.value.status >= 500
-          ? "Team membership is temporarily unavailable. Try again."
+          ? t("Teamlidmaatschappen zijn tijdelijk niet beschikbaar. Probeer opnieuw.", "Ekip üyelikleri geçici olarak kullanılamıyor. Tekrar deneyin.")
           : teamApiErrorMessage(membersResult.value.status, body));
         else {
           const loadedMembers = membersFromBody(body);
           if (loadedMembers) setMembers(loadedMembers);
-          else setMembersError("Team members are temporarily unavailable. Try again.");
+          else setMembersError(t("Teamleden zijn tijdelijk niet beschikbaar. Probeer opnieuw.", "Ekip üyeleri geçici olarak kullanılamıyor. Tekrar deneyin."));
         }
       }
       setMembersLoading(false);
 
       if (employeesResult.status === "rejected") {
-        setEmployeesError("The employee list could not be reached. Try again shortly.");
+        setEmployeesError(t("De medewerkerslijst is onbereikbaar. Probeer het zo opnieuw.", "Çalışan listesine ulaşılamadı. Biraz sonra tekrar deneyin."));
       } else {
         const body = await responseBody(employeesResult.value);
         if (!employeesResult.value.ok) {
           setEmployeesError(employeesResult.value.status === 403
-            ? "You no longer have permission to view organization employees."
-            : "The employee list is temporarily unavailable. Try again shortly.");
+            ? t("Je mag de medewerkers van deze organisatie niet meer bekijken.", "Artık bu kuruluşun çalışanlarını görüntüleme izniniz yok.")
+            : t("De medewerkerslijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
         } else {
           const loadedEmployees = employeesFromBody(body);
           if (loadedEmployees) setEmployees(loadedEmployees);
-          else setEmployeesError("The employee list is temporarily unavailable. Try again shortly.");
+          else setEmployeesError(t("De medewerkerslijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
         }
       }
       setEmployeesLoading(false);
     };
     void load().catch(() => {
       if (cancelled) return;
-      setTeamError("This team could not be loaded. Try again shortly.");
+      setTeamError(t("Dit team kon niet worden geladen. Probeer het zo opnieuw.", "Bu ekip yüklenemedi. Biraz sonra tekrar deneyin."));
       setMembersError("Team members are temporarily unavailable. Try again shortly.");
-      setEmployeesError("The employee list is temporarily unavailable. Try again shortly.");
+      setEmployeesError(t("De medewerkerslijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
       setTeamLoading(false);
       setMembersLoading(false);
       setEmployeesLoading(false);
     });
     return () => { cancelled = true; };
-  }, [teamId, reloadVersion]);
+  }, [teamId, reloadVersion, t]);
 
   const addableEmployees = useMemo(
     () => filterAddableEmployees(employees, members, employeeSearch),
@@ -498,7 +498,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
     event.preventDefault();
     if (addPending) return;
     if (!selectedEmployee || !selectedEmployee.active || !addableEmployees.some((item) => item.id === employeeId)) {
-      setAddError("Choose an active employee who is not already on this team.");
+      setAddError(t("Kies een actieve medewerker die nog geen lid is van dit team.", "Henüz bu ekipte yer almayan etkin bir çalışan seçin."));
       return;
     }
     setAddPending(true);
@@ -552,7 +552,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
         <Link className="back-link" href="/admin/teams">{t("← Terug naar teams", "← Ekiplere dön")}</Link>
         <section className="team-error-panel" role="alert">
           <h1>{t("Team niet beschikbaar", "Ekip kullanılamıyor")}</h1>
-          <p>{teamError ?? "This team is no longer available in your organization."}</p>
+          <p>{teamError ?? t("Dit team is niet meer beschikbaar in je organisatie.", "Bu ekip artık kuruluşunuzda kullanılamıyor.")}</p>
           <button className="secondary-action" type="button" onClick={retryLoad}>{t("Probeer opnieuw", "Tekrar dene")}</button>
         </section>
       </div>
@@ -566,7 +566,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
         <div className="team-detail-heading">
           <p className="admin-eyebrow">{t("Team", "Ekip")}</p>
           <h1>{team.name}</h1>
-          <p>{team.description || "No description"}</p>
+          <p>{team.description || t("Geen beschrijving", "Açıklama yok")}</p>
         </div>
       </header>
 
@@ -624,7 +624,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
 
         open={addOpen}
         title={t("Medewerker aan team toevoegen", "Ekibe çalışan ekle")}
-        description="Choose an active employee. An employee can belong to multiple teams."
+        description={t("Kies een actieve medewerker. Een medewerker kan lid zijn van meerdere teams.", "Etkin bir çalışan seçin. Çalışanlar birden fazla ekibe üye olabilir.")}
         dirty={Boolean(employeeId)}
         pending={addPending}
         onClose={closeAdd}
@@ -658,7 +658,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
 
         open={removeTarget !== null}
         title={t("Medewerker uit team verwijderen?", "Çalışan ekipten kaldırılsın mı?")}
-        description="This only removes the membership in this team. It does not deactivate or delete the employee."
+        description={t("Het medewerkersaccount blijft bestaan. Alleen het lidmaatschap van dit team wordt verwijderd.", "Çalışan hesabı korunur. Yalnızca bu ekibin üyeliği kaldırılır.")}
         size="confirmation"
         pending={removePending}
         onClose={() => { if (!removePending) { setRemoveTarget(null); setRemoveError(null); } }}

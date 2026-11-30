@@ -1,3 +1,4 @@
+import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -13,7 +14,10 @@ import { CourseCatalogControl } from "@/components/course-catalog-control";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { getManagedCourseBuilder } from "@/lib/course-builder-server";
 
-export const metadata = { title: "Cursusbeheer | LMS Platform" };
+export async function generateMetadata() {
+  const t = interfaceText(await readInterfaceLanguage());
+  return { title: t("Cursusbeheer | LMS Platform", "Kurs yönetimi | LMS Platform") };
+}
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

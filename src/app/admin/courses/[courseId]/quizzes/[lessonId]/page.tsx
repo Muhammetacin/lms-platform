@@ -1,3 +1,5 @@
+import { interfaceText } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
@@ -10,6 +12,8 @@ import "@/components/quiz.css";
 export const dynamic = "force-dynamic";
 
 export default async function AuthorQuizPage({ params }: { params: Promise<QuizAddress> }) {
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   const address = await params;
   let quiz: AuthorQuiz | null;
   try {
@@ -17,14 +21,14 @@ export default async function AuthorQuizPage({ params }: { params: Promise<QuizA
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
-    if (access === "denied") return <AccessUnavailableView />;
-    return <AdminDataUnavailableView />;
+    if (access === "denied") return <AccessUnavailableView language={language} />;
+    return <AdminDataUnavailableView language={language} />;
   }
   if (!quiz) notFound();
 
   return (
     <div className="admin-page quiz-page">
-      <Link className="back-link" href={`/admin/courses/${address.courseId}`}>← Terug naar cursus</Link>
+      <Link className="back-link" href={`/admin/courses/${address.courseId}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
       <h1>{quiz.title}</h1>
       <QuizEditor address={address} quiz={quiz} />
     </div>

@@ -99,10 +99,10 @@ test("employee UI sends invitations only from active employee profiles and never
   assert.match(source, /fetch\(`\$\{employeesEndpoint\}\/\$\{encodeURIComponent\(profile\.id\)\}\/profile`,\s*\{\s*method: "PATCH"/);
   assert.match(source, /\/deactivate/);
   assert.match(source, /slice\(0, 100\)/);
-  assert.match(source, /Search and filters apply to this loaded list/);
+  assert.match(source, /Zoeken en filteren gebeurt in deze lijst/);
   assert.match(source, /\$\{employeesEndpoint\}\/\$\{encodeURIComponent\(profile\.id\)\}\/invitation/);
   assert.match(source, /profile\.active && profile\.role === "MEMBER"/);
-  assert.match(source, /The provider accepted the email request/);
-  assert.match(source, /Open the profile to send an activation invitation/);
+  assert.match(source, /De e-mailprovider heeft de aanvraag geaccepteerd/);
+  assert.match(source, /Open het profiel om een activatie-uitnodiging te sturen/);
   assert.doesNotMatch(source, /activationToken|inviteToken/);
 });

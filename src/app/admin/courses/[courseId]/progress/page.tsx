@@ -8,7 +8,10 @@ import { progressCount, progressStatus } from "@/lib/learning-progress";
 import { getAssignedCourseProgress } from "@/lib/learning-progress-server";
 import "./progress.css";
 
-export const metadata = { title: "Leervoortgang | LMS Platform" };
+export async function generateMetadata() {
+  const t = interfaceText(await readInterfaceLanguage());
+  return { title: t("Leervoortgang | LMS Platform", "Öğrenme ilerlemesi | LMS Platform") };
+}
 
 export const dynamic = "force-dynamic";
 

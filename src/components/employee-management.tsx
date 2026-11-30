@@ -60,7 +60,8 @@ function redirectForSession(router: ReturnType<typeof useRouter>) {
 }
 
 function InvitationDeliveryNotice() {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   return (
     <aside className="employee-invitation-notice" aria-label={t("Bezorging van uitnodiging", "Davet e-postasının teslimi")}>
       <span className="employee-notice-mark" aria-hidden="true">i</span>
@@ -170,7 +171,7 @@ export function EmployeeOverview() {
       setCreateEmail("");
       setCreateName("");
       reloadEmployees();
-      announceCourseBuilderToast({ title: "Employee added", message: "New employees have the MEMBER role. Open the profile to send an activation invitation." });
+      announceCourseBuilderToast({ title: t("Medewerker toegevoegd", "Çalışan eklendi"), message: t("Nieuwe medewerkers krijgen de rol Lid. Open het profiel om een activatie-uitnodiging te sturen.", "Yeni çalışanlara üye rolü verilir. Etkinleştirme daveti göndermek için profili açın.") });
     } catch {
       setCreateError(t("De medewerker kon niet worden toegevoegd. Controleer je verbinding en probeer opnieuw.", "Çalışan eklenemedi. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
@@ -184,11 +185,11 @@ export function EmployeeOverview() {
     if (importPendingRef.current) return;
     setImportErrors([]);
     if (!importFile) {
-      setImportErrors(["Choose a CSV file to continue."]);
+      setImportErrors([t("Kies een CSV-bestand om verder te gaan.", "Devam etmek için bir CSV dosyası seçin.")]);
       return;
     }
     if (importFile.size > maxImportBytes) {
-      setImportErrors(["The CSV file must be no larger than 1 MiB."]);
+      setImportErrors([t("Het CSV-bestand mag maximaal 1 MiB groot zijn.", "CSV dosyası en fazla 1 MiB olabilir.")]);
       return;
     }
     importPendingRef.current = true;
@@ -207,20 +208,20 @@ export function EmployeeOverview() {
         return;
       }
       if (!response.ok) {
-        setImportErrors(employeeImportApiErrorMessage(response.status, body));
+        setImportErrors(employeeImportApiErrorMessage(response.status, body, language));
         return;
       }
       const imported = isRecord(body) && typeof body.imported === "number" ? body.imported : null;
       if (imported === null) {
-        setImportErrors(["The import response could not be confirmed. Reload the employee list before retrying."]);
+        setImportErrors([t("De import kon niet worden bevestigd. Herlaad de medewerkerslijst voordat je opnieuw probeert.", "İçe aktarma doğrulanamadı. Tekrar denemeden önce çalışan listesini yenileyin.")]);
         return;
       }
       setImportOpen(false);
       setImportFile(null);
       reloadEmployees();
-      announceCourseBuilderToast({ title: "Employees imported", message: `${imported} ${imported === 1 ? "employee was" : "employees were"} imported. No invitation emails were sent.` });
+      announceCourseBuilderToast({ title: t("Medewerkers geïmporteerd", "Çalışanlar içe aktarıldı"), message: t(`${imported} ${imported === 1 ? "medewerker" : "medewerkers"} geïmporteerd. Er zijn geen uitnodigingen verstuurd.`, `${imported} çalışan içe aktarıldı. Davet e-postası gönderilmedi.`) });
     } catch {
-      setImportErrors(["The import outcome could not be confirmed. Check the employee list before retrying."]);
+      setImportErrors([t("Het importresultaat kon niet worden bevestigd. Controleer de medewerkerslijst voordat je opnieuw probeert.", "İçe aktarma sonucu doğrulanamadı. Tekrar denemeden önce çalışan listesini kontrol edin.")]);
     } finally {
       importPendingRef.current = false;
       setImportPending(false);
@@ -250,7 +251,7 @@ export function EmployeeOverview() {
       }
       setDeactivateTarget(null);
       reloadEmployees();
-      announceCourseBuilderToast({ title: "Employee deactivated", message: `${employeeDisplayName(deactivateTarget)} no longer has access to this organization.` });
+      announceCourseBuilderToast({ title: t("Medewerker gedeactiveerd", "Çalışan devre dışı bırakıldı"), message: `${employeeDisplayName(deactivateTarget)} no longer has access to this organization.` });
     } catch {
       setDeactivateError(t("De medewerker kon niet worden gedeactiveerd. Controleer je verbinding en probeer opnieuw.", "Çalışan devre dışı bırakılamadı. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
@@ -360,7 +361,7 @@ export function EmployeeOverview() {
 
         open={createOpen}
         title={t("Medewerker toevoegen", "Çalışan ekle")}
-        description="Create an organization membership using the employee’s email and name. New employees receive the Member role."
+        description={t("Voeg een medewerker toe met een naam en e-mailadres. Nieuwe medewerkers krijgen de rol Lid.", "Adı ve e-posta adresiyle çalışan ekleyin. Yeni çalışanlara üye rolü verilir.")}
         dirty={Boolean(createEmail || createName)}
         pending={createPending}
         onClose={() => { setCreateOpen(false); setCreateEmail(""); setCreateName(""); setCreateError(null); }}
@@ -375,7 +376,7 @@ export function EmployeeOverview() {
             <div className="form-field">
               <label htmlFor="new-employee-email">{t("E-mailadres", "E-posta")}</label>
               <input id="new-employee-email" name="email" type="email" value={createEmail} onChange={(event) => setCreateEmail(event.currentTarget.value)} maxLength={254} required autoComplete="email" />
-              <p className="form-hint">Email and name create the employee account. Send an activation invitation from the employee profile when ready.</p>
+              <p className="form-hint">{t("Maak een account aan met een naam en e-mailadres. Vanuit het profiel kun je de activatie-uitnodiging versturen.", "Ad ve e-posta adresiyle hesap oluşturun. Etkinleştirme davetini çalışan profilinden gönderebilirsiniz.")}</p>
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={createPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
@@ -389,7 +390,7 @@ export function EmployeeOverview() {
 
         open={importOpen}
         title={t("Medewerkers importeren", "Çalışanları içe aktar")}
-        description="Upload one CSV. The complete batch is validated before any employee is added."
+        description={t("Upload één CSV-bestand. De volledige lijst wordt gecontroleerd voordat medewerkers worden toegevoegd.", "Bir CSV dosyası yükleyin. Çalışanlar eklenmeden önce listenin tamamı doğrulanır.")}
         dirty={importFile !== null}
         pending={importPending}
         onClose={() => {
@@ -486,13 +487,13 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         const loaded = profileFrom(body);
         if (!response.ok || loaded === null) {
           setLoadError(response.status === 403
-            ? "You do not have access to this employee profile."
-            : "Employee profile is temporarily unavailable. Try again shortly.");
+            ? t("Je hebt geen toegang tot dit medewerkersprofiel.", "Bu çalışan profiline erişiminiz yok.")
+            : t("Dit medewerkersprofiel is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan profili geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
           return;
         }
         setProfile(loaded);
       })
-      .catch(() => { if (current) setLoadError("Employee profile is temporarily unavailable. Check your connection and try again."); })
+      .catch(() => { if (current) setLoadError(t("Dit medewerkersprofiel is tijdelijk niet beschikbaar. Controleer je verbinding en probeer opnieuw.", "Çalışan profili geçici olarak kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin.")); })
       .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
   }, [employeeId, reloadVersion, router]);
@@ -522,11 +523,11 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         return;
       }
       announceCourseBuilderToast({
-        title: "Invitation email accepted",
-        message: "The provider accepted the email request. Actual delivery may take a short time.",
+        title: t("Uitnodigingsmail geaccepteerd", "Davet e-postası kabul edildi"),
+        message: t("De e-mailprovider heeft de aanvraag geaccepteerd. De bezorging kan even duren.", "E-posta sağlayıcısı isteği kabul etti. Teslimat biraz zaman alabilir."),
       });
     } catch {
-      setInvitationError("The invitation request could not be confirmed. Reload the profile before retrying.");
+      setInvitationError(t("De uitnodigingsaanvraag kon niet worden bevestigd. Herlaad het profiel voordat je opnieuw probeert.", "Davet isteği doğrulanamadı. Tekrar denemeden önce profili yenileyin."));
     } finally {
       invitationPendingRef.current = false;
       setInvitationPending(false);
@@ -560,15 +561,15 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
       }
       const updated = profileFrom(body);
       if (!updated) {
-        setSaveError("The profile was saved, but the updated details could not be confirmed. Reload this page.");
+        setSaveError(t("Het profiel is opgeslagen. Herlaad deze pagina om de bijgewerkte gegevens te zien.", "Profil kaydedildi. Güncel bilgileri görmek için sayfayı yenileyin."));
         return;
       }
       setProfile(updated);
       setDraft(profileDraftFrom(updated));
       setEditing(false);
-      announceCourseBuilderToast({ title: "Profile saved", message: "Employee profile changes were saved." });
+      announceCourseBuilderToast({ title: t("Profiel opgeslagen", "Profil kaydedildi"), message: t("De wijzigingen in het medewerkersprofiel zijn opgeslagen.", "Çalışan profilindeki değişiklikler kaydedildi.") });
     } catch {
-      setSaveError("The employee profile could not be saved. Check your connection and try again.");
+      setSaveError(t("Het medewerkersprofiel kon niet worden opgeslagen. Controleer je verbinding en probeer opnieuw.", "Çalışan profili kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
       savePendingRef.current = false;
       setSavePending(false);
@@ -603,18 +604,18 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         return;
       }
       if (!isRecord(body) || !isRecord(body.employee) || typeof body.employee.active !== "boolean") {
-        setAccessError("The employee status could not be confirmed. Reload the profile.");
+        setAccessError(t("De status van de medewerker kon niet worden bevestigd. Herlaad het profiel.", "Çalışanın durumu doğrulanamadı. Profili yenileyin."));
         return;
       }
       const active = body.employee.active;
       setProfile((current) => current?.id === profile.id ? { ...current, active } : current);
       setConfirmingAccess(null);
       announceCourseBuilderToast({
-        title: active ? "Employee reactivated" : "Employee deactivated",
-        message: active ? "Access to this organization was restored." : "Access to this organization was removed.",
+        title: active ? t("Medewerker opnieuw geactiveerd", "Çalışan yeniden etkinleştirildi") : t("Medewerker gedeactiveerd", "Çalışan devre dışı bırakıldı"),
+        message: active ? t("De toegang tot deze organisatie is hersteld.", "Bu kuruluşa erişim yeniden verildi.") : t("De toegang tot deze organisatie is ingetrokken.", "Bu kuruluşa erişim kaldırıldı."),
       });
     } catch {
-      setAccessError("The employee change could not be confirmed. Check your connection and reload the profile.");
+      setAccessError(t("De wijziging kon niet worden bevestigd. Controleer je verbinding en herlaad het profiel.", "Değişiklik doğrulanamadı. Bağlantınızı kontrol edip profili yenileyin."));
     } finally {
       accessPendingRef.current = false;
       setAccessPending(null);
@@ -631,7 +632,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
   if (loadError || !profile) return (
     <div className="admin-page employee-profile-page">
       <Link className="back-link" href="/admin/employees">{t("← Terug naar medewerkers", "← Çalışanlara dön")}</Link>
-      <section className="employee-error-panel" role="alert"><h1>{t("Profiel niet beschikbaar", "Profil kullanılamıyor")}</h1><p>{loadError ?? "Employee profile is unavailable."}</p><button className="secondary-action" type="button" onClick={reloadProfile}>{t("Probeer opnieuw", "Tekrar dene")}</button></section>
+      <section className="employee-error-panel" role="alert"><h1>{t("Profiel niet beschikbaar", "Profil kullanılamıyor")}</h1><p>{loadError ?? t("Dit medewerkersprofiel is niet beschikbaar.", "Çalışan profili kullanılamıyor.")}</p><button className="secondary-action" type="button" onClick={reloadProfile}>{t("Probeer opnieuw", "Tekrar dene")}</button></section>
     </div>
   );
 
@@ -702,7 +703,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
 
         open={editing && draft !== null}
         title={t("Medewerkersprofiel bewerken", "Çalışan profilini düzenle")}
-        description="These details apply to this employee in your organization. Email, role, and status are read-only."
+        description={t("Deze gegevens gelden voor je organisatie. E-mailadres, rol en status zijn alleen-lezen.", "Bu bilgiler kuruluşunuz için geçerlidir. E-posta, rol ve durum salt okunurdur.")}
         dirty={dirty}
         pending={savePending}
         onClose={() => setEditing(false)}

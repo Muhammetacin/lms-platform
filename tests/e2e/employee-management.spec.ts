@@ -32,7 +32,7 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   const employeeEmail = `lms090-${suffix}@example.test`;
   const created = await createEmployeeThroughUI(page, employeeName, employeeEmail);
   expect(created.status()).toBe(201);
-  await expect(page.getByRole("status").filter({ hasText: "Employee added" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Medewerker toegevoegd" })).toBeVisible();
   const employeeCard = page.locator(".employee-card").filter({ hasText: employeeEmail });
   await expect(employeeCard.getByText("MEMBER", { exact: true })).toBeVisible();
   await expect(employeeCard.getByText("Actief", { exact: true })).toBeVisible();
@@ -52,7 +52,7 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   const profilePatch = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/profile"));
   await editDialog.getByRole("button", { name: "Profiel opslaan" }).click();
   expect((await profilePatch).status()).toBe(200);
-  await expect(page.getByRole("status").filter({ hasText: "Profile saved" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Profiel opgeslagen" })).toBeVisible();
   await expect(page.getByText("Learning specialist", { exact: true })).toBeVisible();
   await expect(page.getByText("EMP-" + suffix, { exact: true })).toBeVisible();
   await page.reload();
@@ -67,7 +67,7 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await duplicateDialog.getByLabel("E-mailadres").fill(employeeEmail);
   await duplicateDialog.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
   await expect(duplicateDialog.getByRole("alert")).toContainText("already exists in your organization");
-  await expect(page.getByRole("status").filter({ hasText: "Employee added" })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Medewerker toegevoegd" })).toHaveCount(0);
 });
 
 test("activation invitation UI prevents duplicate submissions and distinguishes accepted from failed requests", async ({ page, e2e }) => {
@@ -99,7 +99,7 @@ test("activation invitation UI prevents duplicate submissions and distinguishes 
   await inviteButton.click({ force: true });
   expect(calls).toBe(1);
   releaseFirstResponse?.();
-  await expect(page.getByRole("status").filter({ hasText: "Invitation email accepted" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Uitnodigingsmail geaccepteerd" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "provider accepted the email request" })).toBeVisible();
 
   await inviteButton.click();
@@ -121,7 +121,7 @@ test("CSV import succeeds atomically and reports row validation failures", async
   await dialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   const imported = await importResponse;
   expect(imported.status()).toBe(200);
-  await expect(page.getByRole("status").filter({ hasText: "Employees imported" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Medewerkers geïmporteerd" })).toBeVisible();
   const importedCard = page.locator(".employee-card").filter({ hasText: `import-${suffix}@example.test` });
   await expect(importedCard).toBeVisible();
   await expect(importedCard.getByText("Instructor", { exact: true })).toBeVisible();
@@ -142,7 +142,7 @@ test("CSV import succeeds atomically and reports row validation failures", async
   expect((await invalidResponse).status()).toBe(400);
   await expect(invalidDialog.getByRole("alert")).toContainText("Row 3, email");
   await expect(invalidDialog.getByRole("alert")).toContainText("Enter a valid email address");
-  await expect(page.getByRole("status").filter({ hasText: "Employees imported" })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Medewerkers geïmporteerd" })).toHaveCount(0);
   const afterInvalidImport = await apiRequest(page, employeesPath, "GET");
   expect((afterInvalidImport.body as { employees: Array<{ email: string }> }).employees.some((employee) => employee.email === `valid-${suffix}@example.test`)).toBe(false);
 });
@@ -219,12 +219,12 @@ test("ambiguous employee import failures ask administrators to check the list be
     buffer: Buffer.from("email,name\ncheck@example.test,Check Result\n"),
   });
   await dialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
-  await expect(dialog.getByRole("alert")).toContainText("Check the employee list before retrying");
+  await expect(dialog.getByRole("alert")).toContainText("Controleer de medewerkerslijst voordat je opnieuw probeert");
   await expect(dialog.getByRole("alert")).not.toContainText("No employees were imported");
   await expect(dialog.getByRole("alert")).not.toContainText("private database detail");
   failAsNetwork = true;
   await dialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
-  await expect(dialog.getByRole("alert")).toContainText("Check the employee list before retrying");
+  await expect(dialog.getByRole("alert")).toContainText("Controleer de medewerkerslijst voordat je opnieuw probeert");
   await expect(dialog.getByRole("alert")).not.toContainText("No employees were imported");
 });
 
@@ -387,5 +387,5 @@ test("responsive layouts, keyboard dialogs, list failures, and unavailable email
   await failedCreate.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
   await expect(failedCreate.getByRole("alert")).toContainText("temporarily unavailable");
   await expect(failedCreate.getByRole("alert")).not.toContainText("private database detail");
-  await expect(page.getByRole("status").filter({ hasText: "Employee added" })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Medewerker toegevoegd" })).toHaveCount(0);
 });

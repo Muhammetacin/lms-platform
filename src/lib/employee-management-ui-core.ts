@@ -1,3 +1,4 @@
+import { interfaceText, type InterfaceLanguage } from "./interface-language.ts";
 import type { Employee } from "./employee-management-core.ts";
 import type { EmployeeProfile } from "./employee-profile-core.ts";
 
@@ -71,13 +72,17 @@ export function employeeImportErrorMessages(body: unknown): string[] {
   });
 }
 
-export function employeeImportApiErrorMessage(status: number, body: unknown): string[] {
+export function employeeImportApiErrorMessage(status: number, body: unknown, language?: InterfaceLanguage): string[] {
   if (status === 401 || status === 403) return [employeeApiErrorMessage(status, body)];
   if (isRecord(body) && (body.error === "employee_import_invalid" || body.error === "employee_import_conflict")) {
     return employeeImportErrorMessages(body);
   }
   if (status === 413) return ["The CSV file must be no larger than 1 MiB."];
-  if (status >= 500) return ["The import outcome could not be confirmed. Check the employee list before retrying."];
+  if (status >= 500) {
+    return [language
+      ? interfaceText(language)("De import kon niet worden bevestigd. Controleer de medewerkerslijst voordat je opnieuw probeert.", "İçe aktarma doğrulanamadı. Tekrar denemeden önce çalışan listesini kontrol edin.")
+      : "The import outcome could not be confirmed. Check the employee list before retrying."];
+  }
   return ["The CSV could not be imported. Check the file and try again."];
 }
 

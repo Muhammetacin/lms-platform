@@ -10,7 +10,10 @@ import { readReportFilters, reportHref } from "@/lib/reporting-core";
 import { getCourseReport } from "@/lib/reporting-server";
 import "../reports.css";
 
-export const metadata = { title: "Cursusrapport | LMS Platform" };
+export async function generateMetadata() {
+  const t = interfaceText(await readInterfaceLanguage());
+  return { title: t("Cursusrapport | LMS Platform", "Kurs raporu | LMS Platform") };
+}
 
 export const dynamic = "force-dynamic";
 

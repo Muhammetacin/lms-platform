@@ -66,7 +66,7 @@ test("a newly invited employee activates once and completes a course visible in 
   const employeeId = (created.body as { employee: { id: string } }).employee.id;
   await page.goto(`/admin/employees/${employeeId}`);
   await page.getByRole("button", { name: "Activatie-uitnodiging versturen" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Invitation email accepted" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Uitnodigingsmail geaccepteerd" })).toBeVisible();
 
   const directory = process.env.E2E_MAIL_DIRECTORY;
   if (!directory) throw new Error("CI fixture mailbox is unavailable.");

@@ -13,7 +13,10 @@ import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import "../../courses.css";
 
-export const metadata = { title: "Cursus volgen | LMS Platform" };
+export async function generateMetadata() {
+  const t = interfaceText(await readInterfaceLanguage());
+  return { title: t("Cursus volgen | LMS Platform", "Kursu takip et | LMS Platform") };
+}
 
 export const dynamic = "force-dynamic";
 
