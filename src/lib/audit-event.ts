@@ -17,6 +17,8 @@ export async function recordAuditEvent(
   });
   if (!actor) throw new Error("Audit actor does not belong to the organization.");
   await transaction.auditEvent.create({
-    data: { organizationId, actorUserId, action, targetId, relatedId },
+    // The audit column stores UTC without an offset. Passing an instant avoids
+    // a database default that depends on the connection's time zone.
+    data: { organizationId, actorUserId, action, targetId, relatedId, createdAt: new Date() },
   });
 }
