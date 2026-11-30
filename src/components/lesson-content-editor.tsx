@@ -6,8 +6,8 @@ import type { CoursePreviewLesson } from "@/lib/course-preview-core";
 import { lessonHasConfiguredContent, updateLessonContentRequest, validateLessonText, validateLessonUrl } from "@/lib/course-builder-ui-core";
 import { LessonContentEditorDrawerView } from "@/components/lesson-content-editor-drawer-view";
 import { useCourseBuilderMutation } from "@/components/use-course-builder-mutation";
-import { LessonUploadEditor } from "@/components/lesson-upload-editor";
-import { isUploadLesson } from "@/lib/lesson-upload-core";
+import { LessonUploadView } from "@/components/lesson-upload-view";
+import { isUploadLesson, lessonFilePath, lessonFileRules } from "@/lib/lesson-upload-core";
 
 function lessonText(lesson: CoursePreviewLesson): string {
   return lesson.content && "text" in lesson.content ? lesson.content.text ?? "" : "";
@@ -69,12 +69,56 @@ export function LessonContentEditor({
   const { text, url, savedText, savedUrl, configured: savedConfigured } = draft;
   const [editing, setEditing] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
-  const dirty = text !== savedText || url !== savedUrl;
+  const [source, setSource] = useState<"link" | "file">("link");
+  const [fileDirty, setFileDirty] = useState(false);
+  const rules = isUploadLesson(lesson.type) ? lessonFileRules[lesson.type] : null;
+  const filePath = lessonFilePath(courseId, lesson.id);
+  const dirty = text !== savedText || url !== savedUrl || fileDirty;
   const contentPath = `/api/organizations/courses/${encodeURIComponent(courseId)}/modules/${encodeURIComponent(moduleId)}/lessons/${encodeURIComponent(lesson.id)}/content`;
+
+  async function saveFile(file?: File, altText = "") {
+    if (!rules) return;
+    if (file && file.size > rules.limitMB * 1024 * 1024) {
+      setFieldError(`Kies een bestand van maximaal ${rules.limitMB} MB.`);
+      return;
+    }
+    const target = file ? `${filePath}?${new URLSearchParams({ name: file.name, alt: altText })}` : filePath;
+    const result = await mutation.run(target, {
+      method: file ? "PUT" : "DELETE",
+      headers: { "Content-Type": file ? "application/octet-stream" : "application/json" },
+      body: file,
+    });
+    if (result?.ok) {
+      setEditing(false);
+      setFileDirty(false);
+      return;
+    }
+    const code = (result?.body as { error?: string } | null)?.error;
+    if (code === "invalid_file_name") setFieldError("Kies een bestandsnaam van maximaal 180 tekens, zonder schuine strepen of stuurtekens.");
+    if (code === "invalid_alt_text") setFieldError("Vul een alternatieve tekst van maximaal 240 tekens in.");
+    if (result?.status === 413) setFieldError(`Kies een bestand van maximaal ${rules.limitMB} MB.`);
+    if (result?.status === 415) setFieldError("Dit bestand komt niet overeen met een toegestaan formaat voor deze les.");
+    if (result?.status === 409) setFieldError("Zet de cursus offline en open de les opnieuw om het bestand te wijzigen.");
+  }
 
   async function saveContent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFieldError(null);
+    if (rules && source === "file") {
+      const form = new FormData(event.currentTarget);
+      const file = form.get("file");
+      const altText = String(form.get("alt") ?? "").trim();
+      if (!(file instanceof File) || !file.size) {
+        setFieldError("Kies een bestand om te uploaden.");
+        return;
+      }
+      if (lesson.type === "IMAGE" && !altText) {
+        setFieldError("Beschrijf de afbeelding in het veld Alternatieve tekst.");
+        return;
+      }
+      await saveFile(file, altText);
+      return;
+    }
     if (isTextLesson(lesson.type)) {
       const validated = validateLessonText(text);
       if (!validated.valid) {
@@ -95,6 +139,10 @@ export function LessonContentEditor({
       setFieldError(validated.error);
       return;
     }
+    if (lesson.upload && !validated.value.value) {
+      setFieldError("Vul een HTTPS-link in om het huidige bestand te vervangen.");
+      return;
+    }
     const result = await mutation.run(contentPath, updateLessonContentRequest({ type: lesson.type, url: validated.value.value }));
     if (result?.ok) {
       const savedValue = validated.value.value ?? "";
@@ -106,7 +154,13 @@ export function LessonContentEditor({
   const safeUrl = isTextLesson(lesson.type) || lesson.type === "QUIZ" ? null : validateLessonUrl(savedUrl);
   const safeLink = safeUrl?.valid ? safeUrl.value : null;
 
-  return <>
+  function chooseSource(next: "link" | "file") {
+    setSource(next);
+    setFieldError(null);
+    mutation.setErrorMessage(null);
+  }
+
+  return (
     <LessonContentEditorDrawerView
       lessonId={lesson.id}
       type={lesson.type}
@@ -124,10 +178,35 @@ export function LessonContentEditor({
       resourceUnavailable={!isTextLesson(lesson.type) && lesson.type !== "QUIZ" && savedConfigured && safeLink === null}
       pending={mutation.pending}
       errorMessage={fieldError ?? mutation.errorMessage}
+      sourceChoice={rules ? (
+        <fieldset className="lesson-source-choice" disabled={mutation.pending}>
+          <legend>Bron voor deze les</legend>
+          <label><input type="radio" name="lesson-source" checked={source === "link"} onChange={() => chooseSource("link")} /> HTTPS-link</label>
+          <label><input type="radio" name="lesson-source" checked={source === "file"} onChange={() => chooseSource("file")} /> Bestand uploaden</label>
+        </fieldset>
+      ) : null}
+      fileFields={rules && source === "file" ? (
+        <div className="lesson-file-fields" onChange={() => { setFileDirty(true); setFieldError(null); mutation.setErrorMessage(null); }}>
+          {lesson.upload ? <p>Huidig bestand: {lesson.upload.name}</p> : null}
+          <div className="form-field">
+            <label htmlFor={`file-${lesson.id}`}>Bestand</label>
+            <input id={`file-${lesson.id}`} name="file" type="file" accept={rules.extensions} disabled={mutation.pending} />
+            <p className="form-hint">{rules.extensions.replaceAll(".", "").replaceAll(",", ", ").toUpperCase()} · maximaal {rules.limitMB} MB</p>
+          </div>
+          {lesson.type === "IMAGE" ? <div className="form-field">
+            <label htmlFor={`alt-${lesson.id}`}>Alternatieve tekst</label>
+            <input id={`alt-${lesson.id}`} name="alt" defaultValue={lesson.upload?.altText ?? ""} maxLength={240} disabled={mutation.pending} />
+          </div> : null}
+          {lesson.upload ? <button type="button" className="secondary-action" disabled={mutation.pending} onClick={() => { setFieldError(null); void saveFile(); }}>Bestand verwijderen</button> : null}
+        </div>
+      ) : null}
+      filePreview={lesson.upload ? <LessonUploadView courseId={courseId} lessonId={lesson.id} upload={lesson.upload} /> : null}
       onEdit={() => {
         setDraft((current) => ({ ...current, text: current.savedText, url: current.savedUrl }));
         setFieldError(null);
         mutation.setErrorMessage(null);
+        setSource(lesson.upload ? "file" : "link");
+        setFileDirty(false);
         setEditing(true);
       }}
       onClose={() => {
@@ -135,6 +214,7 @@ export function LessonContentEditor({
         setDraft((current) => ({ ...current, text: current.savedText, url: current.savedUrl }));
         setFieldError(null);
         mutation.setErrorMessage(null);
+        setFileDirty(false);
       }}
       onSubmit={saveContent}
       onTextChange={(value) => {
@@ -148,8 +228,5 @@ export function LessonContentEditor({
         mutation.setErrorMessage(null);
       }}
     />
-    {isUploadLesson(lesson.type) ? (
-      <LessonUploadEditor courseId={courseId} lessonId={lesson.id} type={lesson.type} upload={lesson.upload} editable={editable} />
-    ) : null}
-  </>;
+  );
 }

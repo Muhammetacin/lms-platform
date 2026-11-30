@@ -13,7 +13,7 @@ test("a course serves uploaded images, playable video and private document downl
   const courseApi = `/api/organizations/courses/${courseId}`;
   await addModule(page, "Lesbestanden");
   const uploads = [
-    { type: "IMAGE", title: "Illustratie", filename: "image.png", mimeType: "image/png", bytes: tinyPng },
+    { type: "IMAGE", title: "Illustratie", filename: "Scherm\u00adafbeelding 2026-11-30 om 18.14.48.png", mimeType: "image/png", bytes: tinyPng },
     { type: "VIDEO", title: "Videoles", filename: "clip.webm", mimeType: "video/webm", bytes: await readFile(resolve(fixtures, "clip.webm")) },
     { type: "PDF", title: "PDF-les", filename: "handout.pdf", mimeType: "application/pdf", bytes: await readFile(resolve(fixtures, "handout.pdf")) },
     { type: "PDF", title: "Word-les", filename: "handout.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", bytes: await readFile(resolve(fixtures, "handout.docx")) },
@@ -23,18 +23,29 @@ test("a course serves uploaded images, playable video and private document downl
     const id = await addLesson(page, "Lesbestanden", asset.title, asset.type);
     assets.push(`/api/courses/${courseId}/lesson-files/${id}`);
     const lesson = lessonCard(page, asset.title);
-    await lesson.getByText("Lesbestand uploaden", { exact: true }).click();
-    const input = lesson.getByLabel("Bestand", { exact: true });
+    await expect(lesson.getByText("Lesbestand uploaden", { exact: true })).toHaveCount(0);
+    await lesson.getByRole("button", { name: "Inhoud bewerken" }).click();
+    const dialog = page.getByRole("dialog", { name: /Bron bewerken/ });
     if (asset.type === "IMAGE") {
-      await lesson.getByLabel("Alternatieve tekst").fill("Demobeeld");
+      await dialog.getByLabel("URL van de bron").fill("https://example.test/illustration.png");
+      await dialog.getByRole("button", { name: "Lesinhoud opslaan" }).click();
+      await expect(lesson.getByRole("link", { name: "Bron openen" })).toHaveAttribute("href", "https://example.test/illustration.png");
+      await lesson.getByRole("button", { name: "Inhoud bewerken" }).click();
+    }
+    await dialog.getByRole("radio", { name: "Bestand uploaden" }).check();
+    await expect(dialog.getByLabel("URL van de bron")).toHaveCount(0);
+    const input = dialog.getByLabel("Bestand", { exact: true });
+    const save = dialog.getByRole("button", { name: "Lesinhoud opslaan" });
+    if (asset.type === "IMAGE") {
+      await dialog.getByLabel("Alternatieve tekst").fill("Demobeeld");
       await input.setInputFiles({ name: "fake.png", mimeType: "image/png", buffer: Buffer.from("unrecognized image content") });
-      await lesson.getByRole("button", { name: "Bestand uploaden" }).click();
-      await expect(lesson.getByRole("alert")).toContainText("toegestaan formaat");
+      await save.click();
+      await expect(dialog.getByRole("alert")).toContainText("toegestaan formaat");
     }
     await input.setInputFiles({ name: asset.filename, mimeType: asset.mimeType, buffer: asset.bytes });
-    await lesson.getByRole("button", { name: "Bestand uploaden" }).click();
-    await expect(lesson.getByText("Lesbestand opgeslagen.")).toBeVisible();
-    await expect(lesson.getByText(asset.filename, { exact: true })).toBeVisible();
+    await save.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(lesson.getByText(asset.filename.replace("\u00ad", ""), { exact: true })).toBeVisible();
   }
   await page.goto(`/courses/${courseId}/preview`);
   await expect(page.getByRole("img", { name: "Demobeeld" })).toBeVisible();

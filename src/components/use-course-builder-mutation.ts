@@ -7,7 +7,6 @@ import {
   builderApiErrorMessage,
   knownBuilderError,
   type BuilderErrorAction,
-  type JsonRequestOptions,
 } from "@/lib/course-builder-ui-core";
 
 async function responseBody(response: Response): Promise<unknown> {
@@ -24,7 +23,7 @@ export function useCourseBuilderMutation(action: BuilderErrorAction) {
   const [pending, setPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  async function run(path: string, request: JsonRequestOptions): Promise<{
+  async function run(path: string, request: RequestInit): Promise<{
     ok: boolean;
     status: number;
     body: unknown;
