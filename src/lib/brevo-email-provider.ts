@@ -42,7 +42,7 @@ async function rejectionDiagnostics(response: Response): Promise<EmailDeliveryDi
     result.providerCode = body.code;
   }
   if ((response.status === 401 || response.status === 403) && "message" in body && typeof body.message === "string"
-    && /\b(?:unrecogn[iz]ed|unauthori[sz]ed) IP address\b/i.test(body.message)) {
+    && /\b(?:unrecogni[sz]ed|unauthori[sz]ed) IP address\b/i.test(body.message)) {
     result.ipNotAuthorized = true;
   }
   return result;
