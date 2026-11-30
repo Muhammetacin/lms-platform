@@ -71,7 +71,8 @@ function InvitationDeliveryNotice() {
 }
 
 export function EmployeeOverview() {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const router = useRouter();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);

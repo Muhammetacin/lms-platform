@@ -100,7 +100,7 @@ test("activation invitation UI prevents duplicate submissions and distinguishes 
   expect(calls).toBe(1);
   releaseFirstResponse?.();
   await expect(page.getByRole("status").filter({ hasText: "Uitnodigingsmail geaccepteerd" })).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "provider accepted the email request" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "e-mailprovider heeft de aanvraag geaccepteerd" })).toBeVisible();
 
   await inviteButton.click();
   await expect(page.getByRole("alert").filter({ hasText: "could not be accepted by the provider" })).toBeVisible();

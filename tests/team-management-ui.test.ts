@@ -73,10 +73,10 @@ test("team pages reuse only the tenant-scoped Team, membership, and employee API
   const source = await readFile(new URL("../src/components/team-management.tsx", import.meta.url), "utf8");
   assert.match(source, /const teamsEndpoint = "\/api\/organizations\/teams"/);
   assert.match(source, /const employeesEndpoint = "\/api\/organizations\/employees"/);
-  assert.match(source, /up to 100 teams\. Search checks only the teams loaded here/);
+  assert.match(source, /maximaal 100 teams geladen\. Je zoekt binnen deze lijst/);
   assert.match(source, /up to 100 active members/);
   assert.match(source, /up to 100 employees\. Search checks only this loaded list/);
-  assert.match(source, /permanently removes its team memberships\. Employee accounts are not deleted/);
+  assert.match(source, /teamlidmaatschappen definitief\. De medewerkersaccounts blijven bestaan/);
   assert.match(source, /dirty=\{teamDirty\}/);
   assert.match(source, /dirty=\{Boolean\(employeeId\)\}/);
   assert.equal(

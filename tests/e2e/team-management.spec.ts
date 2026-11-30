@@ -221,7 +221,7 @@ test("active employees can belong to multiple teams and team removal and deletio
   await primaryCard.getByRole("link", { name: "Team beheren" }).click();
   await page.locator(".team-member-card").filter({ hasText: employeeEmail }).getByRole("button", { name: "Verwijderen" }).click();
   let confirmation = page.getByRole("dialog", { name: "Medewerker uit team verwijderen?" });
-  await expect(confirmation).toContainText("does not deactivate or delete the employee");
+  await expect(confirmation).toContainText("Het medewerkersaccount blijft bestaan");
   await confirmation.getByRole("button", { name: "Annuleren" }).click();
   await expect(page.locator(".team-member-card").filter({ hasText: employeeEmail })).toBeVisible();
   await page.locator(".team-member-card").filter({ hasText: employeeEmail }).getByRole("button", { name: "Verwijderen" }).click();
@@ -238,8 +238,8 @@ test("active employees can belong to multiple teams and team removal and deletio
   await page.getByRole("link", { name: "Terug naar teams" }).click();
   await secondCard.getByRole("button", { name: "Verwijderen", exact: true }).click();
   confirmation = page.getByRole("dialog", { name: "Team verwijderen?" });
-  await expect(confirmation).toContainText("permanently removes its team memberships");
-  await expect(confirmation).toContainText("Employee accounts are not deleted");
+  await expect(confirmation).toContainText("teamlidmaatschappen definitief");
+  await expect(confirmation).toContainText("De medewerkersaccounts blijven bestaan");
   await confirmation.getByRole("button", { name: "Annuleren" }).click();
   await expect(secondCard).toBeVisible();
   await secondCard.getByRole("button", { name: "Verwijderen", exact: true }).click();
