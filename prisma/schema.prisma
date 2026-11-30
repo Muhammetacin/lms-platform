@@ -11,6 +11,7 @@ enum OrganizationRole {
   OWNER
   ADMIN
   MEMBER
+  COACH
 }
 
 enum CourseStatus {
@@ -431,6 +432,7 @@ enum AuditAction {
   ORGANIZATION_RENAMED
   ORGANIZATION_ARCHIVED
   ORGANIZATION_RESTORED
+  EMPLOYEE_ROLE_UPDATED
 }
 
 model AuditEvent {

@@ -24,7 +24,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <AdminShellView
       profile={access.profile}
       role={access.tenant.role}
-      navigation={<AdminNavigation />}
+      navigation={<AdminNavigation showReports={access.tenant.role !== "COACH"} />}
       language={language}
       languageControl={<LanguagePicker />}
       logoutControl={<LogoutButton language="nl" />}

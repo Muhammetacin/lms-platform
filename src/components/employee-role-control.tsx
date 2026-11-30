@@ -1,0 +1,66 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useInterfaceLanguage } from "@/components/interface-language";
+import { assignableEmployeeRole } from "@/lib/employee-role-policy";
+import { interfaceText, organizationRoleLabel } from "@/lib/interface-language";
+import { tenantFetch } from "@/lib/tenant-fetch";
+import type { EmployeeProfile } from "@/lib/employee-profile-core";
+
+export function EmployeeRoleControl({ employee, canAssignAdmin, onSave }: {
+  employee: EmployeeProfile;
+  canAssignAdmin: boolean;
+  onSave(role: EmployeeProfile["role"]): void;
+}) {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const [role, setRole] = useState(employee.role);
+  const [pending, setPending] = useState(false);
+  const [feedback, setFeedback] = useState<{ message: string; error: boolean } | null>(null);
+  const roles = canAssignAdmin ? ["MEMBER", "COACH", "ADMIN"] as const : ["MEMBER", "COACH"] as const;
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending || !assignableEmployeeRole(role)) return;
+    setPending(true);
+    setFeedback(null);
+    const generic = t("De rol kon niet worden opgeslagen.", "Rol kaydedilemedi.");
+    try {
+      const response = await tenantFetch(`/api/organizations/employees/${encodeURIComponent(employee.id)}/role`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role }),
+      });
+      if (response.ok) {
+        onSave(role);
+        setFeedback({ message: t("Rol opgeslagen.", "Rol kaydedildi."), error: false });
+      } else {
+        const body = await response.json().catch(() => null);
+        const message = body?.error === "employee_role_account_inactive"
+          ? t("Laat de medewerker eerst het account activeren.", "Önce çalışanın hesabını etkinleştirmesini sağlayın.")
+          : generic;
+        setFeedback({ message, error: true });
+      }
+    } catch {
+      setFeedback({ message: generic, error: true });
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <form className="employee-form" onSubmit={save}>
+      <label className="form-field">
+        {t("Organisatierol", "Kuruluş rolü")}
+        <select value={role} onChange={(event) => {
+          const value = event.currentTarget.value;
+          if (assignableEmployeeRole(value)) setRole(value);
+        }}>
+          {roles.map((value) => <option key={value} value={value}>{organizationRoleLabel(value, language)}</option>)}
+        </select>
+      </label>
+      <button className="secondary-action" type="submit" disabled={pending || role === employee.role}>{t("Rol opslaan", "Rolü kaydet")}</button>
+      {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
+    </form>
+  );
+}

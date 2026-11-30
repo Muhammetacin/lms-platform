@@ -61,7 +61,7 @@ export interface TenantMembershipStore {
   ): Promise<DefaultOrganizationMembership | null>;
 }
 
-const roles = new Set<OrganizationRole>(["OWNER", "ADMIN", "MEMBER"]);
+const roles = new Set<OrganizationRole>(["OWNER", "ADMIN", "COACH", "MEMBER"]);
 
 function isOrganizationRole(value: unknown): value is OrganizationRole {
   return typeof value === "string" && roles.has(value as OrganizationRole);

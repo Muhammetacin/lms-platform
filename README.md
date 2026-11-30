@@ -78,3 +78,15 @@ Verwijderen archiveert de organisatie en blokkeert toegang voor leden. Een
 platformbeheerder kan de organisatie herstellen met behoud van cursus-,
 leer- en auditgegevens. Aanmaken, hernoemen, verwijderen en herstellen
 worden vastgelegd in het auditlog.
+
+Er kan per database hoogstens één platformbeheerder zijn. Stel voor een
+bestaand, geactiveerd LMS-account `LMS_PLATFORM_ADMIN_EMAIL` in en voer na
+de migraties `pnpm db:configure-platform-admin` uit. Het commando kan opnieuw
+worden uitgevoerd voor hetzelfde account. Een wissel vereist dat een
+databasebeheerder de vorige toekenning eerst intrekt.
+
+Via een medewerkersprofiel wijst een organisatie-eigenaar extra
+organisatiebeheerders aan. Eigenaars en organisatiebeheerders kunnen een
+geactiveerd lid coach of leraar maken. Coaches beheren cursussen, teams en
+gewone medewerkers binnen hun organisatie. Organisatie-instellingen,
+roltoekenning en organisatiebrede rapportage zijn voor bevoegde beheerders.

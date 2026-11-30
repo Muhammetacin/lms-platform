@@ -1,3 +1,4 @@
+import { getAdminPortalAccess } from "@/lib/admin-portal-server";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { interfaceText } from "@/lib/interface-language";
 import { EmployeeProfilePage } from "@/components/employee-management";
@@ -15,6 +16,6 @@ export default async function AdminEmployeeProfilePage({
 }: {
   params: Promise<{ employeeId: string }>;
 }) {
-  const { employeeId } = await params;
-  return <EmployeeProfilePage employeeId={employeeId} />;
+  const [{ employeeId }, access] = await Promise.all([params, getAdminPortalAccess()]);
+  return access.kind === "allowed" && <EmployeeProfilePage employeeId={employeeId} actorRole={access.tenant.role} />;
 }
