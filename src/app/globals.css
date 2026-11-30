@@ -974,7 +974,7 @@ h1 {
   gap: 6px 20px;
 }
 
-.learner-catalog-link {
+.learner-text-link {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -984,7 +984,7 @@ h1 {
 }
 
 .learner-home-link:focus-visible,
-.learner-catalog-link:focus-visible,
+.learner-text-link:focus-visible,
 .learner-header .admin-logout button:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 3px;

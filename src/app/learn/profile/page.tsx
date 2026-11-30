@@ -46,7 +46,11 @@ export default async function LearnerProfilePage() {
           <h2 id="colleague-awards">Gedeelde prestaties van collega’s</h2>
           <ul>
             {profile.colleagues.map((colleague) => (
-              <li key={colleague.id}><Link href={`/learn/profiles/${colleague.id}`} prefetch={false}>{colleague.name}</Link></li>
+              <li key={colleague.id}>
+                <Link className="learner-text-link" href={`/learn/profiles/${colleague.id}`} prefetch={false}>
+                  {colleague.name}
+                </Link>
+              </li>
             ))}
           </ul>
         </section>
