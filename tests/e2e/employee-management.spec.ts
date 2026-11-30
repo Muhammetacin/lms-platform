@@ -34,7 +34,7 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   expect(created.status()).toBe(201);
   await expect(page.getByRole("status").filter({ hasText: "Medewerker toegevoegd" })).toBeVisible();
   const employeeCard = page.locator(".employee-card").filter({ hasText: employeeEmail });
-  await expect(employeeCard.getByText("MEMBER", { exact: true })).toBeVisible();
+  await expect(employeeCard.getByText("Lid", { exact: true })).toBeVisible();
   await expect(employeeCard.getByText("Actief", { exact: true })).toBeVisible();
   await employeeCard.getByRole("link", { name: "Profiel bekijken" }).click();
   await expect(page).toHaveURL(/\/admin\/employees\/[0-9a-f-]+$/i);
@@ -66,7 +66,7 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await duplicateDialog.getByLabel("Naam medewerker").fill(`Duplicate ${testInfo.title}`);
   await duplicateDialog.getByLabel("E-mailadres").fill(employeeEmail);
   await duplicateDialog.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
-  await expect(duplicateDialog.getByRole("alert")).toContainText("al in gebruik in your organization");
+  await expect(duplicateDialog.getByRole("alert")).toContainText("al in gebruik binnen je organisatie");
   await expect(page.getByRole("status").filter({ hasText: "Medewerker toegevoegd" })).toHaveCount(0);
 });
 
@@ -141,7 +141,7 @@ test("CSV import succeeds atomically and reports row validation failures", async
   await invalidDialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   expect((await invalidResponse).status()).toBe(400);
   await expect(invalidDialog.getByRole("alert")).toContainText("Rij 3, email");
-  await expect(invalidDialog.getByRole("alert")).toContainText("Enter a valid email address");
+  await expect(invalidDialog.getByRole("alert")).toContainText("Voer een geldig e-mailadres in");
   await expect(page.getByRole("status").filter({ hasText: "Medewerkers geïmporteerd" })).toHaveCount(0);
   const afterInvalidImport = await apiRequest(page, employeesPath, "GET");
   expect((afterInvalidImport.body as { employees: Array<{ email: string }> }).employees.some((employee) => employee.email === `valid-${suffix}@example.test`)).toBe(false);

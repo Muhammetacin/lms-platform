@@ -46,7 +46,7 @@ test("Turkish course validation and learner navigation use the selected language
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto("/admin/courses/new");
   await page.getByRole("button", { name: "Kurs oluştur", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("En az 2 karakterlik bir başlık girin.");
+  await expect(page.getByLabel("Başlık", { exact: true })).toHaveAccessibleDescription(/En az 2 karakterlik bir başlık girin/);
   await page.getByRole("button", { name: "Çıkış yap" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
