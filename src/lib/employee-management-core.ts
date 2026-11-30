@@ -18,6 +18,9 @@ export type Employee = {
 
 /** Internal list record; userId is used for field-level authorization, never returned. */
 export type EmployeeListRecord = Employee & { userId: string };
+export type EmployeeDeleteResult = "deleted" | "not_found" | "active";
+type LifecycleAction = "deactivate" | "reactivate" | "delete";
+type EmployeeOperation = "list" | "get" | "create" | "update" | LifecycleAction;
 
 export class EmployeeConflictError extends Error {
   constructor() {
@@ -53,6 +56,8 @@ export interface EmployeeStore {
     employeeId: string,
     actorUserId?: string,
   ): Promise<Employee | null>;
+  reactivate(organizationId: string, employeeId: string, actorUserId?: string): Promise<Employee | null>;
+  delete(organizationId: string, employeeId: string, actorUserId?: string): Promise<EmployeeDeleteResult>;
 }
 
 export type EmployeeManagementDependencies = {
@@ -64,7 +69,7 @@ export type EmployeeManagementDependencies = {
   store: EmployeeStore;
   isTrustedRequest(request: Request): boolean;
   readBody(request: Request): Promise<unknown>;
-  logError?(operation: "list" | "get" | "create" | "update" | "deactivate"): void;
+  logError?(operation: EmployeeOperation): void;
 };
 
 const privateJsonHeaders = { "Cache-Control": "no-store" };
@@ -123,7 +128,7 @@ export function parseEmployeeUpdate(value: unknown): { name: string } | null {
 
 function errorResponse(
   error: unknown,
-  operation: "list" | "get" | "create" | "update" | "deactivate",
+  operation: EmployeeOperation,
   logError?: EmployeeManagementDependencies["logError"],
 ) {
   if (error instanceof AuthorizationError || error instanceof TenantContextError) {
@@ -137,6 +142,31 @@ function errorResponse(
 }
 
 export function createEmployeeManagementHandlers(dependencies: EmployeeManagementDependencies) {
+  async function changeLifecycle(request: Request, employeeId: string, action: LifecycleAction) {
+    if (!dependencies.isTrustedRequest(request)) return json({ error: "invalid_request" }, 403);
+    try {
+      const tenant = await dependencies.requireTenantContext();
+      await dependencies.requirePermission(tenant.organizationId, "MANAGE_MEMBERS");
+      if (!isEmployeeId(employeeId)) return json({ error: "employee_not_found" }, 404);
+      const existing = await dependencies.store.get(tenant.organizationId, employeeId);
+      if (!existing) return json({ error: "employee_not_found" }, 404);
+      if (existing.role === "OWNER") {
+        await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_OWNERSHIP");
+      }
+      if (action === "delete") {
+        const result = await dependencies.store.delete(tenant.organizationId, employeeId, tenant.userId);
+        if (result === "active") return json({ error: "employee_must_be_inactive" }, 409);
+        if (result === "not_found") return json({ error: "employee_not_found" }, 404);
+        return new Response(null, { status: 204, headers: privateJsonHeaders });
+      }
+      const employee = await dependencies.store[action](tenant.organizationId, employeeId, tenant.userId);
+      if (!employee) return json({ error: "employee_not_found" }, 404);
+      return json({ employee });
+    } catch (error) {
+      return errorResponse(error, action, dependencies.logError);
+    }
+  }
+
   return {
     async GET() {
       try {
@@ -200,23 +230,8 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
       }
     },
 
-    async DEACTIVATE(request: Request, employeeId: string) {
-      if (!dependencies.isTrustedRequest(request)) return json({ error: "invalid_request" }, 403);
-      try {
-        const tenant = await dependencies.requireTenantContext();
-        await dependencies.requirePermission(tenant.organizationId, "MANAGE_MEMBERS");
-        if (!isEmployeeId(employeeId)) return json({ error: "employee_not_found" }, 404);
-        const existing = await dependencies.store.get(tenant.organizationId, employeeId);
-        if (!existing) return json({ error: "employee_not_found" }, 404);
-        if (existing.role === "OWNER") {
-          await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_OWNERSHIP");
-        }
-        const employee = await dependencies.store.deactivate(tenant.organizationId, employeeId, tenant.userId);
-        if (!employee) return json({ error: "employee_not_found" }, 404);
-        return json({ employee });
-      } catch (error) {
-        return errorResponse(error, "deactivate", dependencies.logError);
-      }
-    },
+    DEACTIVATE: (request: Request, employeeId: string) => changeLifecycle(request, employeeId, "deactivate"),
+    REACTIVATE: (request: Request, employeeId: string) => changeLifecycle(request, employeeId, "reactivate"),
+    DELETE: (request: Request, employeeId: string) => changeLifecycle(request, employeeId, "delete"),
   };
 }

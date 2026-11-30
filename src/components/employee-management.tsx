@@ -434,6 +434,8 @@ export function EmployeeOverview() {
   );
 }
 
+type EmployeeAccessAction = "deactivate" | "reactivate" | "delete";
+
 export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
   const router = useRouter();
   const [profile, setProfile] = useState<EmployeeProfile | null>(null);
@@ -447,10 +449,10 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savePending, setSavePending] = useState(false);
   const savePendingRef = useRef(false);
-  const [confirmingDeactivate, setConfirmingDeactivate] = useState(false);
-  const [deactivatePending, setDeactivatePending] = useState(false);
-  const deactivatePendingRef = useRef(false);
-  const [deactivateError, setDeactivateError] = useState<string | null>(null);
+  const [confirmingAccess, setConfirmingAccess] = useState<"deactivate" | "delete" | null>(null);
+  const [accessPending, setAccessPending] = useState<EmployeeAccessAction | null>(null);
+  const accessPendingRef = useRef(false);
+  const [accessError, setAccessError] = useState<string | null>(null);
   const [invitationPending, setInvitationPending] = useState(false);
   const invitationPendingRef = useRef(false);
   const [invitationError, setInvitationError] = useState<string | null>(null);
@@ -568,17 +570,18 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
     }
   }
 
-  async function confirmDeactivate() {
-    if (!profile || deactivatePendingRef.current) return;
-    deactivatePendingRef.current = true;
-    setDeactivatePending(true);
-    setDeactivateError(null);
+  async function changeAccess(action: EmployeeAccessAction) {
+    if (!profile || accessPendingRef.current) return;
+    accessPendingRef.current = true;
+    setAccessPending(action);
+    setAccessError(null);
     try {
-      const response = await fetch(`${employeesEndpoint}/${encodeURIComponent(profile.id)}/deactivate`, {
-        method: "POST",
+      const employeePath = `${employeesEndpoint}/${encodeURIComponent(profile.id)}`;
+      const response = await fetch(action === "delete" ? employeePath : `${employeePath}/${action}`, {
+        method: action === "delete" ? "DELETE" : "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: "{}",
+        body: action === "delete" ? undefined : "{}",
       });
       const body = await readResponseBody(response);
       if (response.status === 401) {
@@ -586,17 +589,30 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         return;
       }
       if (!response.ok) {
-        setDeactivateError(employeeApiErrorMessage(response.status, body));
+        setAccessError(employeeApiErrorMessage(response.status, body));
         return;
       }
-      setProfile({ ...profile, active: false });
-      setConfirmingDeactivate(false);
-      announceCourseBuilderToast({ title: "Employee deactivated", message: `${profile.employeeName || profile.email} no longer has access to this organization.` });
+      if (action === "delete") {
+        router.replace("/admin/employees");
+        router.refresh();
+        return;
+      }
+      if (!isRecord(body) || !isRecord(body.employee) || typeof body.employee.active !== "boolean") {
+        setAccessError("The employee status could not be confirmed. Reload the profile.");
+        return;
+      }
+      const active = body.employee.active;
+      setProfile((current) => current?.id === profile.id ? { ...current, active } : current);
+      setConfirmingAccess(null);
+      announceCourseBuilderToast({
+        title: active ? "Employee reactivated" : "Employee deactivated",
+        message: active ? "Access to this organization was restored." : "Access to this organization was removed.",
+      });
     } catch {
-      setDeactivateError("The employee could not be deactivated. Check your connection and try again.");
+      setAccessError("The employee change could not be confirmed. Check your connection and reload the profile.");
     } finally {
-      deactivatePendingRef.current = false;
-      setDeactivatePending(false);
+      accessPendingRef.current = false;
+      setAccessPending(null);
     }
   }
 
@@ -615,6 +631,17 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
   );
 
   const displayName = profile.employeeName?.trim() || profile.email;
+  const confirmingDelete = confirmingAccess === "delete";
+  const openAccessConfirmation = (action: "deactivate" | "delete") => {
+    setAccessError(null);
+    setConfirmingAccess(action);
+  };
+  const closeAccessConfirmation = () => {
+    setConfirmingAccess(null);
+    setAccessError(null);
+  };
+  const confirmLabel = confirmingDelete ? "Permanently delete employee" : "Deactivate employee";
+  const pendingLabel = confirmingDelete ? "Deleting…" : "Deactivating…";
   return (
     <div className="admin-page employee-profile-page" lang="en">
       <Link className="back-link" href="/admin/employees">← Back to employees</Link>
@@ -648,8 +675,22 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
       </section>
 
       <section className="employee-profile-panel employee-profile-notes" aria-labelledby="employee-access-heading">
-        <div><p className="admin-eyebrow">Access</p><h2 id="employee-access-heading">Organization access</h2><p>{profile.active ? "This employee currently has access to this organization." : "This employee is inactive and cannot access this organization."}</p></div>
-        {profile.active ? <button className="destructive-action" type="button" onClick={() => { setDeactivateError(null); setConfirmingDeactivate(true); }}>Deactivate employee</button> : null}
+        <div>
+          <p className="admin-eyebrow">Access</p>
+          <h2 id="employee-access-heading">Organization access</h2>
+          <p>{profile.active ? "This employee currently has access to this organization." : "This employee is inactive and cannot access this organization."}</p>
+          {confirmingAccess === null && accessError ? <p className="error-message" role="alert">{accessError}</p> : null}
+        </div>
+        {profile.active ? (
+          <button className="destructive-action" type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("deactivate")}>Deactivate employee</button>
+        ) : (
+          <div className="employee-profile-actions">
+            <button className="secondary-action" type="button" disabled={accessPending !== null} onClick={() => void changeAccess("reactivate")}>
+              {accessPending === "reactivate" ? "Reactivating…" : "Reactivate employee"}
+            </button>
+            <button className="destructive-action" type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("delete")}>Delete employee</button>
+          </div>
+        )}
       </section>
 
       <CourseBuilderDialog
@@ -693,18 +734,22 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
 
       <CourseBuilderDialog
         language="en"
-        open={confirmingDeactivate}
-        title="Deactivate employee?"
-        description={`${displayName} will lose access to this organization. Their account and other organization memberships are not deleted.`}
+        open={confirmingAccess !== null}
+        title={confirmingDelete ? "Permanently delete employee?" : "Deactivate employee?"}
+        description={confirmingDelete
+          ? `This permanently removes ${displayName}’s profile, assignments, progress and awards from this organization. Their sign-in account and memberships in other organizations remain available.`
+          : `${displayName} will lose access to this organization. You can restore access by reactivating the employee.`}
         size="confirmation"
-        pending={deactivatePending}
-        onClose={() => { setConfirmingDeactivate(false); setDeactivateError(null); }}
+        pending={accessPending !== null}
+        onClose={closeAccessConfirmation}
       >
         <div className="employee-confirmation">
-          {deactivateError ? <p className="error-message" role="alert">{deactivateError}</p> : null}
+          {accessError ? <p className="error-message" role="alert">{accessError}</p> : null}
           <div className="form-actions">
-            <button className="secondary-action" type="button" disabled={deactivatePending} onClick={() => setConfirmingDeactivate(false)}>Cancel</button>
-            <button className="destructive-action" type="button" disabled={deactivatePending} onClick={() => void confirmDeactivate()}>{deactivatePending ? "Deactivating…" : "Deactivate employee"}</button>
+            <button className="secondary-action" type="button" disabled={accessPending !== null} onClick={closeAccessConfirmation}>Cancel</button>
+            <button className="destructive-action" type="button" disabled={accessPending !== null} onClick={() => { if (confirmingAccess) void changeAccess(confirmingAccess); }}>
+              {accessPending ? pendingLabel : confirmLabel}
+            </button>
           </div>
         </div>
       </CourseBuilderDialog>

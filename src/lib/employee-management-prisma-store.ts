@@ -215,6 +215,44 @@ export function createPrismaEmployeeManagementStore(
         return row ? toEmployee(row) : null;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     },
+
+    async reactivate(organizationId, employeeId, actorUserId) {
+      return db.$transaction(async (transaction) => {
+        const where = { id: employeeId, organizationId };
+        const updated = await transaction.organizationMembership.updateMany({
+          where: { ...where, active: false },
+          data: { active: true },
+        });
+        if (updated.count) await recordAuditEvent(transaction, organizationId, actorUserId, "EMPLOYEE_REACTIVATED", employeeId);
+        const row = await transaction.organizationMembership.findFirst({
+          where,
+          select: {
+            id: true,
+            employeeName: true,
+            active: true,
+            role: true,
+            user: { select: { email: true } },
+          },
+        });
+        return row ? toEmployee(row) : null;
+      });
+    },
+
+    async delete(organizationId, employeeId, actorUserId) {
+      return db.$transaction(async (transaction) => {
+        const where = { id: employeeId, organizationId };
+        // Keep the inactive check in the delete predicate to guard concurrent reactivation.
+        const deleted = await transaction.organizationMembership.deleteMany({
+          where: { ...where, active: false },
+        });
+        if (deleted.count) {
+          await recordAuditEvent(transaction, organizationId, actorUserId, "EMPLOYEE_DELETED", employeeId);
+          return "deleted";
+        }
+        const existing = await transaction.organizationMembership.findFirst({ where, select: { id: true } });
+        return existing ? "active" : "not_found";
+      });
+    },
   };
 }
 

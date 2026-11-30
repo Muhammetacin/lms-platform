@@ -30,4 +30,10 @@ export const employeeManagementStore: EmployeeStore & EmployeeProfileStore = {
   async deactivate(organizationId, employeeId, actorUserId) {
     return (await storeForRequest()).deactivate(organizationId, employeeId, actorUserId);
   },
+  async reactivate(organizationId, employeeId, actorUserId) {
+    return (await storeForRequest()).reactivate(organizationId, employeeId, actorUserId);
+  },
+  async delete(organizationId, employeeId, actorUserId) {
+    return (await storeForRequest()).delete(organizationId, employeeId, actorUserId);
+  },
 };

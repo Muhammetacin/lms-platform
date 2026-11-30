@@ -24,6 +24,7 @@ export function employeeApiErrorMessage(status: number, body: unknown): string {
   if (code === "employee_already_exists") return "An employee with this email already exists in your organization.";
   if (code === "employee_number_already_exists") return "That employee number is already used in your organization.";
   if (code === "last_owner_required") return "The last active owner cannot be deactivated.";
+  if (code === "employee_must_be_inactive") return "Deactivate this employee before deleting their profile.";
   if (status === 400) return "Check the employee details and try again.";
   if (status >= 500) return "Employee management is temporarily unavailable. Try again shortly.";
   return "The employee change could not be completed. Review the details and try again.";

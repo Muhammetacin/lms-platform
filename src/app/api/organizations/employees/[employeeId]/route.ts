@@ -23,3 +23,8 @@ export async function PATCH(request: Request, { params }: Context) {
   const { employeeId } = await params;
   return handlers.PATCH(request, employeeId);
 }
+
+export async function DELETE(request: Request, { params }: Context) {
+  const { employeeId } = await params;
+  return handlers.DELETE(request, employeeId);
+}

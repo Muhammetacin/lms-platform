@@ -11,7 +11,7 @@ LMS-012 represents an employee as the existing user's organization membership. I
 
 Email is the existing global `User.email` authentication identity. It is read-only in employee APIs and retains its exact-value unique constraint and the current trim-but-preserve-case policy. Updating an employee name writes only the membership override. The API never changes a user's identity, password credential, session, or another organization membership.
 
-Creating an employee looks up or creates a `User` using the exact supplied email, then creates a MEMBER membership in the trusted organization within one database transaction. A newly created identity has no password credential and cannot sign in. LMS-012 does not send invitations or create credentials/tokens; account activation is a dependency on LMS-014. Re-adding a deactivated membership is not provided; its unique membership record remains intact.
+Creating an employee looks up or creates a `User` using the exact supplied email, then creates a MEMBER membership in the trusted organization within one database transaction. A newly created identity has no password credential and cannot sign in. Account activation uses the LMS-014 invitation flow. An inactive membership can be reactivated from the employee profile.
 
 ## API
 
@@ -24,10 +24,12 @@ Every operation calls LMS-009 `requireTenantContext()` without a client-provided
 | `GET /api/organizations/employees/:employeeId` | `VIEW_ORGANIZATION` | Read one membership scoped to its ID and the trusted organization ID. |
 | `PATCH /api/organizations/employees/:employeeId` | `MANAGE_MEMBERS` | Change only the organization-specific display name. |
 | `POST /api/organizations/employees/:employeeId/deactivate` | `MANAGE_MEMBERS`, plus `MANAGE_ORGANIZATION_OWNERSHIP` for an OWNER target | Mark the membership inactive; do not delete the user or membership. |
+| `POST /api/organizations/employees/:employeeId/reactivate` | Same as deactivation | Restore access and keep the existing membership and learning history. |
+| `DELETE /api/organizations/employees/:employeeId` | Same as deactivation | Permanently remove the inactive membership and its dependent records. Returns 204 on deletion and 409 for an active employee. |
 
 The Admin Employee Management UI uses the bounded list endpoint and includes organization-specific job title and department values in each returned row. Search and filters operate on the loaded set of at most 100 employees. The profile screen reads and updates organization-specific name, job title, department, phone, and employee number through the LMS-013 profile endpoint; email, role, and active status stay read-only in that editor.
 
-Member creation always defaults to MEMBER. Role mutation, email mutation, reactivation, organization switching, and delete are not exposed. A user can hold different roles and active states in different organizations.
+Member creation always defaults to MEMBER. A user can hold different roles and active states in different organizations. Permanent deletion removes this organization’s profile, team links, invitations, course assignments and enrollments, learning activity, and awards through the membership’s database relations. The global sign-in identity and memberships elsewhere remain available. Reactivation and deletion each record an audit event when the change takes effect.
 
 OWNER and ADMIN can manage ordinary memberships; MEMBER can read. Only OWNER has the LMS-008 ownership capability. The final active OWNER cannot be deactivated; the database mutation and owner count run in a serializable transaction. Deactivating one's own membership is permitted only when the caller has management permission and another active OWNER remains; the current session identity remains intact, but that organization will no longer resolve as an active tenant for that user.
 
@@ -76,4 +78,4 @@ OWNER and ADMIN can create up to 500 employees from one CSV through `POST /api/o
 
 ## Out of scope
 
-Invitation emails/tokens and password setup (LMS-014), role changes or ownership transfer, reactivation, profile pictures, additional HR fields, employee dashboard, RLS, and automatic tenant scoping for future resources.
+Role changes, ownership transfer, organization switching, email changes, profile pictures, additional HR fields, employee dashboard, RLS, and automatic tenant scoping for future resources.

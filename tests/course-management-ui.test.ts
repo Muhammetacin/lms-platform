@@ -143,17 +143,19 @@ test("draft detail has editable metadata and explicit delete confirmation; publi
 
   const confirmation = renderToStaticMarkup(createElement(CourseDeleteControlView, { confirming: true }));
   assert.match(confirmation, /Cursus verwijderen\?/);
-  assert.match(confirmation, /verwijdert de conceptcursus met alle modules en lessen definitief/i);
+  assert.match(confirmation, /verwijdert de cursus met alle modules en lessen definitief/i);
   assert.match(confirmation, />Annuleren<\/button>/);
   assert.match(confirmation, />Definitief verwijderen<\/button>/);
 
   const published = renderToStaticMarkup(createElement(CourseManagementDetailView, {
     course: course({ status: "PUBLISHED", publishedAt: now }),
+    builder: "Cursusinhoud",
     form: createElement(CourseFormView, { mode: "edit", title: "Cursus gepubliceerd", description: "Editable" }),
     deleteControl: createElement(CourseDeleteControlView, { allowDelete: false }),
   }));
   assert.match(published, /Gepubliceerd/);
-  assert.match(published, /Gepubliceerde cursussen blijven beschikbaar voor beheer\./);
+  assert.match(published, /Zet de cursus eerst offline\./);
+  assert.match(published, /href="#course-publishing-heading">Naar offline zetten/);
   assert.doesNotMatch(published, />Cursus verwijderen<\/button>|Definitief verwijderen/);
   assert.match(published, /Wijzigingen opslaan/);
 
