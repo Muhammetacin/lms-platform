@@ -209,7 +209,7 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   const options = listbox.getByRole("option");
   await expect(listbox).toBeVisible();
   await expect(options).toHaveCount(7);
-  for (const label of ["Text", "Video", "PDF", "Image", "Link", "Quiz", "Taak"]) {
+  for (const label of ["Text", "Video", "Document (PDF/Word)", "Image", "Link", "Quiz", "Taak"]) {
     await expect(listbox.getByRole("option", { name: label, exact: true })).toBeVisible();
   }
   await expect(listbox.getByRole("option", { name: "Text", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -279,12 +279,12 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   const lesson = lessonCard(page, "Mouse-selected lesson");
   await lesson.getByRole("button", { name: "Les bewerken" }).click();
   await selectLessonType(lesson, "PDF");
-  await expect(lesson.getByRole("combobox", { name: "Type", exact: true })).toHaveText("PDF");
+  await expect(lesson.getByRole("combobox", { name: "Type", exact: true })).toHaveText("Document (PDF/Word)");
   const updateResponse = page.waitForResponse((response) => response.request().method() === "PATCH" && /\/lessons\//.test(response.url()));
   await lesson.getByRole("button", { name: "Les opslaan" }).click();
   const updated = await (await updateResponse).json() as { lesson?: { type?: string } };
   expect(updated.lesson?.type).toBe("PDF");
-  await expect(lesson.getByText("Lesson 1 · PDF", { exact: true })).toBeVisible();
+  await expect(lesson.getByText("Lesson 1 · Document (PDF/Word)", { exact: true })).toBeVisible();
 });
 
 test.describe("Lesson Type touch interaction", () => {
