@@ -74,8 +74,8 @@ test("team pages reuse only the tenant-scoped Team, membership, and employee API
   assert.match(source, /const teamsEndpoint = "\/api\/organizations\/teams"/);
   assert.match(source, /const employeesEndpoint = "\/api\/organizations\/employees"/);
   assert.match(source, /maximaal 100 teams geladen\. Je zoekt binnen deze lijst/);
-  assert.match(source, /up to 100 active members/);
-  assert.match(source, /up to 100 employees\. Search checks only this loaded list/);
+  assert.match(source, /maximaal 100 actieve leden getoond/);
+  assert.match(source, /maximaal 100 medewerkers geladen\. Je zoekt binnen deze lijst/);
   assert.match(source, /teamlidmaatschappen definitief\. De medewerkersaccounts blijven bestaan/);
   assert.match(source, /dirty=\{teamDirty\}/);
   assert.match(source, /dirty=\{Boolean\(employeeId\)\}/);

@@ -50,8 +50,8 @@ test("profile editor matches the organization profile contract and keeps identit
     phone: "+32 2 555 01 23",
     employeeNumber: null,
   });
-  assert.equal(validateEmployeeProfileDraft({ ...draft, employeeName: "A" }).employeeName, "Enter a name between 2 and 120 characters.");
-  assert.equal(validateEmployeeProfileDraft({ ...draft, department: "x".repeat(121) }).department, "Use up to 120 characters without control characters.");
+  assert.equal(validateEmployeeProfileDraft({ ...draft, employeeName: "A" }).employeeName, "Voer een naam van 2 tot 120 tekens in.");
+  assert.equal(validateEmployeeProfileDraft({ ...draft, department: "x".repeat(121) }).department, "Gebruik maximaal 120 tekens, zonder controletekens.");
 });
 
 test("profile without an organization-specific name can be partially updated", () => {
@@ -60,7 +60,7 @@ test("profile without an organization-specific name can be partially updated", (
   assert.equal(draft.employeeName, "");
   assert.deepEqual(validateEmployeeProfileDraft(draft, false), {});
   assert.equal(validateEmployeeProfileDraft({ ...draft, employeeName: "A" }, false).employeeName,
-    "Enter a name between 2 and 120 characters.");
+    "Voer een naam van 2 tot 120 tekens in.");
   assert.deepEqual(profilePatchFrom({ ...draft, jobTitle: "Senior instructor" }), {
     jobTitle: "Senior instructor",
     department: "Learning",
@@ -70,20 +70,20 @@ test("profile without an organization-specific name can be partially updated", (
 });
 
 test("API and CSV failures show actionable safe messages without leaking backend details", () => {
-  assert.equal(employeeApiErrorMessage(409, { error: "last_owner_required" }), "The last active owner cannot be deactivated.");
-  assert.equal(employeeApiErrorMessage(409, { error: "employee_number_already_exists" }), "That employee number is already used in your organization.");
-  assert.equal(employeeApiErrorMessage(503, { error: "private_sql", message: "database password" }), "Employee management is temporarily unavailable. Try again shortly.");
-  assert.equal(employeeApiErrorMessage(503, { error: "invitation_delivery_unavailable" }), "Invitation email is not configured. Contact your administrator before retrying.");
-  assert.equal(employeeApiErrorMessage(503, { error: "invitation_delivery_failed" }), "The invitation email could not be accepted by the provider. Try again shortly.");
-  assert.equal(employeeApiErrorMessage(409, { error: "employee_invitation_unavailable" }), "This employee cannot receive an activation invitation. The account may already be active.");
+  assert.equal(employeeApiErrorMessage(409, { error: "last_owner_required" }), "Je kunt de laatste actieve eigenaar niet deactiveren.");
+  assert.equal(employeeApiErrorMessage(409, { error: "employee_number_already_exists" }), "Dit personeelsnummer is al in gebruik binnen je organisatie.");
+  assert.equal(employeeApiErrorMessage(503, { error: "private_sql", message: "database password" }), "Medewerkersbeheer is tijdelijk niet beschikbaar. Probeer het zo opnieuw.");
+  assert.equal(employeeApiErrorMessage(503, { error: "invitation_delivery_unavailable" }), "Uitnodigingsmail is niet ingesteld. Neem contact op met je beheerder voordat je opnieuw probeert.");
+  assert.equal(employeeApiErrorMessage(503, { error: "invitation_delivery_failed" }), "De e-mailprovider kon de uitnodiging niet accepteren. Probeer het zo opnieuw.");
+  assert.equal(employeeApiErrorMessage(409, { error: "employee_invitation_unavailable" }), "Deze medewerker kan geen activatie-uitnodiging ontvangen. Het account is mogelijk al actief.");
   assert.deepEqual(employeeImportErrorMessages({ errors: [
     { row: 1, field: "email", code: "missing_required_header" },
     { row: 3, field: "email", code: "duplicate_email", value: "private@example.test" },
     { row: 0, field: "file", code: "file_too_large" },
   ] }), [
-    "Header, email: The CSV must include email and name columns.",
-    "Row 3, email: This email appears more than once in the CSV.",
-    "File: The CSV file must be no larger than 1 MiB.",
+    "Header, email: De kolommen email en name zijn verplicht.",
+    "Row 3, email: Dit e-mailadres komt meer dan één keer voor in het CSV-bestand.",
+    "File: Het CSV-bestand mag maximaal 1 MiB groot zijn.",
   ]);
   assert.deepEqual(employeeImportApiErrorMessage(503, { error: "employee_import_unavailable", message: "private database details" }), [
     "The import outcome could not be confirmed. Check the employee list before retrying.",

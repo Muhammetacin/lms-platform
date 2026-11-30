@@ -278,7 +278,7 @@ export function TeamOverview() {
         <section className="admin-empty-state team-empty-state" aria-labelledby="empty-teams-title">
           <div className="employee-empty-icon"><TeamIcon className="team-overview-icon" /></div>
           <h2 id="empty-teams-title">{t("Er zijn nog geen teams", "Henüz ekip yok")}</h2>
-          <p>Create a team to start organizing employees across your organization.</p>
+          <p>{t("Maak een team aan om medewerkers te groeperen.", "Çalışanları gruplandırmak için bir ekip oluşturun.")}</p>
           <button className="primary-action" type="button" onClick={openCreate}>{t("Maak je eerste team aan", "İlk ekibinizi oluşturun")}</button>
         </section>
       ) : null}
@@ -290,7 +290,7 @@ export function TeamOverview() {
               <h2 id="team-list-heading">{t("Teams van de organisatie", "Kuruluş ekipleri")}</h2>
               <p>{t("Er worden maximaal 100 teams geladen. Je zoekt binnen deze lijst.", "En fazla 100 ekip yüklenir. Arama bu listeyle sınırlıdır.")}</p>
             </div>
-            <span className="employee-count">{teams.length} loaded</span>
+            <span className="employee-count">{t(`${teams.length} geladen`, `${teams.length} ekip yüklendi`)}</span>
           </div>
           <div className="employee-filters team-filters">
             <div className="form-field">
@@ -361,7 +361,7 @@ export function TeamOverview() {
         onClose={() => { if (!deletePending) { setDeleteTarget(null); setDeleteError(null); } }}
       >
         <div className="team-confirmation">
-          <p>Delete <strong>{deleteTarget?.name}</strong> and remove its team memberships? Employees will remain in your organization and may belong to other teams.</p>
+          <p>{t(`Wil je “${deleteTarget?.name}” en de teamlidmaatschappen verwijderen?`, `“${deleteTarget?.name}” ekibi ve üyelikleri silinsin mi?`)}</p>
           {deleteError ? <p className="team-form-error" role="alert">{deleteError}</p> : null}
           <div className="form-actions">
             <button className="secondary-action" type="button" disabled={deletePending} onClick={() => setDeleteTarget(null)}>{t("Annuleren", "İptal")}</button>
@@ -466,7 +466,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
     void load().catch(() => {
       if (cancelled) return;
       setTeamError(t("Dit team kon niet worden geladen. Probeer het zo opnieuw.", "Bu ekip yüklenemedi. Biraz sonra tekrar deneyin."));
-      setMembersError("Team members are temporarily unavailable. Try again shortly.");
+      setMembersError(t("De teamleden zijn tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Ekip üyeleri geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
       setEmployeesError(t("De medewerkerslijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
       setTeamLoading(false);
       setMembersLoading(false);
@@ -518,7 +518,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       if (!added) throw new ApiFailure(503, null);
       setMembers((current) => [...current, added].sort((left, right) => readName(left.employeeName, left.email).localeCompare(readName(right.employeeName, right.email)) || left.id.localeCompare(right.id)).slice(0, 100));
       closeAdd();
-      announceCourseBuilderToast({ title: "Employee added to team", message: readName(added.employeeName, added.email) + " is now a member of " + (team?.name ?? "this team") + "." });
+      announceCourseBuilderToast({ title: t("Medewerker toegevoegd aan team", "Çalışan ekibe eklendi"), message: t(`${readName(added.employeeName, added.email)} is nu lid van dit team.`, `${readName(added.employeeName, added.email)} artık bu ekibin üyesi.`) });
     } catch (error) {
       setAddError(failureMessage(error, language));
     } finally {
@@ -538,7 +538,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       const body = await responseBody(response);
       if (!response.ok) throw new ApiFailure(response.status, body);
       setMembers((current) => current.filter((member) => member.id !== removeTarget.id));
-      announceCourseBuilderToast({ title: "Employee removed from team", message: readName(removeTarget.employeeName, removeTarget.email) + " remains in your organization and any other teams." });
+      announceCourseBuilderToast({ title: t("Medewerker verwijderd uit team", "Çalışan ekipten kaldırıldı"), message: t(`${readName(removeTarget.employeeName, removeTarget.email)} blijft lid van je organisatie en eventuele andere teams.`, `${readName(removeTarget.employeeName, removeTarget.email)} kuruluşunuzda ve varsa diğer ekiplerde üye olarak kalır.`) });
       setRemoveTarget(null);
     } catch (error) {
       setRemoveError(failureMessage(error, language));
@@ -547,7 +547,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
     }
   }
 
-  if (teamLoading) return <div className="admin-page team-detail-page"><p className="team-state" role="status">Loading team…</p></div>;
+  if (teamLoading) return <div className="admin-page team-detail-page"><p className="team-state" role="status">{t("Team laden…", "Ekip yükleniyor…")}</p></div>;
   if (teamError || !team) {
     return (
       <div className="admin-page team-detail-page">
@@ -577,7 +577,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
           <div>
             <p className="admin-eyebrow">{t("Lidmaatschap", "Üyelik")}</p>
             <h2 id="team-members-heading">{t("Huidige actieve leden", "Etkin üyeler")}</h2>
-            <p className="team-section-note">The API displays up to 100 active members. Inactive employees are hidden from this list.</p>
+            <p className="team-section-note">{t("Er worden maximaal 100 actieve leden getoond.", "En fazla 100 etkin üye gösterilir.")}</p>
           </div>
           <button className="primary-action" type="button" onClick={openAdd} disabled={membersLoading || Boolean(membersError) || employeesLoading || Boolean(employeesError)}>{t("Medewerker toevoegen", "Çalışan ekle")}</button>
         </div>
@@ -632,7 +632,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
         onClose={closeAdd}
       >
         {(requestClose) => <form className="employee-form team-form" onSubmit={submitAdd} noValidate>
-          <p className="team-picker-limit">The employee API returns up to 100 employees. Search checks only this loaded list.</p>
+          <p className="team-picker-limit">{t("Er worden maximaal 100 medewerkers geladen. Je zoekt binnen deze lijst.", "En fazla 100 çalışan yüklenir. Arama bu listeyle sınırlıdır.")}</p>
           {employeesError ? <p className="team-form-error" role="alert">{employeesError}</p> : null}
           <div className="form-field">
             <label htmlFor="team-employee-search">{t("Zoek in geladen actieve medewerkers", "Yüklenen etkin çalışanlarda ara")}</label>
@@ -646,7 +646,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                 <option key={employee.id} value={employee.id}>{readName(employee.name, employee.email)} — {employee.email}</option>
               ))}
             </select>
-            {!employeesLoading && !employeesError && addableEmployees.length === 0 ? <p className="field-hint">No active employees in the loaded list are available to add.</p> : null}
+            {!employeesLoading && !employeesError && addableEmployees.length === 0 ? <p className="field-hint">{t("Er zijn geen actieve medewerkers in deze lijst die je kunt toevoegen.", "Bu listede ekleyebileceğiniz etkin çalışan yok.")}</p> : null}
           </div>
           {addError ? <p className="team-form-error" role="alert">{addError}</p> : null}
           <div className="form-actions">
@@ -666,7 +666,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
         onClose={() => { if (!removePending) { setRemoveTarget(null); setRemoveError(null); } }}
       >
         <div className="team-confirmation">
-          <p>Remove <strong>{removeTarget ? readName(removeTarget.employeeName, removeTarget.email) : "this employee"}</strong> from {team.name}? They may still belong to other teams.</p>
+          {removeTarget ? <p>{t(`Wil je ${readName(removeTarget.employeeName, removeTarget.email)} uit “${team.name}” verwijderen?`, `${readName(removeTarget.employeeName, removeTarget.email)} “${team.name}” ekibinden kaldırılsın mı?`)}</p> : null}
           {removeError ? <p className="team-form-error" role="alert">{removeError}</p> : null}
           <div className="form-actions">
             <button className="secondary-action" type="button" disabled={removePending} onClick={() => setRemoveTarget(null)}>{t("Annuleren", "İptal")}</button>

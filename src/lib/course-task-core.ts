@@ -1,3 +1,4 @@
+import { interfaceText, type InterfaceLanguage } from "./interface-language.ts";
 import { isCourseId } from "./course-core.ts";
 import { parseLessonTextContent } from "./lesson-core.ts";
 
@@ -5,11 +6,14 @@ export type TaskAddress = { courseId: string; lessonId: string };
 export type TaskReview = { status: "APPROVED" | "REJECTED"; feedback: string | null };
 export const TASK_TEXT_LIMIT = 10_000;
 export const TASK_FEEDBACK_LIMIT = 2_000;
-export const TASK_STATUS_LABELS = {
-  PENDING: "Wacht op beoordeling",
-  REJECTED: "Teruggestuurd",
-  APPROVED: "Goedgekeurd",
-};
+export function taskStatusLabel(status: "PENDING" | "REJECTED" | "APPROVED", language: InterfaceLanguage) {
+  const t = interfaceText(language);
+  return {
+    PENDING: t("Wacht op beoordeling", "Değerlendirme bekliyor"),
+    REJECTED: t("Teruggestuurd", "İade edildi"),
+    APPROVED: t("Goedgekeurd", "Onaylandı"),
+  }[status];
+}
 
 export function validTaskAddress({ courseId, lessonId }: TaskAddress) {
   return isCourseId(courseId) && isCourseId(lessonId);

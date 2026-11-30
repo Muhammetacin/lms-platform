@@ -83,7 +83,7 @@ export function LessonContentEditor({
   async function saveFile(file?: File, altText = "") {
     if (!rules) return;
     if (file && file.size > rules.limitMB * 1024 * 1024) {
-      setFieldError(`Kies een bestand van maximaal ${rules.limitMB} MB.`);
+      setFieldError(t(`Kies een bestand van maximaal ${rules.limitMB} MB.`, `En fazla ${rules.limitMB} MB boyutunda bir dosya seçin.`));
       return;
     }
     const target = file ? `${filePath}?${new URLSearchParams({ name: file.name, alt: altText })}` : filePath;
@@ -100,7 +100,7 @@ export function LessonContentEditor({
     const code = (result?.body as { error?: string } | null)?.error;
     if (code === "invalid_file_name") setFieldError(t("Kies een bestandsnaam van maximaal 180 tekens, zonder schuine strepen of stuurtekens.", "Eğik çizgi ve denetim karakteri içermeyen, en fazla 180 karakterlik bir dosya adı seçin."));
     if (code === "invalid_alt_text") setFieldError(t("Vul een alternatieve tekst van maximaal 240 tekens in.", "En fazla 240 karakterlik bir alternatif metin girin."));
-    if (result?.status === 413) setFieldError(`Kies een bestand van maximaal ${rules.limitMB} MB.`);
+    if (result?.status === 413) setFieldError(t(`Kies een bestand van maximaal ${rules.limitMB} MB.`, `En fazla ${rules.limitMB} MB boyutunda bir dosya seçin.`));
     if (result?.status === 415) setFieldError(t("Dit bestand komt niet overeen met een toegestaan formaat voor deze les.", "Dosya biçimi bu ders için desteklenmiyor."));
     if (result?.status === 409) setFieldError(t("Zet de cursus offline en open de les opnieuw om het bestand te wijzigen.", "Dosyayı değiştirmek için kursu yayından kaldırıp dersi yeniden açın."));
   }
@@ -124,7 +124,7 @@ export function LessonContentEditor({
       return;
     }
     if (isTextLesson(lesson.type)) {
-      const validated = validateLessonText(text);
+      const validated = validateLessonText(text, language);
       if (!validated.valid) {
         setFieldError(validated.error);
         return;
@@ -138,7 +138,7 @@ export function LessonContentEditor({
       return;
     }
     if (lesson.type === "QUIZ") return;
-    const validated = validateLessonUrl(url);
+    const validated = validateLessonUrl(url, language);
     if (!validated.valid) {
       setFieldError(validated.error);
       return;

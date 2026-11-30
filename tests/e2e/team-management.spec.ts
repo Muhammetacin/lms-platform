@@ -178,7 +178,7 @@ test("active employees can belong to multiple teams and team removal and deletio
   const primaryCard = page.locator(".team-card").filter({ hasText: primaryTeam });
   await primaryCard.getByRole("link", { name: "Team beheren" }).click();
   await expect(page.getByRole("heading", { name: primaryTeam, exact: true })).toBeVisible();
-  await expect(page.getByText("The API displays up to 100 active members.")).toBeVisible();
+  await expect(page.getByText("Er worden maximaal 100 actieve leden getoond.")).toBeVisible();
 
   const primaryAdd = page.getByRole("button", { name: "Medewerker toevoegen", exact: true });
   await primaryAdd.click();

@@ -1,5 +1,9 @@
 "use client";
 
+import { interfaceText } from "@/lib/interface-language";
+
+import { useInterfaceLanguage } from "@/components/interface-language";
+
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { announceCourseBuilderToast } from "@/components/course-builder-toast-region";
@@ -18,6 +22,8 @@ async function responseBody(response: Response): Promise<unknown> {
 }
 
 export function useCourseBuilderMutation(action: BuilderErrorAction) {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const router = useRouter();
   const pendingRef = useRef(false);
   const [pending, setPending] = useState(false);
@@ -42,7 +48,7 @@ export function useCourseBuilderMutation(action: BuilderErrorAction) {
       }
       if (!response.ok) {
         const code = knownBuilderError(body);
-        setErrorMessage(builderApiErrorMessage(response.status, body, action));
+        setErrorMessage(builderApiErrorMessage(response.status, body, action, language));
         if (response.status === 404 && code === "course_not_found") {
           router.replace("/admin/courses");
           router.refresh();
@@ -54,17 +60,17 @@ export function useCourseBuilderMutation(action: BuilderErrorAction) {
       if (action === "module" || action === "lesson" || action === "content") {
         announceCourseBuilderToast({
           title: action === "content"
-            ? "Lesinhoud opgeslagen"
+            ? t("Lesinhoud opgeslagen", "Ders içeriği kaydedildi")
             : action === "module"
-              ? "Module changes saved"
-              : "Lesson changes saved",
-          message: "Your changes have been saved successfully.",
+              ? t("Modulewijzigingen opgeslagen", "Modül değişiklikleri kaydedildi")
+              : t("Leswijzigingen opgeslagen", "Ders değişiklikleri kaydedildi"),
+          message: t("Je wijzigingen zijn opgeslagen.", "Değişiklikleriniz kaydedildi."),
         });
       }
       router.refresh();
       return { ok: true, status: response.status, body };
     } catch {
-      setErrorMessage(builderApiErrorMessage(0, null, action));
+      setErrorMessage(builderApiErrorMessage(0, null, action, language));
       return { ok: false, status: 0, body: null };
     } finally {
       pendingRef.current = false;

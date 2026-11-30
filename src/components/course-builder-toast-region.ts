@@ -1,5 +1,8 @@
 "use client";
 
+import { interfaceText } from "../lib/interface-language.ts";
+import { useInterfaceLanguage } from "./interface-language-context.ts";
+
 import { createElement as h, useEffect, useState } from "react";
 
 type ToastDetail = { title: string; message: string };
@@ -10,6 +13,7 @@ export function announceCourseBuilderToast(detail: ToastDetail) {
 }
 
 export function CourseBuilderToastRegion() {
+  const t = interfaceText(useInterfaceLanguage());
   const [toast, setToast] = useState<ToastDetail | null>(null);
 
   useEffect(() => {
@@ -41,7 +45,7 @@ export function CourseBuilderToastRegion() {
       h("button", {
         type: "button",
         className: "course-builder-toast__close",
-        "aria-label": "Dismiss notification",
+        "aria-label": t("Melding sluiten", "Bildirimi kapat"),
         onClick: () => setToast(null),
       }, "×"),
     ),

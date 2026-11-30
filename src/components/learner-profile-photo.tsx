@@ -57,7 +57,7 @@ export function LearnerProfilePhoto({ name, photoUrl }: { name: string; photoUrl
   return (
     <section className="learner-profile-section" aria-labelledby="learner-photo-heading">
       <h2 id="learner-photo-heading">{t("Profielfoto", "Profil fotoğrafı")}</h2>
-      <p>Collega’s zien deze foto bij je gedeelde prestaties.</p>
+      <p>{t("Collega’s zien deze foto bij je gedeelde prestaties.", "İş arkadaşlarınız bu fotoğrafı paylaştığınız başarıların yanında görür.")}</p>
       <form className="learner-photo-form" onSubmit={upload} aria-busy={pending}>
         <LearnerAvatar name={name} photoUrl={photoUrl ? `${photoUrl}&v=${revision}` : undefined} />
         <div className="form-field">

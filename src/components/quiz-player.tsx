@@ -1,6 +1,6 @@
 "use client";
 
-import { interfaceText } from "@/lib/interface-language";
+import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -9,7 +9,10 @@ import type { QuizAddress } from "@/lib/quiz-author-core";
 import { sameQuizSelections, type QuizResult } from "@/lib/quiz-core";
 
 export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: LearnerQuiz }) {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const { format } = interfaceNumber(language);
+  const percent = interfaceNumber(language, { style: "percent" });
   const router = useRouter();
   const [selections, setSelections] = useState<number[]>(() => quiz.questions.map(() => -1));
   const [result, setResult] = useState(quiz.latestResult);
@@ -68,8 +71,8 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
   if (result) return (
     <section className="quiz-card" aria-labelledby="quiz-result-title">
       <h2 id="quiz-result-title" ref={resultHeading} tabIndex={-1}>{t("Je score", "Puanınız")}</h2>
-      <p role="status">{t(`${result.score} van ${result.totalQuestions} punten`, `${result.totalQuestions} üzerinden ${result.score} puan`)}</p>
-      {quiz.minimumScore !== undefined ? <p>{result.passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")} · {t(`Slaaggrens ${quiz.minimumScore}%`, `Geçme sınırı %${quiz.minimumScore}`)}</p> : null}
+      <p role="status">{t(`${format(result.score)} van ${format(result.totalQuestions)} punten`, `${format(result.totalQuestions)} üzerinden ${format(result.score)} puan`)}</p>
+      {quiz.minimumScore !== undefined ? <p>{result.passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")} · {t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
       <button type="button" className="secondary-action" onClick={() => {
         setResult(null);
         setSelections(quiz.questions.map(() => -1));
@@ -81,7 +84,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
   return (
     <form className="quiz-form" onSubmit={submit} noValidate>
       <p>{t("Kies één antwoord per vraag.", "Her soru için bir yanıt seçin.")}</p>
-      {quiz.minimumScore !== undefined ? <p>{t(`Slaaggrens ${quiz.minimumScore}%`, `Geçme sınırı %${quiz.minimumScore}`)}</p> : null}
+      {quiz.minimumScore !== undefined ? <p>{t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
       {quiz.questions.map((question, index) => (
         <fieldset className="quiz-card" key={index} disabled={pending}>
           <legend>{index + 1}. {question.prompt}</legend>

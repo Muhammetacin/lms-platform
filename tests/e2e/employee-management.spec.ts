@@ -66,7 +66,7 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await duplicateDialog.getByLabel("Naam medewerker").fill(`Duplicate ${testInfo.title}`);
   await duplicateDialog.getByLabel("E-mailadres").fill(employeeEmail);
   await duplicateDialog.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
-  await expect(duplicateDialog.getByRole("alert")).toContainText("already exists in your organization");
+  await expect(duplicateDialog.getByRole("alert")).toContainText("al in gebruik in your organization");
   await expect(page.getByRole("status").filter({ hasText: "Medewerker toegevoegd" })).toHaveCount(0);
 });
 
@@ -103,7 +103,7 @@ test("activation invitation UI prevents duplicate submissions and distinguishes 
   await expect(page.getByRole("status").filter({ hasText: "e-mailprovider heeft de aanvraag geaccepteerd" })).toBeVisible();
 
   await inviteButton.click();
-  await expect(page.getByRole("alert").filter({ hasText: "could not be accepted by the provider" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "kon de uitnodiging niet accepteren" })).toBeVisible();
 });
 
 test("CSV import succeeds atomically and reports row validation failures", async ({ page, e2e }) => {
@@ -140,7 +140,7 @@ test("CSV import succeeds atomically and reports row validation failures", async
   const invalidResponse = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/employees/import"));
   await invalidDialog.getByRole("button", { name: "Medewerkers importeren", exact: true }).click();
   expect((await invalidResponse).status()).toBe(400);
-  await expect(invalidDialog.getByRole("alert")).toContainText("Row 3, email");
+  await expect(invalidDialog.getByRole("alert")).toContainText("Rij 3, email");
   await expect(invalidDialog.getByRole("alert")).toContainText("Enter a valid email address");
   await expect(page.getByRole("status").filter({ hasText: "Medewerkers geïmporteerd" })).toHaveCount(0);
   const afterInvalidImport = await apiRequest(page, employeesPath, "GET");
@@ -385,7 +385,7 @@ test("responsive layouts, keyboard dialogs, list failures, and unavailable email
   await failedCreate.getByLabel("Naam medewerker").fill("Failure case");
   await failedCreate.getByLabel("E-mailadres").fill(`failure-${crypto.randomUUID().slice(0, 8)}@example.test`);
   await failedCreate.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
-  await expect(failedCreate.getByRole("alert")).toContainText("temporarily unavailable");
+  await expect(failedCreate.getByRole("alert")).toContainText("tijdelijk niet beschikbaar");
   await expect(failedCreate.getByRole("alert")).not.toContainText("private database detail");
   await expect(page.getByRole("status").filter({ hasText: "Medewerker toegevoegd" })).toHaveCount(0);
 });

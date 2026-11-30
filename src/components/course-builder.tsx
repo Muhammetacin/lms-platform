@@ -1,5 +1,7 @@
 "use client";
 
+import { interfaceText } from "@/lib/interface-language";
+
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState, type FormEvent } from "react";
 import type { CourseBuilderData } from "@/lib/course-builder-core";
@@ -13,6 +15,7 @@ import { CourseBuilderToastRegion } from "@/components/course-builder-toast-regi
 
 export function CourseBuilder({ builder }: { builder: CourseBuilderData }) {
   const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const editable = builder.status === "DRAFT";
   const mutation = useCourseBuilderMutation("module");
   const [addModuleOpen, setAddModuleOpen] = useState(false);
@@ -23,7 +26,7 @@ export function CourseBuilder({ builder }: { builder: CourseBuilderData }) {
   async function addModule(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFieldError(null);
-    const validated = validateModuleDetails(title, description);
+    const validated = validateModuleDetails(title, description, language);
     if (!validated.valid) {
       setFieldError(validated.error);
       return;
@@ -77,8 +80,8 @@ export function CourseBuilder({ builder }: { builder: CourseBuilderData }) {
       ) : null}
       {builder.modules.length === 0
         ? <div className="builder-empty-state">
-            <h3>Er zijn nog geen modules.</h3>
-            <p>Voeg een module toe om lessen te ordenen.</p>
+            <h3>{t("Er zijn nog geen modules.", "Henüz modül yok.")}</h3>
+            <p>{t("Voeg een module toe om lessen te ordenen.", "Dersleri düzenlemek için bir modül ekleyin.")}</p>
           </div>
         : <div className="course-module-list">
             {builder.modules.map((module, index) => (

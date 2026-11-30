@@ -76,7 +76,7 @@ export function LessonEditorView({
   return h("article", { className: "lesson-editor-card", "aria-labelledby": `lesson-${lesson.id}-heading` },
     h("header", { className: "lesson-editor-header" },
       h("div", { className: "lesson-editor-title" },
-        h("p", { className: "admin-eyebrow" }, `${t("Lesson", "Ders")} ${index + 1} · ${t(lessonTypeLabels[lesson.type], turkishTypeLabels[lesson.type])}`),
+        h("p", { className: "admin-eyebrow" }, `${t("Les", "Ders")} ${index + 1} · ${t(lessonTypeLabels[lesson.type], turkishTypeLabels[lesson.type])}`),
         h("h4", { id: `lesson-${lesson.id}-heading` }, lesson.title),
       ),
       editable ? h("div", { className: "lesson-editor-actions" },

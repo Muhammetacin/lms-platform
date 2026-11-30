@@ -1,4 +1,4 @@
-import { interfaceText } from "@/lib/interface-language";
+import { interfaceText, interfaceNumber } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -11,7 +11,8 @@ import { getCourseReport } from "@/lib/reporting-server";
 import "../reports.css";
 
 export async function generateMetadata() {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   return { title: t("Cursusrapport | LMS Platform", "Kurs raporu | LMS Platform") };
 }
 
@@ -21,8 +22,11 @@ export default async function CourseReportPage({ params, searchParams }: {
   params: Promise<{ courseId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   const { courseId } = await params;
+  const { format } = interfaceNumber(language);
+  const percent = interfaceNumber(language, { style: "percent" });
   const filters = readReportFilters(await searchParams);
   let result: Awaited<ReturnType<typeof getCourseReport>>;
   try {
@@ -30,8 +34,8 @@ export default async function CourseReportPage({ params, searchParams }: {
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
-    if (access === "denied") return <AccessUnavailableView />;
-    return <AdminDataUnavailableView />;
+    if (access === "denied") return <AccessUnavailableView language={language} />;
+    return <AdminDataUnavailableView language={language} />;
   }
   if (!result) notFound();
 
@@ -42,8 +46,8 @@ export default async function CourseReportPage({ params, searchParams }: {
       <h1>{result.course.title}</h1>
       <ReportFilters path={path} filters={filters} detail />
       <dl className="report-metrics">
-        <div><dt>{t("Medewerkers met toegang", "Erişimi olan çalışanlar")}</dt><dd>{result.assigned}</dd></div>
-        <div><dt>{t("Medewerkers met minstens één quizinzending", "En az bir test gönderen çalışanlar")}</dt><dd>{result.quizParticipants}</dd></div>
+        <div><dt>{t("Medewerkers met toegang", "Erişimi olan çalışanlar")}</dt><dd>{format(result.assigned)}</dd></div>
+        <div><dt>{t("Medewerkers met minstens één quizinzending", "En az bir test gönderen çalışanlar")}</dt><dd>{format(result.quizParticipants)}</dd></div>
       </dl>
       {result.members.length ? (
         <div className="report-table" role="region" aria-label={t("Rapport per medewerker", "Çalışana göre rapor")} tabIndex={0}>
@@ -60,16 +64,16 @@ export default async function CourseReportPage({ params, searchParams }: {
               {result.members.map(({ membershipId, name, email, completed, total, scores }) => (
                 <tr key={membershipId} role="row">
                   <th scope="row" role="rowheader">{name}{name !== email ? <span className="report-member-email">{email}</span> : null}</th>
-                  <td role="cell"><span aria-hidden="true" data-report-label={t("Status", "Durum")} />{progressStatus({ completed, total })}</td>
-                  <td role="cell"><span aria-hidden="true" data-report-label={t("Lessen", "Dersler")} />{progressCount({ completed, total })}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label={t("Status", "Durum")} />{progressStatus({ completed, total }, language)}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label={t("Lessen", "Dersler")} />{progressCount({ completed, total }, language)}</td>
                   <td role="cell" className="report-detail-scores">
                     <span aria-hidden="true" data-report-label={t("Laatste score per quiz", "Teste göre son puan")} />
                     {scores.length ? (
                       <ul className="report-quiz-scores">
                         {scores.map(({ lessonId, quizTitle, score, totalQuestions, minimumScore, passed }) => (
                           <li key={lessonId}>
-                            <strong>{quizTitle}</strong> · {score} van {totalQuestions}
-                            {minimumScore !== undefined ? ` · ${passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")} (slaaggrens ${minimumScore}%)` : null}
+                            <strong>{quizTitle}</strong> · {t(`${format(score)} van ${format(totalQuestions)}`, `${format(score)} / ${format(totalQuestions)}`)}
+                            {minimumScore !== undefined ? ` · ${passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")} (${t("slaaggrens", "geçme puanı")} ${percent.format(minimumScore / 100)})` : null}
                           </li>
                         ))}
                       </ul>
@@ -82,7 +86,7 @@ export default async function CourseReportPage({ params, searchParams }: {
         </div>
       ) : (
         <p className="report-empty">
-          {filters.page > 1 ? <>Geen medewerkers op deze pagina. <Link href={reportHref(path, filters)}>{t("Naar de eerste pagina", "İlk sayfaya git")}</Link></>
+          {filters.page > 1 ? <>{t("Geen medewerkers op deze pagina.", "Bu sayfada çalışan yok.")}{" "}<Link href={reportHref(path, filters)}>{t("Naar de eerste pagina", "İlk sayfaya git")}</Link></>
             : t("Geen medewerkers met toegang voor deze filters.", "Bu filtrelerle eşleşen erişim sahibi çalışan yok.")}
         </p>
       )}

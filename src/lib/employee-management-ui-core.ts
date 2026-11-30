@@ -14,76 +14,75 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function employeeApiErrorMessage(status: number, body: unknown): string {
+export function employeeApiErrorMessage(status: number, body: unknown, language: InterfaceLanguage = "nl"): string {
+  const t = interfaceText(language);
   const code = isRecord(body) && typeof body.error === "string" ? body.error : "";
-  if (status === 401) return "Your session has ended. Sign in again to continue.";
-  if (status === 403) return "You no longer have permission to manage employees.";
-  if (status === 404) return "This employee is no longer available in your organization.";
-  if (code === "employee_invitation_unavailable") return "This employee cannot receive an activation invitation. The account may already be active.";
-  if (code === "invitation_delivery_unavailable") return "Invitation email is not configured. Contact your administrator before retrying.";
-  if (code === "invitation_delivery_failed") return "The invitation email could not be accepted by the provider. Try again shortly.";
-  if (code === "employee_already_exists") return "An employee with this email already exists in your organization.";
-  if (code === "employee_number_already_exists") return "That employee number is already used in your organization.";
-  if (code === "last_owner_required") return "The last active owner cannot be deactivated.";
-  if (code === "employee_must_be_inactive") return "Deactivate this employee before deleting their profile.";
-  if (status === 400) return "Check the employee details and try again.";
-  if (status >= 500) return "Employee management is temporarily unavailable. Try again shortly.";
-  return "The employee change could not be completed. Review the details and try again.";
+  if (status === 401) return t("Je sessie is verlopen. Meld je opnieuw aan.", "Oturumunuz sona erdi. Yeniden oturum açın.");
+  if (status === 403) return t("Je mag geen medewerkers meer beheren.", "Artık çalışanları yönetme izniniz yok.");
+  if (status === 404) return t("Deze medewerker is niet meer beschikbaar in je organisatie.", "Bu çalışan artık kuruluşunuzda kullanılamıyor.");
+  if (code === "employee_invitation_unavailable") return t("Deze medewerker kan geen activatie-uitnodiging ontvangen. Het account is mogelijk al actief.", "Bu çalışana etkinleştirme daveti gönderilemiyor. Hesap zaten etkin olabilir.");
+  if (code === "invitation_delivery_unavailable") return t("Uitnodigingsmail is niet ingesteld. Neem contact op met je beheerder voordat je opnieuw probeert.", "Davet e-postası yapılandırılmamış. Tekrar denemeden önce yöneticinizle iletişime geçin.");
+  if (code === "invitation_delivery_failed") return t("De e-mailprovider kon de uitnodiging niet accepteren. Probeer het zo opnieuw.", "E-posta sağlayıcısı daveti kabul edemedi. Biraz sonra tekrar deneyin.");
+  if (code === "employee_already_exists") return t("Dit e-mailadres is al in gebruik binnen je organisatie.", "Bu e-posta adresi kuruluşunuzda zaten kullanılıyor.");
+  if (code === "employee_number_already_exists") return t("Dit personeelsnummer is al in gebruik binnen je organisatie.", "Bu çalışan numarası kuruluşunuzda zaten kullanılıyor.");
+  if (code === "last_owner_required") return t("Je kunt de laatste actieve eigenaar niet deactiveren.", "Son etkin kuruluş sahibini devre dışı bırakamazsınız.");
+  if (code === "employee_must_be_inactive") return t("Deactiveer de medewerker voordat je het profiel verwijdert.", "Profili silmeden önce çalışanı devre dışı bırakın.");
+  if (status === 400) return t("Controleer de medewerkersgegevens en probeer opnieuw.", "Çalışanın bilgilerini kontrol edip tekrar deneyin.");
+  if (status >= 500) return t("Medewerkersbeheer is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan yönetimi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin.");
+  return t("De wijziging is mislukt. Controleer de gegevens en probeer opnieuw.", "Değişiklik tamamlanamadı. Bilgileri kontrol edip tekrar deneyin.");
 }
 
-const importCodes: Record<string, string> = {
-  invalid_multipart: "Choose a CSV file and try again.",
-  invalid_file: "The upload must contain one CSV file.",
-  file_too_large: "The CSV file must be no larger than 1 MiB.",
-  invalid_utf8: "The CSV file must use valid UTF-8 text.",
-  empty_file: "The selected CSV file is empty.",
-  no_employee_rows: "Add at least one employee row below the header.",
-  malformed_csv: "The CSV structure is invalid. Check its quoting and row widths.",
-  too_many_rows: "A CSV import can contain at most 500 employees.",
-  duplicate_header: "Each CSV column header can appear only once.",
-  unsupported_header: "Remove unsupported columns. Use email, name, jobTitle, department, phone, and employeeNumber.",
-  missing_required_header: "The CSV must include email and name columns.",
-  column_count_mismatch: "This row has a different number of cells than the header.",
-  invalid_email: "Enter a valid email address.",
-  duplicate_email: "This email appears more than once in the CSV.",
-  employee_already_exists: "An employee with this email already exists in your organization.",
-  invalid_name: "Enter a name between 2 and 120 characters.",
-  invalid_jobTitle: "Use up to 120 characters for the job title, without control characters.",
-  invalid_department: "Use up to 120 characters for the department, without control characters.",
-  invalid_phone: "Use up to 120 characters for the phone number, without control characters.",
-  invalid_employeeNumber: "Use up to 120 characters for the employee number, without control characters.",
-  duplicate_employee_number: "This employee number appears more than once in the CSV.",
-  employee_number_conflict: "This employee number is already used in your organization.",
-};
-
-export function employeeImportErrorMessages(body: unknown): string[] {
+export function employeeImportErrorMessages(body: unknown, language: InterfaceLanguage = "nl"): string[] {
+  const t = interfaceText(language);
   if (!isRecord(body) || !Array.isArray(body.errors)) {
-    return ["The import could not be validated. Check the CSV format and try again."];
+    return [t("De import kon niet worden gevalideerd. Controleer het CSV-formaat en probeer opnieuw.", "İçe aktarma doğrulanamadı. CSV biçimini kontrol edip tekrar deneyin.")];
   }
+
+  const importCodes: Record<string, string> = {
+    invalid_multipart: t("Kies een CSV-bestand en probeer opnieuw.", "Bir CSV dosyası seçip tekrar deneyin."),
+    invalid_file: t("Upload één CSV-bestand.", "Tek bir CSV dosyası yükleyin."),
+    file_too_large: t("Het CSV-bestand mag maximaal 1 MiB groot zijn.", "CSV dosyası en fazla 1 MiB olabilir."),
+    invalid_utf8: t("Gebruik geldige UTF-8-tekst in het CSV-bestand.", "CSV dosyasında geçerli UTF-8 metni kullanın."),
+    empty_file: t("Het gekozen CSV-bestand is leeg.", "Seçilen CSV dosyası boş."),
+    no_employee_rows: t("Voeg minstens één medewerkersrij toe onder de kolomkoppen.", "Başlık satırının altına en az bir çalışan satırı ekleyin."),
+    malformed_csv: t("De CSV-structuur is ongeldig. Controleer de aanhalingstekens en het aantal velden per rij.", "CSV yapısı geçersiz. Tırnak işaretlerini ve satırlardaki alan sayısını kontrol edin."),
+    too_many_rows: t("Een CSV-import kan maximaal 500 medewerkers bevatten.", "Bir CSV dosyası en fazla 500 çalışan içerebilir."),
+    duplicate_header: t("Elke CSV-kolomkop mag maar één keer voorkomen.", "Her CSV sütun başlığı yalnızca bir kez kullanılabilir."),
+    unsupported_header: t("Verwijder ongeldige kolommen. Gebruik email, name, jobTitle, department, phone en employeeNumber.", "Desteklenmeyen sütunları kaldırın. email, name, jobTitle, department, phone ve employeeNumber kullanın."),
+    missing_required_header: t("De kolommen email en name zijn verplicht.", "email ve name sütunları zorunludur."),
+    column_count_mismatch: t("Deze rij heeft een ander aantal velden dan de kopregel.", "Bu satırdaki alan sayısı başlık satırıyla uyuşmuyor."),
+    invalid_email: t("Voer een geldig e-mailadres in.", "Geçerli bir e-posta adresi girin."),
+    duplicate_email: t("Dit e-mailadres komt meer dan één keer voor in het CSV-bestand.", "Bu e-posta adresi CSV dosyasında birden fazla kez kullanılmış."),
+    employee_already_exists: t("Dit e-mailadres is al in gebruik binnen je organisatie.", "Bu e-posta adresi kuruluşunuzda zaten kullanılıyor."),
+    invalid_name: t("Voer een naam van 2 tot 120 tekens in.", "2–120 karakter arasında bir ad girin."),
+    invalid_jobTitle: t("Gebruik maximaal 120 tekens voor de functietitel, zonder controletekens.", "Görev unvanı için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
+    invalid_department: t("Gebruik maximaal 120 tekens voor de afdeling, zonder controletekens.", "Departman için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
+    invalid_phone: t("Gebruik maximaal 120 tekens voor het telefoonnummer, zonder controletekens.", "Telefon numarası için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
+    invalid_employeeNumber: t("Gebruik maximaal 120 tekens voor het personeelsnummer, zonder controletekens.", "Çalışan numarası için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
+    duplicate_employee_number: t("Dit personeelsnummer komt meer dan één keer voor in het CSV-bestand.", "Bu çalışan numarası CSV dosyasında birden fazla kez kullanılmış."),
+    employee_number_conflict: t("Dit personeelsnummer is al in gebruik binnen je organisatie.", "Bu çalışan numarası kuruluşunuzda zaten kullanılıyor."),
+  };
 
   return body.errors.slice(0, 12).flatMap((item) => {
     if (!isRecord(item)) return [];
     const row = typeof item.row === "number" ? item.row : 0;
     const field = typeof item.field === "string" ? item.field : "file";
     const code = typeof item.code === "string" ? item.code : "";
-    const message = importCodes[code] ?? "Review this value and try again.";
-    const location = row > 1 ? `Row ${row}, ${field}` : field === "file" ? "File" : `Header, ${field}`;
+    const message = importCodes[code] ?? t("Controleer deze waarde en probeer opnieuw.", "Bu değeri kontrol edip tekrar deneyin.");
+    const location = row > 1 ? t(`Rij ${row}, ${field}`, `Satır ${row}, ${field}`) : field === "file" ? t("Bestand", "Dosya") : t(`Kolomkop, ${field}`, `Sütun başlığı, ${field}`);
     return [`${location}: ${message}`];
   });
 }
 
-export function employeeImportApiErrorMessage(status: number, body: unknown, language?: InterfaceLanguage): string[] {
-  if (status === 401 || status === 403) return [employeeApiErrorMessage(status, body)];
+export function employeeImportApiErrorMessage(status: number, body: unknown, language: InterfaceLanguage = "nl"): string[] {
+  const t = interfaceText(language);
+  if (status === 401 || status === 403) return [employeeApiErrorMessage(status, body, language)];
   if (isRecord(body) && (body.error === "employee_import_invalid" || body.error === "employee_import_conflict")) {
-    return employeeImportErrorMessages(body);
+    return employeeImportErrorMessages(body, language);
   }
-  if (status === 413) return ["The CSV file must be no larger than 1 MiB."];
-  if (status >= 500) {
-    return [language
-      ? interfaceText(language)("De import kon niet worden bevestigd. Controleer de medewerkerslijst voordat je opnieuw probeert.", "İçe aktarma doğrulanamadı. Tekrar denemeden önce çalışan listesini kontrol edin.")
-      : "The import outcome could not be confirmed. Check the employee list before retrying."];
-  }
-  return ["The CSV could not be imported. Check the file and try again."];
+  if (status === 413) return [t("Het CSV-bestand mag maximaal 1 MiB groot zijn.", "CSV dosyası en fazla 1 MiB olabilir.")];
+  if (status >= 500) return [t("De import kon niet worden bevestigd. Controleer de medewerkerslijst voordat je opnieuw probeert.", "İçe aktarma doğrulanamadı. Tekrar denemeden önce çalışan listesini kontrol edin.")];
+  return [t("Het CSV-bestand kon niet worden geïmporteerd. Controleer het bestand en probeer opnieuw.", "CSV dosyası içe aktarılamadı. Dosyayı kontrol edip tekrar deneyin.")];
 }
 
 export function profileDraftFrom(profile: EmployeeProfile): EmployeeProfileDraft {
@@ -99,18 +98,20 @@ export function profileDraftFrom(profile: EmployeeProfile): EmployeeProfileDraft
 export function validateEmployeeProfileDraft(
   draft: EmployeeProfileDraft,
   requireEmployeeName = true,
+  language: InterfaceLanguage = "nl",
 ): Partial<Record<keyof EmployeeProfileDraft, string>> {
+  const t = interfaceText(language);
   const errors: Partial<Record<keyof EmployeeProfileDraft, string>> = {};
   const employeeName = draft.employeeName.trim();
   const nameLength = [...employeeName].length;
   if ((requireEmployeeName || nameLength > 0)
     && (nameLength < 2 || nameLength > 120 || /[\u0000-\u001f\u007f-\u009f\p{Cs}]/u.test(employeeName))) {
-    errors.employeeName = "Enter a name between 2 and 120 characters.";
+    errors.employeeName = t("Voer een naam van 2 tot 120 tekens in.", "2–120 karakter arasında bir ad girin.");
   }
   for (const field of ["jobTitle", "department", "phone", "employeeNumber"] as const) {
     const value = draft[field].trim();
     if ([...value].length > 120 || /[\u0000-\u001f\u007f-\u009f\p{Cs}]/u.test(value)) {
-      errors[field] = "Use up to 120 characters without control characters.";
+      errors[field] = t("Gebruik maximaal 120 tekens, zonder controletekens.", "Kontrol karakteri olmadan en fazla 120 karakter kullanın.");
     }
   }
   return errors;

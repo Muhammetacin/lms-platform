@@ -27,7 +27,7 @@ export function CoursePublishControl({ builder }: { builder: CourseBuilderData }
       return;
     }
     if (result?.status === 409 && knownBuilderError(result.body) === "course_not_publishable") {
-      const mapped = mapPublishIssues(result.body, builder);
+      const mapped = mapPublishIssues(result.body, builder, language);
       setIssues(mapped.messages);
       setTruncated(mapped.truncated);
     }

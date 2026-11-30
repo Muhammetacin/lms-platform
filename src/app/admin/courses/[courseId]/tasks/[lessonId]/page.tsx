@@ -5,14 +5,15 @@ import { notFound, redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { CourseTaskForm } from "@/components/course-task-form";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
-import { TASK_STATUS_LABELS, type TaskAddress } from "@/lib/course-task-core";
+import { taskStatusLabel, type TaskAddress } from "@/lib/course-task-core";
 import { getCourseTaskStore, requireTaskReviewer } from "@/lib/course-task-server";
 import "@/components/quiz.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function ReviewTaskPage({ params }: { params: Promise<TaskAddress> }) {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   const address = await params;
   let task;
   try {
@@ -21,8 +22,8 @@ export default async function ReviewTaskPage({ params }: { params: Promise<TaskA
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
-    if (access === "denied") return <AccessUnavailableView />;
-    return <AdminDataUnavailableView />;
+    if (access === "denied") return <AccessUnavailableView language={language} />;
+    return <AdminDataUnavailableView language={language} />;
   }
   if (!task) notFound();
 
@@ -36,7 +37,7 @@ export default async function ReviewTaskPage({ params }: { params: Promise<TaskA
       {task.taskSubmissions.map((attempt) => (
         <article className="quiz-card" key={attempt.id}>
           <h3>{attempt.membership.user.name || attempt.membership.user.email}</h3>
-          <p>{TASK_STATUS_LABELS[attempt.status]}</p>
+          <p>{taskStatusLabel(attempt.status, language)}</p>
           <p className="preview-text">{attempt.text}</p>
           {attempt.feedback ? <p className="preview-text"><strong>{t("Feedback", "Geri bildirim")}</strong> · {attempt.feedback}</p> : null}
           {attempt.status === "PENDING" ? <CourseTaskForm review

@@ -1,4 +1,4 @@
-import { interfaceText } from "@/lib/interface-language";
+import { interfaceText, interfaceNumber } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -9,7 +9,8 @@ import { getAssignedCourseProgress } from "@/lib/learning-progress-server";
 import "./progress.css";
 
 export async function generateMetadata() {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   return { title: t("Leervoortgang | LMS Platform", "Öğrenme ilerlemesi | LMS Platform") };
 }
 
@@ -22,7 +23,8 @@ export default async function CourseProgressPage({
   params: Promise<{ courseId: string }>;
   searchParams: Promise<{ page?: string | string[] }>;
 }) {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   const { courseId } = await params;
   const { page: pageParameter } = await searchParams;
   const requestedPage = typeof pageParameter === "string" && /^\d+$/.test(pageParameter) ? Number(pageParameter) : 1;
@@ -32,8 +34,8 @@ export default async function CourseProgressPage({
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
-    if (access === "denied") return <AccessUnavailableView />;
-    return <AdminDataUnavailableView />;
+    if (access === "denied") return <AccessUnavailableView language={language} />;
+    return <AdminDataUnavailableView language={language} />;
   }
   if (!result) notFound();
 
@@ -58,8 +60,8 @@ export default async function CourseProgressPage({
                       {name}
                       {name !== email ? <span>{email}</span> : null}
                     </th>
-                    <td>{progressStatus(progress)}</td>
-                    <td>{progressCount(progress)}</td>
+                    <td>{progressStatus(progress, language)}</td>
+                    <td>{progressCount(progress, language)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -68,7 +70,7 @@ export default async function CourseProgressPage({
           {pageCount > 1 ? (
             <nav className="course-progress-pages" aria-label={t("Pagina’s leervoortgang", "İlerleme sayfaları")}>
               {page > 1 ? <Link href={`${pageUrl}?page=${page - 1}`}>{t("Vorige", "Önceki")}</Link> : null}
-              <span>Pagina {page} van {pageCount}</span>
+              <span>{t(`Pagina ${interfaceNumber(language).format(page)} van ${interfaceNumber(language).format(pageCount)}`, `Sayfa ${interfaceNumber(language).format(page)} / ${interfaceNumber(language).format(pageCount)}`)}</span>
               {page < pageCount ? <Link href={`${pageUrl}?page=${page + 1}`}>{t("Volgende", "Sonraki")}</Link> : null}
             </nav>
           ) : null}

@@ -121,9 +121,9 @@ test("Modules and Lessons render in the supplied backend order with human type l
   ) }));
   assert.ok(markup.indexOf("Getting started") < markup.indexOf("Next steps"));
   assert.match(markup, /Welcome/);
-  assert.match(markup, /Text/);
+  assert.match(markup, /Tekst/);
   assert.match(markup, /Watch this/);
-  assert.deepEqual(lessonTypeLabels, { TEXT: "Text", VIDEO: "Video", PDF: "Document (PDF/Word)", IMAGE: "Image", LINK: "Link", QUIZ: "Quiz", TASK: "Taak" });
+  assert.deepEqual(lessonTypeLabels, { TEXT: "Tekst", VIDEO: "Video", PDF: "Document (PDF/Word)", IMAGE: "Afbeelding", LINK: "Link", QUIZ: "Quiz", TASK: "Taak" });
 });
 
 test("module create/edit/delete and move request contracts are exact allowlists", () => {
@@ -173,7 +173,7 @@ test("lesson create and edit forms use exact enum values and metadata allowlists
   assert.match(markup, /role="combobox"[^>]+aria-expanded="false"/);
   assert.match(markup, /aria-labelledby="new-lesson-type-label"/);
   assert.match(markup, /name="type" value="TEXT"/);
-  assert.match(markup, /class="lesson-type-trigger"[^>]*>[\s\S]*?<span>Text<\/span>/);
+  assert.match(markup, /class="lesson-type-trigger"[^>]*>[\s\S]*?<span>Tekst<\/span>/);
   assert.doesNotMatch(markup, /<select|<option/);
   assert.deepEqual(lessonTypes, ["TEXT", "VIDEO", "PDF", "IMAGE", "LINK", "QUIZ", "TASK"]);
   assert.deepEqual(JSON.parse(createLessonRequest("Welcome", "TEXT").body), { title: "Welcome", type: "TEXT" });

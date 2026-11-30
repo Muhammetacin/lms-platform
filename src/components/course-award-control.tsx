@@ -4,21 +4,21 @@ import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useState, type FormEvent } from "react";
 import type { CourseAwardKind } from "@/generated/prisma/enums";
-import { awardLabels } from "@/lib/course-award-core";
+import { courseAwardLabel } from "@/lib/course-award-core";
 import { CourseBuilderSelect } from "./course-builder-select";
-
-const awardOptions = [
-  { value: "", label: "Geen bewijs" },
-  { value: "BADGE", label: awardLabels.BADGE },
-  { value: "CERTIFICATE", label: awardLabels.CERTIFICATE },
-] satisfies { value: CourseAwardKind | ""; label: string }[];
 
 export function CourseAwardControl({ courseId, initialKind, editable }: {
   courseId: string;
   initialKind: CourseAwardKind | null;
   editable: boolean;
 }) {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const awardOptions = [
+    { value: "", label: t("Geen bewijs", "Belge yok") },
+    { value: "BADGE", label: courseAwardLabel("BADGE", language) },
+    { value: "CERTIFICATE", label: courseAwardLabel("CERTIFICATE", language) },
+  ] satisfies { value: CourseAwardKind | ""; label: string }[];
   const [savedKind, setSavedKind] = useState(initialKind);
   const [kind, setKind] = useState(initialKind);
   const [pending, setPending] = useState(false);
@@ -82,7 +82,7 @@ export function CourseAwardControl({ courseId, initialKind, editable }: {
           {saved ? <p className="success-message" role="status">{t("Cursusbewijs opgeslagen.", "Kurs belgesi kaydedildi.")}</p> : null}
           {error ? <p className="error-message" role="alert">{error}</p> : null}
         </form>
-      ) : initialKind ? <p>{awardLabels[initialKind]} bij afronding</p> : null}
+      ) : initialKind ? <p>{courseAwardLabel(initialKind, language)} {t("bij afronding", "kurs tamamlandığında")}</p> : null}
     </section>
   );
 }

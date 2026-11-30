@@ -18,3 +18,17 @@ const translations = {
 export function interfaceText(language: InterfaceLanguage) {
   return translations[language];
 }
+
+export function interfaceNumber(language: InterfaceLanguage, options?: Intl.NumberFormatOptions) {
+  return new Intl.NumberFormat(interfaceLocale(language), options);
+}
+
+export function organizationRoleLabel(role: "OWNER" | "ADMIN" | "MEMBER", language: InterfaceLanguage) {
+  const t = interfaceText(language);
+  const labels = {
+    OWNER: t("Eigenaar", "Kuruluş sahibi"),
+    ADMIN: t("Beheerder", "Yönetici"),
+    MEMBER: t("Lid", "Üye"),
+  };
+  return labels[role];
+}

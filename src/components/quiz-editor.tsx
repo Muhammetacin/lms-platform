@@ -1,6 +1,6 @@
 "use client";
 
-import { interfaceText } from "@/lib/interface-language";
+import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
@@ -11,7 +11,10 @@ type DraftQuestion = { key: number; prompt: string; options: string[]; correctIn
 const blankQuestion = (key: number): DraftQuestion => ({ key, prompt: "", options: ["", ""], correctIndex: null });
 
 export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: AuthorQuiz }) {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const { format } = interfaceNumber(language);
+  const percent = interfaceNumber(language, { style: "percent" });
   const router = useRouter();
   const [questions, setQuestions] = useState<DraftQuestion[]>(() =>
     quiz.questions.length ? quiz.questions.map((question, index) => ({ ...question, key: index })) : [blankQuestion(0)],
@@ -52,7 +55,7 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
       questions: questions.map(({ prompt, options, correctIndex }) => ({ prompt, options, correctIndex })),
     });
     if (!definition) {
-      setError("Vul elke vraag en alle unieke antwoordopties in. Kies per vraag één juist antwoord. Gebruik maximaal 300 tekens per vraag en 180 per optie.");
+      setError(t("Vul elke vraag en alle unieke antwoordopties in. Kies per vraag één juist antwoord. Gebruik maximaal 300 tekens per vraag en 180 per optie.", "Her soruyu ve birbirinden farklı tüm seçenekleri doldurun. Her soru için bir doğru cevap seçin. Sorular en fazla 300, seçenekler en fazla 180 karakter olabilir."));
       return;
     }
     pendingRef.current = true;
@@ -67,17 +70,17 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
       if (response.status === 401) {
         router.replace("/login");
       } else if (response.status === 409) {
-        setError("Deze cursus is inmiddels gepubliceerd. De quiz is vergrendeld.");
+        setError(t("Deze cursus is inmiddels gepubliceerd. De quiz is vergrendeld.", "Bu kurs yayımlandı. Test kilitlendi."));
       } else if (response.status === 404 || response.status === 403) {
-        setError("Deze quiz is niet meer beschikbaar voor jouw account.");
+        setError(t("Deze quiz is niet meer beschikbaar voor jouw account.", "Bu test artık hesabınız için kullanılamıyor."));
       } else if (!response.ok) {
-        setError("De quiz kon niet worden opgeslagen. Probeer het opnieuw.");
+        setError(t("De quiz kon niet worden opgeslagen. Probeer het opnieuw.", "Test kaydedilemedi. Tekrar deneyin."));
       } else {
         setQuestions((current) => definition.map((question, index) => ({ ...question, key: current[index]!.key })));
-        setNotice("Quiz opgeslagen.");
+        setNotice(t("Quiz opgeslagen.", "Test kaydedildi."));
       }
     } catch {
-      setError("Opslaan kon niet worden bevestigd. Controleer de quiz voordat je het opnieuw probeert.");
+      setError(t("Opslaan kon niet worden bevestigd. Controleer de quiz voordat je het opnieuw probeert.", "Kaydetme işlemi doğrulanamadı. Tekrar denemeden önce testi kontrol edin."));
     } finally {
       pendingRef.current = false;
       setPending(false);
@@ -87,14 +90,14 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
   if (!quiz.editable) return (
     <section aria-label={t("Gepubliceerde quiz", "Yayımlanmış test")}>
       <p>{t("Gepubliceerde quiz · Alleen-lezen", "Yayımlanmış test · Salt okunur")}</p>
-      {quiz.minimumScore != null ? <p>Slaaggrens {quiz.minimumScore}%</p> : null}
+      {quiz.minimumScore != null ? <p>{t("Slaaggrens", "Geçme puanı")} {percent.format(quiz.minimumScore / 100)}</p> : null}
       <ol className="quiz-readonly">
         {quiz.questions.map((question, index) => (
           <li key={index} className="quiz-card">
             <h2>{question.prompt}</h2>
             <ol>
               {question.options.map((option, optionIndex) => (
-                <li key={optionIndex}>{option}{question.correctIndex === optionIndex ? " (juist)" : ""}</li>
+                <li key={optionIndex}>{option}{question.correctIndex === optionIndex ? t(" (juist)", " (doğru)") : ""}</li>
               ))}
             </ol>
           </li>
@@ -106,7 +109,7 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
   return (
     <form className="quiz-form" onSubmit={save} noValidate>
       <div className="form-field">
-        <label htmlFor="quiz-minimum-score">{t("Slaaggrens (%)", "Geçme sınırı (%)")}</label>
+        <label htmlFor="quiz-minimum-score">{t("Slaaggrens (%)", "Geçme puanı (%)")}</label>
         <input id="quiz-minimum-score" type="number" step={1} min={1} max={100} value={minimumScore}
           disabled={pending} aria-describedby="quiz-minimum-help" onChange={(event) => {
             setMinimumScore(event.currentTarget.value);
@@ -117,7 +120,7 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
       </div>
       {questions.map((question, index) => (
         <fieldset className="quiz-card" key={question.key} disabled={pending}>
-          <legend>Vraag {index + 1}</legend>
+          <legend>{t("Vraag", "Soru")} {format(index + 1)}</legend>
           <div className="form-field">
             <label htmlFor={`quiz-prompt-${question.key}`}>{t("Vraagtekst", "Soru metni")}</label>
             <input id={`quiz-prompt-${question.key}`} value={question.prompt} onChange={(event) => {
@@ -128,7 +131,7 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
           {question.options.map((option, optionIndex) => (
             <div key={optionIndex} className="quiz-option">
               <div className="form-field">
-                <label htmlFor={`quiz-option-${question.key}-${optionIndex}`}>Optie {optionIndex + 1}</label>
+                <label htmlFor={`quiz-option-${question.key}-${optionIndex}`}>{t("Optie", "Seçenek")} {format(optionIndex + 1)}</label>
                 <input id={`quiz-option-${question.key}-${optionIndex}`} value={option} onChange={(event) => {
                   const text = event.currentTarget.value;
                   updateQuestion(question.key, (current) => ({
@@ -141,12 +144,12 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
                 <input type="radio" name={`quiz-correct-${question.key}`}
                   checked={question.correctIndex === optionIndex}
                   onChange={() => updateQuestion(question.key, (current) => ({ ...current, correctIndex: optionIndex }))} />
-                Juist antwoord {optionIndex + 1}
+                {t("Juist antwoord", "Doğru cevap")} {optionIndex + 1}
               </label>
               {question.options.length > 2 ? (
                 <button type="button" className="secondary-action" onClick={() =>
                   updateQuestion(question.key, (current) => removeOption(current, optionIndex))}>
-                  Verwijder optie {optionIndex + 1}
+                  {t("Verwijder optie", "Seçeneği sil")} {optionIndex + 1}
                 </button>
               ) : null}
             </div>
@@ -154,13 +157,13 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
           <div className="quiz-actions">
             <button type="button" className="secondary-action" disabled={question.options.length >= MAX_QUIZ_OPTIONS}
               onClick={() => updateQuestion(question.key, (current) => ({ ...current, options: [...current.options, ""] }))}>
-              Optie toevoegen
+              {t("Optie toevoegen", "Seçenek ekle")}
             </button>
             {questions.length > 1 ? (
               <button type="button" className="secondary-action" onClick={() => {
                 setNotice("");
                 setQuestions((current) => current.filter(({ key }) => key !== question.key));
-              }}>Verwijder vraag {index + 1}</button>
+              }}>{t("Verwijder vraag", "Soruyu sil")} {index + 1}</button>
             ) : null}
           </div>
         </fieldset>

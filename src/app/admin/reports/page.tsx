@@ -67,7 +67,7 @@ export default async function ReportsPage({
         </div>
       ) : (
         <p className="report-empty">
-          {filters.page > 1 ? <>Geen cursussen op deze pagina. <Link href={reportHref(path, filters)}>{t("Naar de eerste pagina", "İlk sayfaya git")}</Link></>
+          {filters.page > 1 ? <>{t("Geen cursussen op deze pagina.", "Bu sayfada kurs yok.")}{" "}<Link href={reportHref(path, filters)}>{t("Naar de eerste pagina", "İlk sayfaya git")}</Link></>
             : t("Geen gepubliceerde cursussen voor deze filters.", "Bu filtrelerle eşleşen yayımlanmış kurs yok.")}
         </p>
       )}
