@@ -1,5 +1,7 @@
 "use client";
 
+import { interfaceText } from "@/lib/interface-language";
+
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -37,6 +39,7 @@ export function CourseForm({
   initialDescription = "",
 }: CourseFormProps) {
   const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const router = useRouter();
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription ?? "");
@@ -53,7 +56,7 @@ export function CourseForm({
 
     setErrorMessage(null);
     setSuccessMessage(null);
-    const validation = validateCourseDetails(title, description);
+    const validation = validateCourseDetails(title, description, language);
     if (!validation.valid) {
       setTitleError(validation.errors.title ?? null);
       setDescriptionError(validation.errors.description ?? null);
@@ -62,7 +65,7 @@ export function CourseForm({
     setTitleError(null);
     setDescriptionError(null);
     if (mode === "edit" && !courseId) {
-      setErrorMessage("This course is no longer available. Return to Courses.");
+      setErrorMessage(t("Deze cursus is niet meer beschikbaar. Ga terug naar Cursussen.", "Bu kurs artık kullanılamıyor. Kurslar sayfasına dönün."));
       return;
     }
 
@@ -84,14 +87,14 @@ export function CourseForm({
         return;
       }
       if (!response.ok) {
-        setErrorMessage(courseApiErrorMessage(response.status, body, mode === "create" ? "create" : "update"));
+        setErrorMessage(courseApiErrorMessage(response.status, body, mode === "create" ? "create" : "update", language));
         return;
       }
 
       if (mode === "create") {
         const createdId = courseIdFromBody(body);
         if (!createdId) {
-          setErrorMessage("The course was created, but its details could not be opened. Return to Courses.");
+          setErrorMessage(t("De cursus is aangemaakt. Ga naar Cursussen om de details te openen.", "Kurs oluşturuldu. Ayrıntıları açmak için Kurslar sayfasına dönün."));
           router.refresh();
           return;
         }
@@ -100,10 +103,10 @@ export function CourseForm({
         return;
       }
 
-      setSuccessMessage("Wijzigingen opgeslagen.");
+      setSuccessMessage(t("Wijzigingen opgeslagen.", "Değişiklikler kaydedildi."));
       router.refresh();
     } catch {
-      setErrorMessage("Course management is temporarily unavailable.");
+      setErrorMessage(t("Cursusbeheer is tijdelijk niet beschikbaar.", "Kurs yönetimi geçici olarak kullanılamıyor."));
     } finally {
       pendingRef.current = false;
       setPending(false);

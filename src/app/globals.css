@@ -942,6 +942,9 @@ h1 {
 }
 
 .learner-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   border-bottom: 1px solid #dce5dc;
   background: #fffffd;
 }

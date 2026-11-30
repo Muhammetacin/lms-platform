@@ -6,7 +6,7 @@ import type {
 } from "../lib/admin-portal-core.ts";
 import type { OrganizationRole } from "../generated/prisma/enums.ts";
 import { CourseStatusBadge, displayDate } from "./course-management-view.ts";
-import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
+import { interfaceNumber, organizationRoleLabel, interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 
 export function AccessUnavailableView({ language = "nl" }: { language?: InterfaceLanguage } = {}) {
   const t = interfaceText(language);
@@ -118,7 +118,7 @@ export function AdminShellView({
         ),
         h("div", { className: "admin-user" },
           h("span", { className: "admin-user-name" }, displayName),
-          h("span", { className: "admin-role" }, role),
+          h("span", { className: "admin-role" }, organizationRoleLabel(role, language)),
         ),
       ),
     ),
@@ -161,7 +161,7 @@ export function AdminDashboardView({
         key: label,
       },
       h("h2", null, label),
-      h("p", null, value),
+      h("p", null, typeof value === "number" ? interfaceNumber(language).format(value) : value),
       )),
     ),
   );

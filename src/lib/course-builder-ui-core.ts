@@ -1,3 +1,4 @@
+import { interfaceText, type InterfaceLanguage } from "./interface-language.ts";
 import { isTextLesson, lessonTypes, type LessonTypeValue } from "./lesson-core.ts";
 import type { CourseBuilderData } from "./course-builder-core.ts";
 
@@ -5,10 +6,10 @@ const invalidTitleCharacters = /[\u0000-\u001f\u007f-\u009f\p{Cs}]/u;
 const invalidTextCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Cs}]/u;
 
 export const lessonTypeLabels: Record<LessonTypeValue, string> = {
-  TEXT: "Text",
+  TEXT: "Tekst",
   VIDEO: "Video",
   PDF: "Document (PDF/Word)",
-  IMAGE: "Image",
+  IMAGE: "Afbeelding",
   LINK: "Link",
   QUIZ: "Quiz",
   TASK: "Taak",
@@ -21,20 +22,21 @@ export function isLessonType(value: unknown): value is LessonTypeValue {
 export type ModuleDetails = { title: string; description: string | null };
 export type Validated<T> = { valid: true; value: T } | { valid: false; error: string };
 
-export function validateModuleDetails(title: string, description: string): Validated<ModuleDetails> {
+export function validateModuleDetails(title: string, description: string, language: InterfaceLanguage = "nl"): Validated<ModuleDetails> {
+  const t = interfaceText(language);
   const normalizedTitle = title.trim();
   const normalizedDescription = description.trim();
   if (invalidTitleCharacters.test(title) || [...normalizedTitle].length < 2) {
-    return { valid: false, error: "Enter a module title with at least 2 characters." };
+    return { valid: false, error: t("Voer een moduletitel van minstens 2 tekens in.", "En az 2 karakterlik bir modül başlığı girin.") };
   }
   if ([...normalizedTitle].length > 160) {
-    return { valid: false, error: "Module titles can be up to 160 characters." };
+    return { valid: false, error: t("Een moduletitel mag maximaal 160 tekens bevatten.", "Modül başlığı en fazla 160 karakter olabilir.") };
   }
   if (invalidTitleCharacters.test(description)) {
-    return { valid: false, error: "Remove unsupported characters from the description." };
+    return { valid: false, error: t("Verwijder ongeldige tekens uit de beschrijving.", "Açıklamadaki geçersiz karakterleri kaldırın.") };
   }
   if ([...normalizedDescription].length > 4000) {
-    return { valid: false, error: "Descriptions can be up to 4,000 characters." };
+    return { valid: false, error: t("Een beschrijving mag maximaal 4.000 tekens bevatten.", "Açıklama en fazla 4.000 karakter olabilir.") };
   }
   return {
     valid: true,
@@ -42,56 +44,60 @@ export function validateModuleDetails(title: string, description: string): Valid
   };
 }
 
-export function validateLessonTitle(title: string): Validated<string> {
+export function validateLessonTitle(title: string, language: InterfaceLanguage = "nl"): Validated<string> {
+  const t = interfaceText(language);
   const normalized = title.trim();
   if (invalidTitleCharacters.test(title) || [...normalized].length < 2) {
-    return { valid: false, error: "Enter a lesson title with at least 2 characters." };
+    return { valid: false, error: t("Voer een lestitel van minstens 2 tekens in.", "En az 2 karakterlik bir ders başlığı girin.") };
   }
   if ([...normalized].length > 160) {
-    return { valid: false, error: "Lesson titles can be up to 160 characters." };
+    return { valid: false, error: t("Een lestitel mag maximaal 160 tekens bevatten.", "Ders başlığı en fazla 160 karakter olabilir.") };
   }
   return { valid: true, value: normalized };
 }
 
-export function validateLessonType(value: unknown): Validated<LessonTypeValue> {
+export function validateLessonType(value: unknown, language: InterfaceLanguage = "nl"): Validated<LessonTypeValue> {
+  const t = interfaceText(language);
   return isLessonType(value)
     ? { valid: true, value }
-    : { valid: false, error: "Choose a valid lesson type." };
+    : { valid: false, error: t("Kies een geldig lestype.", "Geçerli bir ders türü seçin.") };
 }
 
-export function validateLessonText(value: string): Validated<string | null> {
+export function validateLessonText(value: string, language: InterfaceLanguage = "nl"): Validated<string | null> {
+  const t = interfaceText(language);
   if (invalidTextCharacters.test(value)) {
-    return { valid: false, error: "Remove unsupported control characters from the lesson content." };
+    return { valid: false, error: t("Verwijder ongeldige controletekens uit de lesinhoud.", "Ders içeriğindeki geçersiz kontrol karakterlerini kaldırın.") };
   }
   const normalized = value.replace(/\r\n?/g, "\n");
   if ([...normalized].length > 100_000) {
-    return { valid: false, error: "Lesson content can be up to 100,000 characters." };
+    return { valid: false, error: t("Lesinhoud mag maximaal 100.000 tekens bevatten.", "Ders içeriği en fazla 100.000 karakter olabilir.") };
   }
   return { valid: true, value: normalized.trim().length === 0 ? null : normalized };
 }
 
 export type ValidatedUrl = { value: string | null; href: string | null; hostname: string | null };
 
-export function validateLessonUrl(value: string): Validated<ValidatedUrl> {
+export function validateLessonUrl(value: string, language: InterfaceLanguage = "nl"): Validated<ValidatedUrl> {
+  const t = interfaceText(language);
   const normalized = value.trim();
   if (normalized.length === 0) {
     return { valid: true, value: { value: null, href: null, hostname: null } };
   }
   if ([...normalized].length > 2048 || invalidTitleCharacters.test(normalized)) {
-    return { valid: false, error: "Enter a valid HTTPS URL under 2,048 characters." };
+    return { valid: false, error: t("Voer een geldige HTTPS-link met minder dan 2.048 tekens in.", "2.048 karakterden kısa, geçerli bir HTTPS bağlantısı girin.") };
   }
   try {
     const url = new URL(normalized);
     const authority = normalized.slice(normalized.indexOf(":") + 1).replace(/^\/\//, "").split(/[/?#]/, 1)[0] ?? "";
     if (url.protocol !== "https:" || !url.hostname || url.username || url.password || authority.includes("@")) {
-      return { valid: false, error: "Enter an HTTPS URL without a username or password." };
+      return { valid: false, error: t("Voer een HTTPS-link zonder gebruikersnaam of wachtwoord in.", "Kullanıcı adı veya parola içermeyen bir HTTPS bağlantısı girin.") };
     }
     return {
       valid: true,
       value: { value: url.href, href: url.href, hostname: url.hostname },
     };
   } catch {
-    return { valid: false, error: "Enter a valid HTTPS URL." };
+    return { valid: false, error: t("Voer een geldige HTTPS-link in.", "Geçerli bir HTTPS bağlantısı girin.") };
   }
 }
 
@@ -214,22 +220,23 @@ export function knownBuilderError(body: unknown): string | null {
   return typeof code === "string" && knownErrorCodes.has(code) ? code : null;
 }
 
-export function builderApiErrorMessage(status: number, body: unknown, action: BuilderErrorAction): string {
+export function builderApiErrorMessage(status: number, body: unknown, action: BuilderErrorAction, language: InterfaceLanguage = "nl"): string {
+  const t = interfaceText(language);
   const code = knownBuilderError(body);
-  if (status === 400 && code === "invalid_request") return "Controleer de cursusinhoud en probeer opnieuw.";
-  if (status === 401 || code === "unauthenticated") return "Je sessie is verlopen. Meld je opnieuw aan.";
-  if (status === 403 && code === "forbidden") return "Je hebt geen toegang meer tot het beheer van deze cursus.";
+  if (status === 400 && code === "invalid_request") return t("Controleer de cursusinhoud en probeer opnieuw.", "Kurs içeriğini kontrol edip tekrar deneyin.");
+  if (status === 401 || code === "unauthenticated") return t("Je sessie is verlopen. Meld je opnieuw aan.", "Oturumunuz sona erdi. Yeniden oturum açın.");
+  if (status === 403 && code === "forbidden") return t("Je hebt geen toegang meer tot het beheer van deze cursus.", "Artık bu kursu yönetme izniniz yok.");
   if (status === 404 && code && ["course_not_found", "module_not_found", "lesson_not_found"].includes(code)) {
-    return "Deze cursusinhoud is niet meer beschikbaar. De pagina is vernieuwd.";
+    return t("Deze cursusinhoud is niet meer beschikbaar. De pagina is vernieuwd.", "Bu kurs içeriği artık kullanılamıyor. Sayfa yenilendi.");
   }
   if (status === 409 && code === "published_course_structure_locked") {
-    return "De inhoud van deze gepubliceerde cursus staat vast.";
+    return t("De inhoud van deze gepubliceerde cursus staat vast.", "Yayımlanmış kursun içeriği kilitli.");
   }
   if (status === 409 && code === "quiz_content_not_available") {
-    return "Stel de quiz eerst in.";
+    return t("Stel de quiz eerst in.", "Önce testi yapılandırın.");
   }
   if (status === 409 && code === "course_not_publishable") {
-    return "Los de punten hieronder op om de cursus te publiceren.";
+    return t("Los de punten hieronder op om de cursus te publiceren.", "Kursu yayımlamak için aşağıdaki sorunları giderin.");
   }
   if (status === 503 && code && [
     "course_module_management_unavailable",
@@ -237,14 +244,14 @@ export function builderApiErrorMessage(status: number, body: unknown, action: Bu
     "course_publishing_unavailable",
     "authorization_unavailable",
   ].includes(code)) {
-    if (action === "unpublish") return "Offline zetten is tijdelijk niet beschikbaar.";
-    return action === "publish" ? "Publiceren is tijdelijk niet beschikbaar." : "Cursusinhoud is tijdelijk niet beschikbaar.";
+    if (action === "unpublish") return t("Offline zetten is tijdelijk niet beschikbaar.", "Yayından kaldırma işlemi geçici olarak kullanılamıyor.");
+    return action === "publish" ? t("Publiceren is tijdelijk niet beschikbaar.", "Yayımlama işlemi geçici olarak kullanılamıyor.") : t("Cursusinhoud is tijdelijk niet beschikbaar.", "Kurs içeriği geçici olarak kullanılamıyor.");
   }
-  if (action === "unpublish") return "De cursus kon niet offline worden gezet. Probeer opnieuw.";
-  if (action === "publish") return "Publiceren is mislukt. Probeer opnieuw.";
-  if (action === "module") return "Opslaan van de module is mislukt. Probeer opnieuw.";
-  if (action === "lesson") return "Opslaan van de les is mislukt. Probeer opnieuw.";
-  return "Opslaan van de lesinhoud is mislukt. Probeer opnieuw.";
+  if (action === "unpublish") return t("De cursus kon niet offline worden gezet. Probeer opnieuw.", "Kurs yayından kaldırılamadı. Tekrar deneyin.");
+  if (action === "publish") return t("Publiceren is mislukt. Probeer opnieuw.", "Kurs yayımlanamadı. Tekrar deneyin.");
+  if (action === "module") return t("Opslaan van de module is mislukt. Probeer opnieuw.", "Modül kaydedilemedi. Tekrar deneyin.");
+  if (action === "lesson") return t("Opslaan van de les is mislukt. Probeer opnieuw.", "Ders kaydedilemedi. Tekrar deneyin.");
+  return t("Opslaan van de lesinhoud is mislukt. Probeer opnieuw.", "Ders içeriği kaydedilemedi. Tekrar deneyin.");
 }
 
 export type PublishIssueMessages = { messages: string[]; truncated: boolean };
@@ -255,36 +262,37 @@ function recordValue(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
-export function mapPublishIssues(body: unknown, builder: CourseBuilderData): PublishIssueMessages {
+export function mapPublishIssues(body: unknown, builder: CourseBuilderData, language: InterfaceLanguage = "nl"): PublishIssueMessages {
+  const t = interfaceText(language);
   const response = recordValue(body);
   if (!response || response.error !== "course_not_publishable" || !Array.isArray(response.issues)) {
-    return { messages: ["Werk de cursusinhoud af om te publiceren."], truncated: false };
+    return { messages: [t("Werk de cursusinhoud af om te publiceren.", "Yayımlamak için kurs içeriğini tamamlayın.")], truncated: false };
   }
 
   const moduleTitles = new Map(builder.modules.map((module) => [module.id, module.title]));
   const lessonTitles = new Map(builder.modules.flatMap((module) => module.lessons.map((lesson) => [lesson.id, lesson.title] as const)));
-  const generic = "Werk de cursusinhoud af om te publiceren.";
+  const generic = t("Werk de cursusinhoud af om te publiceren.", "Yayımlamak için kurs içeriğini tamamlayın.");
   const messages = response.issues.map((unknownIssue) => {
     const issue = recordValue(unknownIssue);
     if (!issue || typeof issue.code !== "string") return generic;
-    if (issue.code === "course_requires_module") return "Voeg minstens één module toe.";
-    if (issue.code === "module_order_invalid") return "Controleer de volgorde van de modules.";
+    if (issue.code === "course_requires_module") return t("Voeg minstens één module toe.", "En az bir modül ekleyin.");
+    if (issue.code === "module_order_invalid") return t("Controleer de volgorde van de modules.", "Modül sırasını kontrol edin.");
     if (issue.code === "module_requires_lesson" && typeof issue.moduleId === "string") {
       const title = moduleTitles.get(issue.moduleId);
-      return title ? `Voeg minstens één les toe aan “${title}”.` : generic;
+      return title ? t(`Voeg minstens één les toe aan “${title}”.`, `“${title}” modülüne en az bir ders ekleyin.`) : generic;
     }
     if (issue.code === "lesson_order_invalid" && typeof issue.moduleId === "string") {
       const title = moduleTitles.get(issue.moduleId);
-      return title ? `Controleer de volgorde van de lessen in “${title}”.` : generic;
+      return title ? t(`Controleer de volgorde van de lessen in “${title}”.`, `“${title}” modülündeki ders sırasını kontrol edin.`) : generic;
     }
     if (issue.code === "lesson_content_missing" && typeof issue.lessonId === "string") {
       const title = lessonTitles.get(issue.lessonId);
-      return title ? `Voeg inhoud toe aan “${title}”.` : generic;
+      return title ? t(`Voeg inhoud toe aan “${title}”.`, `“${title}” dersine içerik ekleyin.`) : generic;
     }
     if (issue.code === "quiz_not_configured" && typeof issue.lessonId === "string") {
       const title = lessonTitles.get(issue.lessonId);
       return title
-        ? `Stel de quiz in of verwijder “${title}”. Voeg minstens één vraag toe in de quizbouwer.`
+        ? t(`Stel de quiz in of verwijder “${title}”. Voeg minstens één vraag toe in de quizbouwer.`, `“${title}” testini yapılandırın veya kaldırın. Test düzenleyicisinde en az bir soru ekleyin.`)
         : generic;
     }
     return generic;

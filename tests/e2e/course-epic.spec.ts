@@ -166,7 +166,7 @@ test("005 lesson type confirmation cancels safely and accepts exactly one metada
   await page.getByRole("button", { name: "Les opslaan" }).click();
   await expect(page.getByRole("heading", { name: "Lestype wijzigen?" })).toBeVisible();
   await page.getByRole("dialog", { name: "Lestype wijzigen?" }).getByRole("button", { name: "Annuleren", exact: true }).click();
-  await expect(typeLesson.getByRole("combobox", { name: "Type", exact: true })).toHaveText("Text");
+  await expect(typeLesson.getByRole("combobox", { name: "Type", exact: true })).toHaveText("Tekst");
   await page.getByRole("button", { name: "Annuleren", exact: true }).click();
   await typeLesson.getByRole("button", { name: "Inhoud bewerken" }).click();
   await expect(lessonContentInput(page)).toHaveValue("Keep this text until acceptance.");
@@ -198,7 +198,7 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   const title = courseModule.getByLabel("Lestitel");
   const trigger = courseModule.getByRole("combobox", { name: "Type", exact: true });
   await page.mouse.move(0, 0);
-  await expect(trigger).toHaveText("Text");
+  await expect(trigger).toHaveText("Tekst");
   await title.focus();
   await page.keyboard.press("Tab");
   await expect(trigger).toBeFocused();
@@ -209,30 +209,30 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   const options = listbox.getByRole("option");
   await expect(listbox).toBeVisible();
   await expect(options).toHaveCount(7);
-  for (const label of ["Text", "Video", "Document (PDF/Word)", "Image", "Link", "Quiz", "Taak"]) {
+  for (const label of ["Tekst", "Video", "Document (PDF/Word)", "Afbeelding", "Link", "Quiz", "Taak"]) {
     await expect(listbox.getByRole("option", { name: label, exact: true })).toBeVisible();
   }
-  await expect(listbox.getByRole("option", { name: "Text", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(listbox.getByRole("option", { name: "Tekst", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
 
   await page.keyboard.press("Escape");
   await expect(listbox).toHaveCount(0);
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await expect(trigger).toHaveText("Text");
+  await expect(trigger).toHaveText("Tekst");
   await expect(trigger).toBeFocused();
 
   await trigger.press("ArrowDown");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await expect(trigger).toHaveText("Text");
+  await expect(trigger).toHaveText("Tekst");
   await expect(trigger).toBeFocused();
 
   await trigger.press("Space");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await expect(trigger).toHaveText("Text");
+  await expect(trigger).toHaveText("Tekst");
 
   await page.keyboard.press("Tab");
   await expect(listbox).toHaveCount(0);
@@ -245,7 +245,7 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   await expect(trigger).toBeFocused();
   expect(await trigger.getAttribute("aria-activedescendant")).toBe(await videoOption.getAttribute("id"));
   await page.keyboard.press("Escape");
-  await expect(trigger).toHaveText("Text");
+  await expect(trigger).toHaveText("Tekst");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
 
   for (const width of [1440, 768, 375]) {
@@ -284,7 +284,7 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   await lesson.getByRole("button", { name: "Les opslaan" }).click();
   const updated = await (await updateResponse).json() as { lesson?: { type?: string } };
   expect(updated.lesson?.type).toBe("PDF");
-  await expect(lesson.getByText("Lesson 1 · Document (PDF/Word)", { exact: true })).toBeVisible();
+  await expect(lesson.getByText("Les 1 · Document (PDF/Word)", { exact: true })).toBeVisible();
 });
 
 test.describe("Lesson Type touch interaction", () => {
@@ -299,8 +299,8 @@ test.describe("Lesson Type touch interaction", () => {
 
     const trigger = courseModule.getByRole("combobox", { name: "Type", exact: true });
     await trigger.tap();
-    await page.getByRole("option", { name: "Image", exact: true }).tap();
-    await expect(trigger).toHaveText("Image");
+    await page.getByRole("option", { name: "Afbeelding", exact: true }).tap();
+    await expect(trigger).toHaveText("Afbeelding");
     await expect(trigger).toBeFocused();
 
     const createResponse = page.waitForResponse((response) => response.request().method() === "POST" && /\/lessons$/.test(response.url()));
@@ -575,11 +575,11 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
 
   await addModule(page, "Dialog module");
   const dialogModule = moduleCard(page, "Dialog module");
-  await expect(dialogModule.getByRole("button", { name: "Collapse" })).toHaveAttribute("aria-expanded", "true");
-  await dialogModule.getByRole("button", { name: "Collapse" }).click();
+  await expect(dialogModule.getByRole("button", { name: "Inklappen" })).toHaveAttribute("aria-expanded", "true");
+  await dialogModule.getByRole("button", { name: "Inklappen" }).click();
   await expect(dialogModule.locator(".course-module-lessons")).toBeHidden();
   await expect(dialogModule.getByRole("button", { name: "+ Les toevoegen" })).toBeVisible();
-  await dialogModule.getByRole("button", { name: "Expand" }).click();
+  await dialogModule.getByRole("button", { name: "Uitklappen" }).click();
   const addLessonTrigger = dialogModule.getByRole("button", { name: "+ Les toevoegen" });
   await addLessonTrigger.click();
   const addLessonDialog = page.getByRole("dialog", { name: "Les toevoegen" });
@@ -608,7 +608,7 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
   await page.getByRole("button", { name: "Les opslaan" }).click();
   expect((await metadataSave).ok()).toBe(true);
   await expect(lessonCard(page, "Saved metadata")).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Lesson changes saved" })).toHaveCount(1);
+  await expect(page.getByRole("status").filter({ hasText: "Leswijzigingen opgeslagen" })).toHaveCount(1);
 
   const savedLesson = lessonCard(page, "Saved metadata");
   await savedLesson.getByRole("button", { name: "Inhoud bewerken" }).click();

@@ -1,6 +1,6 @@
 "use client";
 
-import { interfaceText } from "@/lib/interface-language";
+import { interfaceText, organizationRoleLabel, interfaceNumber } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -65,7 +65,7 @@ function InvitationDeliveryNotice() {
   return (
     <aside className="employee-invitation-notice" aria-label={t("Bezorging van uitnodiging", "Davet e-postasının teslimi")}>
       <span className="employee-notice-mark" aria-hidden="true">i</span>
-      <p><strong>{t("Activatie-uitnodigingen verstuur je vanuit het medewerkersprofiel.", "Etkinleştirme davetleri çalışan profillerinden gönderilir.")}</strong> The provider confirms when it accepts a request; that does not confirm inbox delivery.</p>
+      <p><strong>{t("Activatie-uitnodigingen verstuur je vanuit het medewerkersprofiel.", "Etkinleştirme davetleri çalışan profillerinden gönderilir.")}</strong> {t("De e-mailprovider bevestigt de aanvraag. De bezorging volgt apart.", "E-posta sağlayıcısı isteği onaylar. Teslimat ayrıca gerçekleşir.")}</p>
     </aside>
   );
 }
@@ -165,7 +165,7 @@ export function EmployeeOverview() {
         return;
       }
       if (!response.ok) {
-        setCreateError(employeeApiErrorMessage(response.status, body));
+        setCreateError(employeeApiErrorMessage(response.status, body, language));
         return;
       }
       setCreateOpen(false);
@@ -247,12 +247,12 @@ export function EmployeeOverview() {
         return;
       }
       if (!response.ok) {
-        setDeactivateError(employeeApiErrorMessage(response.status, body));
+        setDeactivateError(employeeApiErrorMessage(response.status, body, language));
         return;
       }
       setDeactivateTarget(null);
       reloadEmployees();
-      announceCourseBuilderToast({ title: t("Medewerker gedeactiveerd", "Çalışan devre dışı bırakıldı"), message: `${employeeDisplayName(deactivateTarget)} no longer has access to this organization.` });
+      announceCourseBuilderToast({ title: t("Medewerker gedeactiveerd", "Çalışan devre dışı bırakıldı"), message: t(`${employeeDisplayName(deactivateTarget)} heeft geen toegang meer tot deze organisatie.`, `${employeeDisplayName(deactivateTarget)} artık bu kuruluşa erişemez.`) });
     } catch {
       setDeactivateError(t("De medewerker kon niet worden gedeactiveerd. Controleer je verbinding en probeer opnieuw.", "Çalışan devre dışı bırakılamadı. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
@@ -284,7 +284,7 @@ export function EmployeeOverview() {
             <h2 id="employee-list-heading">{t("Medewerkers van de organisatie", "Kuruluş çalışanları")}</h2>
             <p>{t("Er worden maximaal 100 medewerkers geladen. Zoeken en filteren gebeurt in deze lijst.", "En fazla 100 çalışan yüklenir. Arama ve filtreler bu listeye uygulanır.")}</p>
           </div>
-          <span className="employee-count">{employees.length} loaded</span>
+          <span className="employee-count">{t(`${interfaceNumber(language).format(employees.length)} geladen`, `${interfaceNumber(language).format(employees.length)} çalışan yüklendi`)}</span>
         </div>
 
         <div className="employee-filters" aria-label={t("Medewerkers zoeken en filteren", "Çalışan arama ve filtreler")}>
@@ -342,7 +342,7 @@ export function EmployeeOverview() {
                     </div>
                   </div>
                   <dl className="employee-card__meta">
-                    <div><dt>{t("Rol", "Rol")}</dt><dd>{employee.role}</dd></div>
+                    <div><dt>{t("Rol", "Rol")}</dt><dd>{organizationRoleLabel(employee.role, language)}</dd></div>
                     <div><dt>{t("Status", "Durum")}</dt><dd><span className={`employee-status-badge ${employee.active ? "is-active" : "is-inactive"}`}>{employee.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</span></dd></div>
                     <div><dt>{t("Functietitel", "Görev unvanı")}</dt><dd>{employee.jobTitle || "—"}</dd></div>
                     <div><dt>{t("Afdeling", "Departman")}</dt><dd>{employee.department || "—"}</dd></div>
@@ -403,11 +403,11 @@ export function EmployeeOverview() {
       >
         {(requestClose) => (
           <form className="employee-form" onSubmit={submitImport}>
-            {importErrors.length > 0 ? <div className="employee-import-errors" role="alert" aria-label="Import errors"><p>Review the import status and any issues below before retrying:</p><ul>{importErrors.map((message, index) => <li key={`${index}-${message}`}>{message}</li>)}</ul></div> : null}
+            {importErrors.length > 0 ? <div className="employee-import-errors" role="alert" aria-label={t("Importmeldingen", "İçe aktarma bildirimleri")}><p>{t("Controleer de importstatus en de onderstaande meldingen voordat je opnieuw probeert.", "Tekrar denemeden önce içe aktarma durumunu ve aşağıdaki bildirimleri kontrol edin.")}</p><ul>{importErrors.map((message, index) => <li key={`${index}-${message}`}>{message}</li>)}</ul></div> : null}
             <div className="form-field">
               <label htmlFor="employee-csv-file">{t("CSV-bestand", "CSV dosyası")}</label>
               <input ref={importFileInputRef} id="employee-csv-file" name="file" type="file" accept=".csv,text/csv" required disabled={importPending} onChange={(event) => { setImportFile(event.currentTarget.files?.[0] ?? null); setImportErrors([]); }} />
-              <p className="form-hint">Required headers: email,name. Optional: jobTitle,department,phone,employeeNumber. Maximum 1 MiB and {maxImportRows} employees.</p>
+              <p className="form-hint">{t(`Verplicht: email, name. Optioneel: jobTitle, department, phone, employeeNumber. Maximaal 1 MiB en ${interfaceNumber(language).format(maxImportRows)} medewerkers.`, `Zorunlu: email, name. İsteğe bağlı: jobTitle, department, phone, employeeNumber. En fazla 1 MiB ve ${interfaceNumber(language).format(maxImportRows)} çalışan.`)}</p>
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={importPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
@@ -421,7 +421,7 @@ export function EmployeeOverview() {
 
         open={deactivateTarget !== null}
         title={t("Medewerker deactiveren?", "Çalışan devre dışı bırakılsın mı?")}
-        description={deactivateTarget ? `${employeeDisplayName(deactivateTarget)} will lose access to this organization. Their account and other organization memberships are not deleted.` : undefined}
+        description={deactivateTarget ? t(`${employeeDisplayName(deactivateTarget)} verliest de toegang tot deze organisatie. Het account en andere lidmaatschappen blijven bestaan.`, `${employeeDisplayName(deactivateTarget)} bu kuruluşa erişimini kaybeder. Hesabı ve diğer üyelikleri korunur.`) : undefined}
         size="confirmation"
         pending={deactivatePending}
         onClose={() => { setDeactivateTarget(null); setDeactivateError(null); }}
@@ -443,7 +443,8 @@ export function EmployeeOverview() {
 type EmployeeAccessAction = "deactivate" | "reactivate" | "delete";
 
 export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const router = useRouter();
   const [profile, setProfile] = useState<EmployeeProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -520,7 +521,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         return;
       }
       if (!response.ok || !isRecord(body) || body.success !== true) {
-        setInvitationError(employeeApiErrorMessage(response.status, body));
+        setInvitationError(employeeApiErrorMessage(response.status, body, language));
         return;
       }
       announceCourseBuilderToast({
@@ -538,7 +539,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
   async function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile || !draft || savePendingRef.current) return;
-    const validation = validateEmployeeProfileDraft(draft, profile.employeeName !== null);
+    const validation = validateEmployeeProfileDraft(draft, profile.employeeName !== null, language);
     setFieldErrors(validation);
     setSaveError(null);
     if (Object.keys(validation).length > 0) return;
@@ -557,7 +558,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         return;
       }
       if (!response.ok) {
-        setSaveError(employeeApiErrorMessage(response.status, body));
+        setSaveError(employeeApiErrorMessage(response.status, body, language));
         return;
       }
       const updated = profileFrom(body);
@@ -596,7 +597,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         return;
       }
       if (!response.ok) {
-        setAccessError(employeeApiErrorMessage(response.status, body));
+        setAccessError(employeeApiErrorMessage(response.status, body, language));
         return;
       }
       if (action === "delete") {
@@ -676,7 +677,7 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
           <div><dt>{t("Telefoon", "Telefon")}</dt><dd>{profile.phone || "—"}</dd></div>
           <div><dt>{t("Personeelsnummer", "Çalışan numarası")}</dt><dd>{profile.employeeNumber || "—"}</dd></div>
           <div><dt>{t("E-mailadres", "E-posta")}</dt><dd>{profile.email}</dd></div>
-          <div><dt>{t("Rol", "Rol")}</dt><dd>{profile.role}</dd></div>
+          <div><dt>{t("Rol", "Rol")}</dt><dd>{organizationRoleLabel(profile.role, language)}</dd></div>
           <div><dt>{t("Accountstatus", "Hesap durumu")}</dt><dd>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</dd></div>
         </dl>
       </section>
@@ -728,8 +729,8 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
                 </div>
               );
             })}
-            <div className="employee-readonly-fields" aria-label="Read-only account details">
-              <span>Email <strong>{profile.email}</strong></span><span>Role <strong>{profile.role}</strong></span><span>Status <strong>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</strong></span>
+            <div className="employee-readonly-fields" aria-label={t("Accountgegevens (alleen-lezen)", "Hesap bilgileri (salt okunur)")}>
+              <span>{t("E-mailadres", "E-posta")} <strong>{profile.email}</strong></span><span>{t("Rol", "Rol")} <strong>{organizationRoleLabel(profile.role, language)}</strong></span><span>{t("Status", "Durum")} <strong>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</strong></span>
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={savePending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
@@ -744,8 +745,8 @@ export function EmployeeProfilePage({ employeeId }: { employeeId: string }) {
         open={confirmingAccess !== null}
         title={confirmingDelete ? t("Medewerker definitief verwijderen?", "Çalışan kalıcı olarak silinsin mi?") : t("Medewerker deactiveren?", "Çalışan devre dışı bırakılsın mı?")}
         description={confirmingDelete
-          ? `This permanently removes ${displayName}’s profile, assignments, progress and awards from this organization. Their sign-in account and memberships in other organizations remain available.`
-          : `${displayName} will lose access to this organization. You can restore access by reactivating the employee.`}
+          ? t(`Hiermee verwijder je het profiel, de toewijzingen, de voortgang en de prestaties van ${displayName} definitief uit deze organisatie. Het account en lidmaatschappen in andere organisaties blijven bestaan.`, `Bu işlem ${displayName} adlı çalışanın profilini, atamalarını, ilerlemesini ve başarılarını bu kuruluştan kalıcı olarak siler. Hesabı ve diğer kuruluşlardaki üyelikleri korunur.`)
+          : t(`${displayName} verliest toegang tot deze organisatie. Je kunt de toegang herstellen door de medewerker opnieuw te activeren.`, `${displayName} bu kuruluşa erişimini kaybeder. Çalışanı yeniden etkinleştirerek erişimini geri verebilirsiniz.`)}
         size="confirmation"
         pending={accessPending !== null}
         onClose={closeAccessConfirmation}

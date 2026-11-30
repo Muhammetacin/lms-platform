@@ -1,5 +1,7 @@
 "use client";
 
+import { useInterfaceLanguage } from "@/components/interface-language";
+
 import { useState, type FormEvent } from "react";
 import type { CoursePreviewLesson } from "@/lib/course-preview-core";
 import {
@@ -32,6 +34,7 @@ export function LessonEditor({
   lessonCount: number;
   editable: boolean;
 }) {
+  const language = useInterfaceLanguage();
   const mutation = useCourseBuilderMutation("lesson");
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -44,8 +47,8 @@ export function LessonEditor({
   async function saveLesson(event?: FormEvent<HTMLFormElement>, confirmedType?: LessonTypeValue) {
     event?.preventDefault();
     setFieldError(null);
-    const validatedTitle = validateLessonTitle(title);
-    const validatedType = validateLessonType(confirmedType ?? type);
+    const validatedTitle = validateLessonTitle(title, language);
+    const validatedType = validateLessonType(confirmedType ?? type, language);
     if (!validatedTitle.valid) {
       setFieldError(validatedTitle.error);
       return;

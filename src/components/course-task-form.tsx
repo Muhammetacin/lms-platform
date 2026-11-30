@@ -29,7 +29,7 @@ export function CourseTaskForm({ endpoint, review = false }: { endpoint: string;
       input = parseTaskSubmission(request.current);
     }
     if (!input) {
-      setError(review ? "Voeg geldige feedback toe bij het terugsturen." : "Voer een antwoord in binnen de toegestane lengte.");
+      setError(review ? t("Voeg geldige feedback toe bij het terugsturen.", "Gönderimi iade etmek için geçerli bir geri bildirim yazın.") : t("Voer een antwoord in binnen de toegestane lengte.", "İzin verilen uzunlukta bir cevap yazın."));
       return;
     }
 

@@ -30,3 +30,33 @@ test("the language choice persists across authentication and sidebar scrolling",
   await page.getByRole("button", { name: "Nederlands" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "nl-BE");
 });
+
+test("Turkish course validation and learner navigation use the selected language", async ({ page, e2e }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Türkçe" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
+
+  const signIn = async (user: typeof e2e.users.ownerA) => {
+    await page.getByLabel("E-posta adresi").fill(user.email);
+    await page.getByLabel("Parola").fill(user.password);
+    await page.getByRole("button", { name: "Oturum aç", exact: true }).click();
+  };
+
+  await signIn(e2e.users.ownerA);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/courses/new");
+  await page.getByRole("button", { name: "Kurs oluştur", exact: true }).click();
+  await expect(page.getByLabel("Başlık", { exact: true })).toHaveAccessibleDescription(/En az 2 karakterlik bir başlık girin/);
+  await page.getByRole("button", { name: "Çıkış yap" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  await signIn(e2e.users.memberA);
+  await expect(page).toHaveURL(/\/learn$/);
+  await page.getByRole("navigation", { name: "Öğrenme alanı" }).getByRole("link", { name: "Katalog", exact: true }).click();
+  await expect(page).toHaveURL(/\/learn\/catalog$/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
+  await expect(page.getByRole("button", { name: "Türkçe" })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/learn/profiles/not-found");
+  await expect(page.getByRole("heading", { name: "Sayfa bulunamadı" })).toBeVisible();
+});

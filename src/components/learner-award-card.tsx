@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CourseAwardKind } from "@/generated/prisma/enums";
-import { awardLabels, formatAwardDate } from "@/lib/course-award-core";
+import { courseAwardLabel, formatAwardDate } from "@/lib/course-award-core";
 import { interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import type { ReactNode } from "react";
 import "@/app/learn/courses.css";
@@ -40,7 +40,7 @@ export function LearnerAwardCard({ award, children, sharedBy, language = "nl" }:
             </svg>
             {certificate ? <span>LMS</span> : null}
           </span>
-          <p className="learner-award-kind">{t(awardLabels[award.kind], certificate ? "Sertifika" : "Rozet")}</p>
+          <p className="learner-award-kind">{courseAwardLabel(award.kind, language)}</p>
           {certificate && recipient ? <p className="learner-award-recipient">{recipient}</p> : null}
           <h3 id={`award-title-${award.id}`}>{award.courseTitle}</h3>
           <p>{award.organizationName} · <time dateTime={award.issuedAt.toISOString()}>{formatAwardDate(award.issuedAt, language)}</time></p>

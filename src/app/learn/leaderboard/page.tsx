@@ -1,4 +1,4 @@
-import { interfaceText } from "@/lib/interface-language";
+import { interfaceText, interfaceNumber } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,7 +13,8 @@ import { getTenantContext } from "@/lib/tenant-context";
 import "./leaderboard.css";
 
 export async function generateMetadata() {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   return { title: t("Scorebord | LMS Platform", "Liderlik tablosu | LMS Platform") };
 }
 export const dynamic = "force-dynamic";
@@ -37,7 +38,9 @@ function rankMembers(members: Leaderboard["members"], kind: CourseAwardKind) {
 }
 
 async function Ranking({ id, title, kind, board }: { id: string; title: string; kind: CourseAwardKind; board: Leaderboard }) {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
+  const { format } = interfaceNumber(language);
   const entries = rankMembers(board.members, kind);
   return (
     <section className="learner-ranking" aria-labelledby={id}>
@@ -52,7 +55,7 @@ async function Ranking({ id, title, kind, board }: { id: string; title: string; 
               const own = entry.id === board.viewerId;
               return (
                 <tr key={entry.id}>
-                  <td className="ranking-place" data-rank={entry.rank}><span>{entry.rank}</span></td>
+                  <td className="ranking-place" data-rank={entry.rank}><span>{format(entry.rank)}</span></td>
                   <td>
                     <div className="ranking-person">
                       <LearnerAvatar name={entry.name} photoUrl={entry.photoUrl} />
@@ -63,7 +66,7 @@ async function Ranking({ id, title, kind, board }: { id: string; title: string; 
                     </div>
                     <ul>{entry.courses.map((course, index) => <li key={index}>{course}</li>)}</ul>
                   </td>
-                  <td className="ranking-count">{entry.courses.length}</td>
+                  <td className="ranking-count">{format(entry.courses.length)}</td>
                 </tr>
               );
             })}
@@ -75,7 +78,8 @@ async function Ranking({ id, title, kind, board }: { id: string; title: string; 
 }
 
 export default async function LearnerLeaderboardPage() {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   const access = await resolvePortalAccess(getTenantContext);
   if (access.destination === "forbidden" || access.destination === "unavailable") {
     return <PortalAccessNotice reason={access.destination} />;

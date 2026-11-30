@@ -7,11 +7,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import type { CourseAssignmentEntry, CourseAssignmentType } from "@/lib/course-assignment-core";
 
-function errorMessage(status: number): string {
-  if (status === 403) return "Je hebt geen toegang tot deze toewijzingen.";
-  if (status === 404) return "De cursus of het gekozen doel is niet meer beschikbaar.";
-  if (status === 409) return "Publiceer de cursus voordat je die toewijst.";
-  return "De aanvraag is mislukt. Probeer het opnieuw.";
+function errorMessage(status: number, t: ReturnType<typeof interfaceText>): string {
+  if (status === 403) return t("Je hebt geen toegang tot deze toewijzingen.", "Bu atamalara erişiminiz yok.");
+  if (status === 404) return t("De cursus of het gekozen doel is niet meer beschikbaar.", "Kurs veya seçilen kişi ya da ekip artık kullanılamıyor.");
+  if (status === 409) return t("Publiceer de cursus voordat je die toewijst.", "Kursu atamadan önce yayımlayın.");
+  return t("De aanvraag is mislukt. Probeer het opnieuw.", "İstek tamamlanamadı. Tekrar deneyin.");
 }
 
 export function CourseAssignments({ courseId }: { courseId: string }) {
@@ -43,7 +43,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
           return;
         }
         if (!response.ok) {
-          setListError(errorMessage(response.status));
+          setListError(errorMessage(response.status, t));
           return;
         }
         const body = await response.json() as { assignments: CourseAssignmentEntry[] };
@@ -68,7 +68,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
           return;
         }
         if (!response.ok) {
-          setSearchError(errorMessage(response.status));
+          setSearchError(errorMessage(response.status, t));
           return;
         }
         const body = await response.json() as { candidates: CourseAssignmentEntry[] };
@@ -111,7 +111,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
         return;
       }
       if (!response.ok) {
-        setMutationError(errorMessage(response.status));
+        setMutationError(errorMessage(response.status, t));
         return;
       }
       setSelected("");
@@ -203,7 +203,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
                   {item.email && item.email !== item.name ? <p>{item.email}</p> : null}
                 </div>
                 <button className="secondary-action" type="button" disabled={pending}
-                  aria-label={`Toewijzing intrekken voor ${item.name}`}
+                  aria-label={t(`Toewijzing intrekken voor ${item.name}`, `${item.name} için atamayı kaldır`)}
                   onClick={() => {
                     setMutationError(null);
                     setRevokeTarget(item);
@@ -214,7 +214,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
         ) : null}
       </section>
       <CourseBuilderDialog open={revokeTarget !== null} title={t("Toewijzing intrekken", "Atamayı geri al")}
-        description={revokeTarget ? `De toewijzing voor ${revokeTarget.name} wordt ingetrokken. Andere toewijzingen blijven geldig.` : undefined}
+        description={revokeTarget ? t(`De toewijzing voor ${revokeTarget.name} wordt ingetrokken. Andere toewijzingen blijven geldig.`, `${revokeTarget.name} için atama kaldırılacak. Diğer atamalar geçerli kalacak.`) : undefined}
         size="confirmation" pending={pending} onClose={() => { setMutationError(null); setRevokeTarget(null); }}>
         {(close) => (
           <>

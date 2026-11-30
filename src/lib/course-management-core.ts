@@ -1,3 +1,4 @@
+import { interfaceText, type InterfaceLanguage } from "./interface-language.ts";
 import { isCourseId, type Course, type CourseStore } from "./course-core.ts";
 import type { OrganizationPermission } from "./authorization-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
@@ -9,21 +10,22 @@ export type CourseDetailsValidation =
 
 const invalidTextCharacters = /[\u0000-\u001f\u007f-\u009f\p{Cs}]/u;
 
-export function validateCourseDetails(title: string, description: string): CourseDetailsValidation {
+export function validateCourseDetails(title: string, description: string, language: InterfaceLanguage = "nl"): CourseDetailsValidation {
+  const t = interfaceText(language);
   const normalizedTitle = title.trim();
   const normalizedDescription = description.trim();
   const errors: { title?: string; description?: string } = {};
 
   if (invalidTextCharacters.test(title) || [...normalizedTitle].length < 2) {
-    errors.title = "Vul een titel in met minstens 2 tekens.";
+    errors.title = t("Vul een titel in met minstens 2 tekens.", "En az 2 karakterlik bir başlık girin.");
   } else if ([...normalizedTitle].length > 160) {
-    errors.title = "Een titel mag maximaal 160 tekens bevatten.";
+    errors.title = t("Een titel mag maximaal 160 tekens bevatten.", "Başlık en fazla 160 karakter olabilir.");
   }
 
   if (invalidTextCharacters.test(description)) {
-    errors.description = "Verwijder ongeldige tekens uit de beschrijving.";
+    errors.description = t("Verwijder ongeldige tekens uit de beschrijving.", "Açıklamadaki geçersiz karakterleri kaldırın.");
   } else if ([...normalizedDescription].length > 4000) {
-    errors.description = "Een beschrijving mag maximaal 4.000 tekens bevatten.";
+    errors.description = t("Een beschrijving mag maximaal 4.000 tekens bevatten.", "Açıklama en fazla 4.000 karakter olabilir.");
   }
 
   if (Object.keys(errors).length) return { valid: false, errors };
@@ -86,20 +88,21 @@ export function courseErrorCode(body: unknown): string | null {
   return typeof error === "string" && knownErrors.has(error) ? error : null;
 }
 
-export function courseApiErrorMessage(status: number, body: unknown, action: "create" | "update" | "delete"): string {
+export function courseApiErrorMessage(status: number, body: unknown, action: "create" | "update" | "delete", language: InterfaceLanguage = "nl"): string {
+  const t = interfaceText(language);
   const code = courseErrorCode(body);
-  if (status === 400 && code === "invalid_request") return "Controleer de cursusgegevens en probeer opnieuw.";
-  if (status === 403 && code === "forbidden") return "Je hebt geen toegang meer tot het beheer van deze cursus.";
-  if (status === 404 && code === "course_not_found") return "Deze cursus is niet meer beschikbaar. Ga terug naar Cursussen.";
+  if (status === 400 && code === "invalid_request") return t("Controleer de cursusgegevens en probeer opnieuw.", "Kurs bilgilerini kontrol edip tekrar deneyin.");
+  if (status === 403 && code === "forbidden") return t("Je hebt geen toegang meer tot het beheer van deze cursus.", "Artık bu kursu yönetme izniniz yok.");
+  if (status === 404 && code === "course_not_found") return t("Deze cursus is niet meer beschikbaar. Ga terug naar Cursussen.", "Bu kurs artık kullanılamıyor. Kurslar sayfasına dönün.");
   if (status === 409 && code === "published_course_delete_forbidden" && action === "delete") {
-    return "Je kunt alleen conceptcursussen verwijderen.";
+    return t("Je kunt alleen conceptcursussen verwijderen.", "Yalnızca taslak kursları silebilirsiniz.");
   }
   if (status === 503 && (code === "course_management_unavailable" || code === "authorization_unavailable")) {
-    return "Cursusbeheer is tijdelijk niet beschikbaar.";
+    return t("Cursusbeheer is tijdelijk niet beschikbaar.", "Kurs yönetimi geçici olarak kullanılamıyor.");
   }
   return action === "delete"
-    ? "Verwijderen is mislukt. Probeer opnieuw."
-    : "Opslaan is mislukt. Probeer opnieuw.";
+    ? t("Verwijderen is mislukt. Probeer opnieuw.", "Kurs silinemedi. Tekrar deneyin.")
+    : t("Opslaan is mislukt. Probeer opnieuw.", "Kurs kaydedilemedi. Tekrar deneyin.");
 }
 
 export type CourseDetailDependencies = {

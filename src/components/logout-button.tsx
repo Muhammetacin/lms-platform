@@ -14,7 +14,7 @@ export function LogoutButton({ language = "nl" }: { language?: "en" | "nl" }) {
   const locale = useInterfaceLanguage();
   const t = interfaceText(locale);
   const english = locale === "nl" && language === "en";
-  const signOutFailure = english ? "Sign out failed. Please try again." : t("Uitloggen is mislukt. Probeer het opnieuw.", "Çıkış yapılamadı. Lütfen tekrar deneyin.");
+  const signOutFailure = english ? t("Uitloggen is mislukt. Probeer opnieuw.", "Çıkış yapılamadı. Tekrar deneyin.") : t("Uitloggen is mislukt. Probeer het opnieuw.", "Çıkış yapılamadı. Lütfen tekrar deneyin.");
 
   async function signOut() {
     if (pending) return;

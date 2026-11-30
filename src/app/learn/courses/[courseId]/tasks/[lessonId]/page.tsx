@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { CourseTaskForm } from "@/components/course-task-form";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
-import { TASK_STATUS_LABELS, type TaskAddress } from "@/lib/course-task-core";
+import { taskStatusLabel, type TaskAddress } from "@/lib/course-task-core";
 import { getCourseTaskStore } from "@/lib/course-task-server";
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
@@ -14,7 +14,8 @@ import "@/components/quiz.css";
 export const dynamic = "force-dynamic";
 
 export default async function LearnerTaskPage({ params }: { params: Promise<TaskAddress> }) {
-  const t = interfaceText(await readInterfaceLanguage());
+  const language = await readInterfaceLanguage();
+  const t = interfaceText(language);
   const access = await resolvePortalAccess(getTenantContext);
   if (access.destination === "forbidden" || access.destination === "unavailable") {
     return <PortalAccessNotice reason={access.destination} />;
@@ -44,7 +45,7 @@ export default async function LearnerTaskPage({ params }: { params: Promise<Task
           <h2>{t("Jouw inzendingen", "Gönderimleriniz")}</h2>
           {task.taskSubmissions.map((attempt) => (
             <article className="quiz-card" key={attempt.id}>
-              <h3>{TASK_STATUS_LABELS[attempt.status]}</h3>
+              <h3>{taskStatusLabel(attempt.status, language)}</h3>
               <p className="preview-text">{attempt.text}</p>
               {attempt.feedback ? <p className="preview-text"><strong>{t("Feedback", "Geri bildirim")}</strong> · {attempt.feedback}</p> : null}
             </article>
