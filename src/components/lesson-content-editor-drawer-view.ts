@@ -1,4 +1,4 @@
-import { createElement as h, type FormEvent } from "react";
+import { createElement as h, type FormEvent, type ReactNode } from "react";
 import { isTextLesson, type LessonTypeValue } from "../lib/lesson-core.ts";
 import { lessonTypeLabels } from "../lib/course-builder-ui-core.ts";
 import { CourseBuilderDialog } from "./course-builder-dialog.ts";
@@ -20,6 +20,9 @@ export function LessonContentEditorDrawerView({
   resourceUnavailable = false,
   pending = false,
   errorMessage = null,
+  sourceChoice,
+  fileFields,
+  filePreview,
   onEdit,
   onClose,
   onSubmit,
@@ -42,6 +45,9 @@ export function LessonContentEditorDrawerView({
   resourceUnavailable?: boolean;
   pending?: boolean;
   errorMessage?: string | null;
+  sourceChoice?: ReactNode;
+  fileFields?: ReactNode;
+  filePreview?: ReactNode;
   onEdit?(): void;
   onClose?(): void;
   onSubmit?(event: FormEvent<HTMLFormElement>): void;
@@ -63,6 +69,7 @@ export function LessonContentEditorDrawerView({
       )
     : h("div", { className: "lesson-content-panel" },
         h("p", { className: "content-status" }, configured ? "Inhoud toegevoegd" : "Inhoud ontbreekt"),
+        filePreview,
         hostname ? h("p", null, "Host van de bron: ", hostname) : null,
         resourceUnavailable ? h("p", null, "Bron niet beschikbaar") : null,
         savedUrl ? h("a", {
@@ -86,7 +93,7 @@ export function LessonContentEditorDrawerView({
     h(CourseBuilderDialog, {
       open: editing,
       title: isTextLesson(type) ? "Lesinhoud bewerken" : `Bron bewerken · ${lessonTypeLabels[type]}`,
-      description: "Bewerk de tekst of de HTTPS-link van deze les.",
+      description: sourceChoice ? "Kies een HTTPS-link of upload een bestand voor deze les." : "Bewerk de tekst of de HTTPS-link van deze les.",
       size: "drawer",
       dirty,
       pending,
@@ -97,7 +104,8 @@ export function LessonContentEditorDrawerView({
           h("p", { className: "content-status" }, configured ? "Inhoud toegevoegd" : "Inhoud ontbreekt"),
         ),
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
-        isTextLesson(type)
+        sourceChoice,
+        fileFields ?? (isTextLesson(type)
           ? h("div", { className: "form-field lesson-content-field" },
               h("label", { htmlFor: fieldId }, type === "TASK" ? "Taakinstructies" : "Lesinhoud"),
               h("textarea", {
@@ -130,7 +138,7 @@ export function LessonContentEditorDrawerView({
               }),
               h("p", { className: "form-hint" }, `${lessonTypeLabels[type]} resource · HTTPS only · up to 2,048 characters`),
               errorMessage ? h("p", { className: "field-error", id: errorId }, errorMessage) : null,
-            ),
+            )),
         h("div", { className: "form-actions lesson-content-form__actions" },
           h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: requestClose }, "Annuleren"),
           h("button", { className: "primary-action", type: "submit", disabled: pending }, pending ? "Opslaan…" : "Lesinhoud opslaan"),

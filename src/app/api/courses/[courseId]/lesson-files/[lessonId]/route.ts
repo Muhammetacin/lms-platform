@@ -74,10 +74,14 @@ async function mutate(request: Request, context: Context, remove: boolean) {
     if (!requested || !isUploadLesson(requested.type)) return empty(404);
     const rules = lessonFileRules[requested.type];
     const url = new URL(request.url);
-    const name = url.searchParams.get("name")?.trim() ?? "";
+    const name = (url.searchParams.get("name") ?? "").normalize("NFC").replace(/\p{Cf}/gu, "").trim();
     const altText = url.searchParams.get("alt")?.trim() ?? "";
-    if (!remove && (!name || name.length > 180 || /[\p{C}\/\\]/u.test(name) || altText.length > 240 ||
-      requested.type === "IMAGE" && !altText)) return empty(400);
+    if (!remove && (!name || name.length > 180 || /[\p{C}\/\\]/u.test(name))) {
+      return Response.json({ error: "invalid_file_name" }, { status: 400, headers: privateHeaders });
+    }
+    if (!remove && requested.type === "IMAGE" && (!altText || altText.length > 240)) {
+      return Response.json({ error: "invalid_alt_text" }, { status: 400, headers: privateHeaders });
+    }
     const bytes = remove ? null : await readUploadBody(request, rules.limitMB * 1024 * 1024);
     if (!remove && !bytes) return empty(413);
     const mediaType = bytes && uploadMediaType(bytes);
