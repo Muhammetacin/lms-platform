@@ -91,6 +91,21 @@ function publicationIssues(
 /** Publishing takes the same scoped Course lock held by all Module and Lesson mutations. */
 export function createPrismaCoursePublishingStore(db: PrismaClient): CoursePublishingStore {
   return {
+    async unpublish(organizationId, courseId) {
+      return db.$transaction(async (transaction) => {
+        const course = await lockCourseStructure(transaction, organizationId, courseId);
+        if (!course) return null;
+        const where = { id_organizationId: { id: courseId, organizationId } };
+        if (course.status === "DRAFT") {
+          return transaction.course.findUniqueOrThrow({ where, select: courseResponseFields });
+        }
+        return transaction.course.update({
+          where,
+          data: { status: "DRAFT", publishedAt: null },
+          select: courseResponseFields,
+        });
+      });
+    },
     async publish(organizationId, courseId) {
       return db.$transaction(async (transaction) => {
         const lockedCourse = await lockCourseStructure(transaction, organizationId, courseId);

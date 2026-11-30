@@ -350,6 +350,24 @@ test("PostgreSQL Course Publishing validates completeness, lifecycle, tenant iso
     assert.equal((await json<{ course: { publishedAt: string } }>(editPublishedMetadata)).course.publishedAt, publishedAt);
     assertNoStore(editPublishedMetadata);
 
+    const takeOffline = (handlers: typeof ownerPublish, courseId: string) =>
+      handlers.DELETE(request("DELETE", "{}", `${courseUrl(courseId)}/publish`), courseId);
+    assert.equal((await takeOffline(memberPublish, fullyComplete.id)).status, 403);
+    assert.equal((await takeOffline(makePublishingHandlers(asUser(users.ownerB)), fullyComplete.id)).status, 404);
+    const offline = await takeOffline(adminPublish, fullyComplete.id);
+    assert.equal(offline.status, 200);
+    assertNoStore(offline);
+    const draft = (await json<{ course: { status: string; publishedAt: string | null; updatedAt: string } }>(offline)).course;
+    assert.equal(draft.status, "DRAFT");
+    assert.equal(draft.publishedAt, null);
+    const repeated = await takeOffline(adminPublish, fullyComplete.id);
+    assert.equal(repeated.status, 200);
+    assert.deepEqual((await repeated.json()).course, draft);
+    assert.equal(await db.lesson.count({ where: { id: publishedTextLesson.id } }), 1);
+    const deleted = await ownerCourses.DELETE(request("DELETE", null, courseUrl(fullyComplete.id)), fullyComplete.id);
+    assert.equal(deleted.status, 200);
+    assert.equal(await db.lesson.count({ where: { id: publishedTextLesson.id } }), 0);
+
     const foreignComplete = await createCourse(orgB, "Tenant B complete course");
     const foreignModule = await createModule(foreignComplete.id, 1, orgB);
     await db.lesson.create({ data: { organizationId: orgB, moduleId: foreignModule.id, title: "Tenant B content", type: "TEXT", position: 1, textContent: "private" } });

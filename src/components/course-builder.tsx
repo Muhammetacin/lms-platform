@@ -90,7 +90,7 @@ export function CourseBuilder({ builder }: { builder: CourseBuilderData }) {
               />
             ))}
           </div>}
-      <CoursePublishControl builder={builder} />
+      <CoursePublishControl key={builder.status} builder={builder} />
       <CourseBuilderToastRegion />
     </CourseBuilderView>
   );

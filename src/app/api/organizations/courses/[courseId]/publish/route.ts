@@ -18,3 +18,8 @@ export async function POST(request: Request, { params }: RouteContext) {
   const { courseId } = await params;
   return handlers.POST(request, courseId);
 }
+
+export async function DELETE(request: Request, { params }: RouteContext) {
+  const { courseId } = await params;
+  return handlers.DELETE(request, courseId);
+}

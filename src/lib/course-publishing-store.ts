@@ -11,4 +11,7 @@ export const coursePublishingStore: CoursePublishingStore = {
   async publish(organizationId, courseId) {
     return (await storeForRequest()).publish(organizationId, courseId);
   },
+  async unpublish(organizationId, courseId) {
+    return (await storeForRequest()).unpublish(organizationId, courseId);
+  },
 };

@@ -26,7 +26,7 @@ export function CourseDeleteControlView({
       : confirming
       ? h("section", { className: "confirmation-panel", "aria-labelledby": "delete-course-title" },
           h("h3", { id: "delete-course-title" }, "Cursus verwijderen?"),
-          h("p", null, "Dit verwijdert de conceptcursus met alle modules en lessen definitief."),
+          h("p", null, "Dit verwijdert de conceptcursus met alle modules en lessen definitief. Ook toewijzingen, voortgang en cursusbewijzen worden verwijderd."),
           h("div", { className: "form-actions" },
             h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancel }, "Annuleren"),
             h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirm },

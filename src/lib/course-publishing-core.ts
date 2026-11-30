@@ -18,6 +18,7 @@ export type CoursePublishResult =
 
 export interface CoursePublishingStore {
   publish(organizationId: string, courseId: string): Promise<CoursePublishResult>;
+  unpublish(organizationId: string, courseId: string): Promise<Course | null>;
 }
 
 export type CoursePublishingDependencies = {
@@ -47,26 +48,32 @@ function errorResponse(error: unknown, logError?: CoursePublishingDependencies["
 }
 
 export function createCoursePublishingHandlers(dependencies: CoursePublishingDependencies) {
-  return {
-    async POST(request: Request, courseId: string) {
-      if (!dependencies.isTrustedRequest(request)) return json({ error: "invalid_request" }, 403);
-      try {
-        const tenant = await dependencies.requireTenantContext();
-        await dependencies.requirePermission(tenant.organizationId, "MANAGE_COURSES");
-        if (!isCourseId(courseId)) return json({ error: "course_not_found" }, 404);
-        if (!parseCoursePublishBody(await dependencies.readBody(request))) {
-          return json({ error: "invalid_request" }, 400);
-        }
-
-        const result = await dependencies.store.publish(tenant.organizationId, courseId);
-        if (result.kind === "not_found") return json({ error: "course_not_found" }, 404);
-        if (result.kind === "not_publishable") {
-          return json({ error: "course_not_publishable", issues: result.issues, truncated: result.truncated }, 409);
-        }
-        return json({ course: result.course });
-      } catch (error) {
-        return errorResponse(error, dependencies.logError);
+  async function changePublication(request: Request, courseId: string, publish: boolean) {
+    if (!dependencies.isTrustedRequest(request)) return json({ error: "invalid_request" }, 403);
+    try {
+      const tenant = await dependencies.requireTenantContext();
+      await dependencies.requirePermission(tenant.organizationId, "MANAGE_COURSES");
+      if (!isCourseId(courseId)) return json({ error: "course_not_found" }, 404);
+      if (!parseCoursePublishBody(await dependencies.readBody(request))) {
+        return json({ error: "invalid_request" }, 400);
       }
-    },
+
+      if (!publish) {
+        const course = await dependencies.store.unpublish(tenant.organizationId, courseId);
+        return course ? json({ course }) : json({ error: "course_not_found" }, 404);
+      }
+      const result = await dependencies.store.publish(tenant.organizationId, courseId);
+      if (result.kind === "not_found") return json({ error: "course_not_found" }, 404);
+      if (result.kind === "not_publishable") {
+        return json({ error: "course_not_publishable", issues: result.issues, truncated: result.truncated }, 409);
+      }
+      return json({ course: result.course });
+    } catch (error) {
+      return errorResponse(error, dependencies.logError);
+    }
+  }
+  return {
+    POST: (request: Request, courseId: string) => changePublication(request, courseId, true),
+    DELETE: (request: Request, courseId: string) => changePublication(request, courseId, false),
   };
 }
