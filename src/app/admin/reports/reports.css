@@ -24,23 +24,11 @@
   background: #fffffd;
 }
 
-.report-filters > label {
+.report-filters > .form-field {
   flex: 1 1 145px;
   color: var(--ink);
   font-size: 14px;
   font-weight: 700;
-}
-
-.report-filters select {
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 8px 12px;
-  border: 1px solid #cbd8ce;
-  border-radius: 10px;
-  color: var(--ink);
-  background: #fff;
-  font: inherit;
 }
 
 .report-filter-actions,
@@ -55,6 +43,15 @@
   min-height: 48px;
 }
 
+.report-filter-actions .primary-action {
+  gap: 7px;
+}
+
+.report-icon-action {
+  width: 40px;
+  padding-inline: 8px;
+}
+
 .report-table {
   max-width: 100%;
   overflow-x: auto;
@@ -64,8 +61,7 @@
 }
 
 .report-table:focus-visible,
-.report-filters input:focus-visible,
-.report-filters select:focus-visible {
+.report-filters input:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }

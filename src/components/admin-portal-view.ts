@@ -8,6 +8,8 @@ import type { OrganizationRole } from "../generated/prisma/enums.ts";
 import { CourseStatusBadge, displayDate } from "./course-management-view.ts";
 import { interfaceNumber, organizationRoleLabel, interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 
+import { UiIcon, type UiIconName } from "./ui-icon.ts";
+
 export function AccessUnavailableView({ language = "nl" }: { language?: InterfaceLanguage } = {}) {
   const t = interfaceText(language);
   return h("main", { className: "admin-unavailable" },
@@ -28,45 +30,36 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl", showReports = true }: { pathname: string; language?: InterfaceLanguage; showReports?: boolean }) {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true, directoryOnly = false }: {
+  pathname: string;
+  language?: InterfaceLanguage;
+  showReports?: boolean;
+  directoryOnly?: boolean;
+}) {
   const t = interfaceText(language);
-  const dashboardActive = pathname === "/admin" || pathname === "/admin/";
-  const coursesActive = pathname === "/admin/courses" || pathname.startsWith("/admin/courses/");
-  const employeesActive = pathname === "/admin/employees" || pathname.startsWith("/admin/employees/");
-  const reportsActive = pathname === "/admin/reports" || pathname.startsWith("/admin/reports/");
-  const teamsActive = pathname === "/admin/teams" || pathname.startsWith("/admin/teams/");
+  const links: { href: string; label: string; icon: UiIconName }[] = [
+    { href: "/admin", label: t("Dashboard", "Kontrol paneli"), icon: "dashboard" },
+    { href: "/admin/courses", label: t("Cursussen", "Kurslar"), icon: "courses" },
+    { href: "/admin/employees", label: t("Medewerkers", "Çalışanlar"), icon: "employees" },
+    { href: "/admin/teams", label: t("Teams", "Ekipler"), icon: "teams" },
+    { href: "/organizations", label: t("Organisaties", "Kuruluşlar"), icon: "organizations" },
+  ];
+  if (showReports && !directoryOnly) {
+    links.push({ href: "/admin/reports", label: t("Rapportage", "Raporlar"), icon: "reports" });
+  }
+  const visible = directoryOnly ? links.filter(({ icon }) => icon === "organizations") : links;
 
   return h("nav", { className: "admin-nav", "aria-label": t("Beheer", "Yönetim") },
-    h("ul", null,
-      h("li", null, h("a", {
-        href: "/admin",
-        className: dashboardActive ? "admin-nav-link is-active" : "admin-nav-link",
-        "aria-current": dashboardActive ? "page" : undefined,
-      }, t("Dashboard", "Kontrol paneli"))),
-      h("li", null, h("a", {
-        href: "/admin/courses",
-        className: coursesActive ? "admin-nav-link is-active" : "admin-nav-link",
-        "aria-current": coursesActive ? "page" : undefined,
-      }, t("Cursussen", "Kurslar"))),
-      h("li", null, h("a", {
-        href: "/admin/employees",
-        className: employeesActive ? "admin-nav-link is-active" : "admin-nav-link",
-        "aria-current": employeesActive ? "page" : undefined,
-      }, t("Medewerkers", "Çalışanlar"))),
-      h("li", null, h("a", {
-        href: "/admin/teams",
-        className: teamsActive ? "admin-nav-link is-active" : "admin-nav-link",
-        "aria-current": teamsActive ? "page" : undefined,
-      }, t("Teams", "Ekipler"))),
-      h("li", null, h("a", {
-        href: "/organizations", className: "admin-nav-link",
-      }, t("Organisaties", "Kuruluşlar"))),
-      showReports && h("li", null, h("a", {
-        href: "/admin/reports",
-        className: reportsActive ? "admin-nav-link is-active" : "admin-nav-link",
-        "aria-current": reportsActive ? "page" : undefined,
-      }, t("Rapportage", "Raporlar"))),
-    ),
+    h("ul", null, visible.map(({ href, label, icon }) => {
+      const active = pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
+      return h("li", { key: href }, h("a", {
+        href,
+        className: active ? "admin-nav-link is-active" : "admin-nav-link",
+        "aria-current": active ? "page" : undefined,
+        "aria-label": label,
+        title: label,
+      }, h(UiIcon, { name: icon }), h("span", { className: "admin-nav-label" }, label)));
+    })),
   );
 }
 
@@ -84,7 +77,7 @@ export function LogoutButtonView({
   onClick?(): void;
 }) {
   return h("div", { className: "admin-logout" },
-    h("button", { type: "button", onClick, disabled: pending }, pending ? pendingLabel : label),
+    h("button", { type: "button", onClick, disabled: pending }, h(UiIcon, { name: "logout" }), pending ? pendingLabel : label),
     errorMessage ? h("p", { className: "admin-logout-error", role: "alert" }, errorMessage) : null,
   );
 }
@@ -99,7 +92,7 @@ export function AdminShellView({
   children,
 }: {
   profile: AdminPortalProfile;
-  role: OrganizationRole;
+  role?: OrganizationRole;
   navigation: ReactNode;
   logoutControl: ReactNode;
   languageControl?: ReactNode;
@@ -111,7 +104,8 @@ export function AdminShellView({
   return h("div", { className: "admin-shell" },
     h("a", { className: "skip-link", href: "#admin-main" }, t("Naar hoofdinhoud", "Ana içeriğe git")),
     h("header", { className: "admin-header" },
-      h("a", { className: "admin-brand", href: "/admin", "aria-label": t("LMS Platform dashboard", "LMS Platform kontrol paneli") },
+      h("a", { className: "admin-brand", href: role ? "/admin" : "/organizations", "aria-label": role
+        ? t("LMS Platform dashboard", "LMS Platform kontrol paneli") : t("LMS Platform Organisaties", "LMS Platform Kuruluşlar") },
         h("span", { className: "admin-brand-mark", "aria-hidden": true }, "L"),
         h("span", null, "LMS Platform"),
       ),
@@ -122,7 +116,7 @@ export function AdminShellView({
         ),
         h("div", { className: "admin-user" },
           h("span", { className: "admin-user-name" }, displayName),
-          h("span", { className: "admin-role" }, organizationRoleLabel(role, language)),
+          h("span", { className: "admin-role" }, role ? organizationRoleLabel(role, language) : t("Platformbeheerder", "Platform yöneticisi")),
         ),
       ),
     ),
@@ -179,7 +173,7 @@ export function AdminCourseListView({ courses, language = "nl" }: { courses: Cou
         h("p", { className: "admin-eyebrow" }, t("Beheer", "Yönetim")),
         h("h1", null, t("Cursussen", "Kurslar")),
       ),
-      h("a", { className: "primary-action", href: "/admin/courses/new" }, t("Nieuwe cursus", "Yeni kurs")),
+      h("a", { className: "primary-action ui-action-with-icon", href: "/admin/courses/new" }, h(UiIcon, { name: "plus" }), t("Nieuwe cursus", "Yeni kurs")),
     ),
     courses.length === 0
       ? h("section", { className: "admin-empty-state", "aria-labelledby": "empty-courses-title" },

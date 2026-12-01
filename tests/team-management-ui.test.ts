@@ -22,8 +22,8 @@ const teams: TeamListItem[] = [
 test("Admin navigation exposes Teams and activates the overview and detail routes", () => {
   const list = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin/teams" }));
   const detail = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin/teams/team-1" }));
-  assert.match(list, /href="\/admin\/teams"[^>]*aria-current="page"[^>]*>Teams/);
-  assert.match(detail, /href="\/admin\/teams"[^>]*aria-current="page"[^>]*>Teams/);
+  assert.match(list, /href="\/admin\/teams"[^>]*aria-current="page"[^>]* aria-label="Teams"/);
+  assert.match(detail, /href="\/admin\/teams"[^>]*aria-current="page"[^>]* aria-label="Teams"/);
 });
 
 test("team form validation follows the Team API limits and trimming rules", () => {

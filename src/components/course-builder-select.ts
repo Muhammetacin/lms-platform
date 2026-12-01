@@ -11,7 +11,7 @@ type SelectOption<Value> = {
 function calculatePopupStyle(rect: DOMRect, optionCount: number): CSSProperties {
   const viewportPadding = 8;
   const width = Math.min(Math.max(rect.width, 180), window.innerWidth - viewportPadding * 2);
-  const desiredHeight = Math.min(optionCount * 44, window.innerHeight - viewportPadding * 2);
+  const desiredHeight = Math.min(optionCount * 44 + 12, window.innerHeight - viewportPadding * 2);
   const spaceBelow = window.innerHeight - rect.bottom - viewportPadding * 2;
   const spaceAbove = rect.top - viewportPadding * 2;
   const opensAbove = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
@@ -146,6 +146,17 @@ export function CourseBuilderSelect<Value extends string>({
       window.removeEventListener("scroll", reposition, true);
     };
   }, [id, listboxId, open, options.length, value]);
+
+  useEffect(() => {
+    if (!open) return;
+    const listbox = document.getElementById(listboxId);
+    const option = document.getElementById(`${listboxId}-${activeValue}`);
+    if (!listbox || !option) return;
+    const popup = listbox.getBoundingClientRect();
+    const item = option.getBoundingClientRect();
+    if (item.top < popup.top) listbox.scrollTop += item.top - popup.top;
+    else if (item.bottom > popup.bottom) listbox.scrollTop += item.bottom - popup.bottom;
+  }, [activeValue, listboxId, open]);
 
   const activeDescendant = options.find((option) => option.value === activeValue);
   const popup = open && typeof document !== "undefined" && popupStyle

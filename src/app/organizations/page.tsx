@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
-import { LanguagePicker } from "@/components/interface-language";
-import { LogoutButton } from "@/components/logout-button";
+import { AdminWorkspace } from "@/components/admin-workspace";
+import { AdminDataUnavailableView } from "@/components/admin-portal-view";
+import { LearnerShell } from "@/components/learner-shell";
+import { getAdminPortalAccess } from "@/lib/admin-portal-server";
 import { getAuthenticatedUser } from "@/lib/auth-server";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
@@ -15,13 +17,14 @@ export default async function OrganizationsPage({ searchParams }: {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
 
-  const [language, directory, tenant, { status }] = await Promise.all([
+  const [language, directory, tenant, access, { status }] = await Promise.all([
     readInterfaceLanguage(),
     listOrganizations(user.id),
     getTenantContext().catch((error: unknown) => {
       if (error instanceof TenantContextError && error.status === 403) return null;
       throw error;
     }),
+    getAdminPortalAccess(),
     searchParams,
   ]);
   const t = interfaceText(language);
@@ -37,23 +40,22 @@ export default async function OrganizationsPage({ searchParams }: {
     };
   });
 
-  return (
-    <div className="learner-shell">
-      <header className="learner-header">
-        <div className="learner-header-inner">
-          {tenant && <a className="learner-text-link" href={tenant.role === "MEMBER" ? "/learn" : "/admin"}>
-            {t("Naar mijn omgeving", "Alanıma git")}
-          </a>}
-          <div className="learner-header-actions">
-            <LanguagePicker />
-            <LogoutButton />
-          </div>
-        </div>
-      </header>
-      <main className="learner-main organization-directory">
-        <OrganizationTable organizations={organizations} platformAdmin={directory.platformAdmin}
-          selectionForbidden={status === "forbidden"} />
-      </main>
+  const content = (
+    <div className="admin-page organization-directory">
+      <OrganizationTable organizations={organizations} platformAdmin={directory.platformAdmin}
+        selectionForbidden={status === "forbidden"} />
     </div>
   );
+  if (access.kind === "allowed") {
+    return <AdminWorkspace profile={access.profile} role={access.tenant.role} language={language}>{content}</AdminWorkspace>;
+  }
+  if (access.kind === "unavailable") return <AdminDataUnavailableView language={language} />;
+  if (directory.platformAdmin) {
+    return (
+      <AdminWorkspace profile={{ name: user.name, email: user.email, organizationName: t("Alle organisaties", "Tüm kuruluşlar") }} language={language}>
+        {content}
+      </AdminWorkspace>
+    );
+  }
+  return <LearnerShell organizations>{content}</LearnerShell>;
 }
