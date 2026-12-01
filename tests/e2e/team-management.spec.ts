@@ -76,6 +76,8 @@ test("team overview creates, validates, edits, searches, and discards unsaved te
   const suffix = crypto.randomUUID().slice(0, 8);
   const teamName = `LMS-091 Team ${suffix}`;
   const createTeam = page.getByRole("button", { name: "Team aanmaken", exact: true });
+  await expect(createTeam).toHaveText("Aanmaken");
+  await expect(createTeam.locator("svg")).toBeVisible();
   await createTeam.click();
   const discardedDialog = page.getByRole("dialog", { name: "Team aanmaken" });
   await discardedDialog.getByLabel("Teamnaam").fill("Discard this draft");

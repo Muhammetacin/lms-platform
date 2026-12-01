@@ -264,8 +264,8 @@ export function TeamOverview() {
         description={t("Groepeer medewerkers in teams. Een medewerker kan bij meerdere teams horen.", "Çalışanları ekiplerine göre gruplandırın. Bir çalışan birden fazla ekibe üye olabilir.")} />
       <div className="organization-table-heading">
         <h2 id="team-list-heading">{t("Teams van de organisatie", "Kuruluş ekipleri")}</h2>
-        <button className="organization-action organization-action--create" type="button" onClick={openCreate}
-          title={t("Team aanmaken", "Ekip oluştur")} aria-label={t("Team aanmaken", "Ekip oluştur")}><UiIcon name="plus" /></button>
+        <button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}
+          aria-label={t("Team aanmaken", "Ekip oluştur")}><UiIcon name="plus" />{t("Aanmaken", "Oluştur")}</button>
       </div>
 
 

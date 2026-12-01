@@ -101,6 +101,27 @@ test("only platform administrators can create, remove and restore organizations"
     const sidebar = page.getByRole("complementary", { name: "Beheeromgeving" });
     await expect(sidebar.getByRole("link", { name: "Organisaties" })).toHaveAttribute("aria-current", "page");
     await expect(sidebar.getByRole("button", { name: "Uitloggen" })).toBeVisible();
+    const current = organizationRow(page, e2e.organizationA.name);
+    for (const language of ["tr", "nl"]) {
+      await page.context().addCookies([{ name: "lms-interface-language", value: language, url: page.url() }]);
+      await page.reload();
+      for (const width of [1100, 1440, 320]) {
+        await page.setViewportSize({ width, height: 812 });
+        await assertNoHorizontalOverflow(page);
+        const actions = current.locator(".organization-action");
+        await expect(actions).toHaveCount(4);
+        await expect(current).toHaveCSS("display", width === 320 ? "grid" : "table-row");
+        const actionTops = await actions.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
+        expect(Math.max(...actionTops) - Math.min(...actionTops)).toBeLessThan(1);
+        const badge = current.locator(".status-badge").filter({ visible: true });
+        await expect(badge).toHaveText(language === "tr" ? "Mevcut kuruluş" : "Huidige organisatie");
+        expect(await badge.evaluate((element) => {
+          const text = document.createRange();
+          text.selectNodeContents(element);
+          return text.getClientRects().length;
+        })).toBe(1);
+      }
+    }
     await page.setViewportSize({ width: 320, height: 640 });
     await expect(external).toHaveCSS("display", "grid");
     await expect(external.getByRole("rowheader")).toContainText("Actief");

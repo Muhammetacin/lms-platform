@@ -88,7 +88,7 @@ test("Course detail validation matches backend Unicode limits and normalizes bla
 
 test("course overview has the primary create action, empty-state CTA, Manage, and Preview links", () => {
   const empty = renderToStaticMarkup(createElement(AdminCourseListView, { courses: [] }));
-  assert.match(empty, /href="\/admin\/courses\/new"[^>]*aria-label="Nieuwe cursus"[^>]*><svg[^>]*>.*?<\/svg>/);
+  assert.match(empty, /href="\/admin\/courses\/new"[^>]*aria-label="Nieuwe cursus aanmaken"[^>]*><svg[^>]*>.*?<\/svg>/);
   assert.match(empty, /Er zijn nog geen cursussen\./);
   assert.match(empty, /Maak je eerste cursus aan om lessen toe te voegen\./);
   assert.match(empty, /href="\/admin\/courses\/new"[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>Cursus aanmaken/);

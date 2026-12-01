@@ -172,8 +172,8 @@ export function AdminCourseListView({ courses, language = "nl" }: { courses: Cou
     h("section", { "aria-labelledby": "courses-overview" },
       h("div", { className: "organization-table-heading" },
         h("h2", { id: "courses-overview" }, t("Cursusoverzicht", "Kurs özeti")),
-        h("a", { className: "organization-action organization-action--create", href: "/admin/courses/new",
-          "aria-label": t("Nieuwe cursus", "Yeni kurs"), title: t("Nieuwe cursus", "Yeni kurs") }, h(UiIcon, { name: "plus" })),
+        h("a", { className: "primary-action ui-action-with-icon", href: "/admin/courses/new",
+          "aria-label": t("Nieuwe cursus aanmaken", "Yeni kurs oluştur") }, h(UiIcon, { name: "plus" }), t("Aanmaken", "Oluştur")),
       ),
       courses.length === 0
         ? h("section", { className: "admin-empty-state", "aria-labelledby": "empty-courses-title" },

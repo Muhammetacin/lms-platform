@@ -217,7 +217,7 @@ test("Course rows include status, dates, preview links, and no mutation controls
   assert.match(markup, new RegExp(`/courses/${draftId}/preview`));
   assert.match(markup, new RegExp(`/courses/${publishedId}/preview`));
   assert.equal((markup.match(/aria-label="Voorbeeld: /g) ?? []).length, 2);
-  assert.doesNotMatch(markup, /Cursus aanmaken|Edit course|Cursus verwijderen|Cursus publiceren/i);
+  assert.doesNotMatch(markup, />Cursus aanmaken|Edit course|Cursus verwijderen|Cursus publiceren/i);
 });
 
 test("empty Course state is clear and the responsive views use one main landmark", () => {
