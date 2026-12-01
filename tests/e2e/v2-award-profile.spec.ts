@@ -142,8 +142,10 @@ test("an enrolled learner earns a certificate that appears automatically within 
     await expect(certificate.getByRole("button")).toHaveCount(0);
     await expect(learner.getByRole("heading", { name: /Gedeelde prestaties van collega/ })).toHaveCount(0);
     await expect(learner.getByLabel("Naam", { exact: true })).toBeDisabled();
-    await expect(learner.getByLabel("E-mailadres")).toHaveValue(e2e.users.memberA.email);
+    await expect(learner.getByLabel("E-mailadres")).toHaveText(e2e.users.memberA.email);
     await expect(learner.getByLabel("E-mailadres")).toBeDisabled();
+    await learner.setViewportSize({ width: 375, height: 812 });
+    expect(await learner.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     const photoButton = learner.getByRole("button", { name: "Profielfoto", exact: true });
     const photoDialog = learner.getByRole("dialog", { name: "Profielfoto" });
     await expect(learner.getByRole("button", { name: "Foto opslaan" })).toHaveCount(0);

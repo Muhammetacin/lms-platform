@@ -154,7 +154,7 @@
   gap: 10px 12px;
 }
 
-.learner-personal-fields label {
+.learner-personal-field {
   display: grid;
   gap: 3px;
   min-width: 0;
@@ -162,7 +162,7 @@
   font-weight: 600;
 }
 
-.learner-personal-fields input {
+.learner-personal-value {
   width: 100%;
   min-width: 0;
   padding: 8px 10px;
@@ -170,8 +170,7 @@
   border-radius: 8px;
   background: #f0f4ef;
   color: var(--ink);
-  opacity: 1;
-  font: inherit;
+  overflow-wrap: anywhere;
 }
 
 .learner-award-list {

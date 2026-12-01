@@ -33,6 +33,15 @@ export default async function LearnerProfilePage() {
   }
   if (!profile) return <PortalAccessNotice reason="forbidden" />;
 
+  const personalFields = [
+    [t("Naam", "Ad soyad"), profile.name],
+    [t("E-mailadres", "E-posta"), profile.email],
+    [t("Functie", "Görev"), profile.jobTitle],
+    [t("Afdeling", "Departman"), profile.department],
+    [t("Telefoon", "Telefon"), profile.phone],
+    [t("Medewerkersnummer", "Çalışan numarası"), profile.employeeNumber],
+  ] as const;
+
   return (
     <LearnerShell profile>
       <PageHeader title={t("Mijn profiel", "Profilim")} eyebrow={t("Account", "Hesap")} />
@@ -40,18 +49,13 @@ export default async function LearnerProfilePage() {
         <h2 id="personal-details">{t("Persoonlijke gegevens", "Kişisel bilgiler")}</h2>
         <LearnerProfilePhoto name={profile.name} photoUrl={profile.photoUrl} />
         <div className="learner-personal-fields">
-          {[
-            [t("Naam", "Ad soyad"), profile.name],
-            [t("E-mailadres", "E-posta"), profile.email],
-            [t("Functie", "Görev"), profile.jobTitle],
-            [t("Afdeling", "Departman"), profile.department],
-            [t("Telefoon", "Telefon"), profile.phone],
-            [t("Medewerkersnummer", "Çalışan numarası"), profile.employeeNumber],
-          ].map(([label, value]) => (
-            <label key={label}>
-              <span>{label}</span>
-              <input value={value ?? "—"} readOnly disabled />
-            </label>
+          {personalFields.map(([label, value]) => (
+            <div className="learner-personal-field" key={label}>
+              <span aria-hidden="true">{label}</span>
+              <span className="learner-personal-value" role="textbox" aria-label={label} aria-readonly="true" aria-disabled="true">
+                {value ?? "—"}
+              </span>
+            </div>
           ))}
         </div>
         <p>{t("Klopt er iets niet? Vraag je beheerder om het aan te passen.", "Bir bilgi yanlışsa düzeltilmesi için yöneticinize bildirin.")}</p>
