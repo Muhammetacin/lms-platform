@@ -49,19 +49,19 @@ export default async function CourseProgressPage({
       {members.length === 0 ? <p>{t("Er zijn geen actieve medewerkers met toegang tot deze cursus.", "Bu kursa erişimi olan etkin çalışan yok.")}</p> : (
         <>
           <div className="course-progress-table">
-            <table aria-label={t("Voortgang per medewerker", "Çalışana göre ilerleme")}>
+            <table role="table" aria-label={t("Voortgang per medewerker", "Çalışana göre ilerleme")}>
               <thead>
-                <tr><th scope="col">{t("Medewerker", "Çalışan")}</th><th scope="col">{t("Status", "Durum")}</th><th scope="col">{t("Lessen", "Dersler")}</th></tr>
+                <tr role="row"><th scope="col">{t("Medewerker", "Çalışan")}</th><th scope="col">{t("Status", "Durum")}</th><th scope="col">{t("Lessen", "Dersler")}</th></tr>
               </thead>
               <tbody>
                 {members.map(({ id, name, email, progress }) => (
-                  <tr key={id}>
+                  <tr role="row" key={id}>
                     <th scope="row">
                       {name}
                       {name !== email ? <span>{email}</span> : null}
                     </th>
-                    <td>{progressStatus(progress, language)}</td>
-                    <td>{progressCount(progress, language)}</td>
+                    <td role="cell"><span aria-hidden="true" data-progress-label={t("Status", "Durum")} />{progressStatus(progress, language)}</td>
+                    <td role="cell"><span aria-hidden="true" data-progress-label={t("Lessen", "Dersler")} />{progressCount(progress, language)}</td>
                   </tr>
                 ))}
               </tbody>

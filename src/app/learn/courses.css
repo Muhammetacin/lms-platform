@@ -214,3 +214,35 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+
+.learner-photo-picker {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  justify-items: start;
+}
+
+.learner-photo-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.learner-photo-picker input:focus-visible + label {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.learner-photo-picker input:disabled + label {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.learner-photo-picker span {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

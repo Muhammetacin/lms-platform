@@ -667,8 +667,8 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
       <header className="employee-profile-header">
         <div className="employee-profile-title">
           <p className="admin-eyebrow">{t("Medewerkersprofiel", "Çalışan profili")}</p>
-          <h1>{displayName}</h1>
-          <p className="employee-profile-email">{profile.email}</p>
+          <h1 className={displayName === profile.email ? "employee-profile-heading--email" : undefined}>{displayName}</h1>
+          {displayName !== profile.email && <p className="employee-profile-email">{profile.email}</p>}
         </div>
         <div className="employee-profile-actions">
           {profile.active && profile.role === "MEMBER" ? <button className="secondary-action" type="button" onClick={() => void sendInvitation()} disabled={invitationPending}>{invitationPending ? t("Uitnodiging versturen…", "Davet gönderiliyor…") : t("Activatie-uitnodiging versturen", "Etkinleştirme daveti gönder")}</button> : null}

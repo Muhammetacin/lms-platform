@@ -57,6 +57,7 @@ test("assignment management grants direct and team access and revokes the last p
     await page.setViewportSize({ width: 320, height: 812 });
     await query.fill(e2e.users.memberA.email);
     await query.press("Enter");
+    await expect(memberSelect).toBeEnabled();
     await memberSelect.press("Enter");
     await page.getByRole("option").filter({ hasText: e2e.users.memberA.email }).click();
     await grantButton.press("Enter");

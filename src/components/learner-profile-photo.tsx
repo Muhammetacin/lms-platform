@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "@/components/ui-icon";
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
@@ -14,6 +15,7 @@ export function LearnerProfilePhoto({ name, photoUrl }: { name: string; photoUrl
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
+  const [fileName, setFileName] = useState("");
 
   async function save(method: "PUT" | "DELETE", file?: File) {
     setPending(true);
@@ -52,7 +54,10 @@ export function LearnerProfilePhoto({ name, photoUrl }: { name: string; photoUrl
       setError(t("Kies een foto van maximaal 2 MB.", "En fazla 2 MB boyutunda bir fotoğraf seçin."));
       return;
     }
-    if (await save("PUT", file)) form.reset();
+    if (await save("PUT", file)) {
+      form.reset();
+      setFileName("");
+    }
   }
 
   return (
@@ -61,11 +66,18 @@ export function LearnerProfilePhoto({ name, photoUrl }: { name: string; photoUrl
       <p>{t("Collega’s zien deze foto bij je gedeelde prestaties.", "İş arkadaşlarınız bu fotoğrafı paylaştığınız başarıların yanında görür.")}</p>
       <form className="learner-photo-form" onSubmit={upload} aria-busy={pending}>
         <LearnerAvatar name={name} photoUrl={photoUrl ? `${photoUrl}&v=${revision}` : undefined} />
-        <div className="form-field">
-          <label htmlFor="learner-profile-photo">{t("Kies een foto", "Bir fotoğraf seçin")}</label>
-          <input id="learner-profile-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required disabled={pending} />
+        <div className="learner-photo-picker">
+          <input id="learner-profile-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"
+            aria-describedby="learner-selected-photo" disabled={pending}
+            onChange={(event) => setFileName(event.currentTarget.files?.[0]?.name ?? "")} />
+          <label className="secondary-action ui-action-with-icon" htmlFor="learner-profile-photo">
+            <UiIcon name="upload" />{t("Kies een foto", "Bir fotoğraf seçin")}
+          </label>
+          <span id="learner-selected-photo" aria-live="polite">
+            {fileName || t("Geen foto gekozen", "Fotoğraf seçilmedi")}
+          </span>
         </div>
-        <button type="submit" className="secondary-action" disabled={pending}>{t("Foto opslaan", "Fotoğrafı kaydet")}</button>
+        <button type="submit" className="secondary-action" disabled={pending || !fileName}>{t("Foto opslaan", "Fotoğrafı kaydet")}</button>
         {photoUrl ? <button type="button" className="secondary-action" onClick={() => void save("DELETE")} disabled={pending}>{t("Foto verwijderen", "Fotoğrafı kaldır")}</button> : null}
       </form>
       <p role="status">{pending ? t("Profielfoto bijwerken…", "Profil fotoğrafı güncelleniyor…") : status}</p>
