@@ -3769,7 +3769,7 @@ details[open] > summary .picker-chevron {
 }
 
 .course-table thead th { overflow-wrap: normal; }
-.course-table thead th:nth-child(2) { width: 112px; }
+.course-table thead th:nth-child(2) { width: 132px; }
 .course-table thead th:nth-child(3), .course-table thead th:nth-child(4) { width: 128px; }
 .course-table thead th:last-child { width: 150px; text-align: right; }
 
