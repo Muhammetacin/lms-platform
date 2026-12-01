@@ -697,6 +697,8 @@ h1 {
 }
 
 .ui-action-with-icon {
+  display: inline-flex;
+  align-items: center;
   gap: 7px;
 }
 
@@ -1419,6 +1421,32 @@ h1 {
   background: #e8f1e9;
   font-weight: 650;
   text-underline-offset: 3px;
+}
+
+.course-section-tabs {
+  border-bottom: 1px solid var(--control-border);
+}
+
+.course-section-tabs [role="tab"] {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 9px 9px 0 0;
+  background: transparent;
+  color: var(--green-dark);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.course-section-tabs [role="tab"]:hover,
+.course-section-tabs [aria-selected="true"] {
+  background: #e8f1e9;
+}
+
+.course-section-tabs [aria-selected="true"] {
+  border-bottom-color: var(--green-dark);
 }
 
 .course-detail-page :is(h2, h3)[id] {

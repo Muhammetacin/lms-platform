@@ -4,6 +4,7 @@ import { addLesson, addModule, apiRequest, assertNoHorizontalOverflow, createCou
 test("the course award selector stops showing a pending save when the request completes", async ({ page, e2e }) => {
   await login(page, e2e.users.adminA);
   const { courseId } = await createCourse(page, `Cursusbewijs ${crypto.randomUUID().slice(0, 8)}`);
+  await page.getByRole("tab", { name: "Instellingen" }).click();
   const save = page.getByRole("button", { name: "Cursusbewijs opslaan" });
   const picker = page.getByRole("combobox", { name: "Bewijs bij afronding" });
   await expect(save).toHaveCSS("cursor", "default");
@@ -52,10 +53,12 @@ test("an administrator publishes a quiz and an assigned learner can score and re
   await login(page, e2e.users.adminA);
   const { courseId } = await createCourse(page, title);
   const courseApi = `/api/organizations/courses/${courseId}`;
+  await page.getByRole("tab", { name: "Instellingen" }).click();
   await page.getByRole("combobox", { name: "Bewijs bij afronding" }).click();
   await page.getByRole("listbox", { name: "Bewijs bij afronding" }).getByRole("option", { name: "Badge" }).click();
   await page.getByRole("button", { name: "Cursusbewijs opslaan" }).click();
   await expect(page.getByText("Cursusbewijs opgeslagen.", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Inhoud" }).click();
   await addModule(page, "Quiz module");
   await addLesson(page, "Quiz module", quizTitle, "QUIZ");
   expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(409);

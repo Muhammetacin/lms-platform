@@ -277,7 +277,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
         </div>
         <div className="employee-page-actions">
           <button className="secondary-action" type="button" onClick={() => { setImportFile(null); setImportErrors([]); if (importFileInputRef.current) importFileInputRef.current.value = ""; setImportOpen(true); }}>{t("CSV importeren", "CSV içe aktar")}</button>
-          <button className="primary-action" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }}>{t("Medewerker toevoegen", "Çalışan ekle")}</button>
+          <button className="primary-action ui-action-with-icon" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }}><UiIcon name="plus" />{t("Medewerker toevoegen", "Çalışan ekle")}</button>
         </div>
       </header>
 
@@ -333,7 +333,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             <div className="employee-empty-icon" aria-hidden="true">＋</div>
             <h2 id="empty-employees-title">{t("Er zijn nog geen medewerkers", "Henüz çalışan yok")}</h2>
             <p>{t("Voeg een medewerker toe of importeer een CSV-bestand.", "Başlamak için bir çalışan ekleyin veya CSV içe aktarın.")}</p>
-            <button className="primary-action" type="button" onClick={() => setCreateOpen(true)}>{t("Voeg je eerste medewerker toe", "İlk çalışanınızı ekleyin")}</button>
+            <button className="primary-action ui-action-with-icon" type="button" onClick={() => setCreateOpen(true)}><UiIcon name="plus" />{t("Voeg je eerste medewerker toe", "İlk çalışanınızı ekleyin")}</button>
           </section>
         ) : null}
         {!loading && !loadError && employees.length > 0 && filteredEmployees.length === 0 ? (
@@ -392,7 +392,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={createPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
-              <button className="primary-action" type="submit" disabled={createPending}>{createPending ? t("Toevoegen…", "Ekleniyor…") : t("Medewerker toevoegen", "Çalışan ekle")}</button>
+              <button className="primary-action ui-action-with-icon" type="submit" disabled={createPending}><UiIcon name="plus" />{createPending ? t("Toevoegen…", "Ekleniyor…") : t("Medewerker toevoegen", "Çalışan ekle")}</button>
             </div>
           </form>
         )}
@@ -672,7 +672,7 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
         </div>
         <div className="employee-profile-actions">
           {profile.active && profile.role === "MEMBER" ? <button className="secondary-action" type="button" onClick={() => void sendInvitation()} disabled={invitationPending}>{invitationPending ? t("Uitnodiging versturen…", "Davet gönderiliyor…") : t("Activatie-uitnodiging versturen", "Etkinleştirme daveti gönder")}</button> : null}
-          {(actorRole !== "COACH" || profile.role === "MEMBER") && <button className="secondary-action" type="button" onClick={() => { setDraft(profileDraftFrom(profile)); setFieldErrors({}); setSaveError(null); setEditing(true); }}>{t("Profiel bewerken", "Profili düzenle")}</button>}
+          {(actorRole !== "COACH" || profile.role === "MEMBER") && <button className="secondary-action ui-action-with-icon" type="button" onClick={() => { setDraft(profileDraftFrom(profile)); setFieldErrors({}); setSaveError(null); setEditing(true); }}><UiIcon name="pencil" />{t("Profiel bewerken", "Profili düzenle")}</button>}
         </div>
       </header>
 

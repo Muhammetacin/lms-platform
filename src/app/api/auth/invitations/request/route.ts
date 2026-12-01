@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     after(async () => {
       try {
         const membership = await db.organizationMembership.findFirst({
-          where: { role: "MEMBER", active: true, organization: { archivedAt: null }, user: { email, passwordCredential: null } },
+          where: { role: "MEMBER", active: true, organization: { archivedAt: null, inactiveAt: null }, user: { email, passwordCredential: null } },
           orderBy: [{ createdAt: "asc" }, { organizationId: "asc" }],
           select: { id: true, organizationId: true },
         });

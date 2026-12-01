@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "./ui-icon.ts";
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
@@ -156,9 +157,9 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
             </div>
           ))}
           <div className="quiz-actions">
-            <button type="button" className="secondary-action" disabled={question.options.length >= MAX_QUIZ_OPTIONS}
+            <button type="button" className="secondary-action ui-action-with-icon" disabled={question.options.length >= MAX_QUIZ_OPTIONS}
               onClick={() => updateQuestion(question.key, (current) => ({ ...current, options: [...current.options, ""] }))}>
-              {t("Optie toevoegen", "Seçenek ekle")}
+              <UiIcon name="plus" />{t("Optie toevoegen", "Seçenek ekle")}
             </button>
             {questions.length > 1 ? (
               <button type="button" className="secondary-action" onClick={() => {
@@ -172,12 +173,12 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
       {error ? <p className="error-message" role="alert">{error}</p> : null}
       <p className="quiz-notice" role="status">{notice}</p>
       <div className="quiz-actions">
-        <button type="button" className="secondary-action" disabled={pending || questions.length >= MAX_QUIZ_QUESTIONS}
+        <button type="button" className="secondary-action ui-action-with-icon" disabled={pending || questions.length >= MAX_QUIZ_QUESTIONS}
           onClick={() => {
             const question = blankQuestion(nextKey.current++);
             setNotice("");
             setQuestions((current) => [...current, question]);
-          }}>{t("Vraag toevoegen", "Soru ekle")}</button>
+          }}><UiIcon name="plus" />{t("Vraag toevoegen", "Soru ekle")}</button>
         <button type="submit" className="primary-action" disabled={pending}>{pending ? t("Opslaan…", "Kaydediliyor…") : t("Quiz opslaan", "Testi kaydet")}</button>
       </div>
     </form>

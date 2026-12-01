@@ -129,6 +129,22 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(member.getByRole("button", { name: /Naam wijzigen/ })).toHaveCount(0);
 
     await page.goto("/organizations");
+    await card.getByRole("button", { name: `Organisatie inactief zetten: ${name}` }).click();
+    await page.getByRole("dialog", { name: "Organisatie inactief zetten" })
+      .getByRole("button", { name: "Inactief zetten", exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("Organisatie inactief gezet.");
+    const inactive = page.getByRole("table", { name: "Inactieve organisaties" });
+    await expect(inactive.getByText(name, { exact: true })).toBeVisible();
+    await expect(inactive.getByRole("link", { name: /Beheren|Selecteren/ })).toHaveCount(0);
+    expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(404);
+
+    await inactive.getByRole("button", { name: `Organisatie heractiveren: ${name}` }).click();
+    await page.getByRole("dialog", { name: "Organisatie heractiveren" })
+      .getByRole("button", { name: "Heractiveren", exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("Organisatie opnieuw actief.");
+    await expect(inactive).toHaveCount(0);
+    expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(200);
+
     await card.getByRole("button", { name: `Organisatie verwijderen: ${name}` }).click();
     const remove = page.getByRole("dialog", { name: "Organisatie verwijderen" });
     const confirm = remove.getByRole("textbox", { name: "Typ de organisatienaam ter bevestiging" });
@@ -156,7 +172,8 @@ test("only platform administrators can create, remove and restore organizations"
       WHERE o.name = $1 ORDER BY a."createdAt"
     `, [name]);
     expect(events.rows.map(({ action }) => action)).toEqual([
-      "ORGANIZATION_CREATED", "ORGANIZATION_ARCHIVED", "ORGANIZATION_RESTORED",
+      "ORGANIZATION_CREATED", "ORGANIZATION_DEACTIVATED", "ORGANIZATION_REACTIVATED",
+      "ORGANIZATION_ARCHIVED", "ORGANIZATION_RESTORED",
     ]);
 
     await page.goto("/organizations");

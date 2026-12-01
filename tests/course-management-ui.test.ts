@@ -91,7 +91,7 @@ test("course overview has the primary create action, empty-state CTA, Manage, an
   assert.match(empty, /href="\/admin\/courses\/new"[^>]*><svg[^>]*>.*?<\/svg>Nieuwe cursus/);
   assert.match(empty, /Er zijn nog geen cursussen\./);
   assert.match(empty, /Maak je eerste cursus aan om lessen toe te voegen\./);
-  assert.match(empty, /href="\/admin\/courses\/new"[^>]*>Cursus aanmaken/);
+  assert.match(empty, /href="\/admin\/courses\/new"[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>Cursus aanmaken/);
 
   const rows = renderToStaticMarkup(createElement(AdminCourseListView, { courses: [
     course({ status: "DRAFT" }),
@@ -171,7 +171,7 @@ test("forms expose pending, success, and safe error feedback", () => {
   const pending = renderToStaticMarkup(createElement(CourseFormView, {
     mode: "edit", title: "Titel", description: "", pending: true,
   }));
-  assert.match(pending, /disabled=""[^>]*>Opslaan…/);
+  assert.match(pending, /disabled=""[^>]*><svg[^>]*>.*?<\/svg>Opslaan…/);
 
   const success = renderToStaticMarkup(createElement(CourseFormView, {
     mode: "edit", title: "Titel", description: "", successMessage: "Wijzigingen opgeslagen.",

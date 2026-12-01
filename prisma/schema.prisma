@@ -81,6 +81,7 @@ model Organization {
   quizzes Quiz[]
   auditEvents AuditEvent[]
   archivedAt DateTime?
+  inactiveAt DateTime?
   createdAt    DateTime                 @default(now())
   updatedAt    DateTime                 @updatedAt
 
@@ -432,6 +433,8 @@ enum AuditAction {
   ORGANIZATION_RENAMED
   ORGANIZATION_ARCHIVED
   ORGANIZATION_RESTORED
+  ORGANIZATION_DEACTIVATED
+  ORGANIZATION_REACTIVATED
   EMPLOYEE_ROLE_UPDATED
 }
 

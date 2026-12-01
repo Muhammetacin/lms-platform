@@ -26,6 +26,7 @@ function parseChange(operation: FormDataEntryValue | null, id: unknown, submitte
   if (operation === "archive" && typeof submittedName === "string" && submittedName.length <= 240) {
     return { kind: "archive", id, confirmation: submittedName };
   }
+  if (operation === "deactivate" || operation === "reactivate") return { kind: operation, id };
   if (operation === "restore") return { kind: "restore", id };
   return null;
 }
@@ -58,7 +59,7 @@ export async function saveOrganization(form: FormData) {
     revalidatePath("/organizations");
     return "created";
   }
-  if (result === "renamed" || result === "archived" || result === "restored") {
+  if (result === "renamed" || result === "archived" || result === "restored" || result === "deactivated" || result === "reactivated") {
     revalidatePath("/organizations");
   }
   return result;

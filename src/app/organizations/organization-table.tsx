@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import { useInterfaceLanguage } from "@/components/interface-language";
@@ -12,24 +13,26 @@ type Row = {
   name: string;
   selected: boolean;
   archived: boolean;
+  inactive: boolean;
   role?: OrganizationRole;
   canRename: boolean;
 };
 
-type DialogAction = { operation: "create" } | { operation: "rename" | "archive" | "restore"; row: Row };
+type DialogAction = { operation: "create" } | { operation: "rename" | "archive" | "restore" | "deactivate" | "reactivate"; row: Row };
 type Result = Awaited<ReturnType<typeof saveOrganization>>;
 
 const iconPaths = {
-  create: "M12 5v14M5 12h14",
   manage: "M13 5h6v6m0-6-9 9m7-1v6H5V7h6",
-  rename: "m14 6 4 4M5 19l4-1 10-10a2.8 2.8 0 0 0-4-4L5 14z",
   archive: "M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5",
   restore: "M5 11a7 7 0 1 1 2 6m-2-6V6m0 5h5m2-3v4l2 2",
 };
 
+const sharedIcons = { create: "plus", rename: "pencil", deactivate: "pause", reactivate: "play" } satisfies Record<string, UiIconName>;
+type ActionIcon = keyof typeof iconPaths | keyof typeof sharedIcons;
+
 function OrganizationAction({ label, icon, onClick, href }: {
   label: string;
-  icon: keyof typeof iconPaths;
+  icon: ActionIcon;
   onClick?(): void;
   href?: string;
 }) {
@@ -38,7 +41,8 @@ function OrganizationAction({ label, icon, onClick, href }: {
     title: label,
     className: `organization-action organization-action--${icon}`,
   };
-  const pictogram = (
+  const pictogram = icon === "create" || icon === "rename" || icon === "deactivate" || icon === "reactivate"
+    ? <UiIcon name={sharedIcons[icon]} /> : (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       <path d={iconPaths[icon]} />
@@ -67,7 +71,8 @@ function OrganizationRows({ rows, headingId, renderActions }: {
         <tbody>
           {rows.map((row) => {
             const statusClass = `organization-status${row.selected ? " is-current" : ""}`;
-            const status = row.archived ? t("Verwijderd", "Kaldırıldı") : row.selected
+            const status = row.archived ? t("Verwijderd", "Kaldırıldı")
+              : row.inactive ? t("Inactief", "Etkin değil") : row.selected
               ? t("Huidige organisatie", "Mevcut kuruluş") : t("Actief", "Etkin");
             return (
               <tr key={row.id}>
@@ -98,12 +103,15 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<Result | null>(null);
   const [formError, setFormError] = useState<Result | null>(null);
-  const active = organizations.filter((row) => !row.archived);
+  const active = organizations.filter((row) => !row.archived && !row.inactive);
+  const inactive = organizations.filter((row) => !row.archived && row.inactive);
   const archived = organizations.filter((row) => row.archived);
   const notices: Record<Result, string> = {
     created: t("Organisatie aangemaakt.", "Kuruluş oluşturuldu."),
     renamed: t("Organisatienaam opgeslagen.", "Kuruluş adı kaydedildi."),
     archived: t("Organisatie verwijderd. Je kunt ze herstellen.", "Kuruluş kaldırıldı. Geri yükleyebilirsiniz."),
+    deactivated: t("Organisatie inactief gezet.", "Kuruluş devre dışı bırakıldı."),
+    reactivated: t("Organisatie opnieuw actief.", "Kuruluş yeniden etkinleştirildi."),
     restored: t("Organisatie hersteld.", "Kuruluş geri yüklendi."),
     invalid: t("Gebruik een naam van 2 tot 120 tekens.", "2 ile 120 karakter arasında bir ad kullanın."),
     invalid_confirmation: t("Typ de huidige organisatienaam exact over.", "Kuruluşun mevcut adını aynen yazın."),
@@ -115,6 +123,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     create: [t("Organisatie aanmaken", "Kuruluş oluştur"), t("Aanmaken", "Oluştur")],
     rename: [t("Naam wijzigen", "Adı değiştir"), t("Naam opslaan", "Adı kaydet")],
     archive: [t("Organisatie verwijderen", "Kuruluşu kaldır"), t("Verwijderen bevestigen", "Kaldırmayı onayla")],
+    deactivate: [t("Organisatie inactief zetten", "Kuruluşu devre dışı bırak"), t("Inactief zetten", "Devre dışı bırak")],
+    reactivate: [t("Organisatie heractiveren", "Kuruluşu yeniden etkinleştir"), t("Heractiveren", "Yeniden etkinleştir")],
     restore: [t("Organisatie herstellen", "Kuruluşu geri yükle"), t("Herstellen", "Geri yükle")],
   };
   const initialName = dialog?.operation === "rename" ? dialog.row.name : "";
@@ -126,6 +136,20 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     setDialog(action);
   }
 
+  function rowActions(row: Row) {
+    const statusAction = row.inactive ? "reactivate" : "deactivate";
+    return (
+      <>
+        {row.canRename && <OrganizationAction icon="rename" label={`${operations.rename[0]}: ${row.name}`}
+          onClick={() => openDialog({ operation: "rename", row })} />}
+        {platformAdmin && <OrganizationAction icon={statusAction} label={`${operations[statusAction][0]}: ${row.name}`}
+          onClick={() => openDialog({ operation: statusAction, row })} />}
+        {platformAdmin && <OrganizationAction icon="archive" label={`${operations.archive[0]}: ${row.name}`}
+          onClick={() => openDialog({ operation: "archive", row })} />}
+      </>
+    );
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -134,10 +158,11 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     setFormError(null);
     try {
       const result = await saveOrganization(form);
-      if (result === "created" || result === "renamed" || result === "archived" || result === "restored") {
+      if (result === "created" || result === "renamed" || result === "archived" || result === "restored" ||
+          result === "deactivated" || result === "reactivated") {
         setDialog(null);
         setNotice(result);
-        if (result === "archived" || result === "restored") {
+        if (result !== "created" && result !== "renamed") {
           requestAnimationFrame(() => activeHeading.current?.focus());
         }
       } else {
@@ -172,15 +197,18 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
                     <OrganizationAction icon="manage" label={manageLabel} />
                   </form>
                 ))}
-                {row.canRename && <OrganizationAction icon="rename" label={`${operations.rename[0]}: ${row.name}`}
-                  onClick={() => openDialog({ operation: "rename", row })} />}
-                {platformAdmin && <OrganizationAction icon="archive" label={`${operations.archive[0]}: ${row.name}`}
-                  onClick={() => openDialog({ operation: "archive", row })} />}
+                {rowActions(row)}
               </>
             );
           }} />
         ) : <p>{t("Er zijn geen actieve organisaties beschikbaar.", "Kullanılabilir etkin kuruluş yok.")}</p>}
       </section>
+      {platformAdmin && inactive.length > 0 && (
+        <section aria-labelledby="inactive-organizations">
+          <h2 id="inactive-organizations">{t("Inactieve organisaties", "Etkin olmayan kuruluşlar")}</h2>
+          <OrganizationRows rows={inactive} headingId="inactive-organizations" renderActions={rowActions} />
+        </section>
+      )}
       {platformAdmin && archived.length > 0 && (
         <section aria-labelledby="archived-organizations">
           <h2 id="archived-organizations">{t("Verwijderde organisaties", "Kaldırılan kuruluşlar")}</h2>
@@ -193,7 +221,7 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
       {dialog && (
         <CourseBuilderDialog open title={operations[dialog.operation][0]} pending={pending}
           dirty={(dialog.operation === "create" || dialog.operation === "rename") && name !== initialName}
-          size={dialog.operation === "archive" || dialog.operation === "restore" ? "confirmation" : "standard"}
+          size={dialog.operation === "create" || dialog.operation === "rename" ? "standard" : "confirmation"}
           description={"row" in dialog ? dialog.row.name : undefined}
           onClose={() => setDialog(null)}>
           {(close) => (
@@ -201,7 +229,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
               <input type="hidden" name="operation" value={dialog.operation} />
               {"row" in dialog && <input type="hidden" name="organizationId" value={dialog.row.id} />}
               {dialog.operation === "archive" && <p>{t("Leden verliezen toegang totdat je de organisatie herstelt.", "Kuruluş geri yüklenene kadar üyeler erişimi kaybeder.")}</p>}
-              {dialog.operation !== "restore" && (
+              {dialog.operation === "deactivate" && <p>{t("Leden verliezen tijdelijk toegang. Cursussen, leden en voortgang blijven bewaard.", "Üyeler geçici olarak erişimi kaybeder. Kurslar, üyeler ve ilerleme korunur.")}</p>}
+              {(dialog.operation === "create" || dialog.operation === "rename" || dialog.operation === "archive") && (
                 <label className="form-field">
                   {dialog.operation === "archive"
                     ? t("Typ de organisatienaam ter bevestiging", "Onaylamak için kuruluşun adını yazın")
@@ -214,7 +243,9 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
               {formError && <p role="alert" className="field-error">{notices[formError]}</p>}
               <div className="form-actions">
                 <button className="secondary-action" type="button" onClick={close} disabled={pending}>{t("Annuleren", "İptal")}</button>
-                <button className={dialog.operation === "archive" ? "destructive-action" : "primary-action"} type="submit" disabled={pending}>
+                <button className={dialog.operation === "archive" ? "destructive-action" : "primary-action ui-action-with-icon"} type="submit" disabled={pending}>
+                  {dialog.operation === "create" && <UiIcon name="plus" />}
+                  {dialog.operation === "rename" && <UiIcon name="pencil" />}
                   {operations[dialog.operation][1]}
                 </button>
               </div>

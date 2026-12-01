@@ -62,10 +62,10 @@ export async function selectLessonType(scope: Locator, type: LessonTypeValue) {
 }
 
 export async function addModule(page: Page, title: string) {
-  await page.getByRole("button", { name: "+ Module toevoegen" }).click();
+  await page.getByRole("button", { name: "Module toevoegen" }).click();
   await page.getByLabel("Moduletitel").fill(title);
   const responsePromise = page.waitForResponse((response) => response.request().method() === "POST" && /\/api\/organizations\/courses\/[^/]+\/modules$/.test(response.url()));
-  await page.getByRole("button", { name: "Module toevoegen", exact: true }).click();
+  await page.getByRole("dialog", { name: "Module toevoegen" }).getByRole("button", { name: "Module toevoegen", exact: true }).click();
   await page.getByRole("heading", { name: title, exact: true }).waitFor();
   const body = await (await responsePromise).json() as { module?: { id?: string } };
   if (!body.module?.id) throw new Error("Module creation did not return its ID.");
@@ -74,11 +74,11 @@ export async function addModule(page: Page, title: string) {
 
 export async function addLesson(page: Page, moduleTitle: string, title: string, type: LessonTypeValue = "TEXT") {
   const courseModule = moduleCard(page, moduleTitle);
-  await courseModule.getByRole("button", { name: "+ Les toevoegen" }).click();
+  await courseModule.getByRole("button", { name: "Les toevoegen" }).click();
   await page.getByLabel("Lestitel").fill(title);
   await selectLessonType(courseModule, type);
   const responsePromise = page.waitForResponse((response) => response.request().method() === "POST" && /\/api\/organizations\/courses\/[^/]+\/modules\/[^/]+\/lessons$/.test(response.url()));
-  await page.getByRole("button", { name: "Les toevoegen", exact: true }).click();
+  await page.getByRole("dialog", { name: "Les toevoegen" }).getByRole("button", { name: "Les toevoegen", exact: true }).click();
   await lessonCard(page, title).waitFor();
   const body = await (await responsePromise).json() as { lesson?: { id?: string } };
   if (!body.lesson?.id) throw new Error("Lesson creation did not return its ID.");

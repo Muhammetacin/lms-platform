@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "./ui-icon.ts";
 import { useInterfaceLanguage } from "./interface-language-context.ts";
 import { interfaceText } from "../lib/interface-language.ts";
 import { createElement as h, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
@@ -129,10 +130,10 @@ export function CourseBuilderDialog({
       onClose: () => setConfirmDiscard(false),
       children: h("div", { className: "form-actions" },
         h("button", {
-          className: "secondary-action",
+          className: "secondary-action ui-action-with-icon",
           type: "button",
           onClick: () => setConfirmDiscard(false),
-        }, english ? "Continue editing" : t("Verder bewerken", "Düzenlemeye devam et")),
+        }, h(UiIcon, { name: "pencil" }), english ? "Continue editing" : t("Verder bewerken", "Düzenlemeye devam et")),
         h("button", {
           className: "destructive-action",
           type: "button",

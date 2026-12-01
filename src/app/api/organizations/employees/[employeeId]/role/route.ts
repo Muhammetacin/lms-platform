@@ -24,7 +24,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ em
     return await db.$transaction(async (transaction) => {
       const [actor, target] = await Promise.all([
         transaction.organizationMembership.findUnique({
-          where: { userId_organizationId: { userId, organizationId }, active: true, organization: { archivedAt: null } },
+          where: { userId_organizationId: { userId, organizationId }, active: true, organization: { archivedAt: null, inactiveAt: null } },
           select: { role: true },
         }),
         transaction.organizationMembership.findFirst({
