@@ -7,6 +7,7 @@ export type OrganizationChange =
   | { kind: "create"; name: string }
   | { kind: "rename"; id: string; name: string }
   | { kind: "archive"; id: string; confirmation: string }
+  | { kind: "deactivate" | "reactivate"; id: string }
   | { kind: "restore"; id: string };
 
 export async function listOrganizations(userId: string) {
@@ -17,13 +18,14 @@ export async function listOrganizations(userId: string) {
   });
   const organizations = await db.organization.findMany({
     where: account.platformAdmin ? undefined : {
-      archivedAt: null, memberships: { some: { userId, active: true } },
+      archivedAt: null, inactiveAt: null, memberships: { some: { userId, active: true } },
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     select: {
       id: true,
       name: true,
       archivedAt: true,
+      inactiveAt: true,
       memberships: { where: { userId, active: true }, select: { role: true } },
     },
   });
@@ -63,6 +65,7 @@ export async function changeOrganization(userId: string, change: OrganizationCha
       select: {
         name: true,
         archivedAt: true,
+        inactiveAt: true,
         memberships: { where: { userId, active: true }, select: { role: true } },
       },
     });
@@ -80,6 +83,18 @@ export async function changeOrganization(userId: string, change: OrganizationCha
     }
 
     if (!account.platformAdmin) return "forbidden";
+    if (change.kind === "deactivate" || change.kind === "reactivate") {
+      if (organization.archivedAt) return "forbidden";
+      const deactivate = change.kind === "deactivate";
+      if (deactivate !== Boolean(organization.inactiveAt)) {
+        await transaction.organization.update({
+          where: { id: change.id },
+          data: { inactiveAt: deactivate ? new Date() : null },
+        });
+        await audit(change.id, deactivate ? "ORGANIZATION_DEACTIVATED" : "ORGANIZATION_REACTIVATED");
+      }
+      return deactivate ? "deactivated" : "reactivated";
+    }
     if (change.kind === "archive") {
       if (organization.archivedAt) return "archived";
       if (organization.name !== change.confirmation) return "invalid_confirmation";

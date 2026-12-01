@@ -1,3 +1,4 @@
+import { UiIcon } from "./ui-icon.ts";
 import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, type FormEvent, type ReactNode } from "react";
 import { isTextLesson, type LessonTypeValue } from "../lib/lesson-core.ts";
@@ -61,7 +62,7 @@ export function LessonContentEditorDrawerView({
   if (type === "QUIZ") {
     return h("div", { className: "lesson-content-panel" },
       h("p", { className: "content-status" }, configured ? t("Quiz ingesteld", "Test yapılandırıldı") : t("Quiz ontbreekt", "Test eksik")),
-      quizHref ? h("a", { className: "secondary-action", href: quizHref }, editable ? t("Quiz bewerken", "Testi düzenle") : t("Quiz bekijken", "Testi görüntüle")) : null,
+      quizHref ? h("a", { className: editable ? "secondary-action ui-action-with-icon" : "secondary-action", href: quizHref }, editable ? h(UiIcon, { name: "pencil" }) : null, editable ? t("Quiz bewerken", "Testi düzenle") : t("Quiz bekijken", "Testi görüntüle")) : null,
     );
   }
 
@@ -92,7 +93,7 @@ export function LessonContentEditorDrawerView({
   return h("div", { className: "lesson-content-edit" },
     h("div", { className: "lesson-content-overview" },
       readOnlySummary,
-      h("button", { className: "secondary-action", type: "button", onClick: onEdit }, t("Inhoud bewerken", "İçeriği düzenle")),
+      h("button", { className: "secondary-action ui-action-with-icon", type: "button", onClick: onEdit }, h(UiIcon, { name: "pencil" }), t("Inhoud bewerken", "İçeriği düzenle")),
     ),
     h(CourseBuilderDialog, {
       open: editing,

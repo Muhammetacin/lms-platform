@@ -179,7 +179,7 @@ export function AdminCourseListView({ courses, language = "nl" }: { courses: Cou
       ? h("section", { className: "admin-empty-state", "aria-labelledby": "empty-courses-title" },
           h("h2", { id: "empty-courses-title" }, t("Er zijn nog geen cursussen.", "Henüz kurs yok.")),
           h("p", null, t("Maak je eerste cursus aan om lessen toe te voegen.", "Ders eklemek için ilk kursunuzu oluşturun.")),
-          h("a", { className: "primary-action empty-state-action", href: "/admin/courses/new" }, t("Cursus aanmaken", "Kurs oluştur")),
+          h("a", { className: "primary-action empty-state-action ui-action-with-icon", href: "/admin/courses/new" }, h(UiIcon, { name: "plus" }), t("Cursus aanmaken", "Kurs oluştur")),
         )
       : h("ul", { className: "admin-course-list", "aria-label": t("Cursussen", "Kurslar") },
           courses.map((course) => {

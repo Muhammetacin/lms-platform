@@ -224,7 +224,7 @@ test("empty Course state is clear and the responsive views use one main landmark
   const emptyCourses = renderToStaticMarkup(createElement(AdminCourseListView, { courses: [] }));
   assert.match(emptyCourses, /Er zijn nog geen cursussen\./);
   assert.match(emptyCourses, /Maak je eerste cursus aan om lessen toe te voegen\./);
-  assert.match(emptyCourses, /href="\/admin\/courses\/new"[^>]*>Cursus aanmaken/);
+  assert.match(emptyCourses, /href="\/admin\/courses\/new"[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>Cursus aanmaken/);
   assert.doesNotMatch(emptyCourses, /Preview/);
 
   const shell = renderToStaticMarkup(createElement(AdminShellView, {

@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "./ui-icon.ts";
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
@@ -264,7 +265,7 @@ export function TeamOverview() {
           <h1>{t("Teams", "Ekipler")}</h1>
           <p className="team-page-intro">{t("Groepeer medewerkers in teams. Een medewerker kan bij meerdere teams horen.", "Çalışanları ekiplerine göre gruplandırın. Bir çalışan birden fazla ekibe üye olabilir.")}</p>
         </div>
-        <button className="primary-action" type="button" onClick={openCreate}>{t("Team aanmaken", "Ekip oluştur")}</button>
+        <button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}><UiIcon name="plus" />{t("Team aanmaken", "Ekip oluştur")}</button>
       </header>
 
       {loading ? <p className="team-state" role="status">{t("Teams laden…", "Ekipler yükleniyor…")}</p> : null}
@@ -281,7 +282,7 @@ export function TeamOverview() {
           <div className="employee-empty-icon"><TeamIcon className="team-overview-icon" /></div>
           <h2 id="empty-teams-title">{t("Er zijn nog geen teams", "Henüz ekip yok")}</h2>
           <p>{t("Maak een team aan om medewerkers te groeperen.", "Çalışanları gruplandırmak için bir ekip oluşturun.")}</p>
-          <button className="primary-action" type="button" onClick={openCreate}>{t("Maak je eerste team aan", "İlk ekibinizi oluşturun")}</button>
+          <button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}><UiIcon name="plus" />{t("Maak je eerste team aan", "İlk ekibinizi oluşturun")}</button>
         </section>
       ) : null}
 
@@ -314,7 +315,7 @@ export function TeamOverview() {
                     </div>
                     <div className="team-card__actions">
                       <Link className="secondary-action" href={"/admin/teams/" + encodeURIComponent(team.id)}>{t("Team beheren", "Ekibi yönet")}</Link>
-                      <button className="secondary-action" type="button" onClick={() => openEdit(team)}>{t("Bewerken", "Düzenle")}</button>
+                      <button className="secondary-action ui-action-with-icon" type="button" onClick={() => openEdit(team)}><UiIcon name="pencil" />{t("Bewerken", "Düzenle")}</button>
                       <button className="employee-inline-danger" type="button" onClick={() => { setDeleteError(null); setDeleteTarget(team); }}>{t("Verwijderen", "Sil")}</button>
                     </div>
                   </article>
@@ -348,7 +349,7 @@ export function TeamOverview() {
           {teamError ? <p className="team-form-error" role="alert">{teamError}</p> : null}
           <div className="form-actions">
             <button className="secondary-action" type="button" disabled={teamPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
-            <button className="primary-action" type="submit" disabled={teamPending}>{teamPending ? t("Opslaan…", "Kaydediliyor…") : dialogMode === "edit" ? t("Wijzigingen opslaan", "Değişiklikleri kaydet") : t("Team aanmaken", "Ekip oluştur")}</button>
+            <button className="primary-action ui-action-with-icon" type="submit" disabled={teamPending}><UiIcon name={dialogMode === "edit" ? "pencil" : "plus"} />{teamPending ? t("Opslaan…", "Kaydediliyor…") : dialogMode === "edit" ? t("Wijzigingen opslaan", "Değişiklikleri kaydet") : t("Team aanmaken", "Ekip oluştur")}</button>
           </div>
         </form>}
       </CourseBuilderDialog>
@@ -581,7 +582,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
             <h2 id="team-members-heading">{t("Huidige actieve leden", "Etkin üyeler")}</h2>
             <p className="team-section-note">{t("Er worden maximaal 100 actieve leden getoond.", "En fazla 100 etkin üye gösterilir.")}</p>
           </div>
-          <button className="primary-action" type="button" onClick={openAdd} disabled={membersLoading || Boolean(membersError) || employeesLoading || Boolean(employeesError)}>{t("Medewerker toevoegen", "Çalışan ekle")}</button>
+          <button className="primary-action ui-action-with-icon" type="button" onClick={openAdd} disabled={membersLoading || Boolean(membersError) || employeesLoading || Boolean(employeesError)}><UiIcon name="plus" />{t("Medewerker toevoegen", "Çalışan ekle")}</button>
         </div>
 
         {membersLoading ? <p className="team-state" role="status">{t("Teamleden laden…", "Ekip üyeleri yükleniyor…")}</p> : null}
@@ -656,7 +657,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
           {addError ? <p className="team-form-error" role="alert">{addError}</p> : null}
           <div className="form-actions">
             <button className="secondary-action" type="button" disabled={addPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
-            <button className="primary-action" type="submit" disabled={addPending || employeesLoading || Boolean(employeesError)}>{addPending ? t("Toevoegen…", "Ekleniyor…") : t("Aan team toevoegen", "Ekibe ekle")}</button>
+            <button className="primary-action ui-action-with-icon" type="submit" disabled={addPending || employeesLoading || Boolean(employeesError)}><UiIcon name="plus" />{addPending ? t("Toevoegen…", "Ekleniyor…") : t("Aan team toevoegen", "Ekibe ekle")}</button>
           </div>
         </form>}
       </CourseBuilderDialog>

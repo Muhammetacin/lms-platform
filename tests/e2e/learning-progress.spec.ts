@@ -17,6 +17,7 @@ test("learner completion and quiz attempts update the administrator's progress v
   })).status).toBe(200);
   expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
   await page.goto(adminPath);
+  await page.getByRole("tab", { name: "Deelnemers" }).click();
   await page.getByRole("link", { name: "Leervoortgang" }).click();
   await expect(page.getByText("Er zijn geen actieve medewerkers met toegang tot deze cursus.")).toBeVisible();
 

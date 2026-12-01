@@ -1,3 +1,4 @@
+import { UiIcon } from "./ui-icon.ts";
 import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, type FormEvent } from "react";
 
@@ -69,7 +70,8 @@ export function CourseFormView({
     ),
     h("div", { className: "form-actions" },
       h("a", { className: "secondary-action", href: "/admin/courses" }, t("Annuleren", "İptal")),
-      h("button", { className: "primary-action", type: "submit", disabled: pending },
+      h("button", { className: "primary-action ui-action-with-icon", type: "submit", disabled: pending },
+        h(UiIcon, { name: mode === "create" ? "plus" : "pencil" }),
         pending ? t("Opslaan…", "Kaydediliyor…") : mode === "create" ? t("Cursus aanmaken", "Kurs oluştur") : t("Wijzigingen opslaan", "Değişiklikleri kaydet"),
       ),
     ),

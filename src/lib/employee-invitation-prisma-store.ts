@@ -51,7 +51,7 @@ export function createPrismaEmployeeInvitationStore(db: PrismaClient): EmployeeI
     async createInvitation(organizationId, membershipId, tokenHash, expiresAt, now, actorUserId): Promise<InvitationCreation> {
       return db.$transaction(async (transaction) => {
         const membership = await transaction.organizationMembership.findFirst({
-          where: { id: membershipId, organizationId, organization: { archivedAt: null } },
+          where: { id: membershipId, organizationId, organization: { archivedAt: null, inactiveAt: null } },
           select: {
             id: true,
             userId: true,
@@ -108,7 +108,7 @@ export function createPrismaEmployeeInvitationStore(db: PrismaClient): EmployeeI
 
     async findInvitation(tokenHash) {
       const invitation = await db.employeeInvitation.findUnique({
-        where: { tokenHash, organization: { archivedAt: null } },
+        where: { tokenHash, organization: { archivedAt: null, inactiveAt: null } },
         select: {
           id: true,
           userId: true,
@@ -135,7 +135,7 @@ export function createPrismaEmployeeInvitationStore(db: PrismaClient): EmployeeI
       try {
         return await db.$transaction(async (transaction) => {
           const invitation = await transaction.employeeInvitation.findUnique({
-            where: { tokenHash, organization: { archivedAt: null } },
+            where: { tokenHash, organization: { archivedAt: null, inactiveAt: null } },
             select: {
               id: true,
               userId: true,

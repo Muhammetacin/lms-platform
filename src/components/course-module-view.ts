@@ -1,3 +1,4 @@
+import { UiIcon } from "./ui-icon.ts";
 import { interfaceText } from "../lib/interface-language.ts";
 import { useInterfaceLanguage } from "./interface-language-context.ts";
 import { createElement as h, type FormEvent, type ReactNode } from "react";
@@ -84,7 +85,7 @@ export function CourseModuleView({
         editable ? h(CourseBuilderActionsMenu, { label: module.title },
           h("button", { type: "button", disabled: pending || index === 0, onClick: onMoveUp, "aria-label": t(`Verplaats ${module.title} omhoog`, `${module.title} yukarı taşı`) }, t("Omhoog verplaatsen", "Yukarı taşı")),
           h("button", { type: "button", disabled: pending || index === moduleCount - 1, onClick: onMoveDown, "aria-label": t(`Verplaats ${module.title} omlaag`, `${module.title} aşağı taşı`) }, t("Omlaag verplaatsen", "Aşağı taşı")),
-          h("button", { type: "button", disabled: pending, onClick: onEdit }, t("Module bewerken", "Modülü düzenle")),
+          h("button", { className: "ui-action-with-icon", type: "button", disabled: pending, onClick: onEdit }, h(UiIcon, { name: "pencil" }), t("Module bewerken", "Modülü düzenle")),
           h("button", { type: "button", className: "is-destructive", disabled: pending, onClick: onDelete }, t("Module verwijderen", "Modülü sil")),
         ) : null,
       ),
@@ -177,7 +178,7 @@ export function AddModuleFormView({
 }) {
   const t = interfaceText(useInterfaceLanguage());
   return h("div", { className: "course-builder-add-module" },
-    h("button", { className: "primary-action", type: "button", disabled: pending, onClick: onOpen }, t("+ Module toevoegen", "+ Modül ekle")),
+    h("button", { className: "primary-action ui-action-with-icon", type: "button", disabled: pending, onClick: onOpen }, h(UiIcon, { name: "plus" }), t("Module toevoegen", "Modül ekle")),
     h(CourseBuilderDialog, {
       open,
       title: t("Module toevoegen", "Modül ekle"),
@@ -196,7 +197,7 @@ export function AddModuleFormView({
         ),
         h("div", { className: "form-actions" },
           h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: requestClose }, t("Annuleren", "İptal")),
-          h("button", { className: "primary-action", type: "submit", disabled: pending }, pending ? t("Toevoegen…", "Ekleniyor…") : t("Module toevoegen", "Modül ekle")),
+          h("button", { className: "primary-action ui-action-with-icon", type: "submit", disabled: pending }, h(UiIcon, { name: "plus" }), pending ? t("Toevoegen…", "Ekleniyor…") : t("Module toevoegen", "Modül ekle")),
         ),
       ),
     }),

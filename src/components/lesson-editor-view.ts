@@ -1,3 +1,4 @@
+import { UiIcon } from "./ui-icon.ts";
 import { interfaceText } from "../lib/interface-language.ts";
 import { useInterfaceLanguage } from "./interface-language-context.ts";
 import { createElement as h, type FormEvent, type ReactNode } from "react";
@@ -80,7 +81,7 @@ export function LessonEditorView({
         h("h4", { id: `lesson-${lesson.id}-heading` }, lesson.title),
       ),
       editable ? h("div", { className: "lesson-editor-actions" },
-        h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onEdit }, t("Les bewerken", "Dersi düzenle")),
+        h("button", { className: "secondary-action ui-action-with-icon", type: "button", disabled: pending, onClick: onEdit }, h(UiIcon, { name: "pencil" }), t("Les bewerken", "Dersi düzenle")),
         h(CourseBuilderActionsMenu, { label: lesson.title },
           h("button", { type: "button", disabled: pending || index === 0, onClick: onMoveUp, "aria-label": t(`Verplaats ${lesson.title} omhoog`, `${lesson.title} yukarı taşı`) }, t("Omhoog verplaatsen", "Yukarı taşı")),
           h("button", { type: "button", disabled: pending || index === lessonCount - 1, onClick: onMoveDown, "aria-label": t(`Verplaats ${lesson.title} omlaag`, `${lesson.title} aşağı taşı`) }, t("Omlaag verplaatsen", "Aşağı taşı")),
@@ -152,7 +153,7 @@ export function LessonEditorView({
       children: h("div", { className: "builder-confirmation" },
         h("div", { className: "form-actions" },
           h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancelTypeChange }, t("Annuleren", "İptal")),
-          h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirmTypeChange }, pending ? t("Wijzigen…", "Değiştiriliyor…") : t("Type wijzigen", "Türü değiştir")),
+          h("button", { className: "destructive-action ui-action-with-icon", type: "button", disabled: pending, onClick: onConfirmTypeChange }, h(UiIcon, { name: "pencil" }), pending ? t("Wijzigen…", "Değiştiriliyor…") : t("Type wijzigen", "Türü değiştir")),
         ),
       ),
     }),
@@ -186,7 +187,7 @@ export function AddLessonFormView({
 }) {
   const t = interfaceText(useInterfaceLanguage());
   return h("div", { className: "course-builder-add-lesson" },
-    h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onOpen }, t("+ Les toevoegen", "+ Ders ekle")),
+    h("button", { className: "secondary-action ui-action-with-icon", type: "button", disabled: pending, onClick: onOpen }, h(UiIcon, { name: "plus" }), t("Les toevoegen", "Ders ekle")),
     h(CourseBuilderDialog, {
       open,
       title: t("Les toevoegen", "Ders ekle"),
@@ -213,7 +214,7 @@ export function AddLessonFormView({
         ),
         h("div", { className: "form-actions" },
           h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: requestClose }, t("Annuleren", "İptal")),
-          h("button", { className: "primary-action", type: "submit", disabled: pending }, pending ? t("Toevoegen…", "Ekleniyor…") : t("Les toevoegen", "Ders ekle")),
+          h("button", { className: "primary-action ui-action-with-icon", type: "submit", disabled: pending }, h(UiIcon, { name: "plus" }), pending ? t("Toevoegen…", "Ekleniyor…") : t("Les toevoegen", "Ders ekle")),
         ),
       ),
     }),

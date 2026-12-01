@@ -108,7 +108,7 @@ test("empty Course offers the authoring start", () => {
   assert.match(markup, /Cursusinhoud/);
   assert.match(markup, /Er zijn nog geen modules\./);
   assert.match(markup, /Voeg een module toe om lessen te ordenen\./);
-  assert.match(markup, />\+ Module toevoegen<\/button>/);
+  assert.match(markup, /<svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>Module toevoegen<\/button>/);
   assert.doesNotMatch(markup, new RegExp(`href="/courses/${courseId}/preview"`));
 });
 

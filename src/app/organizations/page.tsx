@@ -28,13 +28,14 @@ export default async function OrganizationsPage({ searchParams }: {
     searchParams,
   ]);
   const t = interfaceText(language);
-  const organizations = directory.organizations.map(({ id, name, memberships, archivedAt }) => {
+  const organizations = directory.organizations.map(({ id, name, memberships, archivedAt, inactiveAt }) => {
     const role = memberships[0]?.role;
     return {
       id,
       name,
       selected: id === tenant?.organizationId,
       archived: archivedAt !== null,
+      inactive: inactiveAt !== null,
       role,
       canRename: canManageOrganizationSettings(directory.platformAdmin, role),
     };

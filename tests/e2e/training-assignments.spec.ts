@@ -24,6 +24,7 @@ test("assignment management grants direct and team access and revokes the last p
   await saveLessonText(page, "First exercise", lessonContent);
   expect((await apiRequest(page, `${coursesPath}/${courseId}/publish`, "POST", {})).status).toBe(200);
   await page.reload();
+  await page.getByRole("tab", { name: "Deelnemers" }).click();
   await manage.click();
   await expect(page.getByRole("heading", { name: "Toewijzingen", exact: true })).toBeVisible();
   const employees = await apiRequest(page, "/api/organizations/employees", "GET");

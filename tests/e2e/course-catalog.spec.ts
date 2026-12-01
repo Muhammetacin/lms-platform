@@ -21,6 +21,7 @@ test("a learner starts an available course and their progress reaches the admin 
   expect((await apiRequest(page, `${courseApi}/catalog`, "PUT", { catalogListed: true })).status).toBe(404);
   expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
   await page.goto(adminPath);
+  await page.getByRole("tab", { name: "Instellingen" }).click();
 
   const context = await browser.newContext({ baseURL });
   try {
@@ -62,17 +63,19 @@ test("a learner starts an available course and their progress reaches the admin 
     await expect(row.getByRole("cell")).toHaveText(["Afgerond", "2 van 2 lessen afgerond", "Knowledge check · 1 van 1"]);
 
     await page.goto(adminPath);
+    await page.getByRole("tab", { name: "Instellingen" }).click();
     await page.getByRole("button", { name: "Toon in catalogus" }).click();
     await expect(page.getByText("Zichtbaar in de catalogus", { exact: true })).toBeVisible();
 
     async function takeOffline() {
-      await page.getByRole("navigation", { name: "Cursusbeheer" }).getByRole("link", { name: "Verwijderen" }).click();
+      await page.getByRole("tab", { name: "Verwijderen" }).click();
       await page.getByRole("link", { name: "Naar offline zetten" }).click();
       await expect(page.getByRole("heading", { name: "Beschikbaarheid" })).toBeInViewport();
       const button = page.getByRole("button", { name: "Cursus offline zetten", exact: true });
       await button.click();
       await expect(page.getByRole("heading", { name: "Cursus offline zetten?" })).toBeVisible();
       await button.click();
+      await page.getByRole("tab", { name: "Verwijderen" }).click();
       await expect(page.getByRole("button", { name: "Cursus verwijderen", exact: true })).toBeVisible();
     }
 
@@ -90,7 +93,7 @@ test("a learner starts an available course and their progress reaches the admin 
 
     await page.reload();
     await takeOffline();
-    await page.getByRole("navigation", { name: "Cursusbeheer" }).getByRole("link", { name: "Verwijderen" }).click();
+    await page.getByRole("tab", { name: "Verwijderen" }).click();
     await page.getByRole("button", { name: "Cursus verwijderen", exact: true }).click();
     await expect(page.getByText(/Ook toewijzingen, voortgang en cursusbewijzen worden verwijderd/)).toBeVisible();
     await page.getByRole("button", { name: "Definitief verwijderen", exact: true }).click();
