@@ -67,7 +67,7 @@ async function Ranking({ id, title, kind, board }: { id: string; title: string; 
                     </div>
                     <ul>{entry.courses.map((course, index) => <li key={index}>{course}</li>)}</ul>
                   </td>
-                  <td role="cell" className="ranking-count"><span className="tile-label" aria-hidden="true">{t("Aantal", "Adet")}</span>{format(entry.courses.length)}</td>
+                  <td role="cell" className="ranking-count"><span className="tile-label" aria-hidden="true">{t("Aantal", "Adet")}</span><span className="ranking-total">{format(entry.courses.length)}</span></td>
                 </tr>
               );
             })}
