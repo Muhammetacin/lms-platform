@@ -1,3 +1,5 @@
+import { StatusBadge } from "@/components/status-badge";
+import { PageHeader } from "@/components/page-header";
 import { interfaceText, interfaceNumber } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -44,7 +46,7 @@ export default async function CourseProgressPage({
   return (
     <div className="admin-page course-progress-page">
       <Link className="back-link" href={`/admin/courses/${course.id}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
-      <h1>{t("Leervoortgang", "Öğrenme ilerlemesi")}</h1>
+      <PageHeader title={t("Leervoortgang", "Öğrenme ilerlemesi")} eyebrow={t("Cursusdeelnemers", "Kurs katılımcıları")} />
       <p>{course.title}</p>
       {members.length === 0 ? <p>{t("Er zijn geen actieve medewerkers met toegang tot deze cursus.", "Bu kursa erişimi olan etkin çalışan yok.")}</p> : (
         <>
@@ -60,7 +62,7 @@ export default async function CourseProgressPage({
                       {name}
                       {name !== email ? <span>{email}</span> : null}
                     </th>
-                    <td role="cell"><span aria-hidden="true" data-progress-label={t("Status", "Durum")} />{progressStatus(progress, language)}</td>
+                    <td role="cell"><span aria-hidden="true" data-progress-label={t("Status", "Durum")} /><StatusBadge tone={progress.completed === 0 ? "neutral" : progress.completed === progress.total ? "positive" : "info"}>{progressStatus(progress, language)}</StatusBadge></td>
                     <td role="cell"><span aria-hidden="true" data-progress-label={t("Lessen", "Dersler")} />{progressCount(progress, language)}</td>
                   </tr>
                 ))}

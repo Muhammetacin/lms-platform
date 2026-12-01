@@ -5,6 +5,7 @@ import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { StatusBadge } from "@/components/status-badge";
 import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { UiIcon } from "@/components/ui-icon";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
@@ -201,7 +202,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
               <li key={`${item.type}:${item.targetId}`}>
                 <div>
                   <strong>{item.name}</strong>
-                  <p>{item.type === "team" ? t("Team", "Ekip") : t("Medewerker", "Çalışan")}{item.active ? "" : t(" · Inactief", " · Etkin değil")}</p>
+                  <p>{item.type === "team" ? t("Team", "Ekip") : t("Medewerker", "Çalışan")}{!item.active && <> <StatusBadge tone="neutral">{t("Inactief", "Etkin değil")}</StatusBadge></>}</p>
                   {item.email && item.email !== item.name ? <p>{item.email}</p> : null}
                 </div>
                 <button className="secondary-action" type="button" disabled={pending}

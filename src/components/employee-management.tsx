@@ -1,13 +1,15 @@
 "use client";
 
+import { PageHeader } from "@/components/page-header";
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText, organizationRoleLabel, interfaceNumber } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { StatusBadge } from "@/components/status-badge";
 import { UiIcon } from "@/components/ui-icon";
-import { CourseBuilderSelect } from "@/components/course-builder-select";
+import { FilterPicker } from "@/components/filter-picker";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import { CourseBuilderToastRegion } from "@/components/course-builder-toast-region";
 import { announceCourseBuilderToast } from "@/components/course-builder-toast-region";
@@ -84,8 +86,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadVersion, setReloadVersion] = useState(0);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
-  const [roleFilter, setRoleFilter] = useState<Employee["role"] | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<Array<"active" | "inactive">>([]);
+  const [roleFilter, setRoleFilter] = useState<Employee["role"][]>([]);
   const [createOpen, setCreateOpen] = useState(false);
   const [createPending, setCreatePending] = useState(false);
   const createPendingRef = useRef(false);
@@ -145,9 +147,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
       employee.jobTitle,
       employee.department,
     ].some((value) => value?.toLocaleLowerCase().includes(normalizedSearch));
-    const statusMatches = statusFilter === "all"
-      || (statusFilter === "active" ? employee.active : !employee.active);
-    const roleMatches = roleFilter === "all" || employee.role === roleFilter;
+    const statusMatches = statusFilter.length === 0 || statusFilter.includes(employee.active ? "active" : "inactive");
+    const roleMatches = roleFilter.length === 0 || roleFilter.includes(employee.role);
     return searchMatches && statusMatches && roleMatches;
   });
 
@@ -269,24 +270,21 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
   return (
     <>
     <div className="admin-page employee-page">
-      <header className="admin-page-header">
-        <div>
-          <p className="admin-eyebrow">{t("Beheer", "Yönetim")}</p>
-          <h1>{t("Medewerkers", "Çalışanlar")}</h1>
-          <p className="employee-page-intro">{t("Beheer de medewerkers en profielen in je organisatie.", "Kuruluşunuzdaki çalışanları ve profillerini yönetin.")}</p>
-        </div>
-        <div className="employee-page-actions">
-          <button className="secondary-action" type="button" onClick={() => { setImportFile(null); setImportErrors([]); if (importFileInputRef.current) importFileInputRef.current.value = ""; setImportOpen(true); }}>{t("CSV importeren", "CSV içe aktar")}</button>
-          <button className="primary-action ui-action-with-icon" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }}><UiIcon name="plus" />{t("Medewerker toevoegen", "Çalışan ekle")}</button>
-        </div>
-      </header>
+      <PageHeader title={t("Medewerkers", "Çalışanlar")} eyebrow={t("Personeel", "Personel")} />
+
 
       <InvitationDeliveryNotice />
 
       <section className="employee-list-panel" aria-labelledby="employee-list-heading">
+        <div className="organization-table-heading">
+          <h2 id="employee-list-heading">{t("Medewerkers van de organisatie", "Kuruluş çalışanları")}</h2>
+        <div className="employee-page-actions">
+          <button className="secondary-action" type="button" onClick={() => { setImportFile(null); setImportErrors([]); if (importFileInputRef.current) importFileInputRef.current.value = ""; setImportOpen(true); }}>{t("CSV importeren", "CSV içe aktar")}</button>
+          <button className="organization-action organization-action--create" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }} title={t("Medewerker toevoegen", "Çalışan ekle")} aria-label={t("Medewerker toevoegen", "Çalışan ekle")}><UiIcon name="plus" /></button>
+        </div>
+        </div>
         <div className="employee-list-panel__heading">
           <div>
-            <h2 id="employee-list-heading">{t("Medewerkers van de organisatie", "Kuruluş çalışanları")}</h2>
             <p>{t("Er worden maximaal 100 medewerkers geladen. Zoeken en filteren gebeurt in deze lijst.", "En fazla 100 çalışan yüklenir. Arama ve filtreler bu listeye uygulanır.")}</p>
           </div>
           <span className="employee-count">{t(`${interfaceNumber(language).format(employees.length)} geladen`, `${interfaceNumber(language).format(employees.length)} çalışan yüklendi`)}</span>
@@ -297,28 +295,16 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             <label htmlFor="employee-search">{t("Zoek medewerkers", "Çalışan ara")}</label>
             <input id="employee-search" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder={t("Naam, e-mail, functie of afdeling", "Ad, e-posta, unvan veya departman")} />
           </div>
-          <div className="form-field">
-            <label id="employee-status-filter-label" htmlFor="employee-status-filter">{t("Status", "Durum")}</label>
-            <CourseBuilderSelect<"all" | "active" | "inactive"> id="employee-status-filter"
-              labelId="employee-status-filter-label" name="statusFilter" value={statusFilter} options={[
-                { value: "all", label: t("Alle statussen", "Tüm durumlar") },
-                { value: "active", label: t("Actief", "Etkin") },
-                { value: "inactive", label: t("Inactief", "Etkin değil") },
-              ]} onValueChange={setStatusFilter} />
-          </div>
-          <div className="form-field">
-            <label id="employee-role-filter-label" htmlFor="employee-role-filter">{t("Rol", "Rol")}</label>
-            <CourseBuilderSelect<Employee["role"] | "all"> id="employee-role-filter" labelId="employee-role-filter-label" name="roleFilter"
-              value={roleFilter}
-              options={[
-                { value: "all", label: t("Alle rollen", "Tüm roller") },
-                ...(["OWNER", "ADMIN", "COACH", "MEMBER"] as const).map((value) => ({
-                  value,
-                  label: organizationRoleLabel(value, language),
-                })),
-              ]}
-              onValueChange={setRoleFilter} />
-          </div>
+          <FilterPicker label={t("Status", "Durum")} allLabel={t("Alle statussen", "Tüm durumlar")}
+            selected={statusFilter} onChange={setStatusFilter} options={[
+              { value: "active", label: t("Actief", "Etkin") },
+              { value: "inactive", label: t("Inactief", "Etkin değil") },
+            ]} />
+          <FilterPicker label={t("Rol", "Rol")} allLabel={t("Alle rollen", "Tüm roller")}
+            selected={roleFilter} onChange={setRoleFilter}
+            options={(["OWNER", "ADMIN", "COACH", "MEMBER"] as const).map((value) => ({
+              value, label: organizationRoleLabel(value, language),
+            }))} />
         </div>
 
         {loading ? <p className="employee-state" role="status">{t("Medewerkers laden…", "Çalışanlar yükleniyor…")}</p> : null}
@@ -353,7 +339,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
                   </div>
                   <dl className="employee-card__meta">
                     <div><dt>{t("Rol", "Rol")}</dt><dd>{organizationRoleLabel(employee.role, language)}</dd></div>
-                    <div><dt>{t("Status", "Durum")}</dt><dd><span className={`employee-status-badge ${employee.active ? "is-active" : "is-inactive"}`}>{employee.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</span></dd></div>
+                    <div><dt>{t("Status", "Durum")}</dt><dd><StatusBadge tone={employee.active ? "positive" : "neutral"}>{employee.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></dd></div>
                     <div><dt>{t("Functietitel", "Görev unvanı")}</dt><dd>{employee.jobTitle || "—"}</dd></div>
                     <div><dt>{t("Afdeling", "Departman")}</dt><dd>{employee.department || "—"}</dd></div>
                   </dl>
@@ -680,7 +666,7 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
       {invitationError ? <p className="error-message" role="alert">{invitationError}</p> : null}
 
       <section className="employee-profile-panel" aria-labelledby="employee-profile-details-heading">
-        <div className="employee-panel-heading"><div><p className="admin-eyebrow">{t("Organisatiegegevens", "Kuruluş bilgileri")}</p><h2 id="employee-profile-details-heading">{t("Profielgegevens", "Profil bilgileri")}</h2></div><span className={`employee-status-badge ${profile.active ? "is-active" : "is-inactive"}`}>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</span></div>
+        <div className="employee-panel-heading"><div><p className="admin-eyebrow">{t("Organisatiegegevens", "Kuruluş bilgileri")}</p><h2 id="employee-profile-details-heading">{t("Profielgegevens", "Profil bilgileri")}</h2></div><StatusBadge tone={profile.active ? "positive" : "neutral"}>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></div>
         <dl className="employee-profile-grid">
           <div><dt>{t("Naam medewerker", "Çalışan adı")}</dt><dd>{profile.employeeName || "—"}</dd></div>
           <div><dt>{t("Functietitel", "Görev unvanı")}</dt><dd>{profile.jobTitle || "—"}</dd></div>
@@ -689,7 +675,7 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
           <div><dt>{t("Personeelsnummer", "Çalışan numarası")}</dt><dd>{profile.employeeNumber || "—"}</dd></div>
           <div><dt>{t("E-mailadres", "E-posta")}</dt><dd>{profile.email}</dd></div>
           <div><dt>{t("Rol", "Rol")}</dt><dd>{organizationRoleLabel(profile.role, language)}</dd></div>
-          <div><dt>{t("Accountstatus", "Hesap durumu")}</dt><dd>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</dd></div>
+          <div><dt>{t("Accountstatus", "Hesap durumu")}</dt><dd><StatusBadge tone={profile.active ? "positive" : "neutral"}>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></dd></div>
         </dl>
       </section>
 
@@ -748,7 +734,7 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
               );
             })}
             <div className="employee-readonly-fields" aria-label={t("Accountgegevens (alleen-lezen)", "Hesap bilgileri (salt okunur)")}>
-              <span>{t("E-mailadres", "E-posta")} <strong>{profile.email}</strong></span><span>{t("Rol", "Rol")} <strong>{organizationRoleLabel(profile.role, language)}</strong></span><span>{t("Status", "Durum")} <strong>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</strong></span>
+              <span>{t("E-mailadres", "E-posta")} <strong>{profile.email}</strong></span><span>{t("Rol", "Rol")} <strong>{organizationRoleLabel(profile.role, language)}</strong></span><span>{t("Status", "Durum")} <StatusBadge tone={profile.active ? "positive" : "neutral"}>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></span>
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={savePending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>

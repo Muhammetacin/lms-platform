@@ -1,5 +1,7 @@
 "use client";
 
+import { StatusBadge } from "@/components/status-badge";
+import { PageHeader } from "@/components/page-header";
 import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
@@ -70,7 +72,7 @@ function OrganizationRows({ rows, headingId, renderActions }: {
         </thead>
         <tbody>
           {rows.map((row) => {
-            const statusClass = `organization-status${row.selected ? " is-current" : ""}`;
+            const tone = row.archived ? "negative" : row.inactive ? "neutral" : "positive";
             const status = row.archived ? t("Verwijderd", "Kaldırıldı")
               : row.inactive ? t("Inactief", "Etkin değil") : row.selected
               ? t("Huidige organisatie", "Mevcut kuruluş") : t("Actief", "Etkin");
@@ -78,9 +80,9 @@ function OrganizationRows({ rows, headingId, renderActions }: {
               <tr key={row.id}>
                 <th scope="row">
                   <span>{row.name}</span>
-                  <span className={`${statusClass} organization-status--compact`}>{status}</span>
+                  <div className="organization-status--compact"><StatusBadge tone={tone}>{status}</StatusBadge></div>
                 </th>
-                <td><span className={statusClass}>{status}</span></td>
+                <td><StatusBadge tone={tone}>{status}</StatusBadge></td>
                 <td><div className="organization-actions">{renderActions(row)}</div></td>
               </tr>
             );
@@ -177,7 +179,7 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
 
   return (
     <>
-      <h1>{t("Organisaties", "Kuruluşlar")}</h1>
+      <PageHeader title={t("Organisaties", "Kuruluşlar")} eyebrow={t("Werkruimtes", "Çalışma alanları")} />
       {notice ? <p role="status">{notices[notice]}</p> : selectionForbidden && <p role="alert" className="field-error">{notices.forbidden}</p>}
       <section aria-labelledby="active-organizations">
         <div className="organization-table-heading">

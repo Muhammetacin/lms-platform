@@ -20,6 +20,7 @@ export function LoginFormView({
       h("div", { className: "auth-brand-mark", "aria-hidden": true }, "L"),
       h("p", { className: "auth-brand" }, "LMS Platform"),
       languageControl,
+      h("p", { className: "admin-eyebrow" }, t("Aanmelden", "Oturum açma")),
       h("h1", { id: "login-title" }, t("Meld je aan bij je werkruimte", "Çalışma alanınızda oturum açın")),
       h("form", {
         className: "auth-form",

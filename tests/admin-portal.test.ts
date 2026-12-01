@@ -210,13 +210,13 @@ test("Course rows include status, dates, preview links, and no mutation controls
   }));
   assert.match(markup, /Safety Training/);
   assert.match(markup, /Fire Safety/);
-  assert.match(markup, /admin-status-badge is-draft[^>]*>Concept/);
-  assert.match(markup, /admin-status-badge is-published[^>]*>Gepubliceerd/);
+  assert.match(markup, /status-badge status-badge--neutral[^>]*>Concept/);
+  assert.match(markup, /status-badge status-badge--positive[^>]*>Gepubliceerd/);
   assert.match(markup, /Laatst gewijzigd/);
   assert.match(markup, /Gepubliceerd op/);
   assert.match(markup, new RegExp(`/courses/${draftId}/preview`));
   assert.match(markup, new RegExp(`/courses/${publishedId}/preview`));
-  assert.equal((markup.match(/>Voorbeeld<\/a>/g) ?? []).length, 2);
+  assert.equal((markup.match(/aria-label="Voorbeeld: /g) ?? []).length, 2);
   assert.doesNotMatch(markup, /Cursus aanmaken|Edit course|Cursus verwijderen|Cursus publiceren/i);
 });
 

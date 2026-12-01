@@ -101,6 +101,7 @@ export function CourseModuleView({
     ),
     h(CourseBuilderDialog, {
       open: editing && editable,
+      size: "drawer",
       title: t("Module bewerken", "Modülü düzenle"),
       dirty,
       pending,
@@ -181,6 +182,7 @@ export function AddModuleFormView({
     h("button", { className: "primary-action ui-action-with-icon", type: "button", disabled: pending, onClick: onOpen }, h(UiIcon, { name: "plus" }), t("Module toevoegen", "Modül ekle")),
     h(CourseBuilderDialog, {
       open,
+      size: "drawer",
       title: t("Module toevoegen", "Modül ekle"),
       dirty: Boolean(title || description),
       pending,

@@ -40,11 +40,16 @@ test("administrators filter course reports and see the latest quiz score for cur
     await expect(page).toHaveURL((url) => url.searchParams.get("course") === title.toUpperCase());
     await expect(courseRow.getByRole("cell")).toHaveText(["1", "1", "0", "0", "0"]);
     await page.getByLabel("Teamnaam").fill(teamName);
-    const status = page.getByRole("combobox", { name: "Voortgangsstatus" });
-    await status.press("ArrowDown");
-    await status.press("End");
-    await status.press("Enter");
-    await expect(status).toHaveText("Afgerond");
+    const status = page.locator(".filter-picker summary").filter({ hasText: "Voortgangsstatus" });
+    await status.click();
+    const searchOptions = page.getByRole("searchbox", { name: "Zoek opties" });
+    await searchOptions.fill("afger");
+    await expect(page.getByRole("checkbox")).toHaveCount(1);
+    await page.getByRole("checkbox", { name: "Afgerond" }).check();
+    await searchOptions.fill("");
+    await page.getByRole("checkbox", { name: "Bezig" }).check();
+    await searchOptions.press("Escape");
+    await expect(status).toContainText("Afgerond");
     await apply.click();
     await expect(page.getByText("Geen gepubliceerde cursussen voor deze filters.")).toBeVisible();
 

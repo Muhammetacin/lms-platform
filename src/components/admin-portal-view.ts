@@ -1,3 +1,4 @@
+import { PageHeader } from "./page-header.ts";
 import { createElement as h, type ReactNode } from "react";
 import type { Course } from "../lib/course-core.ts";
 import type {
@@ -150,8 +151,7 @@ export function AdminDashboardView({
   ];
 
   return h("div", { className: "admin-page dashboard-page" },
-    h("p", { className: "admin-eyebrow" }, t("Dashboard", "Kontrol paneli")),
-    h("h1", null, t("Welkom terug", "Tekrar hoş geldiniz")),
+    h(PageHeader, { title: t("Welkom terug", "Tekrar hoş geldiniz"), eyebrow: t("Dashboard", "Kontrol paneli") }),
     h("p", { className: "admin-welcome-name" }, displayName),
     h("section", { className: "admin-stat-grid", "aria-label": t("Cursusoverzicht van de organisatie", "Kuruluşun kurs özeti") },
       cards.map(([label, value, className]) => h("article", {
@@ -168,48 +168,50 @@ export function AdminDashboardView({
 export function AdminCourseListView({ courses, language = "nl" }: { courses: Course[]; language?: InterfaceLanguage }) {
   const t = interfaceText(language);
   return h("div", { className: "admin-page courses-page" },
-    h("header", { className: "admin-page-header" },
-      h("div", null,
-        h("p", { className: "admin-eyebrow" }, t("Beheer", "Yönetim")),
-        h("h1", null, t("Cursussen", "Kurslar")),
+    h(PageHeader, { title: t("Cursussen", "Kurslar"), eyebrow: t("Opleidingen", "Eğitimler") }),
+    h("section", { "aria-labelledby": "courses-overview" },
+      h("div", { className: "organization-table-heading" },
+        h("h2", { id: "courses-overview" }, t("Cursusoverzicht", "Kurs özeti")),
+        h("a", { className: "organization-action organization-action--create", href: "/admin/courses/new",
+          "aria-label": t("Nieuwe cursus", "Yeni kurs"), title: t("Nieuwe cursus", "Yeni kurs") }, h(UiIcon, { name: "plus" })),
       ),
-      h("a", { className: "primary-action ui-action-with-icon", href: "/admin/courses/new" }, h(UiIcon, { name: "plus" }), t("Nieuwe cursus", "Yeni kurs")),
+      courses.length === 0
+        ? h("section", { className: "admin-empty-state", "aria-labelledby": "empty-courses-title" },
+            h("h2", { id: "empty-courses-title" }, t("Er zijn nog geen cursussen.", "Henüz kurs yok.")),
+            h("p", null, t("Maak je eerste cursus aan om lessen toe te voegen.", "Ders eklemek için ilk kursunuzu oluşturun.")),
+            h("a", { className: "primary-action empty-state-action ui-action-with-icon", href: "/admin/courses/new" }, h(UiIcon, { name: "plus" }), t("Cursus aanmaken", "Kurs oluştur")),
+          )
+        : h("div", { className: "organization-table-frame course-table-frame" },
+            h("table", { className: "course-table tile-table", role: "table", "aria-labelledby": "courses-overview" },
+              h("thead", null, h("tr", { role: "row" }, [
+                t("Cursus", "Kurs"), t("Status", "Durum"), t("Laatst gewijzigd", "Son değişiklik"),
+                t("Gepubliceerd op", "Yayınlanma tarihi"), t("Acties", "İşlemler"),
+              ].map((label) => h("th", { key: label, scope: "col" }, label)))),
+              h("tbody", { role: "rowgroup" }, courses.map((course) => {
+                const id = encodeURIComponent(course.id);
+                const path = `/admin/courses/${id}`;
+                const actions = [
+                  ["pencil", t("Bewerken", "Düzenle"), `${path}#course-settings-heading`],
+                  ["view", t("Voorbeeld", "Önizleme"), `/courses/${id}/preview`],
+                  ["trash", t("Verwijderen", "Sil"), `${path}#danger-zone-heading`],
+                ] as const;
+                return h("tr", { role: "row", key: course.id },
+                  h("th", { scope: "row", role: "rowheader" }, h("h3", null, course.title)),
+                  h("td", { role: "cell" }, h(CourseStatusBadge, { status: course.status, language })),
+                  h("td", { role: "cell" }, h("span", { className: "tile-label", "aria-hidden": true }, t("Laatst gewijzigd", "Son değişiklik")),
+                    h("time", { dateTime: course.updatedAt.toISOString() }, displayDate(course.updatedAt, language))),
+                  h("td", { role: "cell" }, h("span", { className: "tile-label", "aria-hidden": true }, t("Gepubliceerd op", "Yayınlanma tarihi")),
+                    course.publishedAt ? h("time", { dateTime: course.publishedAt.toISOString() }, displayDate(course.publishedAt, language)) : "—"),
+                  h("td", { role: "cell", className: "tile-actions" }, h("div", { className: "organization-actions" },
+                    actions.map(([icon, action, href]) => h("a", {
+                      key: icon, href, className: `organization-action${icon === "trash" ? " organization-action--archive" : ""}`,
+                      "aria-label": `${action}: ${course.title}`, title: action,
+                    }, h(UiIcon, { name: icon }))),
+                  )),
+                );
+              })),
+            ),
+          ),
     ),
-    courses.length === 0
-      ? h("section", { className: "admin-empty-state", "aria-labelledby": "empty-courses-title" },
-          h("h2", { id: "empty-courses-title" }, t("Er zijn nog geen cursussen.", "Henüz kurs yok.")),
-          h("p", null, t("Maak je eerste cursus aan om lessen toe te voegen.", "Ders eklemek için ilk kursunuzu oluşturun.")),
-          h("a", { className: "primary-action empty-state-action ui-action-with-icon", href: "/admin/courses/new" }, h(UiIcon, { name: "plus" }), t("Cursus aanmaken", "Kurs oluştur")),
-        )
-      : h("ul", { className: "admin-course-list", "aria-label": t("Cursussen", "Kurslar") },
-          courses.map((course) => {
-            const publishedAt = course.publishedAt?.toISOString() ?? null;
-            return h("li", { key: course.id },
-              h("article", { className: "admin-course-row" },
-                h("div", { className: "admin-course-title" }, h("h2", null, course.title)),
-                h("dl", { className: "admin-course-meta" },
-                  h("div", null,
-                    h("dt", null, t("Status", "Durum")),
-                    h("dd", null, h(CourseStatusBadge, { status: course.status, language })),
-                  ),
-                  h("div", null,
-                    h("dt", null, t("Laatst gewijzigd", "Son değişiklik")),
-                    h("dd", null, h("time", { dateTime: course.updatedAt.toISOString() }, displayDate(course.updatedAt, language))),
-                  ),
-                  h("div", null,
-                    h("dt", null, t("Gepubliceerd op", "Yayınlanma tarihi")),
-                    h("dd", null, publishedAt
-                      ? h("time", { dateTime: publishedAt }, displayDate(course.publishedAt!, language))
-                      : "—"),
-                  ),
-                ),
-                h("div", { className: "course-row-actions" },
-                  h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}` }, t("Beheren", "Yönet")),
-                  h("a", { className: "admin-preview-link", href: `/courses/${encodeURIComponent(course.id)}/preview` }, t("Voorbeeld", "Önizleme")),
-                ),
-              ),
-            );
-          }),
-        ),
   );
 }

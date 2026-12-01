@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition, type ReactNode } from "react";
+import { useRef, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { interfaceLanguageCookie, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 
@@ -20,30 +20,61 @@ export function LanguagePicker() {
 
   function selectLanguage(next: InterfaceLanguage) {
     if (next === language || pending) return;
-    const secure = window.location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${interfaceLanguageCookie}=${next}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    storeLanguage(next);
     startTransition(() => router.refresh());
   }
 
+  const picker = useRef<HTMLDetailsElement>(null);
+  const trigger = useRef<HTMLElement>(null);
+
   return (
-    <div className="language-picker" role="group" aria-label={t("Taal", "Dil")}>
-      <button type="button" lang="nl" aria-label="Nederlands" aria-pressed={language === "nl"} aria-disabled={pending} onClick={() => selectLanguage("nl")}>
-        <svg viewBox="0 0 30 20" aria-hidden="true" focusable="false">
-          <path fill="#AE1C28" d="M0 0h30v20H0z" />
-          <path fill="#fff" d="M0 6.67h30v13.33H0z" />
-          <path fill="#21468B" d="M0 13.33h30V20H0z" />
-        </svg>
-        NL
-      </button>
-      <button type="button" lang="tr" aria-label="Türkçe" aria-pressed={language === "tr"} aria-disabled={pending} onClick={() => selectLanguage("tr")}>
-        <svg viewBox="0 0 30 20" aria-hidden="true" focusable="false">
-          <path fill="#E30A17" d="M0 0h30v20H0z" />
-          <circle fill="#fff" cx="11" cy="10" r="5" />
-          <circle fill="#E30A17" cx="12.4" cy="10" r="4" />
-          <path fill="#fff" d="m18.7 7.3.66 2.03h2.13l-1.72 1.25.66 2.03-1.73-1.25-1.73 1.25.66-2.03-1.72-1.25h2.13z" />
-        </svg>
-        TR
-      </button>
-    </div>
+    <details className="language-picker" ref={picker}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && event.currentTarget.open) {
+          event.currentTarget.open = false;
+          trigger.current?.focus();
+        }
+      }}>
+      <summary ref={trigger} aria-label={t("Taal", "Dil") + ": " + names[language]}>
+        <LanguageFlag language={language} />{names[language]}<span className="picker-chevron" aria-hidden="true" />
+      </summary>
+      <div className="language-picker-options" role="group" aria-label={t("Talen", "Diller")}>
+        {(["nl", "tr"] as const).map((value) => (
+          <button type="button" lang={value} key={value} aria-pressed={language === value} disabled={pending}
+            onClick={() => {
+              if (picker.current) picker.current.open = false;
+              trigger.current?.focus();
+              selectLanguage(value);
+            }}><LanguageFlag language={value} />{names[value]}</button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function storeLanguage(language: InterfaceLanguage) {
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${interfaceLanguageCookie}=${language}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+}
+
+const names = { nl: "Nederlands", tr: "Türkçe" };
+
+function LanguageFlag({ language }: { language: InterfaceLanguage }) {
+  return (
+    <svg viewBox="0 0 30 20" aria-hidden="true" focusable="false">
+      {language === "nl" ? <>
+        <path fill="#191919" d="M0 0h10v20H0z" />
+        <path fill="#FDDA24" d="M10 0h10v20H10z" />
+        <path fill="#EF3340" d="M20 0h10v20H20z" />
+      </> : <>
+        <path fill="#E30A17" d="M0 0h30v20H0z" />
+        <circle fill="#fff" cx="11" cy="10" r="5" />
+        <circle fill="#E30A17" cx="12.4" cy="10" r="4" />
+        <path fill="#fff" d="m18.7 7.3.66 2.03h2.13l-1.72 1.25.66 2.03-1.73-1.25-1.73 1.25.66-2.03-1.72-1.25h2.13z" />
+      </>}
+    </svg>
   );
 }

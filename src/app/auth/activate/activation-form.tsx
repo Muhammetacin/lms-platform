@@ -116,7 +116,7 @@ export default function ActivationForm() {
       <section className="welcome-card activation-card" aria-labelledby="activation-title">
         <LanguagePicker />
         <div className="brand-mark" aria-hidden="true">L</div>
-        <p className="eyebrow">{t("Account activeren", "Hesabı etkinleştirme")}</p>
+        <p className="admin-eyebrow">{t("Account activeren", "Hesabı etkinleştirme")}</p>
         <h1 id="activation-title">
           {state === "complete" ? t("Je bent klaar.", "Hazırsınız.") : t("Kies je wachtwoord.", "Parolanızı belirleyin.")}
         </h1>

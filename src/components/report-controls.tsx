@@ -21,10 +21,10 @@ export async function ReportFilters({ path, filters, detail = false }: { path: s
         {t("Teamnaam", "Ekip adı")}
         <input name="team" type="search" maxLength={REPORT_SEARCH_LIMIT} defaultValue={filters.team} />
       </label>
-      <ReportStatusSelect initialStatus={filters.status} />
+      <ReportStatusSelect initialStatuses={filters.statuses ?? (filters.status ? [filters.status] : [])} />
       <div className="report-filter-actions">
         <button className="primary-action" type="submit"><UiIcon name="filter" />{t("Filters toepassen", "Filtreleri uygula")}</button>
-        <Link className="secondary-action report-icon-action" href={detail ? reportHref(path, { ...filters, team: "", status: "" }) : path}
+        <Link className="secondary-action report-icon-action" href={detail ? reportHref(path, { ...filters, team: "", status: "", statuses: undefined }) : path}
           aria-label={t("Wissen", "Temizle")} title={t("Wissen", "Temizle")}><UiIcon name="reset" /></Link>
       </div>
     </Form>

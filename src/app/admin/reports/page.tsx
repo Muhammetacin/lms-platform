@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -37,7 +38,7 @@ export default async function ReportsPage({
 
   return (
     <div className="admin-page reports-page">
-      <h1>{t("Rapportage", "Raporlar")}</h1>
+      <PageHeader title={t("Rapportage", "Raporlar")} eyebrow={t("Inzicht", "Analiz")} />
       <p className="reports-context">{t("Voortgang van medewerkers met toegang tot een gepubliceerde cursus.", "Yayımlanmış kurslara erişimi olan çalışanların ilerlemesi.")}</p>
       <ReportFilters path={path} filters={filters} />
       {result.rows.length ? (

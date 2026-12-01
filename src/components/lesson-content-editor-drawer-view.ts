@@ -1,3 +1,4 @@
+import { StatusBadge } from "./status-badge.ts";
 import { UiIcon } from "./ui-icon.ts";
 import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, type FormEvent, type ReactNode } from "react";
@@ -68,12 +69,12 @@ export function LessonContentEditorDrawerView({
 
   const readOnlySummary = isTextLesson(type)
     ? h("div", { className: "lesson-content-panel" },
-        h("p", { className: "content-status" }, configured ? t("Inhoud toegevoegd", "İçerik eklendi") : t("Inhoud ontbreekt", "İçerik eksik")),
+        h("p", { className: "content-status" }, h(StatusBadge, { tone: configured ? "positive" : "warning" }, configured ? t("Inhoud toegevoegd", "İçerik eklendi") : t("Inhoud ontbreekt", "İçerik eksik"))),
         summary ? h("p", { className: "lesson-content-summary" }, summary) : null,
         taskReviewHref ? h("a", { className: "secondary-action", href: taskReviewHref }, t("Inzendingen beoordelen", "Gönderimleri değerlendir")) : null,
       )
     : h("div", { className: "lesson-content-panel" },
-        h("p", { className: "content-status" }, configured ? t("Inhoud toegevoegd", "İçerik eklendi") : t("Inhoud ontbreekt", "İçerik eksik")),
+        h("p", { className: "content-status" }, h(StatusBadge, { tone: configured ? "positive" : "warning" }, configured ? t("Inhoud toegevoegd", "İçerik eklendi") : t("Inhoud ontbreekt", "İçerik eksik"))),
         filePreview,
         hostname ? h("p", null, t("Host van de bron: ", "Kaynağın sunucusu: "), hostname) : null,
         resourceUnavailable ? h("p", null, t("Bron niet beschikbaar", "Kaynak kullanılamıyor")) : null,
@@ -106,7 +107,7 @@ export function LessonContentEditorDrawerView({
       children: (requestClose) => h("form", { className: "lesson-content-form", onSubmit, noValidate: true },
         h("div", { className: "lesson-content-heading" },
           h("p", { className: "admin-eyebrow" }, t("Lesinhoud", "Ders içeriği")),
-          h("p", { className: "content-status" }, configured ? t("Inhoud toegevoegd", "İçerik eklendi") : t("Inhoud ontbreekt", "İçerik eksik")),
+          h("p", { className: "content-status" }, h(StatusBadge, { tone: configured ? "positive" : "warning" }, configured ? t("Inhoud toegevoegd", "İçerik eklendi") : t("Inhoud ontbreekt", "İçerik eksik"))),
         ),
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
         sourceChoice,

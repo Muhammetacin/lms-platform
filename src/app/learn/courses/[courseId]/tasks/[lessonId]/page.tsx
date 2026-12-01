@@ -1,3 +1,5 @@
+import { StatusBadge } from "@/components/status-badge";
+import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -34,7 +36,7 @@ export default async function LearnerTaskPage({ params }: { params: Promise<Task
   return (
     <LearnerShell>
       <Link className="back-link" href={`/learn/courses/${address.courseId}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
-      <h1>{task.title}</h1>
+      <PageHeader title={task.title} eyebrow={t("Taak", "Görev")} />
       <p className="preview-text">{task.textContent}</p>
       {(!latest || latest.status === "REJECTED") ? (
         <CourseTaskForm key={latest?.id ?? "new"}
@@ -45,7 +47,7 @@ export default async function LearnerTaskPage({ params }: { params: Promise<Task
           <h2>{t("Jouw inzendingen", "Gönderimleriniz")}</h2>
           {task.taskSubmissions.map((attempt) => (
             <article className="quiz-card" key={attempt.id}>
-              <h3>{taskStatusLabel(attempt.status, language)}</h3>
+              <h3><StatusBadge tone={attempt.status === "APPROVED" ? "positive" : attempt.status === "REJECTED" ? "negative" : "info"}>{taskStatusLabel(attempt.status, language)}</StatusBadge></h3>
               <p className="preview-text">{attempt.text}</p>
               {attempt.feedback ? <p className="preview-text"><strong>{t("Feedback", "Geri bildirim")}</strong> · {attempt.feedback}</p> : null}
             </article>

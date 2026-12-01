@@ -177,6 +177,7 @@ test("only platform administrators can create, remove and restore organizations"
     ]);
 
     await page.goto("/organizations");
+    await page.locator(".language-picker summary").click();
     await page.getByRole("button", { name: "Türkçe" }).click();
     await expect(page.getByRole("table", { name: "Etkin kuruluşlar" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Kuruluş oluştur" })).toBeVisible();

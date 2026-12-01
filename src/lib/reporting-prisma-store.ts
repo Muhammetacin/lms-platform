@@ -46,7 +46,8 @@ function reportProgress(organizationId: string, filters: ReportFilters, courseId
         AND strpos(lower(team.name), lower(${filters.team})) > 0
     )
   ` : Prisma.empty;
-  const statusFilter = filters.status ? Prisma.sql`WHERE status = ${filters.status}` : Prisma.empty;
+  const statuses = filters.statuses ?? (filters.status ? [filters.status] : []);
+  const statusFilter = statuses.length ? Prisma.sql`WHERE status IN (${Prisma.join(statuses)})` : Prisma.empty;
 
   return Prisma.sql`
     WITH published_courses AS (
@@ -137,7 +138,7 @@ function reportProgress(organizationId: string, filters: ReportFilters, courseId
 }
 
 export async function listCourseReports(db: PrismaClient, organizationId: string, filters: ReportFilters) {
-  const matchingOnly = filters.team || filters.status ? Prisma.sql`HAVING count(progress."membershipId") > 0` : Prisma.empty;
+  const matchingOnly = filters.team || filters.status || filters.statuses?.length ? Prisma.sql`HAVING count(progress."membershipId") > 0` : Prisma.empty;
   const rows = await db.$queryRaw<CourseReportRow[]>`
     ${reportProgress(organizationId, filters)}
     SELECT course.id, course.title, count(progress."membershipId")::int AS assigned,

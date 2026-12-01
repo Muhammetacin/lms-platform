@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { interfaceText, interfaceNumber } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -46,17 +47,17 @@ async function Ranking({ id, title, kind, board }: { id: string; title: string; 
     <section className="learner-ranking" aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
       {entries.length === 0 ? <p>{kind === "BADGE" ? t("Er zijn nog geen badges gedeeld.", "Henüz rozet paylaşılmadı.") : t("Er zijn nog geen certificaten gedeeld.", "Henüz sertifika paylaşılmadı.")}</p> : (
-        <table aria-labelledby={id}>
+        <table className="tile-table" role="table" aria-labelledby={id}>
           <thead>
-            <tr><th scope="col">{t("Plaats", "Sıra")}</th><th scope="col">{t("Medewerker en cursussen", "Çalışan ve kurslar")}</th><th scope="col">{t("Aantal", "Adet")}</th></tr>
+            <tr role="row"><th scope="col">{t("Plaats", "Sıra")}</th><th scope="col">{t("Medewerker en cursussen", "Çalışan ve kurslar")}</th><th scope="col">{t("Aantal", "Adet")}</th></tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {entries.map((entry) => {
               const own = entry.id === board.viewerId;
               return (
-                <tr key={entry.id}>
-                  <td className="ranking-place" data-rank={entry.rank}><span>{format(entry.rank)}</span></td>
-                  <td>
+                <tr key={entry.id} role="row">
+                  <td role="cell" className="ranking-place" data-rank={entry.rank}><span>{format(entry.rank)}</span></td>
+                  <td role="cell" className="ranking-identity">
                     <div className="ranking-person">
                       <LearnerAvatar name={entry.name} photoUrl={entry.photoUrl} />
                       <div>
@@ -66,7 +67,7 @@ async function Ranking({ id, title, kind, board }: { id: string; title: string; 
                     </div>
                     <ul>{entry.courses.map((course, index) => <li key={index}>{course}</li>)}</ul>
                   </td>
-                  <td className="ranking-count">{format(entry.courses.length)}</td>
+                  <td role="cell" className="ranking-count"><span className="tile-label" aria-hidden="true">{t("Aantal", "Adet")}</span>{format(entry.courses.length)}</td>
                 </tr>
               );
             })}
@@ -96,14 +97,14 @@ export default async function LearnerLeaderboardPage() {
 
   return (
     <LearnerShell leaderboard>
-      <header className="ranking-header">
-        <h1>{t("Scorebord", "Liderlik tablosu")}</h1>
+      <div className="ranking-header">
+        <PageHeader title={t("Scorebord", "Liderlik tablosu")} eyebrow={t("Prestaties", "Başarılar")} />
         <p>{t("Bekijk de gedeelde badges en certificaten in jouw organisatie.", "Kuruluşunuzdaki paylaşılan rozetleri ve sertifikaları görüntüleyin.")}</p>
         <nav className="course-section-nav" aria-label={t("Ranglijsten", "Sıralamalar")}>
           <a href="#badges">{t("Badges", "Rozetler")}</a>
           <a href="#certificaten">{t("Certificaten", "Sertifikalar")}</a>
         </nav>
-      </header>
+      </div>
       <Ranking id="badges" title={t("Badges", "Rozetler")} kind="BADGE" board={board} />
       <Ranking id="certificaten" title={t("Certificaten", "Sertifikalar")} kind="CERTIFICATE" board={board} />
     </LearnerShell>

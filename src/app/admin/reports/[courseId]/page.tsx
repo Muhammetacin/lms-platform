@@ -1,3 +1,5 @@
+import { StatusBadge } from "@/components/status-badge";
+import { PageHeader } from "@/components/page-header";
 import { interfaceText, interfaceNumber } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -43,7 +45,7 @@ export default async function CourseReportPage({ params, searchParams }: {
   return (
     <div className="admin-page reports-page">
       <Link className="back-link" href={reportHref("/admin/reports", filters)}>{t("← Rapportage", "← Raporlar")}</Link>
-      <h1>{result.course.title}</h1>
+      <PageHeader title={result.course.title} eyebrow={t("Cursusrapport", "Kurs raporu")} />
       <ReportFilters path={path} filters={filters} detail />
       <dl className="report-metrics">
         <div><dt>{t("Medewerkers met toegang", "Erişimi olan çalışanlar")}</dt><dd>{format(result.assigned)}</dd></div>
@@ -64,7 +66,7 @@ export default async function CourseReportPage({ params, searchParams }: {
               {result.members.map(({ membershipId, name, email, completed, total, scores }) => (
                 <tr key={membershipId} role="row">
                   <th scope="row" role="rowheader">{name}{name !== email ? <span className="report-member-email">{email}</span> : null}</th>
-                  <td role="cell"><span aria-hidden="true" data-report-label={t("Status", "Durum")} />{progressStatus({ completed, total }, language)}</td>
+                  <td role="cell"><span aria-hidden="true" data-report-label={t("Status", "Durum")} /><StatusBadge tone={completed === 0 ? "neutral" : completed === total ? "positive" : "info"}>{progressStatus({ completed, total }, language)}</StatusBadge></td>
                   <td role="cell"><span aria-hidden="true" data-report-label={t("Lessen", "Dersler")} />{progressCount({ completed, total }, language)}</td>
                   <td role="cell" className="report-detail-scores">
                     <span aria-hidden="true" data-report-label={t("Laatste score per quiz", "Teste göre son puan")} />
@@ -73,7 +75,7 @@ export default async function CourseReportPage({ params, searchParams }: {
                         {scores.map(({ lessonId, quizTitle, score, totalQuestions, minimumScore, passed }) => (
                           <li key={lessonId}>
                             <strong>{quizTitle}</strong> · {t(`${format(score)} van ${format(totalQuestions)}`, `${format(score)} / ${format(totalQuestions)}`)}
-                            {minimumScore !== undefined ? ` · ${passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")} (${t("slaaggrens", "geçme puanı")} ${percent.format(minimumScore / 100)})` : null}
+                            {minimumScore !== undefined ? <> · <StatusBadge tone={passed ? "positive" : "negative"}>{passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")}</StatusBadge> ({t("slaaggrens", "geçme puanı")} {percent.format(minimumScore / 100)})</> : null}
                           </li>
                         ))}
                       </ul>

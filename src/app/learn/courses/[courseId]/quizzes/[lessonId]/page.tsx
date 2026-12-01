@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default async function LearnerQuizPage({ params }: { params: Promise<Quiz
     <LearnerShell>
       <div className="quiz-page">
         <Link className="back-link" href={`/learn/courses/${address.courseId}`} prefetch={false}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
-        <h1>{quiz.title}</h1>
+        <PageHeader title={quiz.title} eyebrow={t("Quiz", "Test")} />
         <QuizPlayer address={address} quiz={quiz} />
       </div>
     </LearnerShell>
