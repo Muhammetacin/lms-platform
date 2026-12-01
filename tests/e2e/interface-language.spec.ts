@@ -1,4 +1,16 @@
+import type { Locator } from "@playwright/test";
+import { RELEASE_VERSION } from "../../src/lib/release-version.ts";
 import { expect, test } from "./support/fixtures.ts";
+
+async function expectVersionNextToLanguage(controls: Locator) {
+  const version = controls.getByText(RELEASE_VERSION, { exact: true });
+  const language = controls.locator(".language-picker summary");
+  await expect(version).toBeInViewport();
+  const dropdown = (await language.boundingBox())!;
+  const label = (await version.boundingBox())!;
+  expect(label.x).toBeGreaterThanOrEqual(dropdown.x + dropdown.width);
+  expect(Math.abs(label.y + label.height / 2 - (dropdown.y + dropdown.height / 2))).toBeLessThan(2);
+}
 
 test("the language choice persists across authentication and sidebar scrolling", async ({ page, e2e }) => {
   await page.setViewportSize({ width: 1100, height: 325 });
@@ -20,12 +32,14 @@ test("the language choice persists across authentication and sidebar scrolling",
   await menu.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
   await expect(sidebar.locator(".language-picker summary")).toBeInViewport();
+  await expectVersionNextToLanguage(sidebar);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
   await page.setViewportSize({ width: 375, height: 667 });
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
   await expect(sidebar.locator(".language-picker summary")).toBeInViewport();
+  await expectVersionNextToLanguage(sidebar);
   await sidebar.getByRole("button", { name: "Çıkış yap" }).click();
   await expect(page.getByRole("button", { name: "Oturum aç", exact: true })).toBeVisible();
   await page.locator(".language-picker summary").click();
@@ -55,6 +69,10 @@ test("Turkish course validation and learner navigation use the selected language
 
   await signIn(e2e.users.memberA);
   await expect(page).toHaveURL(/\/learn$/);
+  const header = page.locator(".learner-header-actions");
+  await expectVersionNextToLanguage(header);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expectVersionNextToLanguage(header);
   await page.getByRole("navigation", { name: "Öğrenme alanı" }).getByRole("link", { name: "Katalog", exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/catalog$/);
   await page.reload();

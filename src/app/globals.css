@@ -3440,15 +3440,16 @@ h1 {
 }
 
 .portal-version-group {
-  display: grid;
-  gap: 3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .portal-version-label {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.25;
-  text-align: center;
+  white-space: nowrap;
 }
 
 .language-picker,
