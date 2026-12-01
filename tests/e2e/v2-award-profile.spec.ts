@@ -49,7 +49,7 @@ async function courseHistory(db: Pool, organizationId: string, courseId: string,
   return rows[0];
 }
 
-test("an enrolled learner earns a private certificate and controls colleague access", async ({ page, browser, baseURL, e2e }) => {
+test("an enrolled learner earns a certificate that appears automatically within the organization", async ({ page, browser, baseURL, e2e }) => {
   test.setTimeout(140_000);
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
   const ids = [crypto.randomUUID(), crypto.randomUUID()] as const;
@@ -137,17 +137,34 @@ test("an enrolled learner earns a private certificate and controls colleague acc
 
     await myCourses.click();
     await learner.getByRole("link", { name: /Bekijk je certificaat/ }).click();
-    await expect(certificate.getByText("Privé", { exact: true })).toBeVisible();
-    await expect(certificate.getByText(/Certificaat/)).toBeVisible();
-    await expect(certificate.locator(".learner-award-mark")).toHaveText("LMS");
-    await expect(certificate.locator(".learner-award-recipient")).toHaveText("MEMBER");
-    await learner.getByLabel("Kies een foto").setInputFiles({
+    await expect(certificate.locator(".learner-award-mark")).toHaveText("Certificaat");
+    await expect(certificate.locator(".learner-award-mark")).toHaveAttribute("data-kind", "CERTIFICATE");
+    await expect(certificate.getByRole("button")).toHaveCount(0);
+    await expect(learner.getByRole("heading", { name: /Gedeelde prestaties van collega/ })).toHaveCount(0);
+    await expect(learner.getByLabel("Naam", { exact: true })).toBeDisabled();
+    await expect(learner.getByLabel("E-mailadres")).toHaveValue(e2e.users.memberA.email);
+    await expect(learner.getByLabel("E-mailadres")).toBeDisabled();
+    const photoButton = learner.getByRole("button", { name: "Profielfoto", exact: true });
+    const photoDialog = learner.getByRole("dialog", { name: "Profielfoto" });
+    await expect(learner.getByRole("button", { name: "Foto opslaan" })).toHaveCount(0);
+    await photoButton.press("Enter");
+    await expect(photoDialog).toBeVisible();
+    await learner.keyboard.press("Escape");
+    await expect(photoDialog).toHaveCount(0);
+    await expect(photoButton).toBeFocused();
+    await photoButton.click();
+    await expect(photoDialog.getByRole("button", { name: "Foto opslaan" })).toBeDisabled();
+    await photoDialog.getByLabel("Kies een foto").setInputFiles({
       name: "photo.png",
       mimeType: "image/png",
       buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM1sAAAAASUVORK5CYII=", "base64"),
     });
-    await learner.getByRole("button", { name: "Foto opslaan" }).click();
-    await expect(learner.getByText("Profielfoto opgeslagen.")).toBeVisible();
+    await photoDialog.getByRole("button", { name: "Foto opslaan" }).click();
+    await expect(photoDialog.getByRole("status")).toHaveText("Profielfoto opgeslagen.");
+    const ownPhoto = learner.locator(".learner-photo-summary > img");
+    await expect.poll(() => ownPhoto.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    const photoPath = (await ownPhoto.getAttribute("src"))!;
+    await learner.keyboard.press("Escape");
     const { rows: awards } = await db.query<{ id: string; membershipId: string }>(
       'SELECT id, "membershipId" FROM "CourseAward" WHERE "organizationId" = $1 AND "courseId" = $2',
       [e2e.organizationA.id, courseId],
@@ -161,44 +178,30 @@ test("an enrolled learner earns a private certificate and controls colleague acc
     contexts.push(colleagueContext);
     const peer = await colleagueContext.newPage();
     await login(peer, colleague);
-    expect((await peer.goto(sharedPath))?.status()).toBe(404);
-    expect((await apiRequest(peer, `/api/learn/profile/awards/${award.id}`, "PUT", { sharedWithColleagues: true })).status).toBe(404);
-
-    await certificate.getByRole("button", { name: "Delen met collega’s" }).click();
-    await expect(certificate.getByText("Zichtbaar voor collega’s")).toBeVisible();
-    await peer.goto("/learn/profile");
-    await peer.getByRole("link", { name: "Bekijk het scorebord" }).click();
-    await expect(peer.getByRole("table", { name: "Certificaten" }).getByText(title)).toBeVisible();
-    const colleagueLink = peer.getByRole("link", { name: "MEMBER", exact: true });
-    const profileLinkColor = await peer.getByRole("link", { name: "Profiel", exact: true })
-      .evaluate((link) => getComputedStyle(link).color);
-    await expect(colleagueLink).toHaveCSS("color", profileLinkColor);
+    await peer.getByRole("link", { name: "Scorebord", exact: true }).click();
+    const peerTable = peer.getByRole("table", { name: "Scorebord" });
+    const colleagueLink = peerTable.getByRole("link", { name: "MEMBER", exact: true });
+    await expect(peerTable.getByRole("row").filter({ has: peer.getByRole("link", { name: "MEMBER", exact: true }) }).getByRole("cell")).toHaveText(["1", "0", "1", "1"]);
     await colleagueLink.press("Enter");
     await expect(peer).toHaveURL(new RegExp(`${sharedPath}$`));
     await expect(peer.getByRole("article", { name: title })).toBeVisible();
-    const photo = peer.getByRole("article", { name: title }).locator("img.learner-avatar");
-    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    const photoPath = await photo.getAttribute("src");
-    expect(photoPath).toBeTruthy();
     await expect(peer.getByText(/Bewijsnummer/)).toHaveCount(0);
+    await expect(peer.getByLabel("E-mailadres")).toHaveCount(0);
+    expect((await peer.request.get(photoPath)).status()).toBe(404);
 
     const outsideContext = await browser.newContext({ baseURL });
     contexts.push(outsideContext);
     const outside = await outsideContext.newPage();
     await login(outside, outsider);
     expect((await outside.goto(sharedPath))?.status()).toBe(404);
-    expect((await outside.request.get(photoPath!)).status()).toBe(404);
-    expect((await apiRequest(outside, `/api/learn/profile/awards/${award.id}`, "PUT", { sharedWithColleagues: false })).status).toBe(404);
+    expect((await outside.request.get(photoPath)).status()).toBe(404);
 
-    await certificate.getByRole("button", { name: "Delen uitschakelen" }).click();
-    await expect(certificate.getByText("Privé", { exact: true })).toBeVisible();
-    expect((await peer.reload())?.status()).toBe(404);
-    expect((await peer.request.get(photoPath!)).status()).toBe(404);
-    await learner.getByRole("button", { name: "Foto verwijderen" }).click();
-    await expect(learner.getByText("Profielfoto verwijderd.")).toBeVisible();
-    await peer.goto("/learn/leaderboard");
-    await expect(peer.getByRole("link", { name: "MEMBER", exact: true })).toHaveCount(0);
-    await expect(peer.getByText("Er zijn nog geen certificaten gedeeld.")).toBeVisible();
+    await photoButton.click();
+    await photoDialog.getByRole("button", { name: "Foto verwijderen" }).click();
+    await expect(photoDialog.getByRole("status")).toHaveText("Profielfoto verwijderd.");
+    await expect(ownPhoto).toHaveCount(0);
+    expect((await learner.request.get(photoPath)).status()).toBe(404);
+    await learner.keyboard.press("Escape");
 
     const history = await courseHistory(db, e2e.organizationA.id, courseId, award.membershipId);
     expect(history).toMatchObject({
@@ -250,7 +253,7 @@ test("an enrolled learner earns a private certificate and controls colleague acc
   }
 });
 
-test("the leaderboard ranks only shared awards within the organization", async ({ page, e2e }) => {
+test("the leaderboard ranks all badges and certificates within the organization", async ({ page, e2e }) => {
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
   const org = e2e.organizationA.id;
   const courses: string[] = [];
@@ -289,15 +292,23 @@ test("the leaderboard ranks only shared awards within the organization", async (
     await login(page, e2e.users.memberA);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.getByRole("navigation", { name: "Leeromgeving" }).getByRole("link", { name: "Scorebord" }).click();
-    const badges = page.getByRole("table", { name: "Badges", exact: true });
-    const certificates = page.getByRole("table", { name: "Certificaten", exact: true });
-    await expect(badges.locator(".ranking-place")).toHaveText(["1", "1", "3"]);
-    await expect(badges.locator(".ranking-total")).toHaveText(["2", "2", "1"]);
-    await expect(badges.getByRole("link")).toHaveText(["Adam", "Bo", "Cleo"]);
-    await expect(badges.getByText("Cursus Alpha")).toBeVisible();
-    await expect(certificates.getByRole("link")).toHaveText(["Cleo"]);
-    await expect(certificates.getByText("Cursus Diploma")).toBeVisible();
-    await expect(page.getByText(/Cursus (Privé|Inactief|Extern)/)).toHaveCount(0);
+    const board = page.getByRole("table", { name: "Scorebord", exact: true });
+    await expect(board.getByRole("columnheader")).toHaveText(["#Plaats", "Naam", "Badges", "Certificaten", "Totaal"]);
+    await expect(board.getByRole("link")).toHaveText(["Adam", "Bo", "Cleo"]);
+    for (const [name, values] of [
+      ["Adam", ["1", "2", "1", "3"]],
+      ["Bo", ["2", "2", "0", "2"]],
+      ["Cleo", ["2", "1", "1", "2"]],
+    ] as const) {
+      const row = board.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });
+      await expect(row.getByRole("cell")).toHaveText(values);
+    }
+    await expect(board.getByText(/Inactieve collega|Andere organisatie/)).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    await page.context().addCookies([{ name: "lms-interface-language", value: "tr", url: page.url() }]);
+    await page.reload();
+    const turkishBoard = page.getByRole("table", { name: "Liderlik tablosu" });
+    await expect(turkishBoard.getByRole("columnheader")).toHaveText(["#Sıra", "Ad soyad", "Rozetler", "Sertifikalar", "Toplam"]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   } finally {
     if (verified) {

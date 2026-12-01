@@ -1,7 +1,7 @@
 # ADR-121 — Zichtbaarheid van cursusbewijzen
 
-Deelnemers zien hun bewijzen op hun eigen profiel, ook nadat hun cursustoegang is ingetrokken. Een nieuw bewijs is privé. De deelnemer kan per bewijs de zichtbaarheid aan- en uitzetten.
+Bijgewerkt in [#94](https://github.com/Muhammetacin/lms-platform/issues/94). Deelnemers zien hun behaalde bewijzen op hun eigen profiel, ook nadat hun cursustoegang is ingetrokken. Alle behaalde bewijzen tellen automatisch mee op het scorebord van de organisatie, inclusief eerder behaalde bewijzen. De oude deelinstelling heeft geen invloed meer.
 
-Een gedeeld profiel is alleen toegankelijk voor actieve deelnemers van dezelfde organisatie. Het toont uitsluitend gedeelde bewijzen met de soort, cursus, organisatie en uitgiftedatum. De lijst bevat alleen collega’s met minstens één gedeeld bewijs. De naam op het bewijs en het bewijsnummer blijven alleen zichtbaar op het eigen profiel.
+Actieve deelnemers kunnen binnen hun eigen organisatie de prestaties van collega’s bekijken. Het scorebord toont alleen deelnemers met minstens één bewijs, met aparte aantallen voor badges en certificaten. Persoonlijke gegevens en de profielfoto zijn alleen zichtbaar op het eigen profiel.
 
-De geautomatiseerde V2-ketentest doorloopt zelfinschrijving, lessen, toets, taakgoedkeuring, certificaatuitgifte en het in- en uitschakelen van delen. Acceptatie op de testomgeving en expliciete goedkeuring worden bij de pull request geregistreerd.
+De browseracceptatietest controleert automatische zichtbaarheid en organisatiegrenzen. Acceptatie op de testomgeving wordt bij de pull request geregistreerd.

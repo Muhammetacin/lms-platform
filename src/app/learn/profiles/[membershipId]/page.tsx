@@ -32,11 +32,11 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
   return (
     <LearnerShell>
       <Link href="/learn/leaderboard" className="back-link" prefetch={false}>{t("← Scorebord", "← Liderlik tablosu")}</Link>
-      <PageHeader title={profile.name} eyebrow={t("Gedeeld profiel", "Paylaşılan profil")} />
-      <section aria-labelledby="shared-awards">
-        <h2 id="shared-awards">{t("Gedeelde prestaties", "Paylaşılan başarılar")}</h2>
-        <ul className="learner-course-list learner-award-list">
-          {profile.awards.map((award) => <LearnerAwardCard language={language} key={award.id} award={award} sharedBy={profile} />)}
+      <PageHeader title={profile.name} eyebrow={t("Deelnemer", "Katılımcı")} />
+      <section className="learner-achievements" aria-labelledby="shared-awards">
+        <h2 id="shared-awards">{t("Prestaties", "Başarılar")}</h2>
+        <ul className="learner-award-list">
+          {profile.awards.map((award) => <LearnerAwardCard language={language} key={award.id} award={award} />)}
         </ul>
       </section>
     </LearnerShell>

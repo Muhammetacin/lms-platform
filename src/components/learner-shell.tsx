@@ -5,13 +5,12 @@ import { LanguagePicker } from "@/components/interface-language";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 
-export async function LearnerShell({ children, home = false, catalog = false, profile = false, leaderboard = false, organizations = false }: {
+export async function LearnerShell({ children, home = false, catalog = false, profile = false, leaderboard = false }: {
   children: ReactNode;
   home?: boolean;
   catalog?: boolean;
   profile?: boolean;
   leaderboard?: boolean;
-  organizations?: boolean;
 }) {
   const t = interfaceText(await readInterfaceLanguage());
   return (
@@ -34,7 +33,6 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
             <Link className="learner-text-link" href="/learn/leaderboard" prefetch={false} aria-current={leaderboard ? "page" : undefined}>
               {t("Scorebord", "Liderlik tablosu")}
             </Link>
-            <a className="learner-text-link" href="/organizations" aria-current={organizations ? "page" : undefined}>{t("Organisaties", "Kuruluşlar")}</a>
           </nav>
           <div className="learner-header-actions">
             <LogoutButton />

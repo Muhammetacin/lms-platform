@@ -144,10 +144,9 @@ test("only platform administrators can create, remove and restore organizations"
 
     const member = await memberContext.newPage();
     await login(member, e2e.users.memberA);
-    await member.getByRole("link", { name: "Organisaties", exact: true }).click();
-    await expect(member.getByRole("heading", { name: "Organisaties", exact: true })).toBeVisible();
-    await expect(organizationRow(member, name)).toHaveCount(0);
-    await expect(member.getByRole("button", { name: /Naam wijzigen/ })).toHaveCount(0);
+    await expect(member.getByRole("link", { name: "Organisaties", exact: true })).toHaveCount(0);
+    await member.goto("/organizations");
+    await expect(member).toHaveURL("/learn");
 
     await page.goto("/organizations");
     await card.getByRole("button", { name: `Organisatie inactief zetten: ${name}` }).click();
