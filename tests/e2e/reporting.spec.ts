@@ -41,11 +41,28 @@ test("administrators filter course reports and see the latest quiz score for cur
     await expect(courseRow.getByRole("cell")).toHaveText(["1", "1", "0", "0", "0"]);
     await page.getByLabel("Teamnaam").fill(teamName);
     const status = page.locator(".filter-picker summary").filter({ hasText: "Voortgangsstatus" });
+    const filterBoxes = await page.locator(".report-filters").locator("input[name='course'], input[name='team'], .filter-picker-value, .report-filter-actions a, .report-filter-actions button")
+      .evaluateAll((controls) => controls.map((control) => {
+        const { top, bottom } = control.getBoundingClientRect();
+        return { top, bottom };
+      }));
+    expect(filterBoxes).toHaveLength(5);
+    for (const box of filterBoxes) {
+      expect(box.top).toBeCloseTo(filterBoxes[0].top, 0);
+      expect(box.bottom).toBeCloseTo(filterBoxes[0].bottom, 0);
+    }
     await status.click();
     const searchOptions = page.getByRole("searchbox", { name: "Zoek opties" });
     await searchOptions.fill("afger");
     await expect(page.getByRole("checkbox")).toHaveCount(1);
-    await page.getByRole("checkbox", { name: "Afgerond" }).check();
+    const completedStatus = page.getByRole("checkbox", { name: "Afgerond" });
+    await expect(completedStatus).toHaveCSS("appearance", "none");
+    await expect(completedStatus).toHaveCSS("width", "18px");
+    const uncheckedBackground = await completedStatus.evaluate((element) => getComputedStyle(element).backgroundColor);
+    await completedStatus.focus();
+    await completedStatus.press("Space");
+    await expect(completedStatus).toBeChecked();
+    await expect(completedStatus).not.toHaveCSS("background-color", uncheckedBackground);
     await searchOptions.fill("");
     await page.getByRole("checkbox", { name: "Bezig" }).check();
     await searchOptions.press("Escape");

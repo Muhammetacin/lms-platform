@@ -280,7 +280,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
           <h2 id="employee-list-heading">{t("Medewerkers van de organisatie", "Kuruluş çalışanları")}</h2>
         <div className="employee-page-actions">
           <button className="secondary-action" type="button" onClick={() => { setImportFile(null); setImportErrors([]); if (importFileInputRef.current) importFileInputRef.current.value = ""; setImportOpen(true); }}>{t("CSV importeren", "CSV içe aktar")}</button>
-          <button className="organization-action organization-action--create" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }} title={t("Medewerker toevoegen", "Çalışan ekle")} aria-label={t("Medewerker toevoegen", "Çalışan ekle")}><UiIcon name="plus" /></button>
+          <button className="primary-action ui-action-with-icon" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }} title={t("Medewerker toevoegen", "Çalışan ekle")} aria-label={t("Medewerker toevoegen", "Çalışan ekle")}><UiIcon name="plus" />{t("Toevoegen", "Ekle")}</button>
         </div>
         </div>
         <div className="employee-list-panel__heading">

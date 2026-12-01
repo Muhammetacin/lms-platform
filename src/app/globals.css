@@ -1186,7 +1186,7 @@ h1 {
   font-weight: 700;
 }
 
-.form-field input,
+.form-field input:not([type="checkbox"]),
 .form-field textarea {
   width: 100%;
   min-width: 0;
@@ -2469,6 +2469,7 @@ h1 {
 
 .employee-filters {
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(220px, 1fr) minmax(150px, 190px) minmax(150px, 190px);
   gap: 12px;
   margin: 21px 0 15px;
@@ -2482,12 +2483,13 @@ h1 {
   gap: 6px;
 }
 
-.employee-filters .form-field label {
+.employee-filters .form-field label,
+.employee-filters .filter-picker-label {
   margin: 0;
   font-size: 12px;
 }
 
-.employee-filters input,
+.employee-filters input:not([type="checkbox"]),
 .employee-filters select {
   width: 100%;
   min-width: 0;
@@ -3031,9 +3033,16 @@ h1 {
   white-space: nowrap;
 }
 
+.team-page > .organization-table-heading {
+  margin-top: 24px;
+}
+
 .team-empty-state {
-  margin-top: 14px;
-  padding: 36px 20px;
+  margin-top: 0;
+}
+
+.team-empty-state .employee-empty-icon {
+  margin-inline: 0;
 }
 
 .team-empty-state .primary-action {
@@ -3522,27 +3531,40 @@ details[open] > summary .picker-chevron {
 }
 
 .filter-picker summary {
-  display: grid;
-  gap: 4px;
+  display: block;
   cursor: pointer;
   list-style: none;
 }
 
 .filter-picker-label {
+  display: block;
+  margin-bottom: 8px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .filter-picker-value {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 7px 10px;
+  min-height: 48px;
+  padding: 8px 14px;
   border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
-  background: #fffffd;
+  background: #fff;
   overflow-wrap: anywhere;
+}
+
+.employee-filters .filter-picker-label {
+  margin-bottom: 6px;
+}
+
+.employee-filters .filter-picker-value {
+  min-height: 42px;
+  padding-inline: 11px;
+  border-color: #cad6cd;
+  border-radius: 8px;
+  font-size: 13px;
 }
 
 .filter-picker-options {
@@ -3555,18 +3577,66 @@ details[open] > summary .picker-chevron {
 .filter-picker-options label {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 2px;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 6px;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.filter-picker-options input[type="checkbox"] {
-  width: 16px;
-  min-height: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  accent-color: var(--green-dark);
+.filter-picker-options label:is(:hover, :focus-within) {
+  background: #eef4ed;
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #6f8e78;
+  border-radius: 4px;
+  background: #fff;
+  color: #fff;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--green-dark);
+  background: var(--green-dark);
+}
+
+input[type="checkbox"]:checked::before {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+input[type="checkbox"]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.filter-picker summary:focus-visible,
+input[type="checkbox"]:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  input[type="checkbox"] {
+    appearance: auto;
+  }
+
+  input[type="checkbox"]:checked::before {
+    content: none;
+  }
 }
 
 .auth-card > .language-picker {
@@ -3636,12 +3706,18 @@ details[open] > summary .picker-chevron {
   margin-bottom: 12px;
 }
 
+.organization-table-heading .primary-action {
+  flex-shrink: 0;
+}
+
 .organization-table-heading h2 {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 .organization-table-frame {
+  --table-action-size: 37px;
+  --table-action-gap: 5px;
   overflow: hidden;
   border: 1px solid var(--control-border);
   border-radius: 14px;
@@ -3649,6 +3725,7 @@ details[open] > summary .picker-chevron {
 }
 
 .organization-table {
+  --organization-cell-padding: 16px;
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
@@ -3656,7 +3733,7 @@ details[open] > summary .picker-chevron {
 }
 
 .organization-table :is(th, td) {
-  padding: 10px 16px;
+  padding: 10px var(--organization-cell-padding);
   vertical-align: middle;
   overflow-wrap: anywhere;
 }
@@ -3676,12 +3753,21 @@ details[open] > summary .picker-chevron {
 }
 
 .organization-table th:nth-child(2) {
-  width: 166px;
+  width: 13rem;
 }
 
 .organization-table th:nth-child(3) {
-  width: 192px;
+  width: calc(4 * var(--table-action-size) + 3 * var(--table-action-gap) + 2 * var(--organization-cell-padding) + 12px);
   text-align: right;
+}
+
+.organization-table .status-badge,
+.course-table .status-badge {
+  white-space: nowrap;
+}
+
+.organization-table .organization-actions {
+  flex-wrap: nowrap;
 }
 
 .organization-status--compact {
@@ -3692,13 +3778,13 @@ details[open] > summary .picker-chevron {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: var(--table-action-gap);
 }
 
 .organization-action {
   display: inline-grid;
-  width: 37px;
-  height: 37px;
+  width: var(--table-action-size);
+  height: var(--table-action-size);
   place-items: center;
   padding: 0;
   border: 1px solid var(--control-border);
@@ -3720,20 +3806,6 @@ details[open] > summary .picker-chevron {
 .organization-action:focus-visible {
   outline: var(--focus-ring);
   outline-offset: -2px;
-}
-
-.organization-action--create {
-  border-color: var(--green-dark);
-  background: var(--green-dark);
-  color: white;
-}
-
-.organization-action--create:hover {
-  background: var(--green);
-}
-
-.organization-action--create:focus-visible {
-  outline-offset: 2px;
 }
 
 .organization-action--archive {
@@ -3829,6 +3901,7 @@ details[open] > summary .picker-chevron {
 
   .organization-table tbody td:last-child { grid-column: 1 / -1; }
   .tile-table .organization-actions { justify-content: flex-start; }
+  .organization-table .organization-actions { flex-wrap: wrap; }
 
   .tile-table .ranking-place { grid-area: 1 / 1; text-align: left; }
   .tile-table .ranking-count { grid-area: 1 / 2; text-align: right; }

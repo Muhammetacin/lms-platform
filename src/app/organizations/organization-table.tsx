@@ -29,7 +29,7 @@ const iconPaths = {
   restore: "M5 11a7 7 0 1 1 2 6m-2-6V6m0 5h5m2-3v4l2 2",
 };
 
-const sharedIcons = { create: "plus", rename: "pencil", deactivate: "pause", reactivate: "play" } satisfies Record<string, UiIconName>;
+const sharedIcons = { rename: "pencil", deactivate: "pause", reactivate: "play" } satisfies Record<string, UiIconName>;
 type ActionIcon = keyof typeof iconPaths | keyof typeof sharedIcons;
 
 function OrganizationAction({ label, icon, onClick, href }: {
@@ -43,7 +43,7 @@ function OrganizationAction({ label, icon, onClick, href }: {
     title: label,
     className: `organization-action organization-action--${icon}`,
   };
-  const pictogram = icon === "create" || icon === "rename" || icon === "deactivate" || icon === "reactivate"
+  const pictogram = icon === "rename" || icon === "deactivate" || icon === "reactivate"
     ? <UiIcon name={sharedIcons[icon]} /> : (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -184,7 +184,10 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
       <section aria-labelledby="active-organizations">
         <div className="organization-table-heading">
           <h2 id="active-organizations" tabIndex={-1} ref={activeHeading}>{t("Actieve organisaties", "Etkin kuruluşlar")}</h2>
-          {platformAdmin && <OrganizationAction icon="create" label={operations.create[0]} onClick={() => openDialog({ operation: "create" })} />}
+          {platformAdmin && <button className="primary-action ui-action-with-icon" type="button"
+            aria-label={operations.create[0]} onClick={() => openDialog({ operation: "create" })}>
+            <UiIcon name="plus" />{operations.create[1]}
+          </button>}
         </div>
         {active.length ? (
           <OrganizationRows rows={active} headingId="active-organizations" renderActions={(row) => {

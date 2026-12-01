@@ -27,6 +27,21 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await expect(page.getByText("Activatie-uitnodigingen verstuur je vanuit het medewerkersprofiel.")).toBeVisible();
   await expect(page.getByRole("button", { name: /invitation/i })).toHaveCount(0);
 
+  const search = page.getByRole("searchbox", { name: "Zoek medewerkers" });
+  const searchBox = await search.boundingBox();
+  expect(searchBox).not.toBeNull();
+  for (const picker of await page.locator(".employee-filters .filter-picker-value").all()) {
+    const box = await picker.boundingBox();
+    expect(box?.y).toBeCloseTo(searchBox!.y, 0);
+    expect(box?.height).toBeCloseTo(searchBox!.height, 0);
+  }
+  const statusFilter = page.locator(".employee-filters summary").filter({ hasText: "Status" });
+  await statusFilter.click();
+  const activeCheckbox = page.getByRole("checkbox", { name: "Actief", exact: true });
+  await expect(activeCheckbox).toHaveCSS("appearance", "none");
+  await expect(activeCheckbox).toHaveCSS("width", "18px");
+  await activeCheckbox.press("Escape");
+
   const suffix = crypto.randomUUID().slice(0, 8);
   const employeeName = `LMS-090 Employee ${suffix}`;
   const employeeEmail = `lms090-${suffix}@example.test`;
