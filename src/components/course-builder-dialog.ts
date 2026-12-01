@@ -55,7 +55,7 @@ export function CourseBuilderDialog({
       : null;
     if (!dialog.open) dialog.showModal();
     const firstFocusable = dialog.querySelector<HTMLElement>("[autofocus]")
-      ?? dialog.querySelector<HTMLElement>(".course-builder-dialog__body input:not(:disabled), .course-builder-dialog__body textarea:not(:disabled), .course-builder-dialog__body button:not(:disabled)")
+      ?? dialog.querySelector<HTMLElement>(".course-builder-dialog__body input:not([type=hidden]):not(:disabled), .course-builder-dialog__body textarea:not(:disabled), .course-builder-dialog__body button:not(:disabled)")
       ?? dialog.querySelector<HTMLElement>("button:not(:disabled)");
     firstFocusable?.focus();
 

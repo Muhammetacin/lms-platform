@@ -108,7 +108,7 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(add).toBeFocused();
     await add.click();
     await create.getByRole("textbox", { name: "Organisatienaam" }).fill(name);
-    await create.getByRole("button", { name: "Aanmaken" }).click();
+    await create.getByRole("button", { name: "Aanmaken", exact: true }).click();
     await expect(page.getByRole("status")).toHaveText("Organisatie aangemaakt.");
     const card = organizationRow(page, name);
     await expect(card.getByText("Huidige organisatie")).toBeVisible();
@@ -138,7 +138,7 @@ test("only platform administrators can create, remove and restore organizations"
     expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(404);
 
     await archived.getByRole("button", { name: `Organisatie herstellen: ${name}` }).click();
-    await page.getByRole("dialog", { name: "Organisatie herstellen" }).getByRole("button", { name: "Herstellen" }).click();
+    await page.getByRole("dialog", { name: "Organisatie herstellen" }).getByRole("button", { name: "Herstellen", exact: true }).click();
     await expect(page.getByRole("status")).toHaveText("Organisatie hersteld.");
     await expect(page.locator("body")).toHaveAttribute("data-organization-id", await db.query<{ id: string }>(
       'SELECT id FROM "Organization" WHERE name = $1', [name],
