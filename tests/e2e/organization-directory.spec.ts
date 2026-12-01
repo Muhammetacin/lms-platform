@@ -102,7 +102,7 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(sidebar.getByRole("link", { name: "Organisaties" })).toHaveAttribute("aria-current", "page");
     await expect(sidebar.getByRole("button", { name: "Uitloggen" })).toBeVisible();
     await page.setViewportSize({ width: 320, height: 640 });
-    await expect(page.getByRole("columnheader", { name: "Status" })).toHaveCount(0);
+    await expect(external).toHaveCSS("display", "grid");
     await expect(external.getByRole("rowheader")).toContainText("Actief");
     await assertNoHorizontalOverflow(page);
     const add = page.getByRole("button", { name: "Organisatie aanmaken" });

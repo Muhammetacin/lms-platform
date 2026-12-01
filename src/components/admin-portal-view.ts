@@ -181,7 +181,7 @@ export function AdminCourseListView({ courses, language = "nl" }: { courses: Cou
             h("p", null, t("Maak je eerste cursus aan om lessen toe te voegen.", "Ders eklemek için ilk kursunuzu oluşturun.")),
             h("a", { className: "primary-action empty-state-action ui-action-with-icon", href: "/admin/courses/new" }, h(UiIcon, { name: "plus" }), t("Cursus aanmaken", "Kurs oluştur")),
           )
-        : h("div", { className: "organization-table-frame course-table-frame" },
+        : h("div", { className: "organization-table-frame" },
             h("table", { className: "course-table tile-table", role: "table", "aria-labelledby": "courses-overview" },
               h("thead", null, h("tr", { role: "row" }, [
                 t("Cursus", "Kurs"), t("Status", "Durum"), t("Laatst gewijzigd", "Son değişiklik"),

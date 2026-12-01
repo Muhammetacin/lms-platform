@@ -3623,7 +3623,8 @@ details[open] > summary .picker-chevron {
   }
 }
 
-.organization-directory > section {
+.organization-directory > section,
+.courses-page > section {
   margin-block: 24px;
 }
 
@@ -3743,41 +3744,13 @@ details[open] > summary .picker-chevron {
   background: #fbefed;
 }
 
-@media (max-width: 560px) {
-  .organization-table :is(th, td) {
-    padding: 8px;
-  }
-
-  .organization-table :is(th, td):nth-child(2) {
-    display: none;
-  }
-
-  .organization-status--compact {
-    display: block;
-    margin-top: 3px;
-  }
-
-  .organization-table th:nth-child(3) {
-    width: 119px;
-  }
-
-  .organization-actions {
-    gap: 3px;
-  }
-
-  .organization-action {
-    width: 32px;
-    height: 32px;
-  }
-}
-
-
-.course-table-frame, .learner-ranking {
+.organization-table-frame, .learner-ranking {
   container-type: inline-size;
 }
 
 .course-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
 }
@@ -3795,7 +3768,10 @@ details[open] > summary .picker-chevron {
   border-top: 1px solid #dce5dc;
 }
 
-.course-table th:last-child { text-align: right; }
+.course-table thead th { overflow-wrap: normal; }
+.course-table thead th:nth-child(2) { width: 112px; }
+.course-table thead th:nth-child(3), .course-table thead th:nth-child(4) { width: 128px; }
+.course-table thead th:last-child { width: 150px; text-align: right; }
 
 .course-table h3 {
   margin: 0;
@@ -3804,7 +3780,7 @@ details[open] > summary .picker-chevron {
 
 .tile-label { display: none; }
 
-@container (width < 620px) {
+@container (width < 680px) {
   .tile-table, .tile-table tbody {
     display: block;
     width: 100%;
@@ -3845,5 +3821,16 @@ details[open] > summary .picker-chevron {
     font-weight: 650;
   }
 
-  .course-table .organization-actions { justify-content: flex-start; }
+  .organization-table tbody td:nth-child(2) { display: none; }
+  .organization-status--compact {
+    display: block;
+    margin-top: 5px;
+  }
+
+  .organization-table tbody td:last-child { grid-column: 1 / -1; }
+  .tile-table .organization-actions { justify-content: flex-start; }
+
+  .tile-table .ranking-place { grid-area: 1 / 1; text-align: left; }
+  .tile-table .ranking-count { grid-area: 1 / 2; text-align: right; }
+  .tile-table .ranking-identity { grid-row: 2; }
 }

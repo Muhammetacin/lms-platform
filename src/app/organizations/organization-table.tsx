@@ -62,28 +62,28 @@ function OrganizationRows({ rows, headingId, renderActions }: {
   const t = interfaceText(useInterfaceLanguage());
   return (
     <div className="organization-table-frame">
-      <table className="organization-table" aria-labelledby={headingId}>
+      <table className="organization-table tile-table" role="table" aria-labelledby={headingId}>
         <thead>
-          <tr>
+          <tr role="row">
             <th scope="col">{t("Organisatie", "Kuruluş")}</th>
             <th scope="col">{t("Status", "Durum")}</th>
             <th scope="col">{t("Acties", "İşlemler")}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {rows.map((row) => {
             const tone = row.archived ? "negative" : row.inactive ? "neutral" : "positive";
             const status = row.archived ? t("Verwijderd", "Kaldırıldı")
               : row.inactive ? t("Inactief", "Etkin değil") : row.selected
               ? t("Huidige organisatie", "Mevcut kuruluş") : t("Actief", "Etkin");
             return (
-              <tr key={row.id}>
-                <th scope="row">
+              <tr key={row.id} role="row">
+                <th scope="row" role="rowheader">
                   <span>{row.name}</span>
                   <div className="organization-status--compact"><StatusBadge tone={tone}>{status}</StatusBadge></div>
                 </th>
-                <td><StatusBadge tone={tone}>{status}</StatusBadge></td>
-                <td><div className="organization-actions">{renderActions(row)}</div></td>
+                <td role="cell"><StatusBadge tone={tone}>{status}</StatusBadge></td>
+                <td role="cell"><div className="organization-actions">{renderActions(row)}</div></td>
               </tr>
             );
           })}
