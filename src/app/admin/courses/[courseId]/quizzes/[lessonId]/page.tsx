@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -29,7 +30,7 @@ export default async function AuthorQuizPage({ params }: { params: Promise<QuizA
   return (
     <div className="admin-page quiz-page">
       <Link className="back-link" href={`/admin/courses/${address.courseId}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
-      <h1>{quiz.title}</h1>
+      <PageHeader title={quiz.title} eyebrow={t("Quizbewerking", "Test düzenleme")} />
       <QuizEditor address={address} quiz={quiz} />
     </div>
   );

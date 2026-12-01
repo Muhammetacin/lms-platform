@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -36,7 +37,7 @@ export default async function LearnerProfilePage() {
 
   return (
     <LearnerShell profile>
-      <h1>{t("Mijn profiel", "Profilim")}</h1>
+      <PageHeader title={t("Mijn profiel", "Profilim")} eyebrow={t("Account", "Hesap")} />
       <LearnerProfilePhoto name={profile.name} photoUrl={profile.photoUrl} />
       <section aria-labelledby="own-awards">
         <h2 id="own-awards">{t("Mijn prestaties", "Başarılarım")}</h2>

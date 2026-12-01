@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/page-header";
 import { UiIcon } from "./ui-icon.ts";
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
@@ -259,14 +260,14 @@ export function TeamOverview() {
 
   return (
     <div className="admin-page team-page">
-      <header className="admin-page-header team-page-header">
-        <div>
-          <p className="admin-eyebrow">{t("Organisatie", "Kuruluş")}</p>
-          <h1>{t("Teams", "Ekipler")}</h1>
-          <p className="team-page-intro">{t("Groepeer medewerkers in teams. Een medewerker kan bij meerdere teams horen.", "Çalışanları ekiplerine göre gruplandırın. Bir çalışan birden fazla ekibe üye olabilir.")}</p>
-        </div>
-        <button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}><UiIcon name="plus" />{t("Team aanmaken", "Ekip oluştur")}</button>
-      </header>
+      <PageHeader title={t("Teams", "Ekipler")} eyebrow={t("Organisatie", "Kuruluş")}
+        description={t("Groepeer medewerkers in teams. Een medewerker kan bij meerdere teams horen.", "Çalışanları ekiplerine göre gruplandırın. Bir çalışan birden fazla ekibe üye olabilir.")} />
+      <div className="organization-table-heading">
+        <h2 id="team-list-heading">{t("Teams van de organisatie", "Kuruluş ekipleri")}</h2>
+        <button className="organization-action organization-action--create" type="button" onClick={openCreate}
+          title={t("Team aanmaken", "Ekip oluştur")} aria-label={t("Team aanmaken", "Ekip oluştur")}><UiIcon name="plus" /></button>
+      </div>
+
 
       {loading ? <p className="team-state" role="status">{t("Teams laden…", "Ekipler yükleniyor…")}</p> : null}
       {!loading && loadError ? (
@@ -290,7 +291,6 @@ export function TeamOverview() {
         <section className="employee-list-panel team-list-panel" aria-labelledby="team-list-heading">
           <div className="employee-list-panel__heading">
             <div>
-              <h2 id="team-list-heading">{t("Teams van de organisatie", "Kuruluş ekipleri")}</h2>
               <p>{t("Er worden maximaal 100 teams geladen. Je zoekt binnen deze lijst.", "En fazla 100 ekip yüklenir. Arama bu listeyle sınırlıdır.")}</p>
             </div>
             <span className="employee-count">{t(`${interfaceNumber(language).format(teams.length)} geladen`, `${interfaceNumber(language).format(teams.length)} ekip yüklendi`)}</span>

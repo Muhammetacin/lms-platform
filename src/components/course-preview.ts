@@ -1,3 +1,4 @@
+import { StatusBadge } from "./status-badge.ts";
 import { interfaceLocale, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, type ReactNode } from "react";
 import type { CoursePreview, CoursePreviewLesson } from "../lib/course-preview-core.ts";
@@ -87,11 +88,12 @@ export function CoursePreviewView({ course, language = "en" }: { course: CourseP
     h("header", { className: "preview-header" },
       h("div", { className: "preview-course-copy" },
         h("p", { className: "preview-eyebrow" }, t("Course preview", "Cursusvoorbeeld", "Kurs önizlemesi")),
+        h("p", { className: "admin-eyebrow" }, t("Course preview", "Cursusvoorbeeld", "Kurs önizlemesi")),
         h("h1", null, course.title),
         course.description === null ? null : h("p", { className: "preview-description" }, course.description),
       ),
       h("div", { className: "preview-state" },
-        h("span", { className: `preview-status ${isDraft ? "is-draft" : "is-published"}` },
+        h(StatusBadge, { tone: isDraft ? "neutral" : "positive" },
           isDraft ? t("Draft preview", "Conceptvoorbeeld", "Taslak önizleme") : t("Published", "Gepubliceerd", "Yayımlandı")),
         isDraft
           ? h("p", { className: "preview-draft-notice" }, t("This course is not published yet.", "Deze cursus is nog niet gepubliceerd.", "Bu kurs henüz yayımlanmadı."))

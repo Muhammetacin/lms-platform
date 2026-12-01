@@ -3,6 +3,7 @@
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
+import { StatusBadge } from "@/components/status-badge";
 import { useState } from "react";
 
 export function CourseCatalogControl({ courseId, initialListing }: { courseId: string; initialListing: boolean }) {
@@ -32,7 +33,7 @@ export function CourseCatalogControl({ courseId, initialListing }: { courseId: s
   return (
     <section className="course-description-panel" aria-labelledby="course-catalog-heading">
       <h2 id="course-catalog-heading">{t("Catalogus", "Katalog")}</h2>
-      <p role="status">{listed ? t("Zichtbaar in de catalogus", "Katalogda görünür") : t("Verborgen in de catalogus", "Katalogda gizli")}</p>
+      <p role="status"><StatusBadge tone={listed ? "positive" : "neutral"}>{listed ? t("Zichtbaar in de catalogus", "Katalogda görünür") : t("Verborgen in de catalogus", "Katalogda gizli")}</StatusBadge></p>
       <button className="secondary-action" type="button" disabled={status === "pending"} onClick={changeListing}>
         {status === "pending" ? t("Opslaan…", "Kaydediliyor…") : listed ? t("Verberg in catalogus", "Katalogda gizle") : t("Toon in catalogus", "Katalogda göster")}
       </button>

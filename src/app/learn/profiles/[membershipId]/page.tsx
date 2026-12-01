@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
   return (
     <LearnerShell>
       <Link href="/learn/leaderboard" className="back-link" prefetch={false}>{t("← Scorebord", "← Liderlik tablosu")}</Link>
-      <h1>{profile.name}</h1>
+      <PageHeader title={profile.name} eyebrow={t("Gedeeld profiel", "Paylaşılan profil")} />
       <section aria-labelledby="shared-awards">
         <h2 id="shared-awards">{t("Gedeelde prestaties", "Paylaşılan başarılar")}</h2>
         <ul className="learner-course-list learner-award-list">

@@ -92,6 +92,7 @@ export function LessonEditorView({
     h("div", { className: "lesson-content-area" }, children),
     h(CourseBuilderDialog, {
       open: editing && editable,
+      size: "drawer",
       title: t("Les bewerken", "Dersi düzenle"),
       dirty,
       pending,
@@ -190,6 +191,7 @@ export function AddLessonFormView({
     h("button", { className: "secondary-action ui-action-with-icon", type: "button", disabled: pending, onClick: onOpen }, h(UiIcon, { name: "plus" }), t("Les toevoegen", "Ders ekle")),
     h(CourseBuilderDialog, {
       open,
+      size: "drawer",
       title: t("Les toevoegen", "Ders ekle"),
       dirty: Boolean(title || type !== "TEXT"),
       pending,

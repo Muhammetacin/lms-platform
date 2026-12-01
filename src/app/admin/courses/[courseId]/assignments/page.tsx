@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { interfaceText } from "@/lib/interface-language";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default async function CourseAssignmentsPage({
   return (
     <div className="admin-page course-assignments">
       <Link className="back-link" href={`/admin/courses/${result.course.id}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
-      <h1>{t("Toewijzingen", "Atamalar")}</h1>
+      <PageHeader title={t("Toewijzingen", "Atamalar")} eyebrow={t("Cursustoegang", "Kurs erişimi")} />
       <p className="assignment-course-title">{result.course.title}</p>
       <CourseAssignments courseId={result.course.id} />
     </div>

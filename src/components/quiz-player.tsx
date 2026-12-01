@@ -2,6 +2,7 @@
 
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText } from "@/lib/interface-language";
+import { StatusBadge } from "@/components/status-badge";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -73,7 +74,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
     <section className="quiz-card" aria-labelledby="quiz-result-title">
       <h2 id="quiz-result-title" ref={resultHeading} tabIndex={-1}>{t("Je score", "Puanınız")}</h2>
       <p role="status">{t(`${format(result.score)} van ${format(result.totalQuestions)} punten`, `${format(result.totalQuestions)} üzerinden ${format(result.score)} puan`)}</p>
-      {quiz.minimumScore !== undefined ? <p>{result.passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")} · {t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
+      {quiz.minimumScore !== undefined ? <p><StatusBadge tone={result.passed ? "positive" : "negative"}>{result.passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")}</StatusBadge> · {t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
       <button type="button" className="secondary-action" onClick={() => {
         setResult(null);
         setSelections(quiz.questions.map(() => -1));

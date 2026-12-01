@@ -292,7 +292,7 @@ test("the leaderboard ranks only shared awards within the organization", async (
     const badges = page.getByRole("table", { name: "Badges", exact: true });
     const certificates = page.getByRole("table", { name: "Certificaten", exact: true });
     await expect(badges.locator(".ranking-place")).toHaveText(["1", "1", "3"]);
-    await expect(badges.locator(".ranking-count")).toHaveText(["2", "2", "1"]);
+    await expect(badges.locator(".ranking-total")).toHaveText(["2", "2", "1"]);
     await expect(badges.getByRole("link")).toHaveText(["Adam", "Bo", "Cleo"]);
     await expect(badges.getByText("Cursus Alpha")).toBeVisible();
     await expect(certificates.getByRole("link")).toHaveText(["Cleo"]);

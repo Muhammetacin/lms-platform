@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default async function CourseCatalogPage() {
 
   return (
     <LearnerShell catalog>
-      <h1>{t("Catalogus", "Katalog")}</h1>
+      <PageHeader title={t("Catalogus", "Katalog")} eyebrow={t("Cursusaanbod", "Kurs seçenekleri")} />
       {courses.length === 0 ? (
         <section className="learner-empty" aria-labelledby="empty-catalog">
           <h2 id="empty-catalog">{t("Er staan nog geen cursussen open voor inschrijving", "Şu anda kayda açık kurs yok")}</h2>

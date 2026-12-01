@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge } from "@/components/status-badge";
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
@@ -46,7 +47,7 @@ export function LearnerLessonProgress({ courseId, lessonId, completed }: {
     }
   }
 
-  if (completed || status === "saved") return <p ref={statusText} className="learner-lesson-completed" role="status" tabIndex={-1}>{t("Les afgerond", "Ders tamamlandı")}</p>;
+  if (completed || status === "saved") return <p ref={statusText} className="learner-lesson-completed" role="status" tabIndex={-1}><StatusBadge tone="positive">{t("Les afgerond", "Ders tamamlandı")}</StatusBadge></p>;
   return (
     <div className="learner-lesson-action">
       <button ref={completionButton} className="secondary-action" type="button" disabled={status === "pending"} onClick={completeLesson}>

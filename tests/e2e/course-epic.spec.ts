@@ -63,7 +63,16 @@ test("002 create, update, persist, list, and count a course", async ({ page, e2e
   await expect(page.getByRole("heading", { name: `${course.title} updated`, exact: true })).toBeVisible();
   await expect(page.getByText("Description survives a refresh.", { exact: true }).first()).toBeVisible();
   await page.goto("/admin/courses");
-  await expect(page.getByRole("heading", { name: `${course.title} updated`, exact: true })).toBeVisible();
+  const row = page.getByRole("row").filter({ hasText: `${course.title} updated` });
+  await expect(row.getByRole("heading", { name: `${course.title} updated`, exact: true })).toBeVisible();
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 812 });
+    await assertNoHorizontalOverflow(page);
+    await expect(row).toHaveCSS("display", "grid");
+    await expect(row.getByRole("link", { name: /^Verwijderen:/ })).toBeVisible();
+  }
+  await row.getByRole("link", { name: /^Bewerken:/ }).click();
+  await expect(page.getByRole("tab", { name: "Instellingen" })).toHaveAttribute("aria-selected", "true");
   await page.goto("/admin");
   await expect(courseCount).toHaveText(String(countBeforeCreate + 1));
 });
@@ -489,9 +498,7 @@ test("012 mobile layout, keyboard navigation, labels, and error visibility", asy
   await page.goto("/login");
   await assertNoHorizontalOverflow(page);
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Nederlands" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Türkçe" })).toBeFocused();
+  await expect(page.locator(".language-picker summary")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("E-mailadres")).toBeFocused();
   await page.keyboard.press("Tab");
@@ -580,6 +587,7 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
   await expect(addModuleDialog.getByRole("button", { name: "Sluit Module toevoegen" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(addModuleDialog.getByRole("button", { name: "Module toevoegen", exact: true })).toBeFocused();
+  await expect(addModuleDialog).toHaveClass(/course-builder-dialog--drawer/);
   await moduleTitle.fill("Unsaved module");
   await page.mouse.click(2, 2);
   const discardModuleDialog = page.getByRole("dialog", { name: "Wijzigingen verwerpen?" });
@@ -600,6 +608,7 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
   const addLessonTrigger = dialogModule.getByRole("button", { name: "Les toevoegen" });
   await addLessonTrigger.click();
   const addLessonDialog = page.getByRole("dialog", { name: "Les toevoegen" });
+  await expect(addLessonDialog).toHaveClass(/course-builder-dialog--drawer/);
   await addLessonDialog.getByLabel("Lestitel").fill("Unsaved lesson");
   await page.keyboard.press("Escape");
   await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();

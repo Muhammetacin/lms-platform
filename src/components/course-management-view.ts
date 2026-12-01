@@ -1,3 +1,5 @@
+import { StatusBadge } from "./status-badge.ts";
+import { PageHeader } from "./page-header.ts";
 import { CourseSectionTabs } from "./course-section-tabs.ts";
 import { interfaceLocale, interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, Fragment, type ReactNode } from "react";
@@ -9,33 +11,14 @@ export function displayDate(value: Date, language: InterfaceLanguage = "nl"): st
 
 export function CourseStatusBadge({ status, language = "nl" }: { status: Course["status"]; language?: InterfaceLanguage }) {
   const t = interfaceText(language);
-  const statusClass = status === "PUBLISHED" ? "is-published" : "is-draft";
-  return h("span", { className: `admin-status-badge ${statusClass}` }, status === "PUBLISHED" ? t("Gepubliceerd", "Yayımlandı") : t("Concept", "Taslak"));
-}
-
-export function CourseManagementPageHeader({
-  title,
-  eyebrow,
-  actions,
-}: {
-  title: string;
-  eyebrow?: string;
-  actions?: ReactNode;
-}) {
-  return h("header", { className: "admin-page-header" },
-    h("div", null,
-      eyebrow ? h("p", { className: "admin-eyebrow" }, eyebrow) : null,
-      h("h1", null, title),
-    ),
-    actions ? h("div", { className: "course-actions" }, actions) : null,
-  );
+  return h(StatusBadge, { tone: status === "PUBLISHED" ? "positive" : "neutral" }, status === "PUBLISHED" ? t("Gepubliceerd", "Yayımlandı") : t("Concept", "Taslak"));
 }
 
 export function CreateCoursePageView({ form, language = "nl" }: { form: ReactNode; language?: InterfaceLanguage }) {
   const t = interfaceText(language);
   return h("div", { className: "admin-page course-create-page" },
     h("a", { className: "back-link", href: "/admin/courses" }, t("← Terug naar cursussen", "← Kurslara dön")),
-    h(CourseManagementPageHeader, { title: t("Cursus aanmaken", "Kurs oluştur"), eyebrow: t("Cursussen", "Kurslar") }),
+    h(PageHeader, { title: t("Cursus aanmaken", "Kurs oluştur"), eyebrow: t("Cursussen", "Kurslar") }),
     h("section", { className: "course-form-card", "aria-label": t("Cursusgegevens invoeren", "Kurs bilgilerini girin") }, form),
   );
 }
@@ -64,6 +47,7 @@ export function CourseManagementDetailView({
     h("a", { className: "back-link", href: "/admin/courses" }, t("← Terug naar cursussen", "← Kurslara dön")),
     h("header", { className: "course-detail-header" },
       h("div", { className: "course-detail-title" },
+        h("p", { className: "admin-eyebrow" }, t("Cursusbeheer", "Kurs yönetimi")),
         h("h1", null, course.title),
         h(CourseStatusBadge, { status: course.status, language }),
         course.description ? h("p", { className: "course-description-text" }, course.description) : null,

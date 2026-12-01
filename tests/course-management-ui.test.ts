@@ -88,7 +88,7 @@ test("Course detail validation matches backend Unicode limits and normalizes bla
 
 test("course overview has the primary create action, empty-state CTA, Manage, and Preview links", () => {
   const empty = renderToStaticMarkup(createElement(AdminCourseListView, { courses: [] }));
-  assert.match(empty, /href="\/admin\/courses\/new"[^>]*><svg[^>]*>.*?<\/svg>Nieuwe cursus/);
+  assert.match(empty, /href="\/admin\/courses\/new"[^>]*aria-label="Nieuwe cursus"[^>]*><svg[^>]*>.*?<\/svg>/);
   assert.match(empty, /Er zijn nog geen cursussen\./);
   assert.match(empty, /Maak je eerste cursus aan om lessen toe te voegen\./);
   assert.match(empty, /href="\/admin\/courses\/new"[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>Cursus aanmaken/);
@@ -97,8 +97,8 @@ test("course overview has the primary create action, empty-state CTA, Manage, an
     course({ status: "DRAFT" }),
     course({ id: "22345678-1234-4234-8234-123456789abc", title: "Published", status: "PUBLISHED", publishedAt: now }),
   ] }));
-  assert.match(rows, /href="\/admin\/courses\/12345678-1234-4234-8234-123456789abc"[^>]*>Beheren/);
-  assert.match(rows, /href="\/courses\/12345678-1234-4234-8234-123456789abc\/preview"[^>]*>Voorbeeld/);
+  assert.match(rows, /href="\/admin\/courses\/12345678-1234-4234-8234-123456789abc#course-settings-heading"[^>]*aria-label="Bewerken:/);
+  assert.match(rows, /href="\/courses\/12345678-1234-4234-8234-123456789abc\/preview"[^>]*aria-label="Voorbeeld:/);
   assert.match(rows, /Concept/);
   assert.match(rows, /Gepubliceerd/);
   assert.match(rows, /Laatst gewijzigd/);

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -42,11 +43,11 @@ export default async function AssignedCoursePage({ params }: { params: Promise<{
   return (
     <LearnerShell>
       <Link className="back-link" href="/learn" prefetch={false}>{t("← Mijn cursussen", "← Kurslarım")}</Link>
-      <header className="learner-course-heading">
-        <h1>{course.title}</h1>
+      <div className="learner-course-heading">
+        <PageHeader title={course.title} eyebrow={t("Cursus", "Kurs")} />
         {course.description ? <p>{course.description}</p> : null}
         <LearnerCourseProgress progress={course.progress} />
-      </header>
+      </div>
       {course.award ? (
         <section className="course-description-panel" aria-labelledby="course-award-heading">
           <h2 id="course-award-heading">{course.award.kind === "BADGE" ? t("Badge behaald", "Rozet kazanıldı") : t("Certificaat behaald", "Sertifika kazanıldı")}</h2>

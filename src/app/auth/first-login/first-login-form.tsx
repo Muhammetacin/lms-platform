@@ -40,6 +40,7 @@ export default function FirstLoginForm() {
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="first-login-title">
         <LanguagePicker />
+        <p className="admin-eyebrow">{t("Accounttoegang", "Hesap erişimi")}</p>
         <h1 id="first-login-title">{t("Eerste keer aanmelden", "İlk giriş")}</h1>
         {sent ? (
           <p role="status">{t("Als je account klaarstaat, ontvang je een e-mail met een link om je wachtwoord te kiezen.", "Hesabınız hazırsa parola belirleme bağlantısı içeren bir e-posta alırsınız.")}</p>

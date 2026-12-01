@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
@@ -76,10 +77,10 @@ export default async function LearnerPage() {
 
   return (
     <LearnerShell home>
-      <header className="learner-home-heading">
-        <h1>{t("Mijn cursussen", "Kurslarım")}</h1>
+      <div className="learner-home-heading">
+        <PageHeader title={t("Mijn cursussen", "Kurslarım")} eyebrow={t("Leren", "Öğrenme")} />
         {courses.length > 0 ? <Link href="/learn/catalog" className="secondary-action">{t("Bekijk catalogus", "Kataloğu görüntüle")}</Link> : null}
-      </header>
+      </div>
       {courses.length ? (
         <ul className="learner-course-list learner-home-courses" aria-label={t("Mijn cursussen", "Kurslarım")}>
           {courses.map((course) => <CourseCard key={course.id} course={course} language={language} />)}
