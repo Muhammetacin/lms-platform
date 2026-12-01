@@ -1,5 +1,6 @@
 import { PageHeader } from "./page-header.ts";
 import { createElement as h, type ReactNode } from "react";
+import { RELEASE_VERSION } from "../lib/release-version.ts";
 import type { Course } from "../lib/course-core.ts";
 import type {
   AdminDashboardCounts,
@@ -125,7 +126,12 @@ export function AdminShellView({
       h("aside", { className: "admin-sidebar", "aria-label": t("Beheeromgeving", "Yönetim alanı") },
         h("p", { className: "admin-sidebar-label" }, t("Werkruimte", "Çalışma alanı")),
         h("div", { className: "admin-sidebar-scroll" }, navigation),
-        h("div", { className: "admin-sidebar-footer" }, languageControl, logoutControl),
+        h("div", { className: "admin-sidebar-footer" }, languageControl,
+          h("div", { className: "portal-version-group" },
+            logoutControl,
+            h("small", { className: "portal-version-label" }, RELEASE_VERSION),
+          ),
+        ),
       ),
       h("main", { className: "admin-main", id: "admin-main", tabIndex: -1 }, children),
     ),

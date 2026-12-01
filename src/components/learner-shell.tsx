@@ -4,6 +4,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { LanguagePicker } from "@/components/interface-language";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
+import { RELEASE_VERSION } from "@/lib/release-version";
 
 export async function LearnerShell({ children, home = false, catalog = false, profile = false, leaderboard = false }: {
   children: ReactNode;
@@ -35,7 +36,10 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
             </Link>
           </nav>
           <div className="learner-header-actions">
-            <LanguagePicker />
+            <div className="portal-version-group">
+              <LanguagePicker />
+              <small className="portal-version-label">{RELEASE_VERSION}</small>
+            </div>
             <LogoutButton />
           </div>
         </div>

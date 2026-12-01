@@ -3435,8 +3435,20 @@ h1 {
 .learner-header-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
+}
+
+.portal-version-group {
+  display: grid;
+  gap: 3px;
+}
+
+.portal-version-label {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .language-picker,
