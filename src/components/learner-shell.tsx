@@ -35,8 +35,8 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
             </Link>
           </nav>
           <div className="learner-header-actions">
-            <LogoutButton />
             <LanguagePicker />
+            <LogoutButton />
           </div>
         </div>
       </header>
