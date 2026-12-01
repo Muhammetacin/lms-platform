@@ -273,7 +273,7 @@ test("Lesson Type selector exposes all values and supports keyboard, pointer, an
   await expect(trigger).toBeFocused();
   await title.fill("Mouse-selected lesson");
   const createResponse = page.waitForResponse((response) => response.request().method() === "POST" && /\/lessons$/.test(response.url()));
-  await courseModule.getByRole("button", { name: "Les toevoegen", exact: true }).click();
+  await page.getByRole("dialog", { name: "Les toevoegen" }).getByRole("button", { name: "Les toevoegen", exact: true }).click();
   const created = await (await createResponse).json() as { lesson?: { type?: string } };
   expect(created.lesson?.type).toBe("VIDEO");
 

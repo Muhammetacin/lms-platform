@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement as h, Fragment, useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { createElement as h, Fragment, useEffect, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 
 type CourseSection = { id: string; label: string; content: ReactNode };
 const publicationHeading = "#course-publishing-heading";
@@ -18,7 +18,6 @@ export function CourseSectionTabs({ label, sections }: { label: string; sections
   const hash = useSyncExternalStore(subscribeToSection, () => window.location.hash, () => "");
   const requested = hash === publicationHeading ? "course-content-heading" : hash.slice(1);
   const selected = sections.find(({ id }) => id === requested) ?? sections[0];
-  const tabList = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (hash !== publicationHeading) return;
@@ -45,12 +44,12 @@ export function CourseSectionTabs({ label, sections }: { label: string; sections
     const next = targets.get(event.key);
     if (next === undefined) return;
     event.preventDefault();
-    tabList.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
     activate(sections[next].id);
   }
 
   return h(Fragment, null,
-    h("div", { className: "course-section-nav course-section-tabs", role: "tablist", "aria-label": label, ref: tabList },
+    h("div", { className: "course-section-nav course-section-tabs", role: "tablist", "aria-label": label },
       sections.map(({ id, label }, index) => h("button", {
         key: id, type: "button", role: "tab", id: `${id}-tab`, "aria-controls": `${id}-panel`,
         "aria-selected": selected.id === id, tabIndex: selected.id === id ? 0 : -1,
