@@ -19,6 +19,7 @@ export function LoginFormView({
     h("section", { className: "auth-card", "aria-labelledby": "login-title" },
       h("div", { className: "auth-brand-mark", "aria-hidden": true }, "L"),
       h("p", { className: "auth-brand" }, "LMS Platform"),
+      languageControl,
       h("h1", { id: "login-title" }, t("Meld je aan bij je werkruimte", "Çalışma alanınızda oturum açın")),
       h("form", {
         className: "auth-form",
@@ -48,7 +49,6 @@ export function LoginFormView({
       h("button", { type: "submit", disabled: pending }, pending ? t("Bezig met aanmelden…", "Oturum açılıyor…") : t("Aanmelden", "Oturum aç")),
       ),
       h("a", { className: "auth-link", href: "/auth/first-login" }, t("Eerste keer aanmelden?", "İlk kez mi giriş yapıyorsunuz?")),
-      languageControl,
     ),
   );
 }

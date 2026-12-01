@@ -6,6 +6,7 @@ import { useInterfaceLanguage } from "@/components/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { UiIcon } from "@/components/ui-icon";
 import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import { CourseBuilderToastRegion } from "@/components/course-builder-toast-region";
@@ -83,7 +84,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadVersion, setReloadVersion] = useState(0);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const [roleFilter, setRoleFilter] = useState<Employee["role"] | "all">("all");
   const [createOpen, setCreateOpen] = useState(false);
   const [createPending, setCreatePending] = useState(false);
@@ -297,12 +298,13 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             <input id="employee-search" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder={t("Naam, e-mail, functie of afdeling", "Ad, e-posta, unvan veya departman")} />
           </div>
           <div className="form-field">
-            <label htmlFor="employee-status-filter">{t("Status", "Durum")}</label>
-            <select id="employee-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.currentTarget.value)}>
-              <option value="all">{t("Alle statussen", "Tüm durumlar")}</option>
-              <option value="active">{t("Actief", "Etkin")}</option>
-              <option value="inactive">{t("Inactief", "Etkin değil")}</option>
-            </select>
+            <label id="employee-status-filter-label" htmlFor="employee-status-filter">{t("Status", "Durum")}</label>
+            <CourseBuilderSelect<"all" | "active" | "inactive"> id="employee-status-filter"
+              labelId="employee-status-filter-label" name="statusFilter" value={statusFilter} options={[
+                { value: "all", label: t("Alle statussen", "Tüm durumlar") },
+                { value: "active", label: t("Actief", "Etkin") },
+                { value: "inactive", label: t("Inactief", "Etkin değil") },
+              ]} onValueChange={setStatusFilter} />
           </div>
           <div className="form-field">
             <label id="employee-role-filter-label" htmlFor="employee-role-filter">{t("Rol", "Rol")}</label>
@@ -356,7 +358,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
                     <div><dt>{t("Afdeling", "Departman")}</dt><dd>{employee.department || "—"}</dd></div>
                   </dl>
                   <div className="employee-card__actions">
-                    {(actorRole !== "COACH" || employee.role === "MEMBER") && <Link className="secondary-action" href={`/admin/employees/${encodeURIComponent(employee.id)}`}>{t("Profiel bekijken", "Profili aç")}</Link>}
+                    {(actorRole !== "COACH" || employee.role === "MEMBER") && <Link className="secondary-action ui-icon-action" href={`/admin/employees/${encodeURIComponent(employee.id)}`}
+                      aria-label={t("Profiel bekijken", "Profili aç")} title={t("Profiel bekijken", "Profili aç")}><UiIcon name="view" /></Link>}
                     {employee.active && (actorRole !== "COACH" || employee.role === "MEMBER") ? <button className="employee-inline-danger" type="button" onClick={() => { setDeactivateError(null); setDeactivateTarget(employee); }}>{t("Deactiveren", "Devre dışı bırak")}</button> : null}
                   </div>
                 </article>
@@ -664,8 +667,8 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
       <header className="employee-profile-header">
         <div className="employee-profile-title">
           <p className="admin-eyebrow">{t("Medewerkersprofiel", "Çalışan profili")}</p>
-          <h1>{displayName}</h1>
-          <p className="employee-profile-email">{profile.email}</p>
+          <h1 className={displayName === profile.email ? "employee-profile-heading--email" : undefined}>{displayName}</h1>
+          {displayName !== profile.email && <p className="employee-profile-email">{profile.email}</p>}
         </div>
         <div className="employee-profile-actions">
           {profile.active && profile.role === "MEMBER" ? <button className="secondary-action" type="button" onClick={() => void sendInvitation()} disabled={invitationPending}>{invitationPending ? t("Uitnodiging versturen…", "Davet gönderiliyor…") : t("Activatie-uitnodiging versturen", "Etkinleştirme daveti gönder")}</button> : null}

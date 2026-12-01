@@ -44,10 +44,10 @@ test("assignment management grants direct and team access and revokes the last p
     expect((await learner.goto(learnerPath))?.status()).toBe(404);
     await learner.goto("/learn");
 
-    const query = page.getByLabel("Zoeken");
-    const memberSelect = page.getByLabel("Kies een medewerker");
+    const query = page.getByRole("searchbox", { name: "Zoeken" });
+    const memberSelect = page.getByRole("combobox", { name: "Kies een medewerker" });
     const grantButton = page.getByRole("button", { name: "Toewijzen", exact: true });
-    await expect(memberSelect.locator(`option[value="${member!.id}"]`)).toBeAttached();
+    await expect(memberSelect).toBeEnabled();
     for (const width of [320, 375, 768]) {
       await page.setViewportSize({ width, height: 812 });
       await assertNoHorizontalOverflow(page);
@@ -57,18 +57,22 @@ test("assignment management grants direct and team access and revokes the last p
     await page.setViewportSize({ width: 320, height: 812 });
     await query.fill(e2e.users.memberA.email);
     await query.press("Enter");
-    await memberSelect.selectOption(member!.id);
+    await expect(memberSelect).toBeEnabled();
+    await memberSelect.press("Enter");
+    await page.getByRole("option").filter({ hasText: e2e.users.memberA.email }).click();
     await grantButton.press("Enter");
     await expect(page.getByText("Cursus toegewezen.", { exact: true })).toBeVisible();
-    await expect(page.getByText(e2e.users.memberA.email, { exact: true })).toBeVisible();
+    await expect(page.locator(".assignment-list").getByText(e2e.users.memberA.email, { exact: true })).toBeVisible();
 
-    await page.getByLabel("Toewijzen aan").selectOption("team");
-    await page.getByLabel("Zoeken").fill(teamName);
+    await page.getByRole("combobox", { name: "Toewijzen aan" }).tap();
+    await page.getByRole("option", { name: "Team", exact: true }).tap();
+    await page.getByRole("searchbox", { name: "Zoeken" }).fill(teamName);
     await page.getByRole("button", { name: "Zoeken", exact: true }).tap();
-    await page.getByLabel("Kies een team").selectOption(team.id);
+    await page.getByRole("combobox", { name: "Kies een team" }).tap();
+    await page.getByRole("option", { name: teamName, exact: true }).tap();
     await assertNoHorizontalOverflow(page);
     await grantButton.tap();
-    await expect(page.getByText(teamName, { exact: true })).toBeVisible();
+    await expect(page.locator(".assignment-list").getByText(teamName, { exact: true })).toBeVisible();
     const repeat = await apiRequest(page, assignmentsPath, "PUT", { type: "team", targetId: team.id });
     expect(repeat.status).toBe(200);
     const current = await apiRequest(page, assignmentsPath, "GET");

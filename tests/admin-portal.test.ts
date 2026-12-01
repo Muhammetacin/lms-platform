@@ -102,7 +102,7 @@ test("logout calls the existing JSON endpoint and exposes a real sign-out contro
     onClick: () => {},
     errorMessage: "Sign out failed. Please try again.",
   }));
-  assert.match(markup, /<button type="button"[^>]*>Sign out<\/button>/);
+  assert.match(markup, /<button type="button"[^>]*>[\s\S]*Sign out<\/button>/);
   assert.match(markup, /role="alert"/);
 });
 
@@ -161,7 +161,7 @@ test("admin shell shows the current user, organization, role, and accessible nav
   assert.match(markup, /<aside[^>]*aria-label="Beheeromgeving"/);
   assert.match(markup, /<nav[^>]*aria-label="Beheer"/);
   assert.match(markup, /<main class="admin-main"[^>]*>/);
-  assert.match(markup, /href="\/admin"[^>]*>Dashboard/);
+  assert.match(markup, /href="\/admin"[^>]* aria-label="Dashboard"/);
   assert.match(markup, /href="\/admin\/courses"[^>]*aria-current="page"/);
   assert.doesNotMatch(markup, new RegExp(organizationId));
   assert.doesNotMatch(markup, new RegExp(userId));

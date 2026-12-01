@@ -690,8 +690,24 @@ h1 {
   list-style: none;
 }
 
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.ui-action-with-icon {
+  gap: 7px;
+}
+
+.ui-icon-action {
+  min-width: 38px;
+  justify-content: center;
+}
+
 .admin-nav-link {
   display: flex;
+  gap: 9px;
   min-height: 42px;
   align-items: center;
   padding: 8px 10px;
@@ -718,7 +734,11 @@ h1 {
 }
 
 .admin-logout button {
+  display: inline-flex;
   width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   padding: 8px 12px;
 }
 
@@ -746,7 +766,7 @@ h1 {
 
 .admin-stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 14px;
   margin-top: 28px;
 }
@@ -1203,6 +1223,11 @@ h1 {
   cursor: pointer;
 }
 
+.lesson-type-trigger > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .lesson-type-trigger:hover:not(:disabled),
 .lesson-type-trigger[aria-expanded="true"] {
   border-color: #8cac91;
@@ -1248,6 +1273,11 @@ h1 {
   color: #29382e;
   cursor: pointer;
   user-select: none;
+}
+
+.lesson-type-option > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .lesson-type-option[data-active="true"] {
@@ -2731,6 +2761,12 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+.employee-profile-title .employee-profile-heading--email {
+  font-size: clamp(20px, 3.8vw, 29px);
+  letter-spacing: -0.02em;
+}
+
+
 .employee-profile-email {
   margin: 9px 0 0;
   color: #637168;
@@ -3402,15 +3438,17 @@ h1 {
 
 .language-picker button {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 28px;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
+  gap: 4px;
+  padding: 3px 6px;
   border: 1px solid #c7d7c8;
   border-radius: 8px;
   background: #fff;
   color: var(--green-dark);
-  font: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
   font-weight: 650;
   cursor: pointer;
 }
@@ -3426,8 +3464,8 @@ h1 {
 }
 
 .language-picker svg {
-  width: 21px;
-  height: 14px;
+  width: 15px;
+  height: 10px;
   border-radius: 2px;
   box-shadow: 0 0 0 1px #0002;
 }
@@ -3455,6 +3493,36 @@ h1 {
   }
 }
 
+
+@media (max-width: 760px) {
+  .admin-nav-link {
+    gap: 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .admin-nav li {
+    flex: 1 0 37px;
+  }
+
+  .admin-nav-link {
+    min-height: 36px;
+  }
+
+  .admin-nav-label {
+    display: none;
+  }
+
+  .admin-sidebar-footer .admin-logout button {
+    min-height: 32px;
+    padding: 5px 8px;
+  }
+}
 
 .organization-directory > section {
   margin-block: 24px;

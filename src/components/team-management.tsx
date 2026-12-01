@@ -5,6 +5,7 @@ import { interfaceNumber, interfaceText, type InterfaceLanguage } from "@/lib/in
 import { useInterfaceLanguage } from "@/components/interface-language";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import { announceCourseBuilderToast, CourseBuilderToastRegion } from "@/components/course-builder-toast-region";
 import {
@@ -640,13 +641,16 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
             <input id="team-employee-search" type="search" value={employeeSearch} onChange={(event) => { setEmployeeSearch(event.currentTarget.value); setEmployeeId(""); }} placeholder={t("Naam of e-mailadres", "Ad veya e-posta")} />
           </div>
           <div className="form-field">
-            <label htmlFor="team-employee-select">{t("Actieve medewerker", "Etkin çalışan")}</label>
-            <select id="team-employee-select" value={employeeId} onChange={(event) => setEmployeeId(event.currentTarget.value)} disabled={employeesLoading || Boolean(employeesError)} required>
-              <option value="">{t("Kies een medewerker", "Çalışan seçin")}</option>
-              {addableEmployees.map((employee) => (
-                <option key={employee.id} value={employee.id}>{readName(employee.name, employee.email)} — {employee.email}</option>
-              ))}
-            </select>
+            <label id="team-employee-select-label" htmlFor="team-employee-select">{t("Actieve medewerker", "Etkin çalışan")}</label>
+            <CourseBuilderSelect id="team-employee-select" labelId="team-employee-select-label"
+              name="employee" value={employeeId} disabled={addPending || employeesLoading || Boolean(employeesError)}
+              options={[
+                { value: "", label: t("Kies een medewerker", "Çalışan seçin") },
+                ...addableEmployees.map((employee) => {
+                  const name = readName(employee.name, employee.email);
+                  return { value: employee.id, label: name === employee.email ? name : `${name} — ${employee.email}` };
+                }),
+              ]} onValueChange={setEmployeeId} />
             {!employeesLoading && !employeesError && addableEmployees.length === 0 ? <p className="field-hint">{t("Er zijn geen actieve medewerkers in deze lijst die je kunt toevoegen.", "Bu listede ekleyebileceğiniz etkin çalışan yok.")}</p> : null}
           </div>
           {addError ? <p className="team-form-error" role="alert">{addError}</p> : null}

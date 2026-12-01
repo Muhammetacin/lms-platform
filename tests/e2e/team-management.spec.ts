@@ -183,7 +183,8 @@ test("active employees can belong to multiple teams and team removal and deletio
   const primaryAdd = page.getByRole("button", { name: "Medewerker toevoegen", exact: true });
   await primaryAdd.click();
   dialog = page.getByRole("dialog", { name: "Medewerker aan team toevoegen" });
-  await dialog.getByLabel("Actieve medewerker", { exact: true }).selectOption(employee.id);
+  await dialog.getByRole("combobox", { name: "Actieve medewerker" }).click();
+  await dialog.getByRole("option", { name: new RegExp(employeeEmail) }).click();
   const addResponse = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/members"));
   await dialog.getByRole("button", { name: "Aan team toevoegen", exact: true }).click();
   expect((await addResponse).status()).toBe(201);
@@ -207,7 +208,8 @@ test("active employees can belong to multiple teams and team removal and deletio
   await secondCard.getByRole("link", { name: "Team beheren" }).click();
   await page.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
   dialog = page.getByRole("dialog", { name: "Medewerker aan team toevoegen" });
-  await dialog.getByLabel("Actieve medewerker", { exact: true }).selectOption(employee.id);
+  await dialog.getByRole("combobox", { name: "Actieve medewerker" }).click();
+  await dialog.getByRole("option", { name: new RegExp(employeeEmail) }).click();
   await dialog.getByRole("button", { name: "Aan team toevoegen", exact: true }).click();
   await expect(page.locator(".team-member-card").filter({ hasText: employeeEmail })).toBeVisible();
   const secondTeamId = new URL(page.url()).pathname.split("/").at(-1)!;

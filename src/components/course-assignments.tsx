@@ -5,6 +5,8 @@ import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
+import { UiIcon } from "@/components/ui-icon";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import type { CourseAssignmentEntry, CourseAssignmentType } from "@/lib/course-assignment-core";
 
@@ -146,21 +148,20 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
           searchFor(search.type, query);
         }}>
           <div className="form-field">
-            <label htmlFor="assignment-type">{t("Toewijzen aan", "Atanacak kişi veya ekip")}</label>
-            <select id="assignment-type" value={search.type} disabled={pending} onChange={(event) => {
-              setQuery("");
-              searchFor(event.currentTarget.value === "team" ? "team" : "member", "");
-            }}>
-              <option value="member">{t("Medewerker", "Çalışan")}</option>
-              <option value="team">{t("Team", "Ekip")}</option>
-            </select>
+            <label id="assignment-type-label" htmlFor="assignment-type">{t("Toewijzen aan", "Atanacak kişi veya ekip")}</label>
+            <CourseBuilderSelect<CourseAssignmentType> id="assignment-type" labelId="assignment-type-label"
+              name="type" value={search.type} disabled={pending} options={[
+                { value: "member", label: t("Medewerker", "Çalışan") },
+                { value: "team", label: t("Team", "Ekip") },
+              ]} onValueChange={(type) => { setQuery(""); searchFor(type, ""); }} />
           </div>
           <div className="form-field">
             <label htmlFor="assignment-query">{t("Zoeken", "Ara")}</label>
             <input id="assignment-query" type="search" maxLength={100} value={query} disabled={pending}
               onChange={(event) => setQuery(event.currentTarget.value)} />
           </div>
-          <button className="secondary-action" type="submit" disabled={pending}>{t("Zoeken", "Ara")}</button>
+          <button className="secondary-action ui-icon-action" type="submit" disabled={pending}
+            aria-label={t("Zoeken", "Ara")} title={t("Zoeken", "Ara")}><UiIcon name="search" /></button>
         </form>
         {searchError ? <p className="error-message" role="alert">{searchError}</p> : null}
         {!searchError && candidates === null ? <p role="status">{t("Zoekresultaten laden…", "Arama sonuçları yükleniyor…")}</p> : null}
@@ -168,16 +169,16 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
         {candidates?.length === 50 ? <p>{t("Verfijn je zoekopdracht om meer resultaten te vinden.", "Daha fazla sonuç için aramanızı daraltın.")}</p> : null}
         <form className="assignment-search" onSubmit={grant}>
           <div className="form-field">
-            <label htmlFor="assignment-target">{search.type === "member" ? t("Kies een medewerker", "Bir çalışan seçin") : t("Kies een team", "Bir ekip seçin")}</label>
-            <select id="assignment-target" value={selected} disabled={pending || !assignments || !available?.length}
-              onChange={(event) => setSelected(event.currentTarget.value)}>
-              <option value="">{t("Maak een keuze", "Bir seçim yapın")}</option>
-              {available?.map((item) => (
-                <option key={item.targetId} value={item.targetId}>
-                  {item.email && item.email !== item.name ? `${item.name} (${item.email})` : item.name}
-                </option>
-              ))}
-            </select>
+            <label id="assignment-target-label" htmlFor="assignment-target">{search.type === "member" ? t("Kies een medewerker", "Bir çalışan seçin") : t("Kies een team", "Bir ekip seçin")}</label>
+            <CourseBuilderSelect id="assignment-target" labelId="assignment-target-label" name="target" value={selected}
+              disabled={pending || !assignments || !available?.length}
+              options={[
+                { value: "", label: t("Maak een keuze", "Bir seçim yapın") },
+                ...(available ?? []).map(({ targetId, email, name }) => ({
+                  value: targetId,
+                  label: email && email !== name ? `${name} (${email})` : name,
+                })),
+              ]} onValueChange={setSelected} />
           </div>
           <button type="submit" className="primary-action" disabled={pending || !selectedTarget || !assignments || !!listError}>{t("Toewijzen", "Ata")}</button>
         </form>
@@ -200,7 +201,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
               <li key={`${item.type}:${item.targetId}`}>
                 <div>
                   <strong>{item.name}</strong>
-                  <p>{item.type === "team" ? t("Team", "Ekip") : t("Medewerker", "Çalışan")}{item.active ? "" : " · Inactief"}</p>
+                  <p>{item.type === "team" ? t("Team", "Ekip") : t("Medewerker", "Çalışan")}{item.active ? "" : t(" · Inactief", " · Etkin değil")}</p>
                   {item.email && item.email !== item.name ? <p>{item.email}</p> : null}
                 </div>
                 <button className="secondary-action" type="button" disabled={pending}
