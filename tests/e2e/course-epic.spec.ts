@@ -486,6 +486,10 @@ test("012 mobile layout, keyboard navigation, labels, and error visibility", asy
   await page.goto("/login");
   await assertNoHorizontalOverflow(page);
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Nederlands" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Türkçe" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByLabel("E-mailadres")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Wachtwoord")).toBeFocused();
