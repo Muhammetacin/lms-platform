@@ -52,7 +52,7 @@ async function courseHistory(db: Pool, organizationId: string, courseId: string,
 test("an enrolled learner earns a certificate that appears automatically within the organization", async ({ page, browser, baseURL, e2e }) => {
   test.setTimeout(140_000);
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
-  const ids = [crypto.randomUUID(), crypto.randomUUID()] as const;
+  const ids = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()] as const;
   const contexts: BrowserContext[] = [];
   let courseId: string | undefined;
   let verified = false;
@@ -62,6 +62,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
     verified = true;
     const colleague = await seedColleague(db, e2e.organizationA.id, ids[0], "Voorbeeldcollega");
     const outsider = await seedColleague(db, e2e.organizationB.id, ids[1], "Andere deelnemer");
+    const learnerAccount = await seedColleague(db, e2e.organizationA.id, ids[2], "Voorbeelddeelnemer");
 
     await login(page, e2e.users.adminA);
     const title = `LMS-121 ${crypto.randomUUID().slice(0, 8)}`;
@@ -88,7 +89,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
     const learnerContext = await browser.newContext({ baseURL });
     contexts.push(learnerContext);
     const learner = await learnerContext.newPage();
-    await login(learner, e2e.users.memberA);
+    await login(learner, learnerAccount);
     await learner.getByRole("navigation", { name: "Leeromgeving" }).getByRole("link", { name: "Catalogus", exact: true }).click();
     const entry = learner.getByRole("listitem").filter({ has: learner.getByRole("heading", { name: title }) });
     await entry.getByRole("button", { name: "Start cursus" }).click();
@@ -142,7 +143,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
     await expect(certificate.getByRole("button")).toHaveCount(0);
     await expect(learner.getByRole("heading", { name: /Gedeelde prestaties van collega/ })).toHaveCount(0);
     await expect(learner.getByLabel("Naam", { exact: true })).toBeDisabled();
-    await expect(learner.getByLabel("E-mailadres")).toHaveText(e2e.users.memberA.email);
+    await expect(learner.getByLabel("E-mailadres")).toHaveText(learnerAccount.email);
     await expect(learner.getByLabel("E-mailadres")).toBeDisabled();
     await learner.setViewportSize({ width: 375, height: 812 });
     expect(await learner.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
@@ -182,8 +183,10 @@ test("an enrolled learner earns a certificate that appears automatically within 
     await login(peer, colleague);
     await peer.getByRole("link", { name: "Scorebord", exact: true }).click();
     const peerTable = peer.getByRole("table", { name: "Scorebord" });
-    const colleagueLink = peerTable.getByRole("link", { name: "MEMBER", exact: true });
-    await expect(peerTable.getByRole("row").filter({ has: peer.getByRole("link", { name: "MEMBER", exact: true }) }).getByRole("cell")).toHaveText(["1", "0", "1", "1"]);
+    const participant = peer.getByRole("link", { name: "Voorbeelddeelnemer", exact: true });
+    const colleagueLink = peerTable.getByRole("link", { name: "Voorbeelddeelnemer", exact: true });
+    const participantRow = peerTable.getByRole("row").filter({ has: participant });
+    await expect(participantRow.locator(".ranking-count")).toHaveText(["0", "1", "1"]);
     await colleagueLink.press("Enter");
     await expect(peer).toHaveURL(new RegExp(`${sharedPath}$`));
     await expect(peer.getByRole("article", { name: title })).toBeVisible();
@@ -237,7 +240,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
       await learner.goto(`${coursePath}/tasks/${taskId}`);
       await expect(learner.getByRole("heading", { name: "Goedgekeurd" })).toBeVisible();
       await page.goto(`/admin/reports/${courseId}`);
-      const learnerRow = page.getByRole("row").filter({ hasText: e2e.users.memberA.email });
+      const learnerRow = page.getByRole("row").filter({ hasText: learnerAccount.email });
       await expect(learnerRow).toContainText("Afgerond");
       await expect(learnerRow).toContainText("Eindtoets · 1 van 1 · Geslaagd");
       expect(await courseHistory(db, e2e.organizationA.id, courseId!, award.membershipId)).toEqual(history);
@@ -257,9 +260,10 @@ test("an enrolled learner earns a certificate that appears automatically within 
 
 test("the leaderboard ranks all badges and certificates within the organization", async ({ page, e2e }) => {
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
-  const org = e2e.organizationA.id;
+  const org = crypto.randomUUID();
+  const viewerId = crypto.randomUUID();
   const courses: string[] = [];
-  const users: string[] = [];
+  const users: string[] = [viewerId];
   let verified = false;
 
   async function seedAwards(organizationId: string, name: string, active: boolean, awards: Array<[string, "BADGE" | "CERTIFICATE", boolean]>) {
@@ -285,13 +289,15 @@ test("the leaderboard ranks all badges and certificates within the organization"
     const { rows: [database] } = await db.query<{ name: string }>("SELECT current_database() AS name");
     assertCurrentDatabase(database.name);
     verified = true;
+    await db.query('INSERT INTO "Organization" (id, name, slug, "updatedAt") VALUES ($1, $2, $3, now())', [org, "Scorebord test", org]);
+    const viewer = await seedColleague(db, org, viewerId, "Scorebord deelnemer");
     await seedAwards(org, "Adam", true, [["Cursus Alpha", "BADGE", true], ["Cursus Beta", "BADGE", true], ["Cursus Privé", "CERTIFICATE", false]]);
     await seedAwards(org, "Bo", true, [["Cursus Gamma", "BADGE", true], ["Cursus Delta", "BADGE", true]]);
     await seedAwards(org, "Cleo", true, [["Cursus Sigma", "BADGE", true], ["Cursus Diploma", "CERTIFICATE", true]]);
     await seedAwards(org, "Inactieve collega", false, [["Cursus Inactief", "CERTIFICATE", true]]);
     await seedAwards(e2e.organizationB.id, "Andere organisatie", true, [["Cursus Extern", "BADGE", true]]);
 
-    await login(page, e2e.users.memberA);
+    await login(page, viewer);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.getByRole("navigation", { name: "Leeromgeving" }).getByRole("link", { name: "Scorebord" }).click();
     const board = page.getByRole("table", { name: "Scorebord", exact: true });
@@ -316,6 +322,7 @@ test("the leaderboard ranks all badges and certificates within the organization"
     if (verified) {
       await db.query('DELETE FROM "Course" WHERE id = ANY($1::uuid[])', [courses]);
       await db.query('DELETE FROM "User" WHERE id = ANY($1::uuid[])', [users]);
+      await db.query('DELETE FROM "Organization" WHERE id = $1', [org]);
     }
     await db.end();
   }
