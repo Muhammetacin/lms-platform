@@ -20,12 +20,17 @@ test("an owner assigns organization roles while a coach manages training and reg
     const memberPath = `/api/organizations/employees/${memberId}`;
     const ownerPath = `/api/organizations/employees/${ownerId}`;
     await page.goto(`/admin/employees/${memberId}`);
-    await page.getByLabel("Organisatierol").selectOption("ADMIN");
+    const rolePicker = page.getByRole("combobox", { name: "Organisatierol" });
+    await rolePicker.press("ArrowDown");
+    await rolePicker.press("End");
+    await rolePicker.press("Enter");
+    await expect(rolePicker).toHaveText("Beheerder");
     await page.getByRole("button", { name: "Rol opslaan" }).click();
     await expect(page.getByText("Rol opgeslagen.")).toBeVisible();
     await expect(page.locator(".employee-profile-grid").getByText("Beheerder", { exact: true })).toBeVisible();
 
-    await page.getByLabel("Organisatierol").selectOption("COACH");
+    await rolePicker.click();
+    await page.getByRole("option", { name: "Coach / leraar" }).click();
     await page.getByRole("button", { name: "Rol opslaan" }).click();
     await expect(page.locator(".employee-profile-grid").getByText("Coach / leraar", { exact: true })).toBeVisible();
 
@@ -41,8 +46,8 @@ test("an owner assigns organization roles while a coach manages training and reg
     expect((await apiRequest(coach, `${ownerPath}/profile`, "PATCH", { employeeName: "Verboden wijziging" })).status).toBe(403);
     expect((await apiRequest(coach, `${ownerPath}/deactivate`, "POST", {})).status).toBe(403);
     await coach.goto("/organizations");
-    await expect(coach.getByRole("heading", { name: e2e.organizationB.name })).toHaveCount(0);
-    await expect(coach.getByText("Naam wijzigen", { exact: true })).toHaveCount(0);
+    await expect(coach.getByRole("rowheader", { name: e2e.organizationB.name })).toHaveCount(0);
+    await expect(coach.getByRole("button", { name: /Naam wijzigen/ })).toHaveCount(0);
 
     const events = await db.query('SELECT COUNT(*)::int AS count FROM "AuditEvent" WHERE action = \'EMPLOYEE_ROLE_UPDATED\' AND "targetId" = $1', [memberId]);
     expect(events.rows[0].count).toBe(2);

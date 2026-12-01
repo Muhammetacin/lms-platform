@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/auth-server";
@@ -29,31 +30,36 @@ function parseChange(operation: FormDataEntryValue | null, id: unknown, submitte
   return null;
 }
 
-export async function updateOrganization(form: FormData) {
+export async function selectOrganization(form: FormData) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
 
-  const operation = form.get("operation");
   const id = form.get("organizationId");
-  if (operation === "select" && isOrganizationId(id)) {
-    const role = await organizationMembershipStore.findOrganizationRole(user.id, id);
-    if (!role) redirect("/organizations?status=forbidden");
-    await setSelection(id);
-    redirect(role === "MEMBER" ? "/learn" : "/admin");
-  }
+  if (!isOrganizationId(id)) redirect("/organizations?status=forbidden");
+  const role = await organizationMembershipStore.findOrganizationRole(user.id, id);
+  if (!role) redirect("/organizations?status=forbidden");
 
-  const change = parseChange(operation, id, form.get("name"));
-  if (!change) redirect("/organizations?status=invalid");
+  await setSelection(id);
+  redirect(role === "MEMBER" ? "/learn" : "/admin");
+}
+
+export async function saveOrganization(form: FormData) {
+  const user = await getAuthenticatedUser();
+  if (!user) return "unauthenticated";
+
+  const change = parseChange(form.get("operation"), form.get("organizationId"), form.get("name"));
+  if (!change) return "invalid";
   const result = await changeOrganization(user.id, change).catch(() => {
     console.error("Organization management request could not be completed.");
     return "unavailable" as const;
   });
   if (typeof result === "object") {
     await setSelection(result.organizationId);
-    redirect("/organizations?status=created");
+    revalidatePath("/organizations");
+    return "created";
   }
-  if (result === "invalid_confirmation" && change.kind === "archive") {
-    redirect(`/organizations?status=invalid_confirmation&organization=${change.id}`);
+  if (result === "renamed" || result === "archived" || result === "restored") {
+    revalidatePath("/organizations");
   }
-  redirect(`/organizations?status=${result}`);
+  return result;
 }

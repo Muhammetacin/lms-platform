@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { assignableEmployeeRole } from "@/lib/employee-role-policy";
 import { interfaceText, organizationRoleLabel } from "@/lib/interface-language";
@@ -14,6 +15,7 @@ export function EmployeeRoleControl({ employee, canAssignAdmin, onSave }: {
 }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
+  const id = useId();
   const [role, setRole] = useState(employee.role);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ message: string; error: boolean } | null>(null);
@@ -50,15 +52,12 @@ export function EmployeeRoleControl({ employee, canAssignAdmin, onSave }: {
 
   return (
     <form className="employee-form" onSubmit={save}>
-      <label className="form-field">
-        {t("Organisatierol", "Kuruluş rolü")}
-        <select value={role} onChange={(event) => {
-          const value = event.currentTarget.value;
-          if (assignableEmployeeRole(value)) setRole(value);
-        }}>
-          {roles.map((value) => <option key={value} value={value}>{organizationRoleLabel(value, language)}</option>)}
-        </select>
-      </label>
+      <div className="form-field">
+        <label id={`${id}-label`} htmlFor={id}>{t("Organisatierol", "Kuruluş rolü")}</label>
+        <CourseBuilderSelect<EmployeeProfile["role"]> id={id} labelId={`${id}-label`} name="role" value={role}
+          options={roles.map((value) => ({ value, label: organizationRoleLabel(value, language) }))}
+          onValueChange={setRole} disabled={pending} />
+      </div>
       <button className="secondary-action" type="submit" disabled={pending || role === employee.role}>{t("Rol opslaan", "Rolü kaydet")}</button>
       {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
     </form>
