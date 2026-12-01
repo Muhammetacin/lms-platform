@@ -3530,8 +3530,12 @@ details[open] > summary .picker-chevron {
   inset-inline-end: 0;
 }
 
+.filter-picker.form-field,
 .filter-picker summary {
   display: block;
+}
+
+.filter-picker summary {
   cursor: pointer;
   list-style: none;
 }
