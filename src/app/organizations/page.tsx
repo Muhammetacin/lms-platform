@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { AdminWorkspace } from "@/components/admin-workspace";
 import { AdminDataUnavailableView } from "@/components/admin-portal-view";
-import { LearnerShell } from "@/components/learner-shell";
 import { getAdminPortalAccess } from "@/lib/admin-portal-server";
 import { getAuthenticatedUser } from "@/lib/auth-server";
 import { interfaceText } from "@/lib/interface-language";
@@ -58,5 +57,5 @@ export default async function OrganizationsPage({ searchParams }: {
       </AdminWorkspace>
     );
   }
-  return <LearnerShell organizations>{content}</LearnerShell>;
+  redirect("/learn");
 }

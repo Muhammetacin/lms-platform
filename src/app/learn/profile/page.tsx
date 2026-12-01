@@ -1,10 +1,8 @@
 import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LearnerAwardCard } from "@/components/learner-award-card";
-import { LearnerAwardSharing } from "@/components/learner-award-sharing";
 import { LearnerProfilePhoto } from "@/components/learner-profile-photo";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
@@ -35,25 +33,40 @@ export default async function LearnerProfilePage() {
   }
   if (!profile) return <PortalAccessNotice reason="forbidden" />;
 
+  const personalFields = [
+    [t("Naam", "Ad soyad"), profile.name],
+    [t("E-mailadres", "E-posta"), profile.email],
+    [t("Functie", "Görev"), profile.jobTitle],
+    [t("Afdeling", "Departman"), profile.department],
+    [t("Telefoon", "Telefon"), profile.phone],
+    [t("Medewerkersnummer", "Çalışan numarası"), profile.employeeNumber],
+  ] as const;
+
   return (
     <LearnerShell profile>
       <PageHeader title={t("Mijn profiel", "Profilim")} eyebrow={t("Account", "Hesap")} />
-      <LearnerProfilePhoto name={profile.name} photoUrl={profile.photoUrl} />
-      <section aria-labelledby="own-awards">
+      <section className="learner-personal" aria-labelledby="personal-details">
+        <h2 id="personal-details">{t("Persoonlijke gegevens", "Kişisel bilgiler")}</h2>
+        <LearnerProfilePhoto name={profile.name} photoUrl={profile.photoUrl} />
+        <div className="learner-personal-fields">
+          {personalFields.map(([label, value]) => (
+            <div className="learner-personal-field" key={label}>
+              <span aria-hidden="true">{label}</span>
+              <span className="learner-personal-value" role="textbox" aria-label={label} aria-readonly="true" aria-disabled="true">
+                {value ?? "—"}
+              </span>
+            </div>
+          ))}
+        </div>
+        <p>{t("Klopt er iets niet? Vraag je beheerder om het aan te passen.", "Bir bilgi yanlışsa düzeltilmesi için yöneticinize bildirin.")}</p>
+      </section>
+      <section className="learner-achievements" aria-labelledby="own-awards">
         <h2 id="own-awards">{t("Mijn prestaties", "Başarılarım")}</h2>
         {profile.awards.length === 0 ? <p>{t("Je hebt nog geen badges of certificaten behaald.", "Henüz rozet veya sertifika kazanmadınız.")}</p> : (
-          <ul className="learner-course-list learner-award-list">
-            {profile.awards.map((award) => (
-              <LearnerAwardCard language={language} key={award.id} award={award}>
-                <LearnerAwardSharing awardId={award.id} initiallyShared={award.sharedWithColleagues} />
-              </LearnerAwardCard>
-            ))}
+          <ul className="learner-award-list">
+            {profile.awards.map((award) => <LearnerAwardCard language={language} key={award.id} award={award} />)}
           </ul>
         )}
-      </section>
-      <section className="learner-profile-section" aria-labelledby="colleague-awards">
-        <h2 id="colleague-awards">{t("Gedeelde prestaties van collega’s", "Çalışma arkadaşlarının paylaşılan başarıları")}</h2>
-        <Link className="learner-text-link" href="/learn/leaderboard" prefetch={false}>{t("Bekijk het scorebord", "Liderlik tablosunu aç")}</Link>
       </section>
     </LearnerShell>
   );

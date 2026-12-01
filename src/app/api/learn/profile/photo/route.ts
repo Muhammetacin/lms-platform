@@ -31,7 +31,7 @@ export function GET(request: Request) {
           organizationId,
           role: "MEMBER",
           active: true,
-          OR: [{ userId }, { courseAwards: { some: { organizationId, sharedWithColleagues: true } } }],
+          userId,
         },
       },
       select: { mediaType: true, bytes: true },
