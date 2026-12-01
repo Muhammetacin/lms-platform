@@ -1,0 +1,227 @@
+"use client";
+
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { CourseBuilderDialog } from "@/components/course-builder-dialog";
+import { useInterfaceLanguage } from "@/components/interface-language";
+import { interfaceText } from "@/lib/interface-language";
+import type { OrganizationRole } from "@/generated/prisma/enums";
+import { saveOrganization, selectOrganization } from "./actions";
+
+type Row = {
+  id: string;
+  name: string;
+  selected: boolean;
+  archived: boolean;
+  role?: OrganizationRole;
+  canRename: boolean;
+};
+
+type DialogAction = { operation: "create" } | { operation: "rename" | "archive" | "restore"; row: Row };
+type Result = Awaited<ReturnType<typeof saveOrganization>>;
+
+const iconPaths = {
+  create: "M12 5v14M5 12h14",
+  manage: "M13 5h6v6m0-6-9 9m7-1v6H5V7h6",
+  rename: "m14 6 4 4M5 19l4-1 10-10a2.8 2.8 0 0 0-4-4L5 14z",
+  archive: "M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5",
+  restore: "M5 11a7 7 0 1 1 2 6m-2-6V6m0 5h5m2-3v4l2 2",
+};
+
+function OrganizationAction({ label, icon, onClick, href }: {
+  label: string;
+  icon: keyof typeof iconPaths;
+  onClick?(): void;
+  href?: string;
+}) {
+  const attributes = {
+    "aria-label": label,
+    title: label,
+    className: `organization-action organization-action--${icon}`,
+  };
+  const pictogram = (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d={iconPaths[icon]} />
+    </svg>
+  );
+  if (href) return <a {...attributes} href={href}>{pictogram}</a>;
+  return <button {...attributes} type={onClick ? "button" : "submit"} onClick={onClick}>{pictogram}</button>;
+}
+
+function OrganizationRows({ rows, headingId, renderActions }: {
+  rows: Row[];
+  headingId: string;
+  renderActions(row: Row): ReactNode;
+}) {
+  const t = interfaceText(useInterfaceLanguage());
+  return (
+    <div className="organization-table-frame">
+      <table className="organization-table" aria-labelledby={headingId}>
+        <thead>
+          <tr>
+            <th scope="col">{t("Organisatie", "Kuruluş")}</th>
+            <th scope="col">{t("Status", "Durum")}</th>
+            <th scope="col">{t("Acties", "İşlemler")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const statusClass = `organization-status${row.selected ? " is-current" : ""}`;
+            const status = row.archived ? t("Verwijderd", "Kaldırıldı") : row.selected
+              ? t("Huidige organisatie", "Mevcut kuruluş") : t("Actief", "Etkin");
+            return (
+              <tr key={row.id}>
+                <th scope="row">
+                  <span>{row.name}</span>
+                  <span className={`${statusClass} organization-status--compact`}>{status}</span>
+                </th>
+                <td><span className={statusClass}>{status}</span></td>
+                <td><div className="organization-actions">{renderActions(row)}</div></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function OrganizationTable({ organizations, platformAdmin, selectionForbidden }: {
+  organizations: Row[];
+  platformAdmin: boolean;
+  selectionForbidden: boolean;
+}) {
+  const t = interfaceText(useInterfaceLanguage());
+  const activeHeading = useRef<HTMLHeadingElement>(null);
+  const [dialog, setDialog] = useState<DialogAction | null>(null);
+  const [name, setName] = useState("");
+  const [pending, setPending] = useState(false);
+  const [notice, setNotice] = useState<Result | null>(null);
+  const [formError, setFormError] = useState<Result | null>(null);
+  const active = organizations.filter((row) => !row.archived);
+  const archived = organizations.filter((row) => row.archived);
+  const notices: Record<Result, string> = {
+    created: t("Organisatie aangemaakt.", "Kuruluş oluşturuldu."),
+    renamed: t("Organisatienaam opgeslagen.", "Kuruluş adı kaydedildi."),
+    archived: t("Organisatie verwijderd. Je kunt ze herstellen.", "Kuruluş kaldırıldı. Geri yükleyebilirsiniz."),
+    restored: t("Organisatie hersteld.", "Kuruluş geri yüklendi."),
+    invalid: t("Gebruik een naam van 2 tot 120 tekens.", "2 ile 120 karakter arasında bir ad kullanın."),
+    invalid_confirmation: t("Typ de huidige organisatienaam exact over.", "Kuruluşun mevcut adını aynen yazın."),
+    forbidden: t("Je hebt geen toegang tot deze actie.", "Bu işlemi yapma yetkiniz yok."),
+    unavailable: t("De wijziging kon niet worden opgeslagen. Probeer opnieuw.", "Değişiklik kaydedilemedi. Tekrar deneyin."),
+    unauthenticated: t("Meld opnieuw aan om verder te gaan.", "Devam etmek için yeniden oturum açın."),
+  };
+  const operations = {
+    create: [t("Organisatie aanmaken", "Kuruluş oluştur"), t("Aanmaken", "Oluştur")],
+    rename: [t("Naam wijzigen", "Adı değiştir"), t("Naam opslaan", "Adı kaydet")],
+    archive: [t("Organisatie verwijderen", "Kuruluşu kaldır"), t("Verwijderen bevestigen", "Kaldırmayı onayla")],
+    restore: [t("Organisatie herstellen", "Kuruluşu geri yükle"), t("Herstellen", "Geri yükle")],
+  };
+  const initialName = dialog?.operation === "rename" ? dialog.row.name : "";
+
+  function openDialog(action: DialogAction) {
+    setName(action.operation === "rename" ? action.row.name : "");
+    setFormError(null);
+    setNotice(null);
+    setDialog(action);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    setFormError(null);
+    try {
+      const result = await saveOrganization(form);
+      if (result === "created" || result === "renamed" || result === "archived" || result === "restored") {
+        setDialog(null);
+        setNotice(result);
+        if (result === "archived" || result === "restored") {
+          requestAnimationFrame(() => activeHeading.current?.focus());
+        }
+      } else {
+        setFormError(result);
+      }
+    } catch {
+      setFormError("unavailable");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <>
+      <h1>{t("Organisaties", "Kuruluşlar")}</h1>
+      {notice ? <p role="status">{notices[notice]}</p> : selectionForbidden && <p role="alert" className="field-error">{notices.forbidden}</p>}
+      <section aria-labelledby="active-organizations">
+        <div className="organization-table-heading">
+          <h2 id="active-organizations" tabIndex={-1} ref={activeHeading}>{t("Actieve organisaties", "Etkin kuruluşlar")}</h2>
+          {platformAdmin && <OrganizationAction icon="create" label={operations.create[0]} onClick={() => openDialog({ operation: "create" })} />}
+        </div>
+        {active.length ? (
+          <OrganizationRows rows={active} headingId="active-organizations" renderActions={(row) => {
+            const manageLabel = `${row.role === "MEMBER" ? t("Selecteren", "Seç") : t("Beheren", "Yönet")}: ${row.name}`;
+            return (
+              <>
+                {row.role && (row.selected ? (
+                  <OrganizationAction icon="manage" label={manageLabel} href={row.role === "MEMBER" ? "/learn" : "/admin"} />
+                ) : (
+                  <form action={selectOrganization}>
+                    <input type="hidden" name="organizationId" value={row.id} />
+                    <OrganizationAction icon="manage" label={manageLabel} />
+                  </form>
+                ))}
+                {row.canRename && <OrganizationAction icon="rename" label={`${operations.rename[0]}: ${row.name}`}
+                  onClick={() => openDialog({ operation: "rename", row })} />}
+                {platformAdmin && <OrganizationAction icon="archive" label={`${operations.archive[0]}: ${row.name}`}
+                  onClick={() => openDialog({ operation: "archive", row })} />}
+              </>
+            );
+          }} />
+        ) : <p>{t("Er zijn geen actieve organisaties beschikbaar.", "Kullanılabilir etkin kuruluş yok.")}</p>}
+      </section>
+      {platformAdmin && archived.length > 0 && (
+        <section aria-labelledby="archived-organizations">
+          <h2 id="archived-organizations">{t("Verwijderde organisaties", "Kaldırılan kuruluşlar")}</h2>
+          <OrganizationRows rows={archived} headingId="archived-organizations" renderActions={(row) => (
+            <OrganizationAction icon="restore" label={`${operations.restore[0]}: ${row.name}`}
+              onClick={() => openDialog({ operation: "restore", row })} />
+          )} />
+        </section>
+      )}
+      {dialog && (
+        <CourseBuilderDialog open title={operations[dialog.operation][0]} pending={pending}
+          dirty={(dialog.operation === "create" || dialog.operation === "rename") && name !== initialName}
+          size={dialog.operation === "archive" || dialog.operation === "restore" ? "confirmation" : "standard"}
+          description={"row" in dialog ? dialog.row.name : undefined}
+          onClose={() => setDialog(null)}>
+          {(close) => (
+            <form className="course-form" onSubmit={submit}>
+              <input type="hidden" name="operation" value={dialog.operation} />
+              {"row" in dialog && <input type="hidden" name="organizationId" value={dialog.row.id} />}
+              {dialog.operation === "archive" && <p>{t("Leden verliezen toegang totdat je de organisatie herstelt.", "Kuruluş geri yüklenene kadar üyeler erişimi kaybeder.")}</p>}
+              {dialog.operation !== "restore" && (
+                <label className="form-field">
+                  {dialog.operation === "archive"
+                    ? t("Typ de organisatienaam ter bevestiging", "Onaylamak için kuruluşun adını yazın")
+                    : t("Organisatienaam", "Kuruluş adı")}
+                  <input name="name" value={name} onChange={(event) => setName(event.currentTarget.value)}
+                    required minLength={dialog.operation === "archive" ? undefined : 2}
+                    maxLength={240} autoComplete="off" disabled={pending} />
+                </label>
+              )}
+              {formError && <p role="alert" className="field-error">{notices[formError]}</p>}
+              <div className="form-actions">
+                <button className="secondary-action" type="button" onClick={close} disabled={pending}>{t("Annuleren", "İptal")}</button>
+                <button className={dialog.operation === "archive" ? "destructive-action" : "primary-action"} type="submit" disabled={pending}>
+                  {operations[dialog.operation][1]}
+                </button>
+              </div>
+            </form>
+          )}
+        </CourseBuilderDialog>
+      )}
+    </>
+  );
+}

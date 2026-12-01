@@ -6,6 +6,7 @@ import { useInterfaceLanguage } from "@/components/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import { CourseBuilderToastRegion } from "@/components/course-builder-toast-region";
 import { announceCourseBuilderToast } from "@/components/course-builder-toast-region";
@@ -83,7 +84,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
   const [reloadVersion, setReloadVersion] = useState(0);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [roleFilter, setRoleFilter] = useState("all");
+  const [roleFilter, setRoleFilter] = useState<Employee["role"] | "all">("all");
   const [createOpen, setCreateOpen] = useState(false);
   const [createPending, setCreatePending] = useState(false);
   const createPendingRef = useRef(false);
@@ -304,14 +305,17 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             </select>
           </div>
           <div className="form-field">
-            <label htmlFor="employee-role-filter">{t("Rol", "Rol")}</label>
-            <select id="employee-role-filter" value={roleFilter} onChange={(event) => setRoleFilter(event.currentTarget.value)}>
-              <option value="all">{t("Alle rollen", "Tüm roller")}</option>
-              <option value="OWNER">{t("Eigenaar", "Sahip")}</option>
-              <option value="ADMIN">{t("Beheerder", "Yönetici")}</option>
-              <option value="COACH">{organizationRoleLabel("COACH", language)}</option>
-              <option value="MEMBER">{t("Lid", "Üye")}</option>
-            </select>
+            <label id="employee-role-filter-label" htmlFor="employee-role-filter">{t("Rol", "Rol")}</label>
+            <CourseBuilderSelect<Employee["role"] | "all"> id="employee-role-filter" labelId="employee-role-filter-label" name="roleFilter"
+              value={roleFilter}
+              options={[
+                { value: "all", label: t("Alle rollen", "Tüm roller") },
+                ...(["OWNER", "ADMIN", "COACH", "MEMBER"] as const).map((value) => ({
+                  value,
+                  label: organizationRoleLabel(value, language),
+                })),
+              ]}
+              onValueChange={setRoleFilter} />
           </div>
         </div>
 
