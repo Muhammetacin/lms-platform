@@ -65,18 +65,21 @@ function OrganizationRows({ rows, headingId, renderActions }: {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <th scope="row">{row.name}</th>
-              <td>
-                <span className={`organization-status${row.selected ? " is-current" : ""}`}>
-                  {row.archived ? t("Verwijderd", "Kaldırıldı") : row.selected
-                    ? t("Huidige organisatie", "Mevcut kuruluş") : t("Actief", "Etkin")}
-                </span>
-              </td>
-              <td><div className="organization-actions">{renderActions(row)}</div></td>
-            </tr>
-          ))}
+          {rows.map((row) => {
+            const statusClass = `organization-status${row.selected ? " is-current" : ""}`;
+            const status = row.archived ? t("Verwijderd", "Kaldırıldı") : row.selected
+              ? t("Huidige organisatie", "Mevcut kuruluş") : t("Actief", "Etkin");
+            return (
+              <tr key={row.id}>
+                <th scope="row">
+                  <span>{row.name}</span>
+                  <span className={`${statusClass} organization-status--compact`}>{status}</span>
+                </th>
+                <td><span className={statusClass}>{status}</span></td>
+                <td><div className="organization-actions">{renderActions(row)}</div></td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

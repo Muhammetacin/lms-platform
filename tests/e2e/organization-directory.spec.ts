@@ -5,7 +5,7 @@ import { expect, test } from "./support/fixtures.ts";
 import { apiRequest, assertNoHorizontalOverflow, createCourse, login } from "./support/flows.ts";
 
 function organizationRow(page: Page, name: string) {
-  return page.getByRole("row").filter({ has: page.getByRole("rowheader", { name, exact: true }) });
+  return page.getByRole("row").filter({ has: page.getByText(name, { exact: true }) });
 }
 
 async function testDatabase() {
@@ -71,7 +71,7 @@ test("organization selection respects active memberships and rejects changes fro
     await db.query('UPDATE "OrganizationMembership" SET active = false WHERE id = $1', [membershipId]);
     await page.goto("/organizations");
     await expect(organizationRow(page, e2e.organizationB.name)).toHaveCount(0);
-    await expect(organizationRow(page, renamed).getByText("Huidige organisatie")).toBeVisible();
+    await expect(organizationRow(page, renamed).getByText("Huidige organisatie").filter({ visible: true })).toBeVisible();
 
     await db.query('UPDATE "OrganizationMembership" SET active = true, role = \'MEMBER\' WHERE id = $1', [membershipId]);
     await page.goto("/");
@@ -99,6 +99,8 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(external.getByRole("button", { name: /Beheren|Selecteren/ })).toHaveCount(0);
     await expect(page.getByRole("table", { name: "Actieve organisaties" })).toBeVisible();
     await page.setViewportSize({ width: 320, height: 640 });
+    await expect(page.getByRole("columnheader", { name: "Status" })).toHaveCount(0);
+    await expect(external.getByRole("rowheader")).toContainText("Actief");
     await assertNoHorizontalOverflow(page);
     const add = page.getByRole("button", { name: "Organisatie aanmaken" });
     await add.press("Enter");
@@ -111,7 +113,7 @@ test("only platform administrators can create, remove and restore organizations"
     await create.getByRole("button", { name: "Aanmaken", exact: true }).click();
     await expect(page.getByRole("status")).toHaveText("Organisatie aangemaakt.");
     const card = organizationRow(page, name);
-    await expect(card.getByText("Huidige organisatie")).toBeVisible();
+    await expect(card.getByText("Huidige organisatie").filter({ visible: true })).toBeVisible();
     await card.getByRole("link", { name: `Beheren: ${name}` }).click();
     await expect(page).toHaveURL("/admin");
     const { courseId } = await createCourse(page, courseName);
@@ -134,7 +136,7 @@ test("only platform administrators can create, remove and restore organizations"
     await remove.getByRole("button", { name: "Verwijderen bevestigen" }).click();
     await expect(page.getByRole("status")).toHaveText("Organisatie verwijderd. Je kunt ze herstellen.");
     const archived = page.getByRole("region", { name: "Verwijderde organisaties" });
-    await expect(archived.getByRole("table").getByRole("rowheader", { name, exact: true })).toBeVisible();
+    await expect(archived.getByRole("table").getByText(name, { exact: true })).toBeVisible();
     expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(404);
 
     await archived.getByRole("button", { name: `Organisatie herstellen: ${name}` }).click();

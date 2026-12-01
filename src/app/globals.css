@@ -3521,6 +3521,10 @@ h1 {
   font-size: 13px;
 }
 
+.organization-status--compact {
+  display: none;
+}
+
 .organization-status.is-current {
   color: var(--green-dark);
   font-weight: 700;
@@ -3587,8 +3591,13 @@ h1 {
     padding: 8px;
   }
 
-  .organization-table th:nth-child(2) {
-    width: 80px;
+  .organization-table :is(th, td):nth-child(2) {
+    display: none;
+  }
+
+  .organization-status--compact {
+    display: block;
+    margin-top: 3px;
   }
 
   .organization-table th:nth-child(3) {
