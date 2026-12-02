@@ -67,14 +67,19 @@ test("Brevo rejection is sanitized and never includes provider body or request d
   const secret = "xkeysib-secret-value";
   const token = "private-activation-token";
   const provider = createBrevoEmailProvider({ ...configuration, apiKey: secret }, {
-    fetchImplementation: async () => Response.json({ message: `${secret} ${token}` }, { status: 401 }),
+    fetchImplementation: async () => Response.json({
+      code: "unauthorized",
+      message: `Unrecognised IP address. ${secret} ${token}`,
+    }, { status: 401 }),
   });
   await assert.rejects(
     provider.send(createEmployeeInvitationEmail("employee@example.test", `https://example.test/#${token}`)),
     (error: unknown) => {
       assert.ok(error instanceof EmailDeliveryError);
       assert.equal(error.code, "provider_rejected");
+      assert.deepEqual(error.diagnostics, { providerStatus: 401, providerCode: "unauthorized", ipNotAuthorized: true });
       assert.doesNotMatch(error.message, new RegExp(`${secret}|${token}`));
+      assert.doesNotMatch(JSON.stringify(error), new RegExp(`${secret}|${token}`));
       return true;
     },
   );
@@ -93,6 +98,21 @@ test("missing Brevo configuration fails before making a network request", async 
     (error: unknown) => error instanceof EmailDeliveryError && error.code === "configuration",
   );
   assert.equal(requestCount, 0);
+});
+
+test("Brevo error diagnostics keep the status when the code or body is unexpected", async () => {
+  const message = createEmployeeInvitationEmail("employee@example.test", "https://example.test/#token");
+  for (const response of [
+    Response.json({ code: "unknown-with-private-data" }, { status: 403 }),
+    new Response("An upstream error", { status: 502 }),
+  ]) {
+    const provider = createBrevoEmailProvider(configuration, { fetchImplementation: async () => response });
+    await assert.rejects(provider.send(message), (error: unknown) => {
+      assert.ok(error instanceof EmailDeliveryError);
+      assert.deepEqual(error.diagnostics, { providerStatus: response.status });
+      return true;
+    });
+  }
 });
 
 test("Brevo request timeout is translated without exposing the underlying error", async () => {

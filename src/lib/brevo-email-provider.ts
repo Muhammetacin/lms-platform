@@ -1,5 +1,6 @@
 import {
   EmailDeliveryError,
+  type EmailDeliveryDiagnostics,
   type TransactionalEmail,
   type TransactionalEmailProvider,
 } from "./email-delivery-core.ts";
@@ -26,6 +27,25 @@ export function isBrevoEmailConfigured(configuration: BrevoEmailConfiguration): 
     && typeof configuration.senderName === "string"
     && configuration.senderName.trim().length > 0
     && !/[\u0000-\u001f\u007f]/.test(configuration.senderName);
+}
+
+const loggedBrevoCodes = new Set([
+  "unauthorized", "permission_denied", "invalid_parameter", "missing_parameter",
+  "not_enough_credits", "out_of_range", "method_not_allowed",
+]);
+
+async function rejectionDiagnostics(response: Response): Promise<EmailDeliveryDiagnostics> {
+  const result: EmailDeliveryDiagnostics = { providerStatus: response.status };
+  const body: unknown = await response.json().catch(() => null);
+  if (typeof body !== "object" || body === null) return result;
+  if ("code" in body && typeof body.code === "string" && loggedBrevoCodes.has(body.code)) {
+    result.providerCode = body.code;
+  }
+  if ((response.status === 401 || response.status === 403) && "message" in body && typeof body.message === "string"
+    && /\b(?:unrecogni[sz]ed|unauthori[sz]ed) IP address\b/i.test(body.message)) {
+    result.ipNotAuthorized = true;
+  }
+  return result;
 }
 
 export function createBrevoEmailProvider(
@@ -57,7 +77,7 @@ export function createBrevoEmailProvider(
           redirect: "error",
           signal: controller.signal,
         });
-        if (!response.ok) throw new EmailDeliveryError("provider_rejected");
+        if (!response.ok) throw new EmailDeliveryError("provider_rejected", await rejectionDiagnostics(response));
       } catch (error) {
         if (error instanceof EmailDeliveryError) throw error;
         throw new EmailDeliveryError(controller.signal.aborted ? "timeout" : "network");

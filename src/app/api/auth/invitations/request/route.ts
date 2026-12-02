@@ -54,10 +54,12 @@ export async function POST(request: Request) {
           select: { id: true, organizationId: true },
         });
         if (!membership) return;
-        const result = await createEmployeeInvitation(
+        await createEmployeeInvitation(
           membership.organizationId, membership.id, employeeInvitationStore, employeeInvitationDelivery, appUrl,
+          undefined, undefined, (result, reason, diagnostics) => {
+            if (result === "failed") console.error("First sign-in email delivery failed.", { reason, ...diagnostics });
+          },
         );
-        if (result.status === "delivery_failed") console.error("First sign-in email delivery failed.");
       } catch {
         console.error("First sign-in request could not be completed.");
       }

@@ -9,7 +9,7 @@ import {
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 import { createHash, randomBytes } from "node:crypto";
-import { EmailDeliveryError, type EmailDeliveryFailureCode } from "./email-delivery-core.ts";
+import { EmailDeliveryError, type EmailDeliveryDiagnostics, type EmailDeliveryFailureCode } from "./email-delivery-core.ts";
 
 export const EMPLOYEE_INVITATION_TTL_MS = 72 * 60 * 60 * 1000;
 const TOKEN_BYTES = 32;
@@ -65,6 +65,11 @@ export interface EmployeeInvitationDelivery {
 }
 
 export type EmployeeInvitationDeliveryResult = "accepted" | "failed";
+type LogDeliveryResult = (
+  result: EmployeeInvitationDeliveryResult,
+  reason?: EmailDeliveryFailureCode | "unknown",
+  diagnostics?: EmailDeliveryDiagnostics,
+) => void;
 
 export function createInvitationToken(): string {
   return randomBytes(TOKEN_BYTES).toString("base64url");
@@ -125,7 +130,7 @@ export async function createEmployeeInvitation(
   appUrl: string | undefined,
   now = new Date(),
   onCleanupFailure?: () => void,
-  onDeliveryResult?: (result: EmployeeInvitationDeliveryResult, reason?: EmailDeliveryFailureCode | "unknown") => void,
+  onDeliveryResult?: LogDeliveryResult,
   actorUserId?: string,
 ): Promise<InvitationCreationResult> {
   if (!delivery.available || !isEmployeeInvitationTarget(membershipId)) {
@@ -167,7 +172,7 @@ export async function createEmployeeInvitation(
       onCleanupFailure?.();
     }
     const reason = error instanceof EmailDeliveryError ? error.code : "unknown";
-    onDeliveryResult?.("failed", reason);
+    onDeliveryResult?.("failed", reason, error instanceof EmailDeliveryError ? error.diagnostics : undefined);
     return { status: "delivery_failed" };
   }
 
@@ -226,7 +231,7 @@ type InvitationHandlerDependencies = {
   isTrustedRequest(request: Request): boolean;
   readBody(request: Request): Promise<unknown>;
   logError?(operation: InvitationOperation): void;
-  logDeliveryResult?(result: EmployeeInvitationDeliveryResult, reason?: EmailDeliveryFailureCode | "unknown"): void;
+  logDeliveryResult?: LogDeliveryResult;
 };
 
 const privateJsonHeaders = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
@@ -279,7 +284,7 @@ export function createEmployeeInvitationHandler(dependencies: InvitationHandlerD
         dependencies.appUrl,
         new Date(),
         () => (dependencies.logError ?? logInvitationError)("cleanup"),
-        (result, reason) => dependencies.logDeliveryResult?.(result, reason),
+        dependencies.logDeliveryResult,
         tenant.userId,
       );
       if (result.status === "created") return json({ success: true }, 201);
