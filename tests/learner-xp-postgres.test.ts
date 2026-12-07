@@ -58,7 +58,7 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     await db.quizAttempt.createMany({ data: [attempt(2, lastWeek), attempt(4, thisWeek), attempt(4, now), attempt(1, now)] });
     const submission = (status: "APPROVED" | "PENDING" | "REJECTED", reviewedAt: Date | null) => ({
       organizationId: orgA, lessonId: taskLesson.id, membershipId: learner.id, requestId: crypto.randomUUID(),
-      text: "Answer", status, reviewedAt,
+      text: "Answer", status, reviewedAt, createdAt: lastWeek,
       reviewerId: reviewedAt ? coachUser : null, feedback: status === "REJECTED" ? "Try again" : null,
     });
     await db.taskSubmission.createMany({ data: [
@@ -73,32 +73,39 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     const outsideCourse = await db.course.create({ data: { organizationId: orgB, title: "Outside" } });
     await db.courseAward.create({ data: award(outsider.id, orgB, "CERTIFICATE", outsideCourse.id, thisWeek) });
 
-    // Learner: 2 lessons (20) + best quiz 4 × 2 (8) + the approved task (20) + certificate (100) = 148.
-    // This week: lesson (10) + quiz improvement attempt (8) + certificate (100) = 118; the task was approved last week and rejected work earns nothing.
+    // Learner: 2 lessons (20) + best quiz 4 × 2 (8) + the approved task (20) + certificate (100) = 148,
+    // plus trophies Eerste stap, Quizstarter, Aan de slag, Eerste badge (4 × 15) and Gediplomeerd (40) = 248.
+    // This week: lesson (10) + quiz improvement attempt (8) + certificate (100) + Eerste badge (15) + Gediplomeerd (40) = 173; the task was approved last week and rejected work earns nothing.
     const board = await store.getLeaderboard({ organizationId: orgA, userId: learnerUser }, now);
     assert.ok(board);
     assert.equal(board.viewerId, learner.id);
     const byId = new Map(board.members.map((member) => [member.id, member]));
     assert.deepEqual([...byId.keys()].sort(), [learner.id, peer.id].sort());
-    assert.deepEqual(byId.get(learner.id), { id: learner.id, name: "Lotte", xp: 148, weekXp: 118 });
-    assert.deepEqual(byId.get(peer.id), { id: peer.id, name: "XP 1", xp: 60, weekXp: 0 });
+    assert.deepEqual(byId.get(learner.id), { id: learner.id, name: "Lotte", xp: 248, weekXp: 173 });
+    assert.deepEqual(byId.get(peer.id), { id: peer.id, name: "XP 1", xp: 90, weekXp: 0 });
 
     const own = await store.getOwn({ organizationId: orgA, userId: learnerUser });
-    assert.equal(own?.xp, 148);
+    assert.equal(own?.xp, 248);
+    assert.deepEqual(own?.trophies.filter((trophy) => trophy.earned).map(({ id }) => id),
+      ["eerste-stap", "quizstarter", "aan-de-slag", "eerste-badge", "gediplomeerd"]);
+    assert.deepEqual(own?.trophies.find(({ id }) => id === "gediplomeerd")?.earnedAt, thisWeek);
+    // Best quiz score 4 of 5 (80%) puts the certificate on silver.
+    assert.deepEqual(own?.awards.map(({ kind, tier }) => [kind, tier]), [["CERTIFICATE", "SILVER"]]);
     const shared = await store.getShared({ organizationId: orgA, userId: peerUser }, learner.id);
-    assert.equal(shared?.xp, 148);
+    assert.equal(shared?.xp, 248);
+    assert.equal(shared?.trophies.filter((trophy) => trophy.earned).length, 5);
     assert.equal(await store.getShared({ organizationId: orgA, userId: learnerUser }, inactive.id), null);
     assert.equal(await store.getShared({ organizationId: orgA, userId: learnerUser }, coach.id), null);
     assert.equal(await store.getShared({ organizationId: orgB, userId: outsiderUser }, learner.id), null);
 
     // A learner with XP but no awards has a visible profile; one without XP or awards does not.
     await db.courseAward.deleteMany({ where: { membershipId: peer.id } });
-    assert.equal((await store.getShared({ organizationId: orgA, userId: learnerUser }, peer.id))?.xp, 10);
+    assert.equal((await store.getShared({ organizationId: orgA, userId: learnerUser }, peer.id))?.xp, 25);
     await db.lessonCompletion.deleteMany({ where: { membershipId: peer.id } });
     assert.equal(await store.getShared({ organizationId: orgA, userId: learnerUser }, peer.id), null);
 
     const outside = await store.getLeaderboard({ organizationId: orgB, userId: outsiderUser }, now);
-    assert.deepEqual(outside?.members, [{ id: outsider.id, name: "XP 4", xp: 100, weekXp: 100 }]);
+    assert.deepEqual(outside?.members, [{ id: outsider.id, name: "XP 4", xp: 155, weekXp: 155 }]);
   } finally {
     if (seeded) {
       await db.organization.deleteMany({ where: { id: { in: [orgA, orgB] } } });

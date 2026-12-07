@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.4 — 2026-12-07
+- Trofeeën en badgeniveaus (LMS-127, #116): leerlingen verdienen benoemde trofeeën in brons, zilver en goud, en een platina-trofee voor alle trofeeën samen. Cursusbadges en certificaten krijgen brons, zilver of goud op basis van de quizscores. Trofeeën geven extra XP en staan in een trofeeënkast op het profiel.
+
 ## v1.0.3 — 2026-12-07
 - AI-fundament (LMS-129, #107): schoolbeheer zet de AI-assistent aan, kiest een maandbudget en een daglimiet per leraar en ziet het verbruik. Elke AI-generatie komt als concept in een logboek met tokens en kosten. Standaardmodel Claude Sonnet 5.5; zonder API-sleutel blijft alles uit.
 

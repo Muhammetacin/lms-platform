@@ -3,7 +3,9 @@ import { UiIcon } from "@/components/ui-icon";
 import type { CourseAwardKind } from "@/generated/prisma/enums";
 import { courseAwardLabel } from "@/lib/course-award-core";
 import type { InterfaceLanguage } from "@/lib/interface-language";
+import { trophyGradeLabel, type CourseAwardTier } from "@/lib/learner-trophy-core";
 import "@/app/learn/courses.css";
+import "@/app/learn/learner-trophies.css";
 
 export function LearnerAvatar({ name, photoUrl }: { name: string; photoUrl?: string }) {
   const initials = name.trim().split(/\s+/u).slice(0, 2).map((part) => [...part][0]).join("").toLocaleUpperCase("nl-BE");
@@ -13,7 +15,7 @@ export function LearnerAvatar({ name, photoUrl }: { name: string; photoUrl?: str
 }
 
 export function LearnerAwardCard({ award, language }: {
-  award: { id: string; kind: CourseAwardKind; courseTitle: string };
+  award: { id: string; kind: CourseAwardKind; courseTitle: string; tier?: CourseAwardTier | null };
   language: InterfaceLanguage;
 }) {
   const certificate = award.kind === "CERTIFICATE";
@@ -26,6 +28,7 @@ export function LearnerAwardCard({ award, language }: {
           <span className="visually-hidden">{label}</span>
         </span>
         <h3 id={`award-title-${award.id}`}>{award.courseTitle}</h3>
+        {award.tier ? <span className="learner-award-tier" data-tier={award.tier}>{trophyGradeLabel(award.tier, language)}</span> : null}
       </article>
     </li>
   );

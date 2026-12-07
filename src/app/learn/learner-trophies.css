@@ -1,0 +1,93 @@
+.learner-trophies {
+  margin: 24px 0;
+}
+
+.learner-trophies h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.learner-trophies > p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.learner-trophy-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learner-trophy {
+  --grade-color: #9a6a3d;
+  --grade-background: #f6ebe0;
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-start;
+  gap: 10px;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dce5dc;
+  border-radius: 10px;
+  background: #fffffd;
+  overflow-wrap: anywhere;
+}
+
+.learner-trophy[data-grade="SILVER"] { --grade-color: #5f6b73; --grade-background: #eceff1; }
+.learner-trophy[data-grade="GOLD"] { --grade-color: #8a6a00; --grade-background: #faf0c8; }
+.learner-trophy[data-grade="PLATINUM"] { --grade-color: #3c5a78; --grade-background: #e3edf6; }
+
+.learner-trophy:not([data-earned]) {
+  background: #f4f6f2;
+  color: var(--muted);
+}
+
+.learner-trophy:not([data-earned]) .learner-trophy-mark {
+  --grade-color: #8b968f;
+  --grade-background: #e6ebe5;
+}
+
+.learner-trophy-mark {
+  display: inline-grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 2px solid var(--grade-color);
+  border-radius: 50%;
+  background: var(--grade-background);
+  color: var(--grade-color);
+}
+
+.learner-trophy h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.learner-trophy p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.learner-trophy .learner-trophy-state {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.learner-award-tier {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f6ebe0;
+  color: #7a5230;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.learner-award-tier[data-tier="SILVER"] { background: #eceff1; color: #4d5960; }
+.learner-award-tier[data-tier="GOLD"] { background: #faf0c8; color: #6e5500; }
