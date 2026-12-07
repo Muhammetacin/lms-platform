@@ -33,7 +33,7 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
   return (
     <LearnerShell>
       <Link href="/learn/leaderboard" className="back-link" prefetch={false}>{t("← Scorebord", "← Liderlik tablosu")}</Link>
-      <PageHeader title={profile.name} eyebrow={t("Deelnemer", "Katılımcı")} />
+      <PageHeader title={profile.name} eyebrow={t("Leerling", "Öğrenci")} />
       <LearnerLevelCard xp={profile.xp} language={language} headingId="shared-level" />
       <section className="learner-achievements" aria-labelledby="shared-awards">
         <h2 id="shared-awards">{t("Prestaties", "Başarılar")}</h2>
