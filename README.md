@@ -1,6 +1,16 @@
 # LMS Platform
 
-A multi-tenant learning platform with a working Admin Portal and a complete Course authoring path: create and manage Courses, build ordered Modules and Lessons, preview content, and publish complete Courses. Learner delivery and Quiz configuration remain future product work.
+A multi-tenant learning platform (v1.0) with an Admin Portal and a Learner Portal, fully available in Dutch and Turkish.
+
+## Features
+
+- **Platform and organizations:** one global platform administrator, organization selection, renaming, archiving and temporarily deactivating organizations, with tenant isolation and audit logging.
+- **Roles:** organization owner, organization administrator, coach/teacher and member/learner, with server-side authorization.
+- **People:** employee management, invitations with single-use activation, CSV import, teams and team membership.
+- **Course authoring:** courses with ordered modules and lessons, lesson media (images, video, documents), preview, publishing and taking courses offline.
+- **Learning:** course catalog with self-enrolment, assignments to members and teams, progress tracking, quizzes and practical tasks with review.
+- **Reporting:** course and learner progress reports for authorized administrators.
+- **Achievements:** badges and certificates, shareable learner profiles and a leaderboard within the organization.
 
 ## Requirements
 
@@ -26,7 +36,7 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) and sign in with the bootstrap email and password. Keep real credentials in ignored environment files; never commit them. See [database setup](./docs/database.md), [the browser smoke flow](./docs/local-admin-smoke-test.md), [Course Epic local acceptance](./docs/course-epic-local-acceptance.md), and the [central MVP backlog](./docs/mvp-backlog.md).
 
-Transactional invitation email setup and safe local testing are documented in [Email Delivery Setup](./docs/email-delivery.md). Brevo credentials and a verified sender domain are required for live sends; automated tests use a mock provider.
+Transactional invitation email setup and safe local testing are documented in [Email Delivery Setup](./docs/email-delivery.md). Brevo credentials and a verified sender address are required for live sends; automated tests use a mock provider.
 
 ## Commands
 
