@@ -4,6 +4,7 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LearnerAwardCard } from "@/components/learner-award-card";
+import { LearnerLevelCard } from "@/components/learner-level";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
 import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server";
@@ -32,12 +33,15 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
   return (
     <LearnerShell>
       <Link href="/learn/leaderboard" className="back-link" prefetch={false}>{t("← Scorebord", "← Liderlik tablosu")}</Link>
-      <PageHeader title={profile.name} eyebrow={t("Deelnemer", "Katılımcı")} />
+      <PageHeader title={profile.name} eyebrow={t("Leerling", "Öğrenci")} />
+      <LearnerLevelCard xp={profile.xp} language={language} headingId="shared-level" />
       <section className="learner-achievements" aria-labelledby="shared-awards">
         <h2 id="shared-awards">{t("Prestaties", "Başarılar")}</h2>
-        <ul className="learner-award-list">
-          {profile.awards.map((award) => <LearnerAwardCard language={language} key={award.id} award={award} />)}
-        </ul>
+        {profile.awards.length === 0 ? <p>{t("Nog geen badges of certificaten behaald.", "Henüz rozet veya sertifika kazanılmadı.")}</p> : (
+          <ul className="learner-award-list">
+            {profile.awards.map((award) => <LearnerAwardCard language={language} key={award.id} award={award} />)}
+          </ul>
+        )}
       </section>
     </LearnerShell>
   );

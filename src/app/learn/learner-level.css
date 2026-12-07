@@ -1,0 +1,88 @@
+.learner-level {
+  --level-color: #6d8a78;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 20px);
+  margin: 20px 0 24px;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid #dce5dc;
+  border-radius: 14px;
+  background: #fffffd;
+}
+
+.learner-level-number {
+  display: grid;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 3px solid var(--level-color);
+  border-radius: 50%;
+  color: var(--level-color);
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.learner-level-body {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.learner-level h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.learner-level p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.learner-level .learner-level-xp {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.learner-level-bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e3ebe2;
+}
+
+.learner-level-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--level-color);
+}
+
+.learner-level-badge {
+  --level-color: #6d8a78;
+  display: inline-grid;
+  min-width: 28px;
+  min-height: 28px;
+  padding-inline: 4px;
+  place-items: center;
+  border: 2px solid var(--level-color);
+  border-radius: 999px;
+  color: var(--level-color);
+  font-size: 0.85em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.learner-level, .learner-level-badge)[data-rank="1"] { --level-color: #3f7d5a; }
+:is(.learner-level, .learner-level-badge)[data-rank="2"] { --level-color: #2f7a7a; }
+:is(.learner-level, .learner-level-badge)[data-rank="3"] { --level-color: #2e6b9e; }
+:is(.learner-level, .learner-level-badge)[data-rank="4"] { --level-color: #4a5fb0; }
+:is(.learner-level, .learner-level-badge)[data-rank="5"] { --level-color: #6b4fae; }
+:is(.learner-level, .learner-level-badge)[data-rank="6"] { --level-color: #8e3f96; }
+:is(.learner-level, .learner-level-badge)[data-rank="7"] { --level-color: #a83a5c; }
+:is(.learner-level, .learner-level-badge)[data-rank="8"] { --level-color: #a8541f; }
+:is(.learner-level, .learner-level-badge)[data-rank="9"] { --level-color: #8a6a00; }

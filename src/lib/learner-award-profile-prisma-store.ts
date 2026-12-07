@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { isCourseId } from "./course-core.ts";
 import { activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
+import { readMemberXp } from "./learner-xp-prisma-store.ts";
 
 const colleagueNameFields = { employeeName: true, user: { select: { name: true } } } as const;
 const photoPresence = { select: { membershipId: true } } as const;
@@ -17,7 +18,7 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         const member = await activeLearnerMembership(transaction, identity);
         if (!member) return null;
-        const [awards, ownProfile] = await Promise.all([
+        const [awards, ownProfile, [xp]] = await Promise.all([
           transaction.courseAward.findMany({
             where: { organizationId: identity.organizationId, membershipId: member.id },
             select: awardDisplay,
@@ -32,9 +33,11 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
               profilePhoto: photoPresence,
             },
           }),
+          readMemberXp(transaction, identity.organizationId, { membershipId: member.id }),
         ]);
         return {
           awards,
+          xp: xp?.xp ?? 0,
           photoUrl: ownProfile.profilePhoto ? photoPath(member.id) : undefined,
           name: displayName(ownProfile),
           email: ownProfile.user.email,
@@ -46,26 +49,24 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
 
-    getLeaderboard(identity: LearnerIdentity) {
+    getLeaderboard(identity: LearnerIdentity, now?: Date) {
       const { organizationId } = identity;
-      const awardsScope = { organizationId };
       return db.$transaction(async (transaction) => {
         const viewer = await activeLearnerMembership(transaction, identity);
         if (!viewer) return null;
+        const xp = await readMemberXp(transaction, organizationId, { now });
         const members = await transaction.organizationMembership.findMany({
-          where: { organizationId, active: true, role: "MEMBER", courseAwards: { some: awardsScope } },
-          select: {
-            id: true,
-            ...colleagueNameFields,
-            courseAwards: { where: awardsScope, select: { kind: true } },
-          },
+          where: { organizationId, id: { in: xp.map(({ membershipId }) => membershipId) } },
+          select: { id: true, ...colleagueNameFields },
         });
+        const names = new Map(members.map((member) => [member.id, displayName(member)]));
         return {
           viewerId: viewer.id,
-          members: members.map((member) => ({
-            id: member.id,
-            name: displayName(member),
-            awards: member.courseAwards,
+          members: xp.map((entry) => ({
+            id: entry.membershipId,
+            name: names.get(entry.membershipId) ?? "Collega",
+            xp: entry.xp,
+            weekXp: entry.weekXp,
           })),
         };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
@@ -78,10 +79,7 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         if (!await activeLearnerMembership(transaction, identity)) return null;
         const colleague = await transaction.organizationMembership.findFirst({
-          where: {
-            id: membershipId, organizationId, active: true, role: "MEMBER",
-            courseAwards: { some: awardsScope },
-          },
+          where: { id: membershipId, organizationId, active: true, role: "MEMBER" },
           select: {
             ...colleagueNameFields,
             courseAwards: {
@@ -91,10 +89,14 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
             },
           },
         });
-        return colleague ? {
+        if (!colleague) return null;
+        const [xp] = await readMemberXp(transaction, organizationId, { membershipId });
+        if (colleague.courseAwards.length === 0 && !xp?.xp) return null;
+        return {
           name: displayName(colleague),
           awards: colleague.courseAwards,
-        } : null;
+          xp: xp?.xp ?? 0,
+        };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
   };

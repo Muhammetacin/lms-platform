@@ -188,6 +188,9 @@ jobs:
       - name: Quiz unit tests
         run: pnpm test:quiz
 
+      - name: Learner XP and level unit tests
+        run: pnpm test:learner-xp
+
       - name: AI generation unit tests
         run: pnpm test:ai-generation
 
@@ -250,6 +253,9 @@ jobs:
 
       - name: PostgreSQL learning progress tests
         run: pnpm test:learning-progress:db
+
+      - name: PostgreSQL learner XP tests
+        run: pnpm test:learner-xp:db
 
       - name: PostgreSQL AI generation tests
         run: pnpm test:ai-generation:db
