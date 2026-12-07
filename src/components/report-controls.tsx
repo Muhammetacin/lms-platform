@@ -18,7 +18,7 @@ export async function ReportFilters({ path, filters, detail = false }: { path: s
         </label>
       )}
       <label className="form-field">
-        {t("Teamnaam", "Ekip adı")}
+        {t("Klasnaam", "Sınıf adı")}
         <input name="team" type="search" maxLength={REPORT_SEARCH_LIMIT} defaultValue={filters.team} />
       </label>
       <ReportStatusSelect initialStatuses={filters.statuses ?? (filters.status ? [filters.status] : [])} />

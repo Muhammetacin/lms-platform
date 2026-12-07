@@ -39,7 +39,7 @@ export default async function LearnerProfilePage() {
     [t("Functie", "Görev"), profile.jobTitle],
     [t("Afdeling", "Departman"), profile.department],
     [t("Telefoon", "Telefon"), profile.phone],
-    [t("Medewerkersnummer", "Çalışan numarası"), profile.employeeNumber],
+    [t("Leerlingnummer", "Öğrenci numarası"), profile.employeeNumber],
   ] as const;
 
   return (

@@ -39,7 +39,7 @@ export default async function ReportsPage({
   return (
     <div className="admin-page reports-page">
       <PageHeader title={t("Rapportage", "Raporlar")} eyebrow={t("Inzicht", "Analiz")} />
-      <p className="reports-context">{t("Voortgang van medewerkers met toegang tot een gepubliceerde cursus.", "Yayımlanmış kurslara erişimi olan çalışanların ilerlemesi.")}</p>
+      <p className="reports-context">{t("Voortgang van leerlingen met toegang tot een gepubliceerde cursus.", "Yayımlanmış kurslara erişimi olan öğrencilerin ilerlemesi.")}</p>
       <ReportFilters path={path} filters={filters} />
       {result.rows.length ? (
         <div className="report-table" role="region" aria-label={t("Cursusrapporten", "Kurs raporları")} tabIndex={0}>
@@ -47,7 +47,7 @@ export default async function ReportsPage({
             <thead>
               <tr role="row">
                 <th scope="col">{t("Cursus", "Kurs")}</th>
-                <th scope="col">{t("Medewerkers met toegang", "Erişimi olan çalışanlar")}</th>
+                <th scope="col">{t("Leerlingen met toegang", "Erişimi olan öğrenciler")}</th>
                 <th scope="col">{t("Nog niet gestart", "Başlanmadı")}</th>
                 <th scope="col">{t("Bezig", "Devam ediyor")}</th>
                 <th scope="col">{t("Afgerond", "Tamamlandı")}</th>

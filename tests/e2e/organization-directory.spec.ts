@@ -24,21 +24,21 @@ test("organization selection respects active memberships and rejects changes fro
   const db = await testDatabase();
   const membershipId = crypto.randomUUID();
   const renamed = `${e2e.organizationA.name} gewijzigd`;
-  const courseTitle = `Organisatieproef ${crypto.randomUUID().slice(0, 8)}`;
+  const courseTitle = `Schoolproef ${crypto.randomUUID().slice(0, 8)}`;
   const staleTitle = `${courseTitle} oud tabblad`;
   const staleTab = await context.newPage();
   try {
     await login(page, e2e.users.adminA);
-    await page.getByRole("link", { name: "Organisaties", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Organisaties", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "Scholen", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Scholen", exact: true })).toBeVisible();
     await expect(organizationRow(page, e2e.organizationB.name)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Organisatie aanmaken" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "School aanmaken" })).toHaveCount(0);
     const original = organizationRow(page, e2e.organizationA.name);
     await original.getByRole("button", { name: `Naam wijzigen: ${e2e.organizationA.name}` }).click();
     const rename = page.getByRole("dialog", { name: "Naam wijzigen" });
-    await rename.getByRole("textbox", { name: "Organisatienaam" }).fill(renamed);
+    await rename.getByRole("textbox", { name: "Schoolnaam" }).fill(renamed);
     await rename.getByRole("button", { name: "Naam opslaan" }).click();
-    await expect(page.getByRole("status")).toHaveText("Organisatienaam opgeslagen.");
+    await expect(page.getByRole("status")).toHaveText("Schoolnaam opgeslagen.");
 
     await db.query(`
       INSERT INTO "OrganizationMembership" (id, "userId", "organizationId", role, active, "updatedAt")
@@ -50,7 +50,7 @@ test("organization selection respects active memberships and rejects changes fro
 
     await staleTab.goto("/admin/courses/new");
     await staleTab.getByLabel("Titel").fill(staleTitle);
-    await staleTab.getByLabel("Beschrijving").fill("Mag niet in de nieuwe organisatie worden opgeslagen.");
+    await staleTab.getByLabel("Beschrijving").fill("Mag niet in de nieuwe school worden opgeslagen.");
     await page.reload();
     await page.getByRole("button", { name: `Beheren: ${e2e.organizationB.name}` }).click();
     await expect(page).toHaveURL("/admin");
@@ -71,7 +71,7 @@ test("organization selection respects active memberships and rejects changes fro
     await db.query('UPDATE "OrganizationMembership" SET active = false WHERE id = $1', [membershipId]);
     await page.goto("/organizations");
     await expect(organizationRow(page, e2e.organizationB.name)).toHaveCount(0);
-    await expect(organizationRow(page, renamed).getByText("Huidige organisatie").filter({ visible: true })).toBeVisible();
+    await expect(organizationRow(page, renamed).getByText("Huidige school").filter({ visible: true })).toBeVisible();
 
     await db.query('UPDATE "OrganizationMembership" SET active = true, role = \'MEMBER\' WHERE id = $1', [membershipId]);
     await page.goto("/");
@@ -87,7 +87,7 @@ test("organization selection respects active memberships and rejects changes fro
 
 test("only platform administrators can create, remove and restore organizations", async ({ page, browser, baseURL, e2e }) => {
   const db = await testDatabase();
-  const name = `Proeforganisatie ${crypto.randomUUID().slice(0, 8)}`;
+  const name = `Proefschool ${crypto.randomUUID().slice(0, 8)}`;
   const courseName = `Bewaar ${name}`;
   const memberContext = await browser.newContext({ baseURL });
   try {
@@ -97,9 +97,9 @@ test("only platform administrators can create, remove and restore organizations"
     const external = organizationRow(page, e2e.organizationB.name);
     await expect(external).toBeVisible();
     await expect(external.getByRole("button", { name: /Beheren|Selecteren/ })).toHaveCount(0);
-    await expect(page.getByRole("table", { name: "Actieve organisaties" })).toBeVisible();
+    await expect(page.getByRole("table", { name: "Actieve scholen" })).toBeVisible();
     const sidebar = page.getByRole("complementary", { name: "Beheeromgeving" });
-    await expect(sidebar.getByRole("link", { name: "Organisaties" })).toHaveAttribute("aria-current", "page");
+    await expect(sidebar.getByRole("link", { name: "Scholen" })).toHaveAttribute("aria-current", "page");
     await expect(sidebar.getByRole("button", { name: "Uitloggen" })).toBeVisible();
     const current = organizationRow(page, e2e.organizationA.name);
     for (const language of ["tr", "nl"]) {
@@ -114,7 +114,7 @@ test("only platform administrators can create, remove and restore organizations"
         const actionTops = await actions.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
         expect(Math.max(...actionTops) - Math.min(...actionTops)).toBeLessThan(1);
         const badge = current.locator(".status-badge").filter({ visible: true });
-        await expect(badge).toHaveText(language === "tr" ? "Mevcut kuruluş" : "Huidige organisatie");
+        await expect(badge).toHaveText(language === "tr" ? "Mevcut okul" : "Huidige school");
         expect(await badge.evaluate((element) => {
           const text = document.createRange();
           text.selectNodeContents(element);
@@ -126,61 +126,61 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(external).toHaveCSS("display", "grid");
     await expect(external.getByRole("rowheader")).toContainText("Actief");
     await assertNoHorizontalOverflow(page);
-    const add = page.getByRole("button", { name: "Organisatie aanmaken" });
+    const add = page.getByRole("button", { name: "School aanmaken" });
     await add.press("Enter");
-    const create = page.getByRole("dialog", { name: "Organisatie aanmaken" });
-    await expect(create.getByRole("textbox", { name: "Organisatienaam" })).toBeFocused();
+    const create = page.getByRole("dialog", { name: "School aanmaken" });
+    await expect(create.getByRole("textbox", { name: "Schoolnaam" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(add).toBeFocused();
     await add.click();
-    await create.getByRole("textbox", { name: "Organisatienaam" }).fill(name);
+    await create.getByRole("textbox", { name: "Schoolnaam" }).fill(name);
     await create.getByRole("button", { name: "Aanmaken", exact: true }).click();
-    await expect(page.getByRole("status")).toHaveText("Organisatie aangemaakt.");
+    await expect(page.getByRole("status")).toHaveText("School aangemaakt.");
     const card = organizationRow(page, name);
-    await expect(card.getByText("Huidige organisatie").filter({ visible: true })).toBeVisible();
+    await expect(card.getByText("Huidige school").filter({ visible: true })).toBeVisible();
     await card.getByRole("link", { name: `Beheren: ${name}` }).click();
     await expect(page).toHaveURL("/admin");
     const { courseId } = await createCourse(page, courseName);
 
     const member = await memberContext.newPage();
     await login(member, e2e.users.memberA);
-    await expect(member.getByRole("link", { name: "Organisaties", exact: true })).toHaveCount(0);
+    await expect(member.getByRole("link", { name: "Scholen", exact: true })).toHaveCount(0);
     await member.goto("/organizations");
     await expect(member).toHaveURL("/learn");
 
     await page.goto("/organizations");
-    await card.getByRole("button", { name: `Organisatie inactief zetten: ${name}` }).click();
-    await page.getByRole("dialog", { name: "Organisatie inactief zetten" })
+    await card.getByRole("button", { name: `School inactief zetten: ${name}` }).click();
+    await page.getByRole("dialog", { name: "School inactief zetten" })
       .getByRole("button", { name: "Inactief zetten", exact: true }).click();
-    await expect(page.getByRole("status")).toHaveText("Organisatie inactief gezet.");
-    const inactive = page.getByRole("table", { name: "Inactieve organisaties" });
+    await expect(page.getByRole("status")).toHaveText("School inactief gezet.");
+    const inactive = page.getByRole("table", { name: "Inactieve scholen" });
     await expect(inactive.getByText(name, { exact: true })).toBeVisible();
     await expect(inactive.getByRole("link", { name: /Beheren|Selecteren/ })).toHaveCount(0);
     expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(404);
 
-    await inactive.getByRole("button", { name: `Organisatie heractiveren: ${name}` }).click();
-    await page.getByRole("dialog", { name: "Organisatie heractiveren" })
+    await inactive.getByRole("button", { name: `School heractiveren: ${name}` }).click();
+    await page.getByRole("dialog", { name: "School heractiveren" })
       .getByRole("button", { name: "Heractiveren", exact: true }).click();
-    await expect(page.getByRole("status")).toHaveText("Organisatie opnieuw actief.");
+    await expect(page.getByRole("status")).toHaveText("School opnieuw actief.");
     await expect(inactive).toHaveCount(0);
     expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(200);
 
-    await card.getByRole("button", { name: `Organisatie verwijderen: ${name}` }).click();
-    const remove = page.getByRole("dialog", { name: "Organisatie verwijderen" });
-    const confirm = remove.getByRole("textbox", { name: "Typ de organisatienaam ter bevestiging" });
+    await card.getByRole("button", { name: `School verwijderen: ${name}` }).click();
+    const remove = page.getByRole("dialog", { name: "School verwijderen" });
+    const confirm = remove.getByRole("textbox", { name: "Typ de schoolnaam ter bevestiging" });
     await confirm.fill("Verkeerde naam");
     await remove.getByRole("button", { name: "Verwijderen bevestigen" }).click();
-    await expect(remove.getByRole("alert")).toHaveText("Typ de huidige organisatienaam exact over.");
+    await expect(remove.getByRole("alert")).toHaveText("Typ de huidige schoolnaam exact over.");
     await confirm.fill(name);
     await remove.getByRole("button", { name: "Verwijderen bevestigen" }).click();
-    await expect(page.getByRole("status")).toHaveText("Organisatie verwijderd. Je kunt ze herstellen.");
-    const archived = page.getByRole("region", { name: "Verwijderde organisaties" });
+    await expect(page.getByRole("status")).toHaveText("School verwijderd. Je kunt ze herstellen.");
+    const archived = page.getByRole("region", { name: "Verwijderde scholen" });
     await expect(archived.getByRole("table").getByText(name, { exact: true })).toBeVisible();
     expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(404);
 
-    await archived.getByRole("button", { name: `Organisatie herstellen: ${name}` }).click();
-    await page.getByRole("dialog", { name: "Organisatie herstellen" }).getByRole("button", { name: "Herstellen", exact: true }).click();
-    await expect(page.getByRole("status")).toHaveText("Organisatie hersteld.");
+    await archived.getByRole("button", { name: `School herstellen: ${name}` }).click();
+    await page.getByRole("dialog", { name: "School herstellen" }).getByRole("button", { name: "Herstellen", exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("School hersteld.");
     await expect(page.locator("body")).toHaveAttribute("data-organization-id", await db.query<{ id: string }>(
       'SELECT id FROM "Organization" WHERE name = $1', [name],
     ).then(({ rows }) => rows[0]!.id));
@@ -199,8 +199,8 @@ test("only platform administrators can create, remove and restore organizations"
     await page.goto("/organizations");
     await page.locator(".language-picker summary").click();
     await page.getByRole("button", { name: "Türkçe" }).click();
-    await expect(page.getByRole("table", { name: "Etkin kuruluşlar" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Kuruluş oluştur" })).toBeVisible();
+    await expect(page.getByRole("table", { name: "Etkin okullar" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Okul oluştur" })).toBeVisible();
     await assertNoHorizontalOverflow(page);
   } finally {
     await memberContext.close();

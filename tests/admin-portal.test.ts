@@ -156,7 +156,7 @@ test("admin shell shows the current user, organization, role, and accessible nav
 
   assert.match(markup, /Avery Owner/);
   assert.match(markup, /Northwind Safety/);
-  assert.match(markup, /Eigenaar/);
+  assert.match(markup, /Directeur/);
   assert.match(markup, /<header/);
   assert.match(markup, /<aside[^>]*aria-label="Beheeromgeving"/);
   assert.match(markup, /<nav[^>]*aria-label="Beheer"/);

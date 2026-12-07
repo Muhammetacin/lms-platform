@@ -15,7 +15,7 @@ test("persisted existing teams return distinct detail, empty membership, and emp
   await login(page, e2e.users.ownerA);
   const suffix = crypto.randomUUID().slice(0, 8);
   const teamName = `LMS-091 persisted ${suffix}`;
-  const createTeam = await apiRequest(page, teamsPath, "POST", { name: teamName, description: "Persisted team check" });
+  const createTeam = await apiRequest(page, teamsPath, "POST", { name: teamName, description: "Persisted klas check" });
   expect(createTeam.status).toBe(201);
   const team = (createTeam.body as { team: { id: string; name: string } }).team;
 
@@ -26,7 +26,7 @@ test("persisted existing teams return distinct detail, empty membership, and emp
     apiRequest(page, employeesPath, "GET"),
   ]);
   expect(detail.status).toBe(200);
-  expect(detail.body).toMatchObject({ team: { id: team.id, name: teamName, description: "Persisted team check" } });
+  expect(detail.body).toMatchObject({ team: { id: team.id, name: teamName, description: "Persisted klas check" } });
   expect(members.status).toBe(200);
   expect(members.body).toEqual({ members: [] });
   expect(employees.status).toBe(200);
@@ -34,7 +34,7 @@ test("persisted existing teams return distinct detail, empty membership, and emp
 
   await page.goto("/admin/teams/" + team.id);
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Medewerker toevoegen" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Leerling toevoegen" })).toBeEnabled();
 
   const employee = await apiRequest(page, employeesPath, "POST", {
     email: `lms091-persisted-${suffix}@example.test`,
@@ -51,7 +51,7 @@ test("persisted existing teams return distinct detail, empty membership, and emp
 
   await page.goto("/admin/teams/" + team.id);
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Medewerker toevoegen" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Leerling toevoegen" })).toBeEnabled();
   await expect(page.locator(".team-member-card")).toContainText(`lms091-persisted-${suffix}@example.test`);
   await page.reload();
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
@@ -69,89 +69,89 @@ test("persisted existing teams return distinct detail, empty membership, and emp
 test("team overview creates, validates, edits, searches, and discards unsaved team forms", async ({ page, e2e }) => {
   await login(page, e2e.users.ownerA);
   await page.goto("/admin");
-  await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Teams" }).click();
+  await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Klassen" }).click();
   await expect(page).toHaveURL(/\/admin\/teams$/);
-  await expect(page.getByRole("heading", { name: "Er zijn nog geen teams" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Er zijn nog geen klassen" })).toBeVisible();
 
   const suffix = crypto.randomUUID().slice(0, 8);
-  const teamName = `LMS-091 Team ${suffix}`;
-  const createTeam = page.getByRole("button", { name: "Team aanmaken", exact: true });
+  const teamName = `LMS-091 Klas ${suffix}`;
+  const createTeam = page.getByRole("button", { name: "Klas aanmaken", exact: true });
   await expect(createTeam).toHaveText("Aanmaken");
   await expect(createTeam.locator("svg")).toBeVisible();
   await createTeam.click();
-  const discardedDialog = page.getByRole("dialog", { name: "Team aanmaken" });
-  await discardedDialog.getByLabel("Teamnaam").fill("Discard this draft");
+  const discardedDialog = page.getByRole("dialog", { name: "Klas aanmaken" });
+  await discardedDialog.getByLabel("Klasnaam").fill("Discard this draft");
   await page.keyboard.press("Escape");
   const discardDialog = page.getByRole("dialog", { name: "Wijzigingen verwerpen?" });
   await discardDialog.getByRole("button", { name: "Verder bewerken" }).click();
-  await expect(discardedDialog.getByLabel("Teamnaam")).toHaveValue("Discard this draft");
+  await expect(discardedDialog.getByLabel("Klasnaam")).toHaveValue("Discard this draft");
   await page.keyboard.press("Escape");
   await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();
   await expect(discardedDialog).toHaveCount(0);
   await expect(createTeam).toBeFocused();
 
   await createTeam.click();
-  let dialog = page.getByRole("dialog", { name: "Team aanmaken" });
-  await expect(dialog.getByLabel("Teamnaam")).toHaveValue("");
-  await dialog.getByRole("button", { name: "Team aanmaken", exact: true }).click();
-  await expect(dialog.getByRole("alert")).toContainText("Voer een teamnaam van 2 tot 120 tekens in");
+  let dialog = page.getByRole("dialog", { name: "Klas aanmaken" });
+  await expect(dialog.getByLabel("Klasnaam")).toHaveValue("");
+  await dialog.getByRole("button", { name: "Klas aanmaken", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Voer een klasnaam van 2 tot 120 tekens in");
 
-  await dialog.getByLabel("Teamnaam").fill(teamName);
-  await dialog.getByLabel("Beschrijving (optioneel)").fill("LMS-091 acceptance team");
+  await dialog.getByLabel("Klasnaam").fill(teamName);
+  await dialog.getByLabel("Beschrijving (optioneel)").fill("LMS-091 acceptance klas");
   const createResponse = page.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname === teamsPath);
-  await dialog.getByRole("button", { name: "Team aanmaken", exact: true }).click();
+  await dialog.getByRole("button", { name: "Klas aanmaken", exact: true }).click();
   const created = await createResponse;
   expect(created.status()).toBe(201);
   const createdBody = await created.json() as { team: { id: string } };
-  await expect(page.getByRole("status").filter({ hasText: "Team aangemaakt" })).toBeVisible();
-  await expect(page.getByText("Er worden maximaal 100 teams geladen. Je zoekt binnen deze lijst.")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Klas aangemaakt" })).toBeVisible();
+  await expect(page.getByText("Er worden maximaal 100 klassen geladen. Je zoekt binnen deze lijst.")).toBeVisible();
   const teamCard = page.locator(".team-card").filter({ hasText: teamName });
-  await expect(teamCard).toContainText("LMS-091 acceptance team");
+  await expect(teamCard).toContainText("LMS-091 acceptance klas");
 
-  await page.getByRole("button", { name: "Team aanmaken", exact: true }).click();
-  dialog = page.getByRole("dialog", { name: "Team aanmaken" });
-  await dialog.getByLabel("Teamnaam").fill(teamName);
+  await page.getByRole("button", { name: "Klas aanmaken", exact: true }).click();
+  dialog = page.getByRole("dialog", { name: "Klas aanmaken" });
+  await dialog.getByLabel("Klasnaam").fill(teamName);
   const duplicateResponse = page.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname === teamsPath);
-  await dialog.getByRole("button", { name: "Team aanmaken", exact: true }).click();
+  await dialog.getByRole("button", { name: "Klas aanmaken", exact: true }).click();
   expect((await duplicateResponse).status()).toBe(409);
-  await expect(dialog.getByRole("alert")).toContainText("Er bestaat al een team met deze naam");
-  await expect(page.getByRole("status").filter({ hasText: "Team aangemaakt" })).toHaveCount(0);
+  await expect(dialog.getByRole("alert")).toContainText("Er bestaat al een klas met deze naam");
+  await expect(page.getByRole("status").filter({ hasText: "Klas aangemaakt" })).toHaveCount(0);
   await dialog.getByRole("button", { name: "Annuleren", exact: true }).click();
   let cancelConfirmation = page.getByRole("dialog", { name: "Wijzigingen verwerpen?" });
   await cancelConfirmation.getByRole("button", { name: "Verder bewerken" }).click();
-  await expect(dialog.getByLabel("Teamnaam")).toHaveValue(teamName);
+  await expect(dialog.getByLabel("Klasnaam")).toHaveValue(teamName);
   await dialog.getByRole("button", { name: "Annuleren", exact: true }).click();
   cancelConfirmation = page.getByRole("dialog", { name: "Wijzigingen verwerpen?" });
   await cancelConfirmation.getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();
   await expect(dialog).toHaveCount(0);
 
   await teamCard.getByRole("button", { name: "Bewerken", exact: true }).click();
-  const editDialog = page.getByRole("dialog", { name: "Team bewerken" });
-  await expect(editDialog.getByLabel("Teamnaam")).toHaveValue(teamName);
+  const editDialog = page.getByRole("dialog", { name: "Klas bewerken" });
+  await expect(editDialog.getByLabel("Klasnaam")).toHaveValue(teamName);
   await editDialog.getByLabel("Beschrijving (optioneel)").fill("Updated LMS-091 description");
   const patchResponse = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().includes(teamsPath + "/" + createdBody.team.id));
   await editDialog.getByRole("button", { name: "Wijzigingen opslaan" }).click();
   expect((await patchResponse).status()).toBe(200);
   await expect(teamCard).toContainText("Updated LMS-091 description");
-  await expect(page.getByRole("status").filter({ hasText: "Team bijgewerkt" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Klas bijgewerkt" })).toBeVisible();
 
   await teamCard.getByRole("button", { name: "Bewerken", exact: true }).click();
-  const dirtyEdit = page.getByRole("dialog", { name: "Team bewerken" });
-  await dirtyEdit.getByLabel("Beschrijving (optioneel)").fill("Discard this team description");
+  const dirtyEdit = page.getByRole("dialog", { name: "Klas bewerken" });
+  await dirtyEdit.getByLabel("Beschrijving (optioneel)").fill("Discard this klas description");
   await page.keyboard.press("Escape");
   const continueEdit = page.getByRole("dialog", { name: "Wijzigingen verwerpen?" });
   await continueEdit.getByRole("button", { name: "Verder bewerken" }).click();
-  await expect(dirtyEdit.getByLabel("Beschrijving (optioneel)")).toHaveValue("Discard this team description");
+  await expect(dirtyEdit.getByLabel("Beschrijving (optioneel)")).toHaveValue("Discard this klas description");
   await page.keyboard.press("Escape");
   await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Wijzigingen verwerpen", exact: true }).click();
   await expect(dirtyEdit).toHaveCount(0);
   await expect(teamCard).toContainText("Updated LMS-091 description");
 
-  await page.getByLabel("Zoek in geladen teams").fill("updated lms-091");
+  await page.getByLabel("Zoek in geladen klassen").fill("updated lms-091");
   await expect(teamCard).toBeVisible();
-  await page.getByLabel("Zoek in geladen teams").fill("not present");
-  await expect(page.locator(".team-list-panel").getByRole("status")).toContainText("Geen teams gevonden in de geladen lijst");
-  await page.getByLabel("Zoek in geladen teams").fill("");
+  await page.getByLabel("Zoek in geladen klassen").fill("not present");
+  await expect(page.locator(".team-list-panel").getByRole("status")).toContainText("Geen klassen gevonden in de geladen lijst");
+  await page.getByLabel("Zoek in geladen klassen").fill("");
 
   for (const width of [1440, 768, 375]) {
     await page.setViewportSize({ width, height: 900 });
@@ -172,23 +172,23 @@ test("active employees can belong to multiple teams and team removal and deletio
   const employee = (employeeResult.body as { employee: { id: string } }).employee;
 
   const primaryTeam = `LMS-091 Primary ${suffix}`;
-  await page.getByRole("button", { name: "Team aanmaken", exact: true }).click();
-  let dialog = page.getByRole("dialog", { name: "Team aanmaken" });
-  await dialog.getByLabel("Teamnaam").fill(primaryTeam);
-  await dialog.getByRole("button", { name: "Team aanmaken", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Team aangemaakt" })).toBeVisible();
+  await page.getByRole("button", { name: "Klas aanmaken", exact: true }).click();
+  let dialog = page.getByRole("dialog", { name: "Klas aanmaken" });
+  await dialog.getByLabel("Klasnaam").fill(primaryTeam);
+  await dialog.getByRole("button", { name: "Klas aanmaken", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Klas aangemaakt" })).toBeVisible();
   const primaryCard = page.locator(".team-card").filter({ hasText: primaryTeam });
-  await primaryCard.getByRole("link", { name: "Team beheren" }).click();
+  await primaryCard.getByRole("link", { name: "Klas beheren" }).click();
   await expect(page.getByRole("heading", { name: primaryTeam, exact: true })).toBeVisible();
   await expect(page.getByText("Er worden maximaal 100 actieve leden getoond.")).toBeVisible();
 
-  const primaryAdd = page.getByRole("button", { name: "Medewerker toevoegen", exact: true });
+  const primaryAdd = page.getByRole("button", { name: "Leerling toevoegen", exact: true });
   await primaryAdd.click();
-  dialog = page.getByRole("dialog", { name: "Medewerker aan team toevoegen" });
-  await dialog.getByRole("combobox", { name: "Actieve medewerker" }).click();
+  dialog = page.getByRole("dialog", { name: "Leerling aan klas toevoegen" });
+  await dialog.getByRole("combobox", { name: "Actieve leerling" }).click();
   await dialog.getByRole("option", { name: new RegExp(employeeEmail) }).click();
   const addResponse = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/members"));
-  await dialog.getByRole("button", { name: "Aan team toevoegen", exact: true }).click();
+  await dialog.getByRole("button", { name: "Aan klas toevoegen", exact: true }).click();
   expect((await addResponse).status()).toBe(201);
   await expect(page.locator(".team-member-card").filter({ hasText: employeeEmail })).toBeVisible();
   const primaryTeamId = new URL(page.url()).pathname.split("/").at(-1)!;
@@ -200,19 +200,19 @@ test("active employees can belong to multiple teams and team removal and deletio
   }
   await page.setViewportSize({ width: 1280, height: 900 });
 
-  await page.getByRole("link", { name: "Terug naar teams" }).click();
+  await page.getByRole("link", { name: "Terug naar klassen" }).click();
   const secondTeamName = `LMS-091 Secondary ${suffix}`;
-  await page.getByRole("button", { name: "Team aanmaken", exact: true }).click();
-  dialog = page.getByRole("dialog", { name: "Team aanmaken" });
-  await dialog.getByLabel("Teamnaam").fill(secondTeamName);
-  await dialog.getByRole("button", { name: "Team aanmaken", exact: true }).click();
+  await page.getByRole("button", { name: "Klas aanmaken", exact: true }).click();
+  dialog = page.getByRole("dialog", { name: "Klas aanmaken" });
+  await dialog.getByLabel("Klasnaam").fill(secondTeamName);
+  await dialog.getByRole("button", { name: "Klas aanmaken", exact: true }).click();
   const secondCard = page.locator(".team-card").filter({ hasText: secondTeamName });
-  await secondCard.getByRole("link", { name: "Team beheren" }).click();
-  await page.getByRole("button", { name: "Medewerker toevoegen", exact: true }).click();
-  dialog = page.getByRole("dialog", { name: "Medewerker aan team toevoegen" });
-  await dialog.getByRole("combobox", { name: "Actieve medewerker" }).click();
+  await secondCard.getByRole("link", { name: "Klas beheren" }).click();
+  await page.getByRole("button", { name: "Leerling toevoegen", exact: true }).click();
+  dialog = page.getByRole("dialog", { name: "Leerling aan klas toevoegen" });
+  await dialog.getByRole("combobox", { name: "Actieve leerling" }).click();
   await dialog.getByRole("option", { name: new RegExp(employeeEmail) }).click();
-  await dialog.getByRole("button", { name: "Aan team toevoegen", exact: true }).click();
+  await dialog.getByRole("button", { name: "Aan klas toevoegen", exact: true }).click();
   await expect(page.locator(".team-member-card").filter({ hasText: employeeEmail })).toBeVisible();
   const secondTeamId = new URL(page.url()).pathname.split("/").at(-1)!;
   const membersBeforeDelete = await apiRequest(page, teamsPath + "/" + secondTeamId + "/members", "GET");
@@ -221,17 +221,17 @@ test("active employees can belong to multiple teams and team removal and deletio
   const primaryMembersBeforeRemove = await apiRequest(page, teamsPath + "/" + primaryTeamId + "/members", "GET");
   expect((primaryMembersBeforeRemove.body as { members: Array<{ id: string }> }).members.some(({ id }) => id === employee.id)).toBe(true);
 
-  await page.getByRole("link", { name: "Terug naar teams" }).click();
-  await primaryCard.getByRole("link", { name: "Team beheren" }).click();
+  await page.getByRole("link", { name: "Terug naar klassen" }).click();
+  await primaryCard.getByRole("link", { name: "Klas beheren" }).click();
   await page.locator(".team-member-card").filter({ hasText: employeeEmail }).getByRole("button", { name: "Verwijderen" }).click();
-  let confirmation = page.getByRole("dialog", { name: "Medewerker uit team verwijderen?" });
-  await expect(confirmation).toContainText("Het medewerkersaccount blijft bestaan");
+  let confirmation = page.getByRole("dialog", { name: "Leerling uit klas verwijderen?" });
+  await expect(confirmation).toContainText("Het leerlingaccount blijft bestaan");
   await confirmation.getByRole("button", { name: "Annuleren" }).click();
   await expect(page.locator(".team-member-card").filter({ hasText: employeeEmail })).toBeVisible();
   await page.locator(".team-member-card").filter({ hasText: employeeEmail }).getByRole("button", { name: "Verwijderen" }).click();
-  confirmation = page.getByRole("dialog", { name: "Medewerker uit team verwijderen?" });
+  confirmation = page.getByRole("dialog", { name: "Leerling uit klas verwijderen?" });
   const removeResponse = page.waitForResponse((response) => response.request().method() === "DELETE" && response.url().endsWith("/members/" + employee.id));
-  await confirmation.getByRole("button", { name: "Uit team verwijderen", exact: true }).click();
+  await confirmation.getByRole("button", { name: "Uit klas verwijderen", exact: true }).click();
   expect((await removeResponse).status()).toBe(200);
   await expect(page.locator(".team-member-card").filter({ hasText: employeeEmail })).toHaveCount(0);
   const primaryMembersAfterRemove = await apiRequest(page, teamsPath + "/" + primaryTeamId + "/members", "GET");
@@ -239,17 +239,17 @@ test("active employees can belong to multiple teams and team removal and deletio
   const secondaryMembersAfterRemove = await apiRequest(page, teamsPath + "/" + secondTeamId + "/members", "GET");
   expect((secondaryMembersAfterRemove.body as { members: Array<{ id: string }> }).members.some(({ id }) => id === employee.id)).toBe(true);
 
-  await page.getByRole("link", { name: "Terug naar teams" }).click();
+  await page.getByRole("link", { name: "Terug naar klassen" }).click();
   await secondCard.getByRole("button", { name: "Verwijderen", exact: true }).click();
-  confirmation = page.getByRole("dialog", { name: "Team verwijderen?" });
-  await expect(confirmation).toContainText("teamlidmaatschappen definitief");
-  await expect(confirmation).toContainText("De medewerkersaccounts blijven bestaan");
+  confirmation = page.getByRole("dialog", { name: "Klas verwijderen?" });
+  await expect(confirmation).toContainText("klaslidmaatschappen definitief");
+  await expect(confirmation).toContainText("De leerlingaccounts blijven bestaan");
   await confirmation.getByRole("button", { name: "Annuleren" }).click();
   await expect(secondCard).toBeVisible();
   await secondCard.getByRole("button", { name: "Verwijderen", exact: true }).click();
-  confirmation = page.getByRole("dialog", { name: "Team verwijderen?" });
+  confirmation = page.getByRole("dialog", { name: "Klas verwijderen?" });
   const deleteResponse = page.waitForResponse((response) => response.request().method() === "DELETE" && response.url().endsWith("/" + secondTeamId));
-  await confirmation.getByRole("button", { name: "Team verwijderen", exact: true }).click();
+  await confirmation.getByRole("button", { name: "Klas verwijderen", exact: true }).click();
   expect((await deleteResponse).status()).toBe(200);
   await expect(secondCard).toHaveCount(0);
 
@@ -283,7 +283,7 @@ test("inactive employees cannot be added and list and member API failures have r
     await route.continue();
   });
   const initialNavigation = page.goto("/admin/teams");
-  await expect(page.getByRole("status")).toContainText("Teams laden");
+  await expect(page.getByRole("status")).toContainText("Klassen laden");
   releaseTeamList();
   await initialNavigation;
   await expect(page.getByRole("heading", { name: team.name })).toBeVisible();
@@ -297,7 +297,7 @@ test("inactive employees cannot be added and list and member API failures have r
     await route.continue();
   });
   await page.goto("/admin/teams");
-  await expect(page.getByRole("heading", { name: "Teams niet beschikbaar" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Klassen niet beschikbaar" })).toBeVisible();
   await expect(page.locator(".team-error-panel")).not.toContainText("private backend data");
   await page.unroute("**/api/organizations/teams");
   await page.getByRole("button", { name: "Probeer opnieuw" }).click();
@@ -311,11 +311,11 @@ test("inactive employees cannot be added and list and member API failures have r
     await route.continue();
   });
   await page.goto("/admin/teams/" + team.id);
-  await expect(page.getByText("Teamlidmaatschappen zijn tijdelijk niet beschikbaar", { exact: false })).toBeVisible();
+  await expect(page.getByText("Klaslidmaatschappen zijn tijdelijk niet beschikbaar", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Probeer opnieuw" })).toBeVisible();
   await page.unroute("**/api/organizations/teams/*/members");
   await page.getByRole("button", { name: "Probeer opnieuw" }).click();
-  await expect(page.getByText("Dit team heeft nog geen actieve leden.")).toBeVisible();
+  await expect(page.getByText("Deze klas heeft nog geen actieve leden.")).toBeVisible();
   await page.route("**/api/organizations/employees", async (route) => {
     if (route.request().method() === "GET") {
       await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "employee_management_unavailable" }) });
@@ -324,12 +324,12 @@ test("inactive employees cannot be added and list and member API failures have r
     await route.continue();
   });
   await page.goto("/admin/teams/" + team.id);
-  await expect(page.getByText("De medewerkerslijst is tijdelijk niet beschikbaar", { exact: false })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Medewerker toevoegen", exact: true })).toBeDisabled();
+  await expect(page.getByText("De leerlingenlijst is tijdelijk niet beschikbaar", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Leerling toevoegen", exact: true })).toBeDisabled();
   await page.unroute("**/api/organizations/employees");
-  await page.getByRole("button", { name: "Medewerkerslijst opnieuw laden" }).click();
-  await expect(page.getByRole("button", { name: "Medewerker toevoegen", exact: true })).toBeEnabled();
-  await expect(page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Teams" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "Leerlingenlijst opnieuw laden" }).click();
+  await expect(page.getByRole("button", { name: "Leerling toevoegen", exact: true })).toBeEnabled();
+  await expect(page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Klassen" })).toHaveAttribute("aria-current", "page");
 });
 
 test("MEMBER retains team reads without other employees' protected fields and cannot manage teams", async ({ page, e2e }) => {
@@ -367,7 +367,7 @@ test("MEMBER retains team reads without other employees' protected fields and ca
   await page.goto("/admin/teams");
   await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Beheer" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Team aanmaken" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Klas aanmaken" })).toHaveCount(0);
 });
 
 test("foreign and invalid Team identifiers use safe not-found behavior", async ({ page, e2e }) => {
@@ -388,6 +388,6 @@ test("foreign and invalid Team identifiers use safe not-found behavior", async (
   expect((await apiRequest(page, teamsPath + "/" + team.id + "/members", "GET")).status).toBe(404);
   expect((await apiRequest(page, teamsPath + "/" + team.id + "/members", "POST", { employeeId: employee.id })).status).toBe(404);
   await page.goto("/admin/teams/not-a-uuid");
-  await expect(page.getByRole("heading", { name: "Team niet beschikbaar" })).toBeVisible();
-  await expect(page.getByText("Dit team is niet meer beschikbaar in je organisatie.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Klas niet beschikbaar" })).toBeVisible();
+  await expect(page.getByText("Deze klas is niet meer beschikbaar in je school.")).toBeVisible();
 });

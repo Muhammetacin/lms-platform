@@ -39,7 +39,7 @@ export function EmployeeRoleControl({ employee, canAssignAdmin, onSave }: {
       } else {
         const body = await response.json().catch(() => null);
         const message = body?.error === "employee_role_account_inactive"
-          ? t("Laat de medewerker eerst het account activeren.", "Önce çalışanın hesabını etkinleştirmesini sağlayın.")
+          ? t("Laat de leerling eerst het account activeren.", "Önce öğrencinin hesabını etkinleştirmesini sağlayın.")
           : generic;
         setFeedback({ message, error: true });
       }
@@ -53,7 +53,7 @@ export function EmployeeRoleControl({ employee, canAssignAdmin, onSave }: {
   return (
     <form className="employee-form" onSubmit={save}>
       <div className="form-field">
-        <label id={`${id}-label`} htmlFor={id}>{t("Organisatierol", "Kuruluş rolü")}</label>
+        <label id={`${id}-label`} htmlFor={id}>{t("Schoolrol", "Okul rolü")}</label>
         <CourseBuilderSelect<EmployeeProfile["role"]> id={id} labelId={`${id}-label`} name="role" value={role}
           options={roles.map((value) => ({ value, label: organizationRoleLabel(value, language) }))}
           onValueChange={setRole} disabled={pending} />

@@ -72,7 +72,7 @@ function InvitationDeliveryNotice() {
   return (
     <aside className="employee-invitation-notice" aria-label={t("Bezorging van uitnodiging", "Davet e-postasının teslimi")}>
       <span className="employee-notice-mark" aria-hidden="true">i</span>
-      <p><strong>{t("Activatie-uitnodigingen verstuur je vanuit het medewerkersprofiel.", "Etkinleştirme davetleri çalışan profillerinden gönderilir.")}</strong> {t("De e-mailprovider bevestigt de aanvraag. De bezorging volgt apart.", "E-posta sağlayıcısı isteği onaylar. Teslimat ayrıca gerçekleşir.")}</p>
+      <p><strong>{t("Activatie-uitnodigingen verstuur je vanuit het leerlingprofiel.", "Etkinleştirme davetleri öğrenci profillerinden gönderilir.")}</strong> {t("De e-mailprovider bevestigt de aanvraag. De bezorging volgt apart.", "E-posta sağlayıcısı isteği onaylar. Teslimat ayrıca gerçekleşir.")}</p>
     </aside>
   );
 }
@@ -124,14 +124,14 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
         const loaded = employeeListFrom(body);
         if (!response.ok || loaded === null) {
           setLoadError(response.status === 403
-            ? t("Je hebt geen toegang tot de medewerkers van deze organisatie.", "Bu kuruluşun çalışanlarını görüntüleme izniniz yok.")
-            : t("Medewerkersgegevens zijn tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan verileri şu anda kullanılamıyor. Biraz sonra tekrar deneyin."));
+            ? t("Je hebt geen toegang tot de leerlingen van deze school.", "Bu okulun öğrencilerini görüntüleme izniniz yok.")
+            : t("Leerlinggegevens zijn tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Öğrenci verileri şu anda kullanılamıyor. Biraz sonra tekrar deneyin."));
           return;
         }
         setEmployees(loaded.slice(0, 100));
       })
       .catch(() => {
-        if (current) setLoadError(t("Medewerkersgegevens zijn tijdelijk niet beschikbaar. Controleer je verbinding en probeer opnieuw.", "Çalışan verileri kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin."));
+        if (current) setLoadError(t("Leerlinggegevens zijn tijdelijk niet beschikbaar. Controleer je verbinding en probeer opnieuw.", "Öğrenci verileri kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin."));
       })
       .finally(() => {
         if (current) setLoading(false);
@@ -178,9 +178,9 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
       setCreateEmail("");
       setCreateName("");
       reloadEmployees();
-      announceCourseBuilderToast({ title: t("Medewerker toegevoegd", "Çalışan eklendi"), message: t("Nieuwe medewerkers krijgen de rol Lid. Open het profiel om een activatie-uitnodiging te sturen.", "Yeni çalışanlara üye rolü verilir. Etkinleştirme daveti göndermek için profili açın.") });
+      announceCourseBuilderToast({ title: t("Leerling toegevoegd", "Öğrenci eklendi"), message: t("Nieuwe leerlingen krijgen de rol Leerling. Open het profiel om een activatie-uitnodiging te sturen.", "Yeni öğrencilere öğrenci rolü verilir. Etkinleştirme daveti göndermek için profili açın.") });
     } catch {
-      setCreateError(t("De medewerker kon niet worden toegevoegd. Controleer je verbinding en probeer opnieuw.", "Çalışan eklenemedi. Bağlantınızı kontrol edip tekrar deneyin."));
+      setCreateError(t("De leerling kon niet worden toegevoegd. Controleer je verbinding en probeer opnieuw.", "Öğrenci eklenemedi. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
       createPendingRef.current = false;
       setCreatePending(false);
@@ -220,15 +220,15 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
       }
       const imported = isRecord(body) && typeof body.imported === "number" ? body.imported : null;
       if (imported === null) {
-        setImportErrors([t("De import kon niet worden bevestigd. Herlaad de medewerkerslijst voordat je opnieuw probeert.", "İçe aktarma doğrulanamadı. Tekrar denemeden önce çalışan listesini yenileyin.")]);
+        setImportErrors([t("De import kon niet worden bevestigd. Herlaad de leerlingenlijst voordat je opnieuw probeert.", "İçe aktarma doğrulanamadı. Tekrar denemeden önce öğrenci listesini yenileyin.")]);
         return;
       }
       setImportOpen(false);
       setImportFile(null);
       reloadEmployees();
-      announceCourseBuilderToast({ title: t("Medewerkers geïmporteerd", "Çalışanlar içe aktarıldı"), message: t(`${imported} ${imported === 1 ? "medewerker" : "medewerkers"} geïmporteerd. Er zijn geen uitnodigingen verstuurd.`, `${imported} çalışan içe aktarıldı. Davet e-postası gönderilmedi.`) });
+      announceCourseBuilderToast({ title: t("Leerlingen geïmporteerd", "Öğrenciler içe aktarıldı"), message: t(`${imported} ${imported === 1 ? "leerling" : "leerlingen"} geïmporteerd. Er zijn geen uitnodigingen verstuurd.`, `${imported} öğrenci içe aktarıldı. Davet e-postası gönderilmedi.`) });
     } catch {
-      setImportErrors([t("Het importresultaat kon niet worden bevestigd. Controleer de medewerkerslijst voordat je opnieuw probeert.", "İçe aktarma sonucu doğrulanamadı. Tekrar denemeden önce çalışan listesini kontrol edin.")]);
+      setImportErrors([t("Het importresultaat kon niet worden bevestigd. Controleer de leerlingenlijst voordat je opnieuw probeert.", "İçe aktarma sonucu doğrulanamadı. Tekrar denemeden önce öğrenci listesini kontrol edin.")]);
     } finally {
       importPendingRef.current = false;
       setImportPending(false);
@@ -258,9 +258,9 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
       }
       setDeactivateTarget(null);
       reloadEmployees();
-      announceCourseBuilderToast({ title: t("Medewerker gedeactiveerd", "Çalışan devre dışı bırakıldı"), message: t(`${employeeDisplayName(deactivateTarget)} heeft geen toegang meer tot deze organisatie.`, `${employeeDisplayName(deactivateTarget)} artık bu kuruluşa erişemez.`) });
+      announceCourseBuilderToast({ title: t("Leerling gedeactiveerd", "Öğrenci devre dışı bırakıldı"), message: t(`${employeeDisplayName(deactivateTarget)} heeft geen toegang meer tot deze school.`, `${employeeDisplayName(deactivateTarget)} artık bu okula erişemez.`) });
     } catch {
-      setDeactivateError(t("De medewerker kon niet worden gedeactiveerd. Controleer je verbinding en probeer opnieuw.", "Çalışan devre dışı bırakılamadı. Bağlantınızı kontrol edip tekrar deneyin."));
+      setDeactivateError(t("De leerling kon niet worden gedeactiveerd. Controleer je verbinding en probeer opnieuw.", "Öğrenci devre dışı bırakılamadı. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
       deactivatePendingRef.current = false;
       setDeactivatePending(false);
@@ -270,29 +270,29 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
   return (
     <>
     <div className="admin-page employee-page">
-      <PageHeader title={t("Medewerkers", "Çalışanlar")} eyebrow={t("Personeel", "Personel")} />
+      <PageHeader title={t("Leerlingen", "Öğrenciler")} eyebrow={t("School", "Okul")} />
 
 
       <InvitationDeliveryNotice />
 
       <section className="employee-list-panel" aria-labelledby="employee-list-heading">
         <div className="organization-table-heading">
-          <h2 id="employee-list-heading">{t("Medewerkers van de organisatie", "Kuruluş çalışanları")}</h2>
+          <h2 id="employee-list-heading">{t("Leerlingen van de school", "Okul öğrencileri")}</h2>
         <div className="employee-page-actions">
           <button className="secondary-action" type="button" onClick={() => { setImportFile(null); setImportErrors([]); if (importFileInputRef.current) importFileInputRef.current.value = ""; setImportOpen(true); }}>{t("CSV importeren", "CSV içe aktar")}</button>
-          <button className="primary-action ui-action-with-icon" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }} title={t("Medewerker toevoegen", "Çalışan ekle")} aria-label={t("Medewerker toevoegen", "Çalışan ekle")}><UiIcon name="plus" />{t("Toevoegen", "Ekle")}</button>
+          <button className="primary-action ui-action-with-icon" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }} title={t("Leerling toevoegen", "Öğrenci ekle")} aria-label={t("Leerling toevoegen", "Öğrenci ekle")}><UiIcon name="plus" />{t("Toevoegen", "Ekle")}</button>
         </div>
         </div>
         <div className="employee-list-panel__heading">
           <div>
-            <p>{t("Er worden maximaal 100 medewerkers geladen. Zoeken en filteren gebeurt in deze lijst.", "En fazla 100 çalışan yüklenir. Arama ve filtreler bu listeye uygulanır.")}</p>
+            <p>{t("Er worden maximaal 100 leerlingen geladen. Zoeken en filteren gebeurt in deze lijst.", "En fazla 100 öğrenci yüklenir. Arama ve filtreler bu listeye uygulanır.")}</p>
           </div>
-          <span className="employee-count">{t(`${interfaceNumber(language).format(employees.length)} geladen`, `${interfaceNumber(language).format(employees.length)} çalışan yüklendi`)}</span>
+          <span className="employee-count">{t(`${interfaceNumber(language).format(employees.length)} geladen`, `${interfaceNumber(language).format(employees.length)} öğrenci yüklendi`)}</span>
         </div>
 
-        <div className="employee-filters" aria-label={t("Medewerkers zoeken en filteren", "Çalışan arama ve filtreler")}>
+        <div className="employee-filters" aria-label={t("Leerlingen zoeken en filteren", "Öğrenci arama ve filtreler")}>
           <div className="form-field employee-search-field">
-            <label htmlFor="employee-search">{t("Zoek medewerkers", "Çalışan ara")}</label>
+            <label htmlFor="employee-search">{t("Zoek leerlingen", "Öğrenci ara")}</label>
             <input id="employee-search" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder={t("Naam, e-mail, functie of afdeling", "Ad, e-posta, unvan veya departman")} />
           </div>
           <FilterPicker label={t("Status", "Durum")} allLabel={t("Alle statussen", "Tüm durumlar")}
@@ -307,7 +307,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             }))} />
         </div>
 
-        {loading ? <p className="employee-state" role="status">{t("Medewerkers laden…", "Çalışanlar yükleniyor…")}</p> : null}
+        {loading ? <p className="employee-state" role="status">{t("Leerlingen laden…", "Öğrenciler yükleniyor…")}</p> : null}
         {loadError ? (
           <div className="employee-error-panel" role="alert">
             <p>{loadError}</p>
@@ -317,16 +317,16 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
         {!loading && !loadError && employees.length === 0 ? (
           <section className="admin-empty-state employee-empty-state" aria-labelledby="empty-employees-title">
             <div className="employee-empty-icon" aria-hidden="true">＋</div>
-            <h2 id="empty-employees-title">{t("Er zijn nog geen medewerkers", "Henüz çalışan yok")}</h2>
-            <p>{t("Voeg een medewerker toe of importeer een CSV-bestand.", "Başlamak için bir çalışan ekleyin veya CSV içe aktarın.")}</p>
-            <button className="primary-action ui-action-with-icon" type="button" onClick={() => setCreateOpen(true)}><UiIcon name="plus" />{t("Voeg je eerste medewerker toe", "İlk çalışanınızı ekleyin")}</button>
+            <h2 id="empty-employees-title">{t("Er zijn nog geen leerlingen", "Henüz öğrenci yok")}</h2>
+            <p>{t("Voeg een leerling toe of importeer een CSV-bestand.", "Başlamak için bir öğrenci ekleyin veya CSV içe aktarın.")}</p>
+            <button className="primary-action ui-action-with-icon" type="button" onClick={() => setCreateOpen(true)}><UiIcon name="plus" />{t("Voeg je eerste leerling toe", "İlk öğrencinizi ekleyin")}</button>
           </section>
         ) : null}
         {!loading && !loadError && employees.length > 0 && filteredEmployees.length === 0 ? (
-          <p className="employee-state" role="status">{t("Geen medewerkers gevonden met deze zoekopdracht en filters.", "Aramanıza ve filtrelerinize uygun çalışan yok.")}</p>
+          <p className="employee-state" role="status">{t("Geen leerlingen gevonden met deze zoekopdracht en filters.", "Aramanıza ve filtrelerinize uygun öğrenci yok.")}</p>
         ) : null}
         {!loading && !loadError && filteredEmployees.length > 0 ? (
-          <ul className="employee-list" aria-label={t("Medewerkers", "Çalışanlar")}>
+          <ul className="employee-list" aria-label={t("Leerlingen", "Öğrenciler")}>
             {filteredEmployees.map((employee) => (
               <li key={employee.id}>
                 <article className="employee-card">
@@ -358,8 +358,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
       <CourseBuilderDialog
 
         open={createOpen}
-        title={t("Medewerker toevoegen", "Çalışan ekle")}
-        description={t("Voeg een medewerker toe met een naam en e-mailadres. Nieuwe medewerkers krijgen de rol Lid.", "Adı ve e-posta adresiyle çalışan ekleyin. Yeni çalışanlara üye rolü verilir.")}
+        title={t("Leerling toevoegen", "Öğrenci ekle")}
+        description={t("Voeg een leerling toe met een naam en e-mailadres. Nieuwe leerlingen krijgen de rol Leerling.", "Adı ve e-posta adresiyle öğrenci ekleyin. Yeni öğrencilere öğrenci rolü verilir.")}
         dirty={Boolean(createEmail || createName)}
         pending={createPending}
         onClose={() => { setCreateOpen(false); setCreateEmail(""); setCreateName(""); setCreateError(null); }}
@@ -368,17 +368,17 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
           <form className="employee-form" onSubmit={submitCreate}>
             {createError ? <p className="error-message" role="alert">{createError}</p> : null}
             <div className="form-field">
-              <label htmlFor="new-employee-name">{t("Naam medewerker", "Çalışan adı")}</label>
+              <label htmlFor="new-employee-name">{t("Naam leerling", "Öğrenci adı")}</label>
               <input id="new-employee-name" name="name" value={createName} onChange={(event) => setCreateName(event.currentTarget.value)} minLength={2} maxLength={120} required autoComplete="name" />
             </div>
             <div className="form-field">
               <label htmlFor="new-employee-email">{t("E-mailadres", "E-posta")}</label>
               <input id="new-employee-email" name="email" type="email" value={createEmail} onChange={(event) => setCreateEmail(event.currentTarget.value)} maxLength={254} required autoComplete="email" />
-              <p className="form-hint">{t("Maak een account aan met een naam en e-mailadres. Vanuit het profiel kun je de activatie-uitnodiging versturen.", "Ad ve e-posta adresiyle hesap oluşturun. Etkinleştirme davetini çalışan profilinden gönderebilirsiniz.")}</p>
+              <p className="form-hint">{t("Maak een account aan met een naam en e-mailadres. Vanuit het profiel kun je de activatie-uitnodiging versturen.", "Ad ve e-posta adresiyle hesap oluşturun. Etkinleştirme davetini öğrenci profilinden gönderebilirsiniz.")}</p>
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={createPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
-              <button className="primary-action ui-action-with-icon" type="submit" disabled={createPending}><UiIcon name="plus" />{createPending ? t("Toevoegen…", "Ekleniyor…") : t("Medewerker toevoegen", "Çalışan ekle")}</button>
+              <button className="primary-action ui-action-with-icon" type="submit" disabled={createPending}><UiIcon name="plus" />{createPending ? t("Toevoegen…", "Ekleniyor…") : t("Leerling toevoegen", "Öğrenci ekle")}</button>
             </div>
           </form>
         )}
@@ -387,8 +387,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
       <CourseBuilderDialog
 
         open={importOpen}
-        title={t("Medewerkers importeren", "Çalışanları içe aktar")}
-        description={t("Upload één CSV-bestand. De volledige lijst wordt gecontroleerd voordat medewerkers worden toegevoegd.", "Bir CSV dosyası yükleyin. Çalışanlar eklenmeden önce listenin tamamı doğrulanır.")}
+        title={t("Leerlingen importeren", "Öğrencileri içe aktar")}
+        description={t("Upload één CSV-bestand. De volledige lijst wordt gecontroleerd voordat leerlingen worden toegevoegd.", "Bir CSV dosyası yükleyin. Öğrenciler eklenmeden önce listenin tamamı doğrulanır.")}
         dirty={importFile !== null}
         pending={importPending}
         onClose={() => {
@@ -404,11 +404,11 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             <div className="form-field">
               <label htmlFor="employee-csv-file">{t("CSV-bestand", "CSV dosyası")}</label>
               <input ref={importFileInputRef} id="employee-csv-file" name="file" type="file" accept=".csv,text/csv" required disabled={importPending} onChange={(event) => { setImportFile(event.currentTarget.files?.[0] ?? null); setImportErrors([]); }} />
-              <p className="form-hint">{t(`Verplicht: email, name. Optioneel: jobTitle, department, phone, employeeNumber. Maximaal 1 MiB en ${interfaceNumber(language).format(maxImportRows)} medewerkers.`, `Zorunlu: email, name. İsteğe bağlı: jobTitle, department, phone, employeeNumber. En fazla 1 MiB ve ${interfaceNumber(language).format(maxImportRows)} çalışan.`)}</p>
+              <p className="form-hint">{t(`Verplicht: email, name. Optioneel: jobTitle, department, phone, employeeNumber. Maximaal 1 MiB en ${interfaceNumber(language).format(maxImportRows)} leerlingen.`, `Zorunlu: email, name. İsteğe bağlı: jobTitle, department, phone, employeeNumber. En fazla 1 MiB ve ${interfaceNumber(language).format(maxImportRows)} öğrenci.`)}</p>
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={importPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
-              <button className="primary-action" type="submit" disabled={importPending || !importFile}>{importPending ? t("Importeren…", "İçe aktarılıyor…") : t("Medewerkers importeren", "Çalışanları içe aktar")}</button>
+              <button className="primary-action" type="submit" disabled={importPending || !importFile}>{importPending ? t("Importeren…", "İçe aktarılıyor…") : t("Leerlingen importeren", "Öğrencileri içe aktar")}</button>
             </div>
           </form>
         )}
@@ -417,8 +417,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
       <CourseBuilderDialog
 
         open={deactivateTarget !== null}
-        title={t("Medewerker deactiveren?", "Çalışan devre dışı bırakılsın mı?")}
-        description={deactivateTarget ? t(`${employeeDisplayName(deactivateTarget)} verliest de toegang tot deze organisatie. Het account en andere lidmaatschappen blijven bestaan.`, `${employeeDisplayName(deactivateTarget)} bu kuruluşa erişimini kaybeder. Hesabı ve diğer üyelikleri korunur.`) : undefined}
+        title={t("Leerling deactiveren?", "Öğrenci devre dışı bırakılsın mı?")}
+        description={deactivateTarget ? t(`${employeeDisplayName(deactivateTarget)} verliest de toegang tot deze school. Het account en andere lidmaatschappen blijven bestaan.`, `${employeeDisplayName(deactivateTarget)} bu okula erişimini kaybeder. Hesabı ve diğer üyelikleri korunur.`) : undefined}
         size="confirmation"
         pending={deactivatePending}
         onClose={() => { setDeactivateTarget(null); setDeactivateError(null); }}
@@ -427,7 +427,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
           {deactivateError ? <p className="error-message" role="alert">{deactivateError}</p> : null}
           <div className="form-actions">
             <button className="secondary-action" type="button" disabled={deactivatePending} onClick={() => setDeactivateTarget(null)}>{t("Annuleren", "İptal")}</button>
-            <button className="destructive-action" type="button" disabled={deactivatePending} onClick={() => void confirmDeactivate()}>{deactivatePending ? t("Deactiveren…", "Devre dışı bırakılıyor…") : t("Medewerker deactiveren", "Çalışanı devre dışı bırak")}</button>
+            <button className="destructive-action" type="button" disabled={deactivatePending} onClick={() => void confirmDeactivate()}>{deactivatePending ? t("Deactiveren…", "Devre dışı bırakılıyor…") : t("Leerling deactiveren", "Öğrenciyi devre dışı bırak")}</button>
           </div>
         </div>
       </CourseBuilderDialog>
@@ -486,13 +486,13 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
         const loaded = profileFrom(body);
         if (!response.ok || loaded === null) {
           setLoadError(response.status === 403
-            ? t("Je hebt geen toegang tot dit medewerkersprofiel.", "Bu çalışan profiline erişiminiz yok.")
-            : t("Dit medewerkersprofiel is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan profili geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
+            ? t("Je hebt geen toegang tot dit leerlingprofiel.", "Bu öğrenci profiline erişiminiz yok.")
+            : t("Dit leerlingprofiel is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Öğrenci profili geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
           return;
         }
         setProfile(loaded);
       })
-      .catch(() => { if (current) setLoadError(t("Dit medewerkersprofiel is tijdelijk niet beschikbaar. Controleer je verbinding en probeer opnieuw.", "Çalışan profili geçici olarak kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin.")); })
+      .catch(() => { if (current) setLoadError(t("Dit leerlingprofiel is tijdelijk niet beschikbaar. Controleer je verbinding en probeer opnieuw.", "Öğrenci profili geçici olarak kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin.")); })
       .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
   }, [employeeId, reloadVersion, router]);
@@ -566,9 +566,9 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
       setProfile(updated);
       setDraft(profileDraftFrom(updated));
       setEditing(false);
-      announceCourseBuilderToast({ title: t("Profiel opgeslagen", "Profil kaydedildi"), message: t("De wijzigingen in het medewerkersprofiel zijn opgeslagen.", "Çalışan profilindeki değişiklikler kaydedildi.") });
+      announceCourseBuilderToast({ title: t("Profiel opgeslagen", "Profil kaydedildi"), message: t("De wijzigingen in het leerlingprofiel zijn opgeslagen.", "Öğrenci profilindeki değişiklikler kaydedildi.") });
     } catch {
-      setSaveError(t("Het medewerkersprofiel kon niet worden opgeslagen. Controleer je verbinding en probeer opnieuw.", "Çalışan profili kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
+      setSaveError(t("Het leerlingprofiel kon niet worden opgeslagen. Controleer je verbinding en probeer opnieuw.", "Öğrenci profili kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
       savePendingRef.current = false;
       setSavePending(false);
@@ -603,15 +603,15 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
         return;
       }
       if (!isRecord(body) || !isRecord(body.employee) || typeof body.employee.active !== "boolean") {
-        setAccessError(t("De status van de medewerker kon niet worden bevestigd. Herlaad het profiel.", "Çalışanın durumu doğrulanamadı. Profili yenileyin."));
+        setAccessError(t("De status van de leerling kon niet worden bevestigd. Herlaad het profiel.", "Öğrencinin durumu doğrulanamadı. Profili yenileyin."));
         return;
       }
       const active = body.employee.active;
       setProfile((current) => current?.id === profile.id ? { ...current, active } : current);
       setConfirmingAccess(null);
       announceCourseBuilderToast({
-        title: active ? t("Medewerker opnieuw geactiveerd", "Çalışan yeniden etkinleştirildi") : t("Medewerker gedeactiveerd", "Çalışan devre dışı bırakıldı"),
-        message: active ? t("De toegang tot deze organisatie is hersteld.", "Bu kuruluşa erişim yeniden verildi.") : t("De toegang tot deze organisatie is ingetrokken.", "Bu kuruluşa erişim kaldırıldı."),
+        title: active ? t("Leerling opnieuw geactiveerd", "Öğrenci yeniden etkinleştirildi") : t("Leerling gedeactiveerd", "Öğrenci devre dışı bırakıldı"),
+        message: active ? t("De toegang tot deze school is hersteld.", "Bu okula erişim yeniden verildi.") : t("De toegang tot deze school is ingetrokken.", "Bu okula erişim kaldırıldı."),
       });
     } catch {
       setAccessError(t("De wijziging kon niet worden bevestigd. Controleer je verbinding en herlaad het profiel.", "Değişiklik doğrulanamadı. Bağlantınızı kontrol edip profili yenileyin."));
@@ -621,17 +621,17 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
     }
   }
 
-  if (loading) return <div className="admin-page employee-profile-page"><p className="employee-state" role="status">{t("Medewerkersprofiel laden…", "Çalışan profili yükleniyor…")}</p></div>;
+  if (loading) return <div className="admin-page employee-profile-page"><p className="employee-state" role="status">{t("Leerlingprofiel laden…", "Öğrenci profili yükleniyor…")}</p></div>;
   if (notFound) return (
     <div className="admin-page employee-profile-page">
-      <Link className="back-link" href="/admin/employees">{t("← Terug naar medewerkers", "← Çalışanlara dön")}</Link>
-      <section className="employee-error-panel" role="status"><h1>{t("Medewerker niet beschikbaar", "Çalışan kullanılamıyor")}</h1><p>{t("Deze medewerker is niet beschikbaar in je organisatie.", "Bu çalışan kuruluşunuzda mevcut değil.")}</p></section>
+      <Link className="back-link" href="/admin/employees">{t("← Terug naar leerlingen", "← Öğrencilere dön")}</Link>
+      <section className="employee-error-panel" role="status"><h1>{t("Leerling niet beschikbaar", "Öğrenci kullanılamıyor")}</h1><p>{t("Deze leerling is niet beschikbaar in je school.", "Bu öğrenci okulunuzda mevcut değil.")}</p></section>
     </div>
   );
   if (loadError || !profile) return (
     <div className="admin-page employee-profile-page">
-      <Link className="back-link" href="/admin/employees">{t("← Terug naar medewerkers", "← Çalışanlara dön")}</Link>
-      <section className="employee-error-panel" role="alert"><h1>{t("Profiel niet beschikbaar", "Profil kullanılamıyor")}</h1><p>{loadError ?? t("Dit medewerkersprofiel is niet beschikbaar.", "Çalışan profili kullanılamıyor.")}</p><button className="secondary-action" type="button" onClick={reloadProfile}>{t("Probeer opnieuw", "Tekrar dene")}</button></section>
+      <Link className="back-link" href="/admin/employees">{t("← Terug naar leerlingen", "← Öğrencilere dön")}</Link>
+      <section className="employee-error-panel" role="alert"><h1>{t("Profiel niet beschikbaar", "Profil kullanılamıyor")}</h1><p>{loadError ?? t("Dit leerlingprofiel is niet beschikbaar.", "Öğrenci profili kullanılamıyor.")}</p><button className="secondary-action" type="button" onClick={reloadProfile}>{t("Probeer opnieuw", "Tekrar dene")}</button></section>
     </div>
   );
 
@@ -645,14 +645,14 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
     setConfirmingAccess(null);
     setAccessError(null);
   };
-  const confirmLabel = confirmingDelete ? t("Medewerker definitief verwijderen", "Çalışanı kalıcı olarak sil") : t("Medewerker deactiveren", "Çalışanı devre dışı bırak");
+  const confirmLabel = confirmingDelete ? t("Leerling definitief verwijderen", "Öğrenciyi kalıcı olarak sil") : t("Leerling deactiveren", "Öğrenciyi devre dışı bırak");
   const pendingLabel = confirmingDelete ? t("Verwijderen…", "Siliniyor…") : t("Deactiveren…", "Devre dışı bırakılıyor…");
   return (
     <div className="admin-page employee-profile-page">
-      <Link className="back-link" href="/admin/employees">{t("← Terug naar medewerkers", "← Çalışanlara dön")}</Link>
+      <Link className="back-link" href="/admin/employees">{t("← Terug naar leerlingen", "← Öğrencilere dön")}</Link>
       <header className="employee-profile-header">
         <div className="employee-profile-title">
-          <p className="admin-eyebrow">{t("Medewerkersprofiel", "Çalışan profili")}</p>
+          <p className="admin-eyebrow">{t("Leerlingprofiel", "Öğrenci profili")}</p>
           <h1 className={displayName === profile.email ? "employee-profile-heading--email" : undefined}>{displayName}</h1>
           {displayName !== profile.email && <p className="employee-profile-email">{profile.email}</p>}
         </div>
@@ -666,13 +666,13 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
       {invitationError ? <p className="error-message" role="alert">{invitationError}</p> : null}
 
       <section className="employee-profile-panel" aria-labelledby="employee-profile-details-heading">
-        <div className="employee-panel-heading"><div><p className="admin-eyebrow">{t("Organisatiegegevens", "Kuruluş bilgileri")}</p><h2 id="employee-profile-details-heading">{t("Profielgegevens", "Profil bilgileri")}</h2></div><StatusBadge tone={profile.active ? "positive" : "neutral"}>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></div>
+        <div className="employee-panel-heading"><div><p className="admin-eyebrow">{t("Schoolgegevens", "Okul bilgileri")}</p><h2 id="employee-profile-details-heading">{t("Profielgegevens", "Profil bilgileri")}</h2></div><StatusBadge tone={profile.active ? "positive" : "neutral"}>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></div>
         <dl className="employee-profile-grid">
-          <div><dt>{t("Naam medewerker", "Çalışan adı")}</dt><dd>{profile.employeeName || "—"}</dd></div>
+          <div><dt>{t("Naam leerling", "Öğrenci adı")}</dt><dd>{profile.employeeName || "—"}</dd></div>
           <div><dt>{t("Functietitel", "Görev unvanı")}</dt><dd>{profile.jobTitle || "—"}</dd></div>
           <div><dt>{t("Afdeling", "Departman")}</dt><dd>{profile.department || "—"}</dd></div>
           <div><dt>{t("Telefoon", "Telefon")}</dt><dd>{profile.phone || "—"}</dd></div>
-          <div><dt>{t("Personeelsnummer", "Çalışan numarası")}</dt><dd>{profile.employeeNumber || "—"}</dd></div>
+          <div><dt>{t("Leerlingnummer", "Öğrenci numarası")}</dt><dd>{profile.employeeNumber || "—"}</dd></div>
           <div><dt>{t("E-mailadres", "E-posta")}</dt><dd>{profile.email}</dd></div>
           <div><dt>{t("Rol", "Rol")}</dt><dd>{organizationRoleLabel(profile.role, language)}</dd></div>
           <div><dt>{t("Accountstatus", "Hesap durumu")}</dt><dd><StatusBadge tone={profile.active ? "positive" : "neutral"}>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></dd></div>
@@ -689,18 +689,18 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
       {(actorRole !== "COACH" || profile.role === "MEMBER") && <section className="employee-profile-panel employee-profile-notes" aria-labelledby="employee-access-heading">
         <div>
           <p className="admin-eyebrow">{t("Toegang", "Erişim")}</p>
-          <h2 id="employee-access-heading">{t("Toegang tot de organisatie", "Kuruluşa erişim")}</h2>
-          <p>{profile.active ? t("Deze medewerker heeft toegang tot de organisatie.", "Bu çalışan şu anda kuruluşa erişebilir.") : t("Deze medewerker is inactief en heeft geen toegang tot de organisatie.", "Bu çalışan etkin değil ve kuruluşa erişemez.")}</p>
+          <h2 id="employee-access-heading">{t("Toegang tot de school", "Okula erişim")}</h2>
+          <p>{profile.active ? t("Deze leerling heeft toegang tot de school.", "Bu öğrenci şu anda okula erişebilir.") : t("Deze leerling is inactief en heeft geen toegang tot de school.", "Bu öğrenci etkin değil ve okula erişemez.")}</p>
           {confirmingAccess === null && accessError ? <p className="error-message" role="alert">{accessError}</p> : null}
         </div>
         {profile.active ? (
-          <button className="destructive-action" type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("deactivate")}>{t("Medewerker deactiveren", "Çalışanı devre dışı bırak")}</button>
+          <button className="destructive-action" type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("deactivate")}>{t("Leerling deactiveren", "Öğrenciyi devre dışı bırak")}</button>
         ) : (
           <div className="employee-profile-actions">
             <button className="secondary-action" type="button" disabled={accessPending !== null} onClick={() => void changeAccess("reactivate")}>
-              {accessPending === "reactivate" ? t("Heractiveren…", "Yeniden etkinleştiriliyor…") : t("Medewerker heractiveren", "Çalışanı yeniden etkinleştir")}
+              {accessPending === "reactivate" ? t("Heractiveren…", "Yeniden etkinleştiriliyor…") : t("Leerling heractiveren", "Öğrenciyi yeniden etkinleştir")}
             </button>
-            <button className="destructive-action" type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("delete")}>{t("Medewerker verwijderen", "Çalışanı sil")}</button>
+            <button className="destructive-action" type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("delete")}>{t("Leerling verwijderen", "Öğrenciyi sil")}</button>
           </div>
         )}
       </section>}
@@ -708,8 +708,8 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
       <CourseBuilderDialog
 
         open={editing && draft !== null}
-        title={t("Medewerkersprofiel bewerken", "Çalışan profilini düzenle")}
-        description={t("Deze gegevens gelden voor je organisatie. E-mailadres, rol en status zijn alleen-lezen.", "Bu bilgiler kuruluşunuz için geçerlidir. E-posta, rol ve durum salt okunurdur.")}
+        title={t("Leerlingprofiel bewerken", "Öğrenci profilini düzenle")}
+        description={t("Deze gegevens gelden voor je school. E-mailadres, rol en status zijn alleen-lezen.", "Bu bilgiler okulunuz için geçerlidir. E-posta, rol ve durum salt okunurdur.")}
         dirty={dirty}
         pending={savePending}
         onClose={() => setEditing(false)}
@@ -718,12 +718,12 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
           <form className="employee-form" onSubmit={submitProfile} noValidate>
             {saveError ? <p className="error-message" role="alert">{saveError}</p> : null}
             <div className="form-field">
-              <label htmlFor="profile-employee-name">{t("Naam medewerker", "Çalışan adı")}</label>
+              <label htmlFor="profile-employee-name">{t("Naam leerling", "Öğrenci adı")}</label>
               <input id="profile-employee-name" value={draft.employeeName} maxLength={120} aria-invalid={fieldErrors.employeeName ? "true" : undefined} aria-describedby={fieldErrors.employeeName ? "profile-employee-name-error" : undefined} onChange={(event) => setDraft({ ...draft, employeeName: event.currentTarget.value })} required={profile.employeeName !== null} />
               {fieldErrors.employeeName ? <p className="field-error" id="profile-employee-name-error" role="alert">{fieldErrors.employeeName}</p> : null}
             </div>
             {(["jobTitle", "department", "phone", "employeeNumber"] as const).map((field) => {
-              const label = field === "jobTitle" ? t("Functietitel", "Görev unvanı") : field === "employeeNumber" ? t("Personeelsnummer", "Çalışan numarası") : field === "phone" ? t("Telefoon", "Telefon") : t("Afdeling", "Departman");
+              const label = field === "jobTitle" ? t("Functietitel", "Görev unvanı") : field === "employeeNumber" ? t("Leerlingnummer", "Öğrenci numarası") : field === "phone" ? t("Telefoon", "Telefon") : t("Afdeling", "Departman");
               const errorId = `profile-${field}-error`;
               return (
                 <div className="form-field" key={field}>
@@ -747,10 +747,10 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
       <CourseBuilderDialog
 
         open={confirmingAccess !== null}
-        title={confirmingDelete ? t("Medewerker definitief verwijderen?", "Çalışan kalıcı olarak silinsin mi?") : t("Medewerker deactiveren?", "Çalışan devre dışı bırakılsın mı?")}
+        title={confirmingDelete ? t("Leerling definitief verwijderen?", "Öğrenci kalıcı olarak silinsin mi?") : t("Leerling deactiveren?", "Öğrenci devre dışı bırakılsın mı?")}
         description={confirmingDelete
-          ? t(`Hiermee verwijder je het profiel, de toewijzingen, de voortgang en de prestaties van ${displayName} definitief uit deze organisatie. Het account en lidmaatschappen in andere organisaties blijven bestaan.`, `Bu işlem ${displayName} adlı çalışanın profilini, atamalarını, ilerlemesini ve başarılarını bu kuruluştan kalıcı olarak siler. Hesabı ve diğer kuruluşlardaki üyelikleri korunur.`)
-          : t(`${displayName} verliest toegang tot deze organisatie. Je kunt de toegang herstellen door de medewerker opnieuw te activeren.`, `${displayName} bu kuruluşa erişimini kaybeder. Çalışanı yeniden etkinleştirerek erişimini geri verebilirsiniz.`)}
+          ? t(`Hiermee verwijder je het profiel, de toewijzingen, de voortgang en de prestaties van ${displayName} definitief uit deze school. Het account en lidmaatschappen in andere scholen blijven bestaan.`, `Bu işlem ${displayName} adlı öğrencinin profilini, atamalarını, ilerlemesini ve başarılarını bu okuldan kalıcı olarak siler. Hesabı ve diğer okullardaki üyelikleri korunur.`)
+          : t(`${displayName} verliest toegang tot deze school. Je kunt de toegang herstellen door de leerling opnieuw te activeren.`, `${displayName} bu okula erişimini kaybeder. Öğrenciyi yeniden etkinleştirerek erişimini geri verebilirsiniz.`)}
         size="confirmation"
         pending={accessPending !== null}
         onClose={closeAccessConfirmation}
