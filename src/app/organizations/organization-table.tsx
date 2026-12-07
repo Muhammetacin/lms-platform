@@ -65,7 +65,7 @@ function OrganizationRows({ rows, headingId, renderActions }: {
       <table className="organization-table tile-table" role="table" aria-labelledby={headingId}>
         <thead>
           <tr role="row">
-            <th scope="col">{t("Organisatie", "Kuruluş")}</th>
+            <th scope="col">{t("School", "Okul")}</th>
             <th scope="col">{t("Status", "Durum")}</th>
             <th scope="col">{t("Acties", "İşlemler")}</th>
           </tr>
@@ -75,7 +75,7 @@ function OrganizationRows({ rows, headingId, renderActions }: {
             const tone = row.archived ? "negative" : row.inactive ? "neutral" : "positive";
             const status = row.archived ? t("Verwijderd", "Kaldırıldı")
               : row.inactive ? t("Inactief", "Etkin değil") : row.selected
-              ? t("Huidige organisatie", "Mevcut kuruluş") : t("Actief", "Etkin");
+              ? t("Huidige school", "Mevcut okul") : t("Actief", "Etkin");
             return (
               <tr key={row.id} role="row">
                 <th scope="row" role="rowheader">
@@ -109,25 +109,25 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
   const inactive = organizations.filter((row) => !row.archived && row.inactive);
   const archived = organizations.filter((row) => row.archived);
   const notices: Record<Result, string> = {
-    created: t("Organisatie aangemaakt.", "Kuruluş oluşturuldu."),
-    renamed: t("Organisatienaam opgeslagen.", "Kuruluş adı kaydedildi."),
-    archived: t("Organisatie verwijderd. Je kunt ze herstellen.", "Kuruluş kaldırıldı. Geri yükleyebilirsiniz."),
-    deactivated: t("Organisatie inactief gezet.", "Kuruluş devre dışı bırakıldı."),
-    reactivated: t("Organisatie opnieuw actief.", "Kuruluş yeniden etkinleştirildi."),
-    restored: t("Organisatie hersteld.", "Kuruluş geri yüklendi."),
+    created: t("School aangemaakt.", "Okul oluşturuldu."),
+    renamed: t("Schoolnaam opgeslagen.", "Okul adı kaydedildi."),
+    archived: t("School verwijderd. Je kunt ze herstellen.", "Okul kaldırıldı. Geri yükleyebilirsiniz."),
+    deactivated: t("School inactief gezet.", "Okul devre dışı bırakıldı."),
+    reactivated: t("School opnieuw actief.", "Okul yeniden etkinleştirildi."),
+    restored: t("School hersteld.", "Okul geri yüklendi."),
     invalid: t("Gebruik een naam van 2 tot 120 tekens.", "2 ile 120 karakter arasında bir ad kullanın."),
-    invalid_confirmation: t("Typ de huidige organisatienaam exact over.", "Kuruluşun mevcut adını aynen yazın."),
+    invalid_confirmation: t("Typ de huidige schoolnaam exact over.", "Okulun mevcut adını aynen yazın."),
     forbidden: t("Je hebt geen toegang tot deze actie.", "Bu işlemi yapma yetkiniz yok."),
     unavailable: t("De wijziging kon niet worden opgeslagen. Probeer opnieuw.", "Değişiklik kaydedilemedi. Tekrar deneyin."),
     unauthenticated: t("Meld opnieuw aan om verder te gaan.", "Devam etmek için yeniden oturum açın."),
   };
   const operations = {
-    create: [t("Organisatie aanmaken", "Kuruluş oluştur"), t("Aanmaken", "Oluştur")],
+    create: [t("School aanmaken", "Okul oluştur"), t("Aanmaken", "Oluştur")],
     rename: [t("Naam wijzigen", "Adı değiştir"), t("Naam opslaan", "Adı kaydet")],
-    archive: [t("Organisatie verwijderen", "Kuruluşu kaldır"), t("Verwijderen bevestigen", "Kaldırmayı onayla")],
-    deactivate: [t("Organisatie inactief zetten", "Kuruluşu devre dışı bırak"), t("Inactief zetten", "Devre dışı bırak")],
-    reactivate: [t("Organisatie heractiveren", "Kuruluşu yeniden etkinleştir"), t("Heractiveren", "Yeniden etkinleştir")],
-    restore: [t("Organisatie herstellen", "Kuruluşu geri yükle"), t("Herstellen", "Geri yükle")],
+    archive: [t("School verwijderen", "Okulu kaldır"), t("Verwijderen bevestigen", "Kaldırmayı onayla")],
+    deactivate: [t("School inactief zetten", "Okulu devre dışı bırak"), t("Inactief zetten", "Devre dışı bırak")],
+    reactivate: [t("School heractiveren", "Okulu yeniden etkinleştir"), t("Heractiveren", "Yeniden etkinleştir")],
+    restore: [t("School herstellen", "Okulu geri yükle"), t("Herstellen", "Geri yükle")],
   };
   const initialName = dialog?.operation === "rename" ? dialog.row.name : "";
 
@@ -179,11 +179,11 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
 
   return (
     <>
-      <PageHeader title={t("Organisaties", "Kuruluşlar")} eyebrow={t("Werkruimtes", "Çalışma alanları")} />
+      <PageHeader title={t("Scholen", "Okullar")} eyebrow={t("Werkruimtes", "Çalışma alanları")} />
       {notice ? <p role="status">{notices[notice]}</p> : selectionForbidden && <p role="alert" className="field-error">{notices.forbidden}</p>}
       <section aria-labelledby="active-organizations">
         <div className="organization-table-heading">
-          <h2 id="active-organizations" tabIndex={-1} ref={activeHeading}>{t("Actieve organisaties", "Etkin kuruluşlar")}</h2>
+          <h2 id="active-organizations" tabIndex={-1} ref={activeHeading}>{t("Actieve scholen", "Etkin okullar")}</h2>
           {platformAdmin && <button className="primary-action ui-action-with-icon" type="button"
             aria-label={operations.create[0]} onClick={() => openDialog({ operation: "create" })}>
             <UiIcon name="plus" />{operations.create[1]}
@@ -206,17 +206,17 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
               </>
             );
           }} />
-        ) : <p>{t("Er zijn geen actieve organisaties beschikbaar.", "Kullanılabilir etkin kuruluş yok.")}</p>}
+        ) : <p>{t("Er zijn geen actieve scholen beschikbaar.", "Kullanılabilir etkin okul yok.")}</p>}
       </section>
       {platformAdmin && inactive.length > 0 && (
         <section aria-labelledby="inactive-organizations">
-          <h2 id="inactive-organizations">{t("Inactieve organisaties", "Etkin olmayan kuruluşlar")}</h2>
+          <h2 id="inactive-organizations">{t("Inactieve scholen", "Etkin olmayan okullar")}</h2>
           <OrganizationRows rows={inactive} headingId="inactive-organizations" renderActions={rowActions} />
         </section>
       )}
       {platformAdmin && archived.length > 0 && (
         <section aria-labelledby="archived-organizations">
-          <h2 id="archived-organizations">{t("Verwijderde organisaties", "Kaldırılan kuruluşlar")}</h2>
+          <h2 id="archived-organizations">{t("Verwijderde scholen", "Kaldırılan okullar")}</h2>
           <OrganizationRows rows={archived} headingId="archived-organizations" renderActions={(row) => (
             <OrganizationAction icon="restore" label={`${operations.restore[0]}: ${row.name}`}
               onClick={() => openDialog({ operation: "restore", row })} />
@@ -233,13 +233,13 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
             <form className="course-form" onSubmit={submit}>
               <input type="hidden" name="operation" value={dialog.operation} />
               {"row" in dialog && <input type="hidden" name="organizationId" value={dialog.row.id} />}
-              {dialog.operation === "archive" && <p>{t("Leden verliezen toegang totdat je de organisatie herstelt.", "Kuruluş geri yüklenene kadar üyeler erişimi kaybeder.")}</p>}
+              {dialog.operation === "archive" && <p>{t("Gebruikers verliezen toegang totdat je de school herstelt.", "Okul geri yüklenene kadar kullanıcılar erişimi kaybeder.")}</p>}
               {dialog.operation === "deactivate" && <p>{t("Leden verliezen tijdelijk toegang. Cursussen, leden en voortgang blijven bewaard.", "Üyeler geçici olarak erişimi kaybeder. Kurslar, üyeler ve ilerleme korunur.")}</p>}
               {(dialog.operation === "create" || dialog.operation === "rename" || dialog.operation === "archive") && (
                 <label className="form-field">
                   {dialog.operation === "archive"
-                    ? t("Typ de organisatienaam ter bevestiging", "Onaylamak için kuruluşun adını yazın")
-                    : t("Organisatienaam", "Kuruluş adı")}
+                    ? t("Typ de schoolnaam ter bevestiging", "Onaylamak için okulun adını yazın")
+                    : t("Schoolnaam", "Okul adı")}
                   <input name="name" value={name} onChange={(event) => setName(event.currentTarget.value)}
                     required minLength={dialog.operation === "archive" ? undefined : 2}
                     maxLength={240} autoComplete="off" disabled={pending} />

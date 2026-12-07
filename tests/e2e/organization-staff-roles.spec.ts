@@ -9,7 +9,7 @@ test("an owner assigns organization roles while a coach manages training and reg
   assertCurrentDatabase(result.rows[0]?.name ?? "");
   const coachContext = await browser.newContext({ baseURL });
   const email = `coach-employee-${crypto.randomUUID()}@example.test`;
-  const courseTitle = `Coach-cursus ${crypto.randomUUID().slice(0, 8)}`;
+  const courseTitle = `Leraar-cursus ${crypto.randomUUID().slice(0, 8)}`;
   let memberId: string | undefined;
   try {
     await login(page, e2e.users.ownerA);
@@ -20,26 +20,26 @@ test("an owner assigns organization roles while a coach manages training and reg
     const memberPath = `/api/organizations/employees/${memberId}`;
     const ownerPath = `/api/organizations/employees/${ownerId}`;
     await page.goto(`/admin/employees/${memberId}`);
-    const rolePicker = page.getByRole("combobox", { name: "Organisatierol" });
+    const rolePicker = page.getByRole("combobox", { name: "Schoolrol" });
     await rolePicker.press("ArrowDown");
     await rolePicker.press("End");
     await rolePicker.press("Enter");
-    await expect(rolePicker).toHaveText("Beheerder");
+    await expect(rolePicker).toHaveText("Schoolbeheerder");
     await page.getByRole("button", { name: "Rol opslaan" }).click();
     await expect(page.getByText("Rol opgeslagen.")).toBeVisible();
-    await expect(page.locator(".employee-profile-grid").getByText("Beheerder", { exact: true })).toBeVisible();
+    await expect(page.locator(".employee-profile-grid").getByText("Schoolbeheerder", { exact: true })).toBeVisible();
 
     await rolePicker.click();
-    await page.getByRole("option", { name: "Coach / leraar" }).click();
+    await page.getByRole("option", { name: "Leraar" }).click();
     await page.getByRole("button", { name: "Rol opslaan" }).click();
-    await expect(page.locator(".employee-profile-grid").getByText("Coach / leraar", { exact: true })).toBeVisible();
+    await expect(page.locator(".employee-profile-grid").getByText("Leraar", { exact: true })).toBeVisible();
 
     const coach = await coachContext.newPage();
     await login(coach, e2e.users.memberA, "/admin");
     await expect(coach.getByRole("link", { name: "Rapportage" })).toHaveCount(0);
     await createCourse(coach, courseTitle);
     expect((await apiRequest(coach, "/api/organizations/teams", "POST", { name: courseTitle, description: null })).status).toBe(201);
-    expect((await apiRequest(coach, "/api/organizations/employees", "POST", { email, name: "Coach test member" })).status).toBe(201);
+    expect((await apiRequest(coach, "/api/organizations/employees", "POST", { email, name: "Leraar test member" })).status).toBe(201);
     expect((await apiRequest(coach, "/api/organizations/settings", "PATCH", { name: "Verboden wijziging" })).status).toBe(403);
     expect((await apiRequest(coach, `${memberPath}/role`, "PATCH", { role: "ADMIN" })).status).toBe(403);
     expect((await apiRequest(coach, ownerPath, "PATCH", { name: "Verboden wijziging" })).status).toBe(403);

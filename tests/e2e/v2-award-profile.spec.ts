@@ -295,7 +295,7 @@ test("the leaderboard ranks all badges and certificates within the organization"
     await seedAwards(org, "Bo", true, [["Cursus Gamma", "BADGE", true], ["Cursus Delta", "BADGE", true]]);
     await seedAwards(org, "Cleo", true, [["Cursus Sigma", "BADGE", true], ["Cursus Diploma", "CERTIFICATE", true]]);
     await seedAwards(org, "Inactieve collega", false, [["Cursus Inactief", "CERTIFICATE", true]]);
-    await seedAwards(e2e.organizationB.id, "Andere organisatie", true, [["Cursus Extern", "BADGE", true]]);
+    await seedAwards(e2e.organizationB.id, "Andere school", true, [["Cursus Extern", "BADGE", true]]);
 
     await login(page, viewer);
     await page.setViewportSize({ width: 375, height: 812 });

@@ -19,7 +19,7 @@ export function AccessUnavailableView({ language = "nl" }: { language?: Interfac
       h("p", { className: "admin-eyebrow" }, "LMS Platform"),
       h("h1", { id: "access-unavailable-title" }, t("Geen toegang", "Erişim yok")),
       h("p", null, t("Je account heeft geen toegang tot deze beheeromgeving.", "Hesabınızın bu yönetim alanına erişimi yok.")),
-      h("a", { className: "back-link", href: "/organizations" }, t("Organisaties", "Kuruluşlar")),
+      h("a", { className: "back-link", href: "/organizations" }, t("Scholen", "Okullar")),
     ),
   );
 }
@@ -42,9 +42,9 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
   const links: { href: string; label: string; icon: UiIconName }[] = [
     { href: "/admin", label: t("Dashboard", "Kontrol paneli"), icon: "dashboard" },
     { href: "/admin/courses", label: t("Cursussen", "Kurslar"), icon: "courses" },
-    { href: "/admin/employees", label: t("Medewerkers", "Çalışanlar"), icon: "employees" },
-    { href: "/admin/teams", label: t("Teams", "Ekipler"), icon: "teams" },
-    { href: "/organizations", label: t("Organisaties", "Kuruluşlar"), icon: "organizations" },
+    { href: "/admin/employees", label: t("Leerlingen", "Öğrenciler"), icon: "employees" },
+    { href: "/admin/teams", label: t("Klassen", "Sınıflar"), icon: "teams" },
+    { href: "/organizations", label: t("Scholen", "Okullar"), icon: "organizations" },
   ];
   if (showReports && !directoryOnly) {
     links.push({ href: "/admin/reports", label: t("Rapportage", "Raporlar"), icon: "reports" });
@@ -107,13 +107,13 @@ export function AdminShellView({
     h("a", { className: "skip-link", href: "#admin-main" }, t("Naar hoofdinhoud", "Ana içeriğe git")),
     h("header", { className: "admin-header" },
       h("a", { className: "admin-brand", href: role ? "/admin" : "/organizations", "aria-label": role
-        ? t("LMS Platform dashboard", "LMS Platform kontrol paneli") : t("LMS Platform Organisaties", "LMS Platform Kuruluşlar") },
+        ? t("LMS Platform dashboard", "LMS Platform kontrol paneli") : t("LMS Platform Scholen", "LMS Platform Okullar") },
         h("span", { className: "admin-brand-mark", "aria-hidden": true }, "L"),
         h("span", null, "LMS Platform"),
       ),
       h("div", { className: "admin-header-details" },
         h("div", { className: "admin-organization" },
-          h("span", { className: "admin-header-label" }, t("Organisatie", "Kuruluş")),
+          h("span", { className: "admin-header-label" }, t("School", "Okul")),
           h("strong", null, profile.organizationName),
         ),
         h("div", { className: "admin-user" },
@@ -151,7 +151,7 @@ export function AdminDashboardView({
   const t = interfaceText(language);
   const displayName = profile.name?.trim() || profile.email;
   const cards: Array<[string, string | number, string]> = [
-    [t("Organisatie", "Kuruluş"), profile.organizationName, "admin-stat-organization"],
+    [t("School", "Okul"), profile.organizationName, "admin-stat-organization"],
     [t("Cursussen", "Kurslar"), counts.total, ""],
     [t("Concept", "Taslak"), counts.draft, ""],
     [t("Gepubliceerd", "Yayımlandı"), counts.published, ""],
@@ -160,7 +160,7 @@ export function AdminDashboardView({
   return h("div", { className: "admin-page dashboard-page" },
     h(PageHeader, { title: t("Welkom terug", "Tekrar hoş geldiniz"), eyebrow: t("Dashboard", "Kontrol paneli") }),
     h("p", { className: "admin-welcome-name" }, displayName),
-    h("section", { className: "admin-stat-grid", "aria-label": t("Cursusoverzicht van de organisatie", "Kuruluşun kurs özeti") },
+    h("section", { className: "admin-stat-grid", "aria-label": t("Cursusoverzicht van de school", "Okulun kurs özeti") },
       cards.map(([label, value, className]) => h("article", {
         className: `admin-stat-card ${className}`.trim(),
         key: label,

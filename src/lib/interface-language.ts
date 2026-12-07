@@ -26,10 +26,10 @@ export function interfaceNumber(language: InterfaceLanguage, options?: Intl.Numb
 export function organizationRoleLabel(role: "OWNER" | "ADMIN" | "COACH" | "MEMBER", language: InterfaceLanguage) {
   const t = interfaceText(language);
   const labels = {
-    OWNER: t("Eigenaar", "Kuruluş sahibi"),
-    ADMIN: t("Beheerder", "Yönetici"),
-    COACH: t("Coach / leraar", "Koç / öğretmen"),
-    MEMBER: t("Lid", "Üye"),
+    OWNER: t("Directeur", "Müdür"),
+    ADMIN: t("Schoolbeheerder", "Okul yöneticisi"),
+    COACH: t("Leraar", "Öğretmen"),
+    MEMBER: t("Leerling", "Öğrenci"),
   };
   return labels[role];
 }

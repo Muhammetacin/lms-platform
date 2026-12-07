@@ -48,12 +48,12 @@ export default async function CourseProgressPage({
       <Link className="back-link" href={`/admin/courses/${course.id}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
       <PageHeader title={t("Leervoortgang", "Öğrenme ilerlemesi")} eyebrow={t("Cursusdeelnemers", "Kurs katılımcıları")} />
       <p>{course.title}</p>
-      {members.length === 0 ? <p>{t("Er zijn geen actieve medewerkers met toegang tot deze cursus.", "Bu kursa erişimi olan etkin çalışan yok.")}</p> : (
+      {members.length === 0 ? <p>{t("Er zijn geen actieve leerlingen met toegang tot deze cursus.", "Bu kursa erişimi olan etkin öğrenci yok.")}</p> : (
         <>
           <div className="course-progress-table">
-            <table role="table" aria-label={t("Voortgang per medewerker", "Çalışana göre ilerleme")}>
+            <table role="table" aria-label={t("Voortgang per leerling", "Öğrenciye göre ilerleme")}>
               <thead>
-                <tr role="row"><th scope="col">{t("Medewerker", "Çalışan")}</th><th scope="col">{t("Status", "Durum")}</th><th scope="col">{t("Lessen", "Dersler")}</th></tr>
+                <tr role="row"><th scope="col">{t("Leerling", "Öğrenci")}</th><th scope="col">{t("Status", "Durum")}</th><th scope="col">{t("Lessen", "Dersler")}</th></tr>
               </thead>
               <tbody>
                 {members.map(({ id, name, email, progress }) => (

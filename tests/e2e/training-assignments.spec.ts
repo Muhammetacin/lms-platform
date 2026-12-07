@@ -9,7 +9,7 @@ test.use({ hasTouch: true });
 test("assignment management grants direct and team access and revokes the last path", async ({ page, browser, baseURL, e2e }) => {
   const suffix = crypto.randomUUID().slice(0, 8);
   const courseTitle = `LMS-099 course ${suffix}`;
-  const teamName = `LMS-099 team ${suffix} voor opleidingen, kwaliteitscontrole en begeleiding op de werkvloer`;
+  const teamName = `LMS-099 klas ${suffix} voor opleidingen, kwaliteitscontrole en begeleiding op de werkvloer`;
   const lessonContent = `Learner-only course content ${suffix}`;
   await login(page, e2e.users.adminA);
   const { courseId } = await createCourse(page, courseTitle);
@@ -46,7 +46,7 @@ test("assignment management grants direct and team access and revokes the last p
     await learner.goto("/learn");
 
     const query = page.getByRole("searchbox", { name: "Zoeken" });
-    const memberSelect = page.getByRole("combobox", { name: "Kies een medewerker" });
+    const memberSelect = page.getByRole("combobox", { name: "Kies een leerling" });
     const grantButton = page.getByRole("button", { name: "Toewijzen", exact: true });
     await expect(memberSelect).toBeEnabled();
     for (const width of [320, 375, 768]) {
@@ -66,10 +66,10 @@ test("assignment management grants direct and team access and revokes the last p
     await expect(page.locator(".assignment-list").getByText(e2e.users.memberA.email, { exact: true })).toBeVisible();
 
     await page.getByRole("combobox", { name: "Toewijzen aan" }).tap();
-    await page.getByRole("option", { name: "Team", exact: true }).tap();
+    await page.getByRole("option", { name: "Klas", exact: true }).tap();
     await page.getByRole("searchbox", { name: "Zoeken" }).fill(teamName);
     await page.getByRole("button", { name: "Zoeken", exact: true }).tap();
-    await page.getByRole("combobox", { name: "Kies een team" }).tap();
+    await page.getByRole("combobox", { name: "Kies een klas" }).tap();
     await page.getByRole("option", { name: teamName, exact: true }).tap();
     await assertNoHorizontalOverflow(page);
     await grantButton.tap();

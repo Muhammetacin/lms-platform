@@ -4,7 +4,7 @@ import { addLesson, addModule, apiRequest, assertNoHorizontalOverflow, createCou
 test("administrators filter course reports and see the latest quiz score for current assignees", async ({ page, browser, baseURL, e2e }) => {
   const suffix = crypto.randomUUID().slice(0, 8);
   const title = `LMS-113 course ${suffix}`;
-  const teamName = `LMS-113 team ${suffix}`;
+  const teamName = `LMS-113 klas ${suffix}`;
   await login(page, e2e.users.adminA);
   const { courseId } = await createCourse(page, title);
   const courseApi = `/api/organizations/courses/${courseId}`;
@@ -39,7 +39,7 @@ test("administrators filter course reports and see the latest quiz score for cur
     await apply.click();
     await expect(page).toHaveURL((url) => url.searchParams.get("course") === title.toUpperCase());
     await expect(courseRow.getByRole("cell")).toHaveText(["1", "1", "0", "0", "0"]);
-    await page.getByLabel("Teamnaam").fill(teamName);
+    await page.getByLabel("Klasnaam").fill(teamName);
     const status = page.locator(".filter-picker summary").filter({ hasText: "Voortgangsstatus" });
     const filterBoxes = await page.locator(".report-filters").locator("input[name='course'], input[name='team'], .filter-picker-value, .report-filter-actions a, .report-filter-actions button")
       .evaluateAll((controls) => controls.map((control) => {
@@ -96,7 +96,7 @@ test("administrators filter course reports and see the latest quiz score for cur
     await courseDetail.focus();
     await courseDetail.press("Enter");
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
-    await expect(page.getByLabel("Teamnaam")).toHaveValue(teamName);
+    await expect(page.getByLabel("Klasnaam")).toHaveValue(teamName);
     const learner = page.getByRole("row").filter({ hasText: member.email });
     await expect(learner.getByRole("cell")).toHaveText(["Afgerond", "1 van 1 les afgerond", "Report quiz · 0 van 1"]);
     await page.setViewportSize({ width: 375, height: 812 });
@@ -111,7 +111,7 @@ test("administrators filter course reports and see the latest quiz score for cur
     await expect(learner).toBeVisible();
     expect((await apiRequest(page, `${courseApi}/assignments`, "DELETE", direct)).status).toBe(200);
     await page.reload();
-    await expect(page.getByText("Geen medewerkers met toegang voor deze filters.")).toBeVisible();
+    await expect(page.getByText("Geen leerlingen met toegang voor deze filters.")).toBeVisible();
 
     expect((await apiRequest(viewer, "/api/auth/logout", "POST", {})).status).toBe(200);
     await login(viewer, e2e.users.ownerB);

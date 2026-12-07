@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = interfaceText(await readInterfaceLanguage());
   return {
     title: "LMS Platform",
-    description: t("Leerplatform voor organisaties en hun medewerkers.", "Kuruluşlar ve çalışanları için eğitim platformu."),
+    description: t("Leerplatform voor scholen en hun leerlingen.", "Okullar ve öğrencileri için eğitim platformu."),
   };
 }
 

@@ -4,7 +4,7 @@ import { TeamOverview } from "@/components/team-management";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Teams | LMS Platform", "Ekipler | LMS Platform") };
+  return { title: t("Klassen | LMS Platform", "Sınıflar | LMS Platform") };
 }
 
 export const dynamic = "force-dynamic";

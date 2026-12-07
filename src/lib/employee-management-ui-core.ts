@@ -18,17 +18,17 @@ export function employeeApiErrorMessage(status: number, body: unknown, language:
   const t = interfaceText(language);
   const code = isRecord(body) && typeof body.error === "string" ? body.error : "";
   if (status === 401) return t("Je sessie is verlopen. Meld je opnieuw aan.", "Oturumunuz sona erdi. Yeniden oturum açın.");
-  if (status === 403) return t("Je mag geen medewerkers meer beheren.", "Artık çalışanları yönetme izniniz yok.");
-  if (status === 404) return t("Deze medewerker is niet meer beschikbaar in je organisatie.", "Bu çalışan artık kuruluşunuzda kullanılamıyor.");
-  if (code === "employee_invitation_unavailable") return t("Deze medewerker kan geen activatie-uitnodiging ontvangen. Het account is mogelijk al actief.", "Bu çalışana etkinleştirme daveti gönderilemiyor. Hesap zaten etkin olabilir.");
+  if (status === 403) return t("Je mag geen leerlingen meer beheren.", "Artık öğrencileri yönetme izniniz yok.");
+  if (status === 404) return t("Deze leerling is niet meer beschikbaar in je school.", "Bu öğrenci artık okulunuzda kullanılamıyor.");
+  if (code === "employee_invitation_unavailable") return t("Deze leerling kan geen activatie-uitnodiging ontvangen. Het account is mogelijk al actief.", "Bu öğrenciye etkinleştirme daveti gönderilemiyor. Hesap zaten etkin olabilir.");
   if (code === "invitation_delivery_unavailable") return t("Uitnodigingsmail is niet ingesteld. Neem contact op met je beheerder voordat je opnieuw probeert.", "Davet e-postası yapılandırılmamış. Tekrar denemeden önce yöneticinizle iletişime geçin.");
   if (code === "invitation_delivery_failed") return t("De e-mailprovider kon de uitnodiging niet accepteren. Probeer het zo opnieuw.", "E-posta sağlayıcısı daveti kabul edemedi. Biraz sonra tekrar deneyin.");
-  if (code === "employee_already_exists") return t("Dit e-mailadres is al in gebruik binnen je organisatie.", "Bu e-posta adresi kuruluşunuzda zaten kullanılıyor.");
-  if (code === "employee_number_already_exists") return t("Dit personeelsnummer is al in gebruik binnen je organisatie.", "Bu çalışan numarası kuruluşunuzda zaten kullanılıyor.");
-  if (code === "last_owner_required") return t("Je kunt de laatste actieve eigenaar niet deactiveren.", "Son etkin kuruluş sahibini devre dışı bırakamazsınız.");
-  if (code === "employee_must_be_inactive") return t("Deactiveer de medewerker voordat je het profiel verwijdert.", "Profili silmeden önce çalışanı devre dışı bırakın.");
-  if (status === 400) return t("Controleer de medewerkersgegevens en probeer opnieuw.", "Çalışanın bilgilerini kontrol edip tekrar deneyin.");
-  if (status >= 500) return t("Medewerkersbeheer is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan yönetimi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin.");
+  if (code === "employee_already_exists") return t("Dit e-mailadres is al in gebruik binnen je school.", "Bu e-posta adresi okulunuzda zaten kullanılıyor.");
+  if (code === "employee_number_already_exists") return t("Dit leerlingnummer is al in gebruik binnen je school.", "Bu öğrenci numarası okulunuzda zaten kullanılıyor.");
+  if (code === "last_owner_required") return t("Je kunt de laatste actieve directeur niet deactiveren.", "Son etkin müdürü devre dışı bırakamazsınız.");
+  if (code === "employee_must_be_inactive") return t("Deactiveer de leerling voordat je het profiel verwijdert.", "Profili silmeden önce öğrenciyi devre dışı bırakın.");
+  if (status === 400) return t("Controleer de leerlinggegevens en probeer opnieuw.", "Öğrencinin bilgilerini kontrol edip tekrar deneyin.");
+  if (status >= 500) return t("Leerlingenbeheer is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Öğrenci yönetimi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin.");
   return t("De wijziging is mislukt. Controleer de gegevens en probeer opnieuw.", "Değişiklik tamamlanamadı. Bilgileri kontrol edip tekrar deneyin.");
 }
 
@@ -44,23 +44,23 @@ export function employeeImportErrorMessages(body: unknown, language: InterfaceLa
     file_too_large: t("Het CSV-bestand mag maximaal 1 MiB groot zijn.", "CSV dosyası en fazla 1 MiB olabilir."),
     invalid_utf8: t("Gebruik geldige UTF-8-tekst in het CSV-bestand.", "CSV dosyasında geçerli UTF-8 metni kullanın."),
     empty_file: t("Het gekozen CSV-bestand is leeg.", "Seçilen CSV dosyası boş."),
-    no_employee_rows: t("Voeg minstens één medewerkersrij toe onder de kolomkoppen.", "Başlık satırının altına en az bir çalışan satırı ekleyin."),
+    no_employee_rows: t("Voeg minstens één leerlingrij toe onder de kolomkoppen.", "Başlık satırının altına en az bir öğrenci satırı ekleyin."),
     malformed_csv: t("De CSV-structuur is ongeldig. Controleer de aanhalingstekens en het aantal velden per rij.", "CSV yapısı geçersiz. Tırnak işaretlerini ve satırlardaki alan sayısını kontrol edin."),
-    too_many_rows: t("Een CSV-import kan maximaal 500 medewerkers bevatten.", "Bir CSV dosyası en fazla 500 çalışan içerebilir."),
+    too_many_rows: t("Een CSV-import kan maximaal 500 leerlingen bevatten.", "Bir CSV dosyası en fazla 500 öğrenci içerebilir."),
     duplicate_header: t("Elke CSV-kolomkop mag maar één keer voorkomen.", "Her CSV sütun başlığı yalnızca bir kez kullanılabilir."),
     unsupported_header: t("Verwijder ongeldige kolommen. Gebruik email, name, jobTitle, department, phone en employeeNumber.", "Desteklenmeyen sütunları kaldırın. email, name, jobTitle, department, phone ve employeeNumber kullanın."),
     missing_required_header: t("De kolommen email en name zijn verplicht.", "email ve name sütunları zorunludur."),
     column_count_mismatch: t("Deze rij heeft een ander aantal velden dan de kopregel.", "Bu satırdaki alan sayısı başlık satırıyla uyuşmuyor."),
     invalid_email: t("Voer een geldig e-mailadres in.", "Geçerli bir e-posta adresi girin."),
     duplicate_email: t("Dit e-mailadres komt meer dan één keer voor in het CSV-bestand.", "Bu e-posta adresi CSV dosyasında birden fazla kez kullanılmış."),
-    employee_already_exists: t("Dit e-mailadres is al in gebruik binnen je organisatie.", "Bu e-posta adresi kuruluşunuzda zaten kullanılıyor."),
+    employee_already_exists: t("Dit e-mailadres is al in gebruik binnen je school.", "Bu e-posta adresi okulunuzda zaten kullanılıyor."),
     invalid_name: t("Voer een naam van 2 tot 120 tekens in.", "2–120 karakter arasında bir ad girin."),
     invalid_jobTitle: t("Gebruik maximaal 120 tekens voor de functietitel, zonder controletekens.", "Görev unvanı için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
     invalid_department: t("Gebruik maximaal 120 tekens voor de afdeling, zonder controletekens.", "Departman için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
     invalid_phone: t("Gebruik maximaal 120 tekens voor het telefoonnummer, zonder controletekens.", "Telefon numarası için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
-    invalid_employeeNumber: t("Gebruik maximaal 120 tekens voor het personeelsnummer, zonder controletekens.", "Çalışan numarası için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
-    duplicate_employee_number: t("Dit personeelsnummer komt meer dan één keer voor in het CSV-bestand.", "Bu çalışan numarası CSV dosyasında birden fazla kez kullanılmış."),
-    employee_number_conflict: t("Dit personeelsnummer is al in gebruik binnen je organisatie.", "Bu çalışan numarası kuruluşunuzda zaten kullanılıyor."),
+    invalid_employeeNumber: t("Gebruik maximaal 120 tekens voor het leerlingnummer, zonder controletekens.", "Öğrenci numarası için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
+    duplicate_employee_number: t("Dit leerlingnummer komt meer dan één keer voor in het CSV-bestand.", "Bu öğrenci numarası CSV dosyasında birden fazla kez kullanılmış."),
+    employee_number_conflict: t("Dit leerlingnummer is al in gebruik binnen je school.", "Bu öğrenci numarası okulunuzda zaten kullanılıyor."),
   };
 
   return body.errors.slice(0, 12).flatMap((item) => {
@@ -81,7 +81,7 @@ export function employeeImportApiErrorMessage(status: number, body: unknown, lan
     return employeeImportErrorMessages(body, language);
   }
   if (status === 413) return [t("Het CSV-bestand mag maximaal 1 MiB groot zijn.", "CSV dosyası en fazla 1 MiB olabilir.")];
-  if (status >= 500) return [t("De import kon niet worden bevestigd. Controleer de medewerkerslijst voordat je opnieuw probeert.", "İçe aktarma doğrulanamadı. Tekrar denemeden önce çalışan listesini kontrol edin.")];
+  if (status >= 500) return [t("De import kon niet worden bevestigd. Controleer de leerlingenlijst voordat je opnieuw probeert.", "İçe aktarma doğrulanamadı. Tekrar denemeden önce öğrenci listesini kontrol edin.")];
   return [t("Het CSV-bestand kon niet worden geïmporteerd. Controleer het bestand en probeer opnieuw.", "CSV dosyası içe aktarılamadı. Dosyayı kontrol edip tekrar deneyin.")];
 }
 

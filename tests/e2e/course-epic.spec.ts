@@ -45,7 +45,7 @@ test("001 authentication, protected pages, and credential handling", async ({ pa
 test("002 create, update, persist, list, and count a course", async ({ page, e2e }, testInfo) => {
   await login(page, e2e.users.ownerA);
   await page.goto("/admin");
-  const courseCount = page.getByRole("region", { name: "Cursusoverzicht van de organisatie" })
+  const courseCount = page.getByRole("region", { name: "Cursusoverzicht van de school" })
     .getByRole("article").filter({ has: page.getByRole("heading", { name: "Cursussen", exact: true }) })
     .getByRole("paragraph");
   await expect(courseCount).toHaveText(/^\d+$/);
@@ -427,7 +427,7 @@ test("008 publish confirmation locks structure while metadata and preview remain
 test("009 draft course deletion is cancelable and updates list and dashboard", async ({ page, e2e }, testInfo) => {
   await login(page, e2e.users.ownerA);
   await page.goto("/admin");
-  const before = Number((await page.getByRole("region", { name: "Cursusoverzicht van de organisatie" }).locator("article").nth(1).locator("p").textContent()) ?? 0);
+  const before = Number((await page.getByRole("region", { name: "Cursusoverzicht van de school" }).locator("article").nth(1).locator("p").textContent()) ?? 0);
   const course = await createCourse(page, `LMS-087 deletable ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
   await page.getByRole("tab", { name: "Verwijderen" }).click();
   await page.getByRole("button", { name: "Cursus verwijderen" }).click();
@@ -439,7 +439,7 @@ test("009 draft course deletion is cancelable and updates list and dashboard", a
   await page.waitForURL("**/admin/courses");
   await expect(page.getByRole("heading", { name: course.title, exact: true })).toHaveCount(0);
   await page.goto("/admin");
-  const after = Number((await page.getByRole("region", { name: "Cursusoverzicht van de organisatie" }).locator("article").nth(1).locator("p").textContent()) ?? 0);
+  const after = Number((await page.getByRole("region", { name: "Cursusoverzicht van de school" }).locator("article").nth(1).locator("p").textContent()) ?? 0);
   expect(after).toBe(before);
 });
 
