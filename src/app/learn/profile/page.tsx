@@ -3,6 +3,7 @@ import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { redirect } from "next/navigation";
 import { LearnerAwardCard } from "@/components/learner-award-card";
+import { LearnerLevelCard } from "@/components/learner-level";
 import { LearnerProfilePhoto } from "@/components/learner-profile-photo";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
@@ -45,6 +46,7 @@ export default async function LearnerProfilePage() {
   return (
     <LearnerShell profile>
       <PageHeader title={t("Mijn profiel", "Profilim")} eyebrow={t("Account", "Hesap")} />
+      <LearnerLevelCard xp={profile.xp} language={language} headingId="own-level" />
       <section className="learner-personal" aria-labelledby="personal-details">
         <h2 id="personal-details">{t("Persoonlijke gegevens", "Kişisel bilgiler")}</h2>
         <LearnerProfilePhoto name={profile.name} photoUrl={profile.photoUrl} />

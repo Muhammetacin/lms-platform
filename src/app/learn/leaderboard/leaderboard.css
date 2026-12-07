@@ -89,3 +89,39 @@
   background: rgb(41 111 79 / 7%);
   font-weight: 800;
 }
+
+.ranking-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ranking-periods a {
+  padding: 7px 14px;
+  border: 1px solid #cfddd1;
+  border-radius: 999px;
+  color: var(--green-dark);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ranking-periods a[aria-current="page"] {
+  border-color: var(--green-dark);
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.ranking-periods a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.learner-ranking tbody.ranking-own-section {
+  border-top: 3px double #cfddd1;
+}
+
+.ranking-own-note {
+  margin-top: 12px;
+  color: var(--muted);
+}

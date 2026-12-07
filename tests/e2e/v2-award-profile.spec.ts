@@ -186,7 +186,8 @@ test("an enrolled learner earns a certificate that appears automatically within 
     const participant = peer.getByRole("link", { name: "Voorbeelddeelnemer", exact: true });
     const colleagueLink = peerTable.getByRole("link", { name: "Voorbeelddeelnemer", exact: true });
     const participantRow = peerTable.getByRole("row").filter({ has: participant });
-    await expect(participantRow.locator(".ranking-count")).toHaveText(["0", "1", "1"]);
+    // Theory lesson (10) + best quiz attempt 1 × 2 (2) + approved task (20) + certificate (100).
+    await expect(participantRow.locator(".ranking-count")).toHaveText(["15", "132"]);
     await colleagueLink.press("Enter");
     await expect(peer).toHaveURL(new RegExp(`${sharedPath}$`));
     await expect(peer.getByRole("article", { name: title })).toBeVisible();
@@ -258,7 +259,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
   }
 });
 
-test("the leaderboard ranks all badges and certificates within the organization", async ({ page, e2e }) => {
+test("the leaderboard ranks XP from badges and certificates within the organization", async ({ page, e2e }) => {
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
   const org = crypto.randomUUID();
   const viewerId = crypto.randomUUID();
@@ -301,22 +302,30 @@ test("the leaderboard ranks all badges and certificates within the organization"
     await page.setViewportSize({ width: 375, height: 812 });
     await page.getByRole("navigation", { name: "Leeromgeving" }).getByRole("link", { name: "Scorebord" }).click();
     const board = page.getByRole("table", { name: "Scorebord", exact: true });
-    await expect(board.getByRole("columnheader")).toHaveText(["#Plaats", "Naam", "Badges", "Certificaten", "Totaal"]);
-    await expect(board.getByRole("link")).toHaveText(["Adam", "Bo", "Cleo"]);
+    const periods = page.getByRole("navigation", { name: "Periode" });
+    await expect(periods.getByRole("link", { name: "Altijd" })).toHaveAttribute("aria-current", "page");
+    await expect(board.getByRole("columnheader")).toHaveText(["#Plaats", "Naam", "Level", "XP"]);
+    await expect(board.getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
     for (const [name, values] of [
-      ["Adam", ["1", "2", "1", "3"]],
-      ["Bo", ["2", "2", "0", "2"]],
-      ["Cleo", ["2", "1", "1", "2"]],
+      ["Adam", ["1", "20", "200"]],
+      ["Cleo", ["2", "16", "150"]],
+      ["Bo", ["3", "12", "100"]],
     ] as const) {
       const row = board.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });
       await expect(row.getByRole("cell")).toHaveText(values);
     }
+    await expect(page.getByText("Je hebt nog geen XP verdiend.")).toBeVisible();
     await expect(board.getByText(/Inactieve collega|Andere organisatie/)).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    await periods.getByRole("link", { name: "Deze week" }).click();
+    await expect(page).toHaveURL(/\/learn\/leaderboard\?periode=week$/);
+    await expect(periods.getByRole("link", { name: "Deze week" })).toHaveAttribute("aria-current", "page");
+    await expect(board.getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
     await page.context().addCookies([{ name: "lms-interface-language", value: "tr", url: page.url() }]);
     await page.reload();
     const turkishBoard = page.getByRole("table", { name: "Liderlik tablosu" });
-    await expect(turkishBoard.getByRole("columnheader")).toHaveText(["#Sıra", "Ad soyad", "Rozetler", "Sertifikalar", "Toplam"]);
+    await expect(turkishBoard.getByRole("columnheader")).toHaveText(["#Sıra", "Ad soyad", "Seviye", "XP"]);
+    await expect(page.getByRole("navigation", { name: "Dönem" }).getByRole("link", { name: "Bu hafta" })).toHaveAttribute("aria-current", "page");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   } finally {
     if (verified) {

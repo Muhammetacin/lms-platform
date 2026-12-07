@@ -188,6 +188,9 @@ jobs:
       - name: Quiz unit tests
         run: pnpm test:quiz
 
+      - name: Learner XP and level unit tests
+        run: pnpm test:learner-xp
+
       - name: Course Module unit tests
         run: pnpm test:course-module
 
@@ -247,6 +250,9 @@ jobs:
 
       - name: PostgreSQL learning progress tests
         run: pnpm test:learning-progress:db
+
+      - name: PostgreSQL learner XP tests
+        run: pnpm test:learner-xp:db
 
       - name: PostgreSQL MVP release gate tests
         run: pnpm test:release-gates:db
