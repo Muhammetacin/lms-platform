@@ -1,0 +1,99 @@
+.ai-quiz-panel {
+  margin: 16px 0 24px;
+  border: 1px solid #dce5dc;
+  border-radius: 12px;
+  background: #fffffd;
+}
+
+.ai-quiz-panel > summary {
+  padding: 14px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-quiz-form,
+.ai-quiz-unavailable {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0 16px 16px;
+}
+
+.ai-quiz-unavailable {
+  color: #4e6055;
+}
+
+.ai-quiz-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ai-quiz-form legend {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ai-quiz-sources {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-quiz-sources label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.ai-quiz-sources input {
+  width: 20px;
+  height: 20px;
+}
+
+.ai-quiz-sources small {
+  grid-column: 2;
+  color: #4e6055;
+  overflow-wrap: anywhere;
+}
+
+.ai-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.ai-quiz-options select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.ai-quiz-help,
+.ai-quiz-status {
+  margin: 0;
+  color: #4e6055;
+}
+
+.ai-quiz-status:empty {
+  display: none;
+}
+
+.ai-quiz-draft-notice {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #e8c77a;
+  border-radius: 12px;
+  background: #fff8e6;
+  color: #5c4300;
+}

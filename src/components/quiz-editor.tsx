@@ -12,7 +12,12 @@ import { MAX_QUIZ_OPTIONS, MAX_QUIZ_QUESTIONS, parseQuizDefinition } from "@/lib
 type DraftQuestion = { key: number; prompt: string; options: string[]; correctIndex: number | null };
 const blankQuestion = (key: number): DraftQuestion => ({ key, prompt: "", options: ["", ""], correctIndex: null });
 
-export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: AuthorQuiz }) {
+export function QuizEditor({ address, quiz, aiGenerationId = null }: {
+  address: QuizAddress;
+  quiz: AuthorQuiz;
+  /** Set when the questions are an unsaved AI draft; saving marks that draft as applied. */
+  aiGenerationId?: string | null;
+}) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const { format } = interfaceNumber(language);
@@ -80,6 +85,13 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
       } else {
         setQuestions((current) => definition.map((question, index) => ({ ...question, key: current[index]!.key })));
         setNotice(t("Quiz opgeslagen.", "Test kaydedildi."));
+        if (aiGenerationId) {
+          void tenantFetch(`/api/organizations/ai-generations/${aiGenerationId}/apply`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}",
+          }).catch(() => undefined);
+        }
       }
     } catch {
       setError(t("Opslaan kon niet worden bevestigd. Controleer de quiz voordat je het opnieuw probeert.", "Kaydetme işlemi doğrulanamadı. Tekrar denemeden önce testi kontrol edin."));
@@ -110,6 +122,14 @@ export function QuizEditor({ address, quiz }: { address: QuizAddress; quiz: Auth
 
   return (
     <form className="quiz-form" onSubmit={save} noValidate>
+      {aiGenerationId ? (
+        <p className="ai-quiz-draft-notice" role="note">
+          {t(
+            "AI-concept geladen. Controleer elke vraag en het juiste antwoord, pas aan waar nodig en sla daarna de quiz op.",
+            "Yapay zekâ taslağı yüklendi. Her soruyu ve doğru cevabı kontrol edin, gerekirse düzenleyin ve ardından testi kaydedin.",
+          )}
+        </p>
+      ) : null}
       <div className="form-field">
         <label htmlFor="quiz-minimum-score">{t("Slaaggrens (%)", "Geçme puanı (%)")}</label>
         <input id="quiz-minimum-score" type="number" step={1} min={1} max={100} value={minimumScore}

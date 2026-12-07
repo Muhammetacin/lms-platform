@@ -9,6 +9,8 @@ import {
 } from "@/lib/ai-generation-core";
 import { createPrismaAiGenerationStore } from "@/lib/ai-generation-prisma-store";
 import { createAnthropicAiGenerator } from "@/lib/anthropic-ai-generator";
+import { createAiQuizHandlers, type AiQuizSourceSummary } from "@/lib/ai-quiz-core";
+import { createPrismaAiQuizStore } from "@/lib/ai-quiz-prisma-store";
 import { requireTenantContext } from "@/lib/tenant-context";
 
 function apiKey() {
@@ -49,4 +51,36 @@ export const aiSettingsHandlers = createAiSettingsHandlers({
 
 export function getAiSettingsView() {
   return loadAiSettingsView(settingsDependencies);
+}
+
+async function getQuizStore() {
+  const { db } = await import("@/lib/db");
+  return createPrismaAiQuizStore(db);
+}
+
+export const aiQuizHandlers = createAiQuizHandlers({
+  requireTenantContext,
+  requirePermission: requireOrganizationPermission,
+  getQuizStore,
+  generation: aiGenerationDependencies,
+  isTrustedRequest: isTrustedAuthRequest,
+  readBody: readJsonBody,
+});
+
+export type AiQuizPanelData = {
+  available: boolean;
+  reason: "ready" | "not_configured" | "disabled";
+  sources: AiQuizSourceSummary[];
+};
+
+/** Data for the "Quiz maken met AI" panel; the caller has already checked MANAGE_COURSES. */
+export async function getAiQuizPanelData(courseId: string): Promise<AiQuizPanelData> {
+  const tenant = await requireTenantContext();
+  await requireOrganizationPermission(tenant.organizationId, "MANAGE_COURSES");
+  const [settings, sources] = await Promise.all([
+    getStore().then((store) => store.getSettings(tenant.organizationId)),
+    getQuizStore().then((store) => store.listSources(tenant.organizationId, courseId)),
+  ]);
+  const reason = apiKey() === null ? "not_configured" : settings.enabled ? "ready" : "disabled";
+  return { available: reason === "ready", reason, sources };
 }

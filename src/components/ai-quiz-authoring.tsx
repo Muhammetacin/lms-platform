@@ -1,0 +1,211 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { useInterfaceLanguage } from "@/components/interface-language";
+import { QuizEditor } from "@/components/quiz-editor";
+import {
+  AI_QUIZ_MAX_SOURCES,
+  AI_QUIZ_MIN_QUESTIONS,
+  parseAiQuizRequest,
+  type AiQuizDifficulty,
+  type AiQuizLanguage,
+  type AiQuizSourceSummary,
+} from "@/lib/ai-quiz-core";
+import { interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
+import type { AuthorQuiz, QuizAddress } from "@/lib/quiz-author-core";
+import { MAX_QUIZ_QUESTIONS, type AuthorQuizQuestion } from "@/lib/quiz-core";
+import { tenantFetch } from "@/lib/tenant-fetch";
+
+export type AiQuizPanelProps = {
+  available: boolean;
+  reason: "ready" | "not_configured" | "disabled";
+  sources: AiQuizSourceSummary[];
+};
+
+type Draft = { generationId: string; questions: AuthorQuizQuestion[] };
+
+function errorText(code: string, t: ReturnType<typeof interfaceText>) {
+  switch (code) {
+    case "ai_disabled": return t("De AI-assistent is uitgeschakeld voor deze school.", "Yapay zekâ asistanı bu okul için devre dışı.");
+    case "ai_not_configured": return t("De AI-koppeling is nog niet ingesteld op de server.", "Yapay zekâ bağlantısı sunucuda henüz ayarlanmadı.");
+    case "ai_budget_exhausted": return t("Het AI-budget van deze maand is op. Vraag de schoolbeheerder om het budget te verhogen.", "Bu ayın yapay zekâ bütçesi doldu. Okul yöneticisinden bütçeyi artırmasını isteyin.");
+    case "ai_daily_limit": return t("Je hebt het maximum aantal AI-generaties voor vandaag bereikt.", "Bugün için en fazla yapay zekâ üretim sayısına ulaştınız.");
+    case "ai_source_too_large": return t("De gekozen lessen zijn te groot. Kies minder lessen.", "Seçilen dersler çok büyük. Daha az ders seçin.");
+    case "ai_source_unavailable": return t("Een gekozen les heeft geen bruikbare inhoud meer. Vernieuw de pagina.", "Seçilen bir dersin kullanılabilir içeriği yok. Sayfayı yenileyin.");
+    case "ai_refused": return t("De AI kon met deze inhoud geen quiz maken. Kies andere lessen.", "Yapay zekâ bu içerikle test oluşturamadı. Başka dersler seçin.");
+    case "ai_invalid_output": return t("Het AI-concept was onbruikbaar. Probeer het opnieuw.", "Yapay zekâ taslağı kullanılamadı. Tekrar deneyin.");
+    case "published_course_structure_locked": return t("Deze cursus is gepubliceerd. De quiz is vergrendeld.", "Bu kurs yayımlandı. Test kilitlendi.");
+    default: return t("De AI is nu niet bereikbaar. Probeer het later opnieuw.", "Yapay zekâya şu anda ulaşılamıyor. Daha sonra tekrar deneyin.");
+  }
+}
+
+function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
+  panel: AiQuizPanelProps;
+  address: QuizAddress;
+  onDraft(draft: Draft): void;
+  interfaceLanguage: InterfaceLanguage;
+}) {
+  const t = interfaceText(interfaceLanguage);
+  const router = useRouter();
+  const usable = panel.sources.filter((source) => source.kind !== "unsupported");
+  const [selected, setSelected] = useState<string[]>(() => usable.slice(0, AI_QUIZ_MAX_SOURCES).map(({ id }) => id));
+  const [questionCount, setQuestionCount] = useState("10");
+  const [difficulty, setDifficulty] = useState<AiQuizDifficulty>("medium");
+  const [language, setLanguage] = useState<AiQuizLanguage>(interfaceLanguage);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!panel.available) {
+    return (
+      <p className="ai-quiz-unavailable">
+        {panel.reason === "not_configured"
+          ? t("Quiz maken met AI is nog niet beschikbaar: de AI-koppeling is niet ingesteld op de server.", "Yapay zekâ ile test oluşturma henüz kullanılamıyor: yapay zekâ bağlantısı sunucuda ayarlanmadı.")
+          : t("Quiz maken met AI is uitgeschakeld. De schoolbeheerder kan dit aanzetten bij Beheer → AI-assistent.", "Yapay zekâ ile test oluşturma devre dışı. Okul yöneticisi bunu Yönetim → Yapay zekâ asistanı bölümünden açabilir.")}
+      </p>
+    );
+  }
+
+  if (usable.length === 0) {
+    return (
+      <p className="ai-quiz-unavailable">
+        {t("Deze cursus heeft nog geen tekst- of pdf-lessen waaruit de AI een quiz kan maken.", "Bu kursta yapay zekânın test oluşturabileceği metin veya PDF dersi henüz yok.")}
+      </p>
+    );
+  }
+
+  function toggle(id: string, checked: boolean) {
+    setError("");
+    setSelected((current) => checked ? [...current, id] : current.filter((value) => value !== id));
+  }
+
+  async function generate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const request = parseAiQuizRequest({
+      sourceLessonIds: selected,
+      questionCount: Number(questionCount),
+      difficulty,
+      language,
+    });
+    if (!request) {
+      setError(t(
+        `Kies 1 tot ${AI_QUIZ_MAX_SOURCES} lessen en ${AI_QUIZ_MIN_QUESTIONS} tot ${MAX_QUIZ_QUESTIONS} vragen.`,
+        `1 ile ${AI_QUIZ_MAX_SOURCES} arasında ders ve ${AI_QUIZ_MIN_QUESTIONS} ile ${MAX_QUIZ_QUESTIONS} arasında soru seçin.`,
+      ));
+      return;
+    }
+    setError("");
+    setPending(true);
+    try {
+      const response = await tenantFetch(`/api/organizations/courses/${address.courseId}/quizzes/${address.lessonId}/ai`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      });
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      const body = await response.json().catch(() => ({})) as { error?: string; generationId?: string; questions?: AuthorQuizQuestion[] };
+      if (!response.ok || !body.generationId || !body.questions) {
+        setError(errorText(body.error ?? "", t));
+        return;
+      }
+      onDraft({ generationId: body.generationId, questions: body.questions });
+    } catch {
+      setError(errorText("", t));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <form className="ai-quiz-form" onSubmit={generate} noValidate>
+      <fieldset disabled={pending}>
+        <legend>{t("Lessen als bron", "Kaynak dersler")}</legend>
+        <ul className="ai-quiz-sources">
+          {panel.sources.map((source) => {
+            const unsupported = source.kind === "unsupported";
+            const checked = selected.includes(source.id);
+            return (
+              <li key={source.id}>
+                <label>
+                  <input type="checkbox" checked={checked} disabled={unsupported || (!checked && selected.length >= AI_QUIZ_MAX_SOURCES)}
+                    onChange={(event) => toggle(source.id, event.currentTarget.checked)} />
+                  <span>{source.title}</span>
+                  <small>
+                    {source.moduleTitle} · {source.kind === "pdf" ? "PDF" : source.kind === "text" ? t("Tekst", "Metin")
+                      : t("niet bruikbaar (alleen tekst en pdf)", "kullanılamaz (yalnızca metin ve PDF)")}
+                  </small>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      </fieldset>
+      <div className="ai-quiz-options">
+        <div className="form-field">
+          <label htmlFor="ai-quiz-count">{t("Aantal vragen", "Soru sayısı")}</label>
+          <input id="ai-quiz-count" type="number" min={AI_QUIZ_MIN_QUESTIONS} max={MAX_QUIZ_QUESTIONS} step={1}
+            value={questionCount} disabled={pending} onChange={(event) => setQuestionCount(event.currentTarget.value)} />
+        </div>
+        <div className="form-field">
+          <label htmlFor="ai-quiz-difficulty">{t("Moeilijkheid", "Zorluk")}</label>
+          <select id="ai-quiz-difficulty" value={difficulty} disabled={pending}
+            onChange={(event) => setDifficulty(event.currentTarget.value as AiQuizDifficulty)}>
+            <option value="easy">{t("Eenvoudig", "Kolay")}</option>
+            <option value="medium">{t("Gemiddeld", "Orta")}</option>
+            <option value="hard">{t("Moeilijk", "Zor")}</option>
+          </select>
+        </div>
+        <div className="form-field">
+          <label htmlFor="ai-quiz-language">{t("Taal van de quiz", "Testin dili")}</label>
+          <select id="ai-quiz-language" value={language} disabled={pending}
+            onChange={(event) => setLanguage(event.currentTarget.value as AiQuizLanguage)}>
+            <option value="nl">Nederlands</option>
+            <option value="tr">Türkçe</option>
+          </select>
+        </div>
+      </div>
+      <p className="ai-quiz-help">
+        {t(
+          "Alleen de inhoud van de gekozen lessen gaat naar de AI. Het concept vervangt de vragen in de editor hieronder; niets wordt opgeslagen tot jij op Quiz opslaan klikt.",
+          "Yalnızca seçilen derslerin içeriği yapay zekâya gönderilir. Taslak aşağıdaki düzenleyicideki soruların yerini alır; siz Testi kaydet'e tıklayana kadar hiçbir şey kaydedilmez.",
+        )}
+      </p>
+      {error ? <p className="error-message" role="alert">{error}</p> : null}
+      <p className="ai-quiz-status" role="status">
+        {pending ? t("De AI maakt een concept… Dit kan tot een minuut duren.", "Yapay zekâ bir taslak hazırlıyor… Bu bir dakika kadar sürebilir.") : ""}
+      </p>
+      <div>
+        <button type="submit" className="primary-action" disabled={pending}>
+          {pending ? t("Bezig…", "Hazırlanıyor…") : t("Concept maken", "Taslak oluştur")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function AiQuizAuthoring({ address, quiz, panel }: { address: QuizAddress; quiz: AuthorQuiz; panel: AiQuizPanelProps }) {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const [draft, setDraft] = useState<Draft | null>(null);
+
+  return (
+    <>
+      {quiz.editable ? (
+        <details className="ai-quiz-panel" open={panel.available && quiz.questions.length === 0 ? true : undefined}>
+          <summary>{t("Quiz maken met AI", "Yapay zekâ ile test oluştur")}</summary>
+          <AiQuizPanel panel={panel} address={address} onDraft={setDraft} interfaceLanguage={language} />
+        </details>
+      ) : null}
+      <QuizEditor
+        key={draft?.generationId ?? "saved"}
+        address={address}
+        quiz={draft ? { ...quiz, questions: draft.questions } : quiz}
+        aiGenerationId={draft?.generationId ?? null}
+      />
+    </>
+  );
+}
