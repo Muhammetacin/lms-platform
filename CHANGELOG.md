@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.5 — 2026-12-07
+- Quiz maken met AI (LMS-130, #108): in de quizbouwer kiest de leraar tekst- of pdf-lessen, het aantal vragen, de moeilijkheid en de taal (NL/TR). De AI maakt een concept dat de leraar nakijkt en pas bij opslaan overneemt. Opgeslagen concepten worden in het logboek als toegepast gemarkeerd.
+
 ## v1.0.4 — 2026-12-07
 - Trofeeën en badgeniveaus (LMS-127, #116): leerlingen verdienen benoemde trofeeën in brons, zilver en goud, en een platina-trofee voor alle trofeeën samen. Cursusbadges en certificaten krijgen brons, zilver of goud op basis van de quizscores. Trofeeën geven extra XP en staan in een trofeeënkast op het profiel.
 

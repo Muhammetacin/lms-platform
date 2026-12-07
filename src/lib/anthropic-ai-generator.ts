@@ -9,16 +9,25 @@ export function createAnthropicAiGenerator({ apiKey, model }: { apiKey: string; 
   const client = new Anthropic({ apiKey });
   return {
     model,
-    async generate({ system, prompt, schema, maxTokens }) {
+    async generate({ system, prompt, schema, maxTokens, documents = [] }) {
+      const content: Anthropic.ContentBlockParam[] = [
+        ...documents.map((document): Anthropic.ContentBlockParam => ({
+          type: "document",
+          title: document.title,
+          source: { type: "base64", media_type: document.mediaType, data: Buffer.from(document.data).toString("base64") },
+        })),
+        { type: "text", text: prompt },
+      ];
       let response: Anthropic.Message;
       try {
-        response = await client.messages.create({
+        // Streaming keeps long generations clear of HTTP timeouts.
+        response = await client.messages.stream({
           model,
           max_tokens: maxTokens,
           system,
-          messages: [{ role: "user", content: prompt }],
+          messages: [{ role: "user", content }],
           output_config: { effort: "medium", format: { type: "json_schema", schema } },
-        });
+        }).finalMessage();
       } catch (error) {
         if (error instanceof Anthropic.APIError || error instanceof Anthropic.AnthropicError) {
           throw new AiGeneratorError("unavailable");

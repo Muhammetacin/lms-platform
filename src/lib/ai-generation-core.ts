@@ -53,11 +53,15 @@ export type AiUsage = { monthCostMicroUsd: number; monthGenerations: number };
 
 export type AiGenerationKind = "QUIZ";
 
+export type AiDocument = { title: string; mediaType: "application/pdf"; data: Uint8Array };
+
 export type AiGenerationInput = {
   system: string;
   prompt: string;
   schema: Record<string, unknown>;
   maxTokens: number;
+  /** Teacher-provided course documents (PDF), sent before the prompt. */
+  documents?: AiDocument[];
 };
 
 export type AiGeneratorResult = {
