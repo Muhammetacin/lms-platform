@@ -1,12 +1,16 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { isCourseId } from "./course-core.ts";
 import { activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
-import { readMemberXp } from "./learner-xp-prisma-store.ts";
+import { readMemberStats, readMemberXp, type MemberStats } from "./learner-xp-prisma-store.ts";
 
 const colleagueNameFields = { employeeName: true, user: { select: { name: true } } } as const;
 const photoPresence = { select: { membershipId: true } } as const;
 const awardDisplay = { id: true, kind: true, courseTitle: true } as const;
 const awardOrder = [{ issuedAt: "desc" }, { id: "asc" }] as const;
+
+function withTiers<T extends { id: string }>(awards: T[], stats: MemberStats | undefined) {
+  return awards.map((award) => ({ ...award, tier: stats?.awardTiers.get(award.id) ?? null }));
+}
 
 function displayName(member: { employeeName: string | null; user: { name: string | null } }) {
   return member.employeeName || member.user.name || "Collega";
@@ -18,7 +22,7 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         const member = await activeLearnerMembership(transaction, identity);
         if (!member) return null;
-        const [awards, ownProfile, [xp]] = await Promise.all([
+        const [awards, ownProfile, [stats]] = await Promise.all([
           transaction.courseAward.findMany({
             where: { organizationId: identity.organizationId, membershipId: member.id },
             select: awardDisplay,
@@ -33,11 +37,12 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
               profilePhoto: photoPresence,
             },
           }),
-          readMemberXp(transaction, identity.organizationId, { membershipId: member.id }),
+          readMemberStats(transaction, identity.organizationId, { membershipId: member.id }),
         ]);
         return {
-          awards,
-          xp: xp?.xp ?? 0,
+          awards: withTiers(awards, stats),
+          xp: stats?.xp ?? 0,
+          trophies: stats?.trophies ?? [],
           photoUrl: ownProfile.profilePhoto ? photoPath(member.id) : undefined,
           name: displayName(ownProfile),
           email: ownProfile.user.email,
@@ -90,12 +95,13 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
           },
         });
         if (!colleague) return null;
-        const [xp] = await readMemberXp(transaction, organizationId, { membershipId });
-        if (colleague.courseAwards.length === 0 && !xp?.xp) return null;
+        const [stats] = await readMemberStats(transaction, organizationId, { membershipId });
+        if (colleague.courseAwards.length === 0 && !stats?.xp) return null;
         return {
           name: displayName(colleague),
-          awards: colleague.courseAwards,
-          xp: xp?.xp ?? 0,
+          awards: withTiers(colleague.courseAwards, stats),
+          xp: stats?.xp ?? 0,
+          trophies: stats?.trophies ?? [],
         };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
