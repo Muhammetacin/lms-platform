@@ -217,6 +217,8 @@ model Lesson {
   position       Int
   textContent    String?
   contentUrl     String?
+  /// LMS-131: beoordelingscriteria voor de leraar bij een TASK-les (nooit zichtbaar voor leerlingen).
+  taskCriteria   String[]   @default([])
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   module       CourseModule @relation(fields: [moduleId, organizationId], references: [id, organizationId], onDelete: Cascade)
@@ -456,6 +458,7 @@ model AuditEvent {
 
 enum AiGenerationKind {
   QUIZ
+  TASK
 }
 
 enum AiGenerationStatus {

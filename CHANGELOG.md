@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.6 — 2026-12-08
+- Taak maken met AI (LMS-131, #109): bij een taakles in een conceptcursus maakt de AI uit tekst- of pdf-lessen een opdracht voor de leerling en beoordelingscriteria voor de leraar. De leraar past alles aan en slaat pas daarna op. Criteria zijn alleen zichtbaar voor leraren en staan bij het beoordelen van inzendingen.
+
 ## v1.0.5 — 2026-12-07
 - Quiz maken met AI (LMS-130, #108): in de quizbouwer kiest de leraar tekst- of pdf-lessen, het aantal vragen, de moeilijkheid en de taal (NL/TR). De AI maakt een concept dat de leraar nakijkt en pas bij opslaan overneemt. Opgeslagen concepten worden in het logboek als toegepast gemarkeerd.
 

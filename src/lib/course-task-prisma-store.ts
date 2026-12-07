@@ -62,6 +62,7 @@ export function createCourseTaskStore(db: PrismaClient) {
         select: {
           title: true,
           textContent: true,
+          taskCriteria: true,
           taskSubmissions: {
             where: { organizationId },
             orderBy: [{ status: "asc" }, { createdAt: "desc" }, { id: "desc" }],

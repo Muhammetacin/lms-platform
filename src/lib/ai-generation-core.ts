@@ -51,7 +51,7 @@ export const aiSettingsLimits = {
 
 export type AiUsage = { monthCostMicroUsd: number; monthGenerations: number };
 
-export type AiGenerationKind = "QUIZ";
+export type AiGenerationKind = "QUIZ" | "TASK";
 
 export type AiDocument = { title: string; mediaType: "application/pdf"; data: Uint8Array };
 

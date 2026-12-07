@@ -25,7 +25,7 @@ export type AiQuizPanelProps = {
 
 type Draft = { generationId: string; questions: AuthorQuizQuestion[] };
 
-function errorText(code: string, t: ReturnType<typeof interfaceText>) {
+export function aiErrorText(code: string, t: ReturnType<typeof interfaceText>, subject: "quiz" | "task" = "quiz") {
   switch (code) {
     case "ai_disabled": return t("De AI-assistent is uitgeschakeld voor deze school.", "Yapay zekâ asistanı bu okul için devre dışı.");
     case "ai_not_configured": return t("De AI-koppeling is nog niet ingesteld op de server.", "Yapay zekâ bağlantısı sunucuda henüz ayarlanmadı.");
@@ -33,9 +33,13 @@ function errorText(code: string, t: ReturnType<typeof interfaceText>) {
     case "ai_daily_limit": return t("Je hebt het maximum aantal AI-generaties voor vandaag bereikt.", "Bugün için en fazla yapay zekâ üretim sayısına ulaştınız.");
     case "ai_source_too_large": return t("De gekozen lessen zijn te groot. Kies minder lessen.", "Seçilen dersler çok büyük. Daha az ders seçin.");
     case "ai_source_unavailable": return t("Een gekozen les heeft geen bruikbare inhoud meer. Vernieuw de pagina.", "Seçilen bir dersin kullanılabilir içeriği yok. Sayfayı yenileyin.");
-    case "ai_refused": return t("De AI kon met deze inhoud geen quiz maken. Kies andere lessen.", "Yapay zekâ bu içerikle test oluşturamadı. Başka dersler seçin.");
+    case "ai_refused": return subject === "task"
+      ? t("De AI kon met deze inhoud geen taak maken. Kies andere lessen.", "Yapay zekâ bu içerikle görev oluşturamadı. Başka dersler seçin.")
+      : t("De AI kon met deze inhoud geen quiz maken. Kies andere lessen.", "Yapay zekâ bu içerikle test oluşturamadı. Başka dersler seçin.");
     case "ai_invalid_output": return t("Het AI-concept was onbruikbaar. Probeer het opnieuw.", "Yapay zekâ taslağı kullanılamadı. Tekrar deneyin.");
-    case "published_course_structure_locked": return t("Deze cursus is gepubliceerd. De quiz is vergrendeld.", "Bu kurs yayımlandı. Test kilitlendi.");
+    case "published_course_structure_locked": return subject === "task"
+      ? t("Deze cursus is gepubliceerd. De taak is vergrendeld.", "Bu kurs yayımlandı. Görev kilitlendi.")
+      : t("Deze cursus is gepubliceerd. De quiz is vergrendeld.", "Bu kurs yayımlandı. Test kilitlendi.");
     default: return t("De AI is nu niet bereikbaar. Probeer het later opnieuw.", "Yapay zekâya şu anda ulaşılamıyor. Daha sonra tekrar deneyin.");
   }
 }
@@ -109,12 +113,12 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
       }
       const body = await response.json().catch(() => ({})) as { error?: string; generationId?: string; questions?: AuthorQuizQuestion[] };
       if (!response.ok || !body.generationId || !body.questions) {
-        setError(errorText(body.error ?? "", t));
+        setError(aiErrorText(body.error ?? "", t));
         return;
       }
       onDraft({ generationId: body.generationId, questions: body.questions });
     } catch {
-      setError(errorText("", t));
+      setError(aiErrorText("", t));
     } finally {
       setPending(false);
     }

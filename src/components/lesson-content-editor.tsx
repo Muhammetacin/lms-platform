@@ -173,7 +173,7 @@ export function LessonContentEditor({
       dirty={dirty}
       configured={savedConfigured || Boolean(lesson.upload)}
       quizHref={lesson.type === "QUIZ" ? `/admin/courses/${encodeURIComponent(courseId)}/quizzes/${encodeURIComponent(lesson.id)}` : undefined}
-      taskReviewHref={lesson.type === "TASK" && !editable ? `/admin/courses/${encodeURIComponent(courseId)}/tasks/${encodeURIComponent(lesson.id)}` : undefined}
+      taskReviewHref={lesson.type === "TASK" ? `/admin/courses/${encodeURIComponent(courseId)}/tasks/${encodeURIComponent(lesson.id)}` : undefined}
       text={text}
       url={url}
       savedUrl={safeLink?.href ?? ""}
