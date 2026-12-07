@@ -80,6 +80,8 @@ model Organization {
   courseTeamAssignments CourseTeamAssignment[]
   quizzes Quiz[]
   auditEvents AuditEvent[]
+  aiSettings OrganizationAiSettings?
+  aiGenerations AiGeneration[]
   archivedAt DateTime?
   inactiveAt DateTime?
   createdAt    DateTime                 @default(now())
@@ -450,4 +452,48 @@ model AuditEvent {
 
   @@index([organizationId, createdAt, id])
   @@index([createdAt])
+}
+
+enum AiGenerationKind {
+  QUIZ
+}
+
+enum AiGenerationStatus {
+  PENDING
+  DRAFT
+  APPLIED
+  DISCARDED
+  FAILED
+}
+
+model OrganizationAiSettings {
+  organizationId      String   @id @db.Uuid
+  enabled             Boolean  @default(false)
+  monthlyBudgetCents  Int      @default(0)
+  dailyLimitPerMember Int      @default(20)
+  updatedAt           DateTime @updatedAt
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model AiGeneration {
+  id              String             @id @default(uuid()) @db.Uuid
+  organizationId  String             @db.Uuid
+  userId          String             @db.Uuid
+  kind            AiGenerationKind
+  status          AiGenerationStatus @default(PENDING)
+  model           String
+  sourceLessonIds String[]           @db.Uuid
+  request         Json
+  output          Json?
+  error           String?
+  inputTokens     Int                @default(0)
+  outputTokens    Int                @default(0)
+  costMicroUsd    Int                @default(0)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([id, organizationId])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, userId, createdAt])
 }
