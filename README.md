@@ -1,6 +1,6 @@
 # LMS Platform
 
-A multi-tenant learning platform (v1.0.1) with an Admin Portal and a Learner Portal, fully available in Dutch and Turkish.
+A multi-tenant learning platform (v1.0.2) with an Admin Portal and a Learner Portal, fully available in Dutch and Turkish.
 
 ## Features
 
