@@ -4,6 +4,7 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { redirect } from "next/navigation";
 import { LearnerAwardCard } from "@/components/learner-award-card";
 import { LearnerLevelCard } from "@/components/learner-level";
+import { LearnerTrophyCase } from "@/components/learner-trophy-case";
 import { LearnerProfilePhoto } from "@/components/learner-profile-photo";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
@@ -70,6 +71,7 @@ export default async function LearnerProfilePage() {
           </ul>
         )}
       </section>
+      <LearnerTrophyCase trophies={profile.trophies} language={language} headingId="own-trophies" />
     </LearnerShell>
   );
 }

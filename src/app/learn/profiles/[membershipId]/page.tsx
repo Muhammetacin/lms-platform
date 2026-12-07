@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LearnerAwardCard } from "@/components/learner-award-card";
 import { LearnerLevelCard } from "@/components/learner-level";
+import { LearnerTrophyCase } from "@/components/learner-trophy-case";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
 import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server";
@@ -43,6 +44,7 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
           </ul>
         )}
       </section>
+      <LearnerTrophyCase trophies={profile.trophies} language={language} headingId="shared-trophies" />
     </LearnerShell>
   );
 }

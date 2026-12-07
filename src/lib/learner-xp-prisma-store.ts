@@ -1,64 +1,93 @@
-import { Prisma } from "../generated/prisma/client.ts";
-import { xpRewards } from "./learner-xp-core.ts";
-
-/** Weeks start on Monday 00:00 in the school's time zone. */
-export const XP_WEEK_TIME_ZONE = "Europe/Brussels";
+import type { Prisma } from "../generated/prisma/client.ts";
+import { computeLearnerStats, type LearnerEvents, type LearnerStats } from "./learner-trophy-core.ts";
 
 export type MemberXp = { membershipId: string; xp: number; weekXp: number };
+export type MemberStats = LearnerStats & { membershipId: string };
 
 /**
- * Derives XP for active learners of one organization from stored progress:
- * completed content lessons, the best attempt per quiz, approved tasks (once per lesson) and course awards.
- * Each event counts towards the week in which it happened; an improved quiz score counts in the week of that attempt.
+ * Reads the stored progress of active learners in one organization and derives XP, trophies and award tiers.
+ * Only rows of the organization itself are read; inactive members, staff and other organizations never count.
  */
+export async function readMemberStats(
+  transaction: Prisma.TransactionClient,
+  organizationId: string,
+  options: { membershipId?: string; now?: Date } = {},
+): Promise<MemberStats[]> {
+  const members = await transaction.organizationMembership.findMany({
+    where: { organizationId, active: true, role: "MEMBER", ...(options.membershipId ? { id: options.membershipId } : {}) },
+    select: { id: true, profilePhoto: { select: { membershipId: true } } },
+  });
+  if (members.length === 0) return [];
+  const memberScope = { organizationId, membershipId: { in: members.map(({ id }) => id) } };
+
+  const [completions, attempts, submissions, awards, quizzes] = await Promise.all([
+    transaction.lessonCompletion.findMany({
+      where: { ...memberScope, lesson: { organizationId, type: { notIn: ["QUIZ", "TASK"] } } },
+      select: { membershipId: true, completedAt: true },
+    }),
+    transaction.quizAttempt.findMany({
+      where: memberScope,
+      select: {
+        membershipId: true, quizId: true, score: true, totalQuestions: true, createdAt: true,
+        quiz: { select: { minimumScore: true, lesson: { select: { module: { select: { courseId: true } } } } } },
+      },
+    }),
+    transaction.taskSubmission.findMany({
+      where: memberScope,
+      select: { membershipId: true, lessonId: true, status: true, createdAt: true, reviewedAt: true },
+    }),
+    transaction.courseAward.findMany({
+      where: memberScope,
+      select: { id: true, membershipId: true, courseId: true, kind: true, issuedAt: true },
+    }),
+    transaction.quiz.findMany({
+      where: { organizationId, lesson: { type: "QUIZ" } },
+      select: { id: true, lesson: { select: { module: { select: { courseId: true } } } } },
+    }),
+  ]);
+
+  const courseQuizzes = new Map<string, string[]>();
+  for (const quiz of quizzes) {
+    const courseId = quiz.lesson.module.courseId;
+    courseQuizzes.set(courseId, [...(courseQuizzes.get(courseId) ?? []), quiz.id]);
+  }
+
+  const events = new Map<string, LearnerEvents>(members.map((member) => [member.id, {
+    lessons: [], quizAttempts: [], taskSubmissions: [], awards: [], hasPhoto: Boolean(member.profilePhoto),
+  }]));
+  for (const row of completions) events.get(row.membershipId)!.lessons.push(row.completedAt);
+  for (const row of attempts) {
+    const minimum = row.quiz.minimumScore;
+    events.get(row.membershipId)!.quizAttempts.push({
+      quizId: row.quizId,
+      courseId: row.quiz.lesson.module.courseId,
+      score: row.score,
+      totalQuestions: row.totalQuestions,
+      // Same integer rule as the quiz itself, so a rounded percentage cannot pass.
+      passed: minimum === null || row.score * 100 >= minimum * row.totalQuestions,
+      at: row.createdAt,
+    });
+  }
+  for (const row of submissions) {
+    events.get(row.membershipId)!.taskSubmissions.push({
+      lessonId: row.lessonId, approved: row.status === "APPROVED", submittedAt: row.createdAt, reviewedAt: row.reviewedAt,
+    });
+  }
+  for (const row of awards) {
+    events.get(row.membershipId)!.awards.push({ id: row.id, courseId: row.courseId, kind: row.kind, at: row.issuedAt });
+  }
+
+  return [...events].map(([membershipId, memberEvents]) => ({
+    membershipId, ...computeLearnerStats(memberEvents, courseQuizzes, options.now),
+  }));
+}
+
+/** XP per active learner; members without any XP are left out. */
 export async function readMemberXp(
   transaction: Prisma.TransactionClient,
   organizationId: string,
   options: { membershipId?: string; now?: Date } = {},
 ): Promise<MemberXp[]> {
-  const now = options.now ?? new Date();
-  const memberFilter = options.membershipId
-    ? Prisma.sql`AND member.id = ${options.membershipId}::uuid`
-    : Prisma.empty;
-  const rows = await transaction.$queryRaw<Array<{ membershipId: string; xp: bigint; weekXp: bigint }>>`
-    WITH members AS (
-      SELECT member.id FROM "OrganizationMembership" member
-      WHERE member."organizationId" = ${organizationId}::uuid AND member.active AND member.role = 'MEMBER'
-      ${memberFilter}
-    ), week AS (
-      SELECT date_trunc('week', ${now}::timestamptz AT TIME ZONE ${XP_WEEK_TIME_ZONE}) AT TIME ZONE ${XP_WEEK_TIME_ZONE} AS start
-    ), events AS (
-      SELECT completion."membershipId", ${xpRewards.lesson}::int AS xp, completion."completedAt" AS at
-      FROM "LessonCompletion" completion
-      JOIN "Lesson" lesson ON lesson.id = completion."lessonId" AND lesson."organizationId" = completion."organizationId"
-      WHERE completion."organizationId" = ${organizationId}::uuid AND lesson.type NOT IN ('QUIZ', 'TASK')
-        AND completion."membershipId" IN (SELECT id FROM members)
-      UNION ALL
-      SELECT best."membershipId", best.score * ${xpRewards.quizCorrectAnswer}::int, best."createdAt"
-      FROM (
-        SELECT DISTINCT ON (attempt."quizId", attempt."membershipId") attempt."membershipId", attempt.score, attempt."createdAt"
-        FROM "QuizAttempt" attempt
-        WHERE attempt."organizationId" = ${organizationId}::uuid AND attempt."membershipId" IN (SELECT id FROM members)
-        ORDER BY attempt."quizId", attempt."membershipId", attempt.score DESC, attempt."createdAt" ASC
-      ) best
-      UNION ALL
-      SELECT submission."membershipId", ${xpRewards.approvedTask}::int, MIN(submission."reviewedAt")
-      FROM "TaskSubmission" submission
-      WHERE submission."organizationId" = ${organizationId}::uuid AND submission.status = 'APPROVED'
-        AND submission."membershipId" IN (SELECT id FROM members)
-      GROUP BY submission."lessonId", submission."membershipId"
-      UNION ALL
-      SELECT award."membershipId",
-        CASE award.kind WHEN 'CERTIFICATE' THEN ${xpRewards.certificate}::int ELSE ${xpRewards.badge}::int END,
-        award."issuedAt"
-      FROM "CourseAward" award
-      WHERE award."organizationId" = ${organizationId}::uuid AND award."membershipId" IN (SELECT id FROM members)
-    )
-    SELECT events."membershipId",
-      SUM(events.xp)::bigint AS xp,
-      COALESCE(SUM(events.xp) FILTER (WHERE events.at >= week.start), 0)::bigint AS "weekXp"
-    FROM events CROSS JOIN week
-    GROUP BY events."membershipId"
-  `;
-  return rows.map((row) => ({ membershipId: row.membershipId, xp: Number(row.xp), weekXp: Number(row.weekXp) }));
+  const stats = await readMemberStats(transaction, organizationId, options);
+  return stats.filter(({ xp }) => xp > 0).map(({ membershipId, xp, weekXp }) => ({ membershipId, xp, weekXp }));
 }

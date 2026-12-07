@@ -141,6 +141,13 @@ test("an enrolled learner earns a certificate that appears automatically within 
     await expect(certificate.locator(".learner-award-mark")).toHaveText("Certificaat");
     await expect(certificate.locator(".learner-award-mark")).toHaveAttribute("data-kind", "CERTIFICATE");
     await expect(certificate.getByRole("button")).toHaveCount(0);
+    // The only quiz was passed with 100%, so the certificate reaches gold.
+    await expect(certificate.locator(".learner-award-tier")).toHaveText("Goud");
+    const trophies = learner.getByRole("region", { name: "Trofeeën" });
+    await expect(trophies.getByRole("article", { name: "Gediplomeerd" })).toHaveAttribute("data-earned", "true");
+    await expect(trophies.getByRole("article", { name: "Herkansing" })).toHaveAttribute("data-earned", "true");
+    await expect(trophies.getByRole("article", { name: "Boekenwurm" })).not.toHaveAttribute("data-earned");
+    await expect(trophies.getByText("6 van 18 behaald (33%)")).toBeVisible();
     await expect(learner.getByRole("heading", { name: /Gedeelde prestaties van collega/ })).toHaveCount(0);
     await expect(learner.getByLabel("Naam", { exact: true })).toBeDisabled();
     await expect(learner.getByLabel("E-mailadres")).toHaveText(learnerAccount.email);
@@ -186,8 +193,9 @@ test("an enrolled learner earns a certificate that appears automatically within 
     const participant = peer.getByRole("link", { name: "Voorbeelddeelnemer", exact: true });
     const colleagueLink = peerTable.getByRole("link", { name: "Voorbeelddeelnemer", exact: true });
     const participantRow = peerTable.getByRole("row").filter({ has: participant });
-    // Theory lesson (10) + best quiz attempt 1 × 2 (2) + approved task (20) + certificate (100).
-    await expect(participantRow.locator(".ranking-count")).toHaveText(["15", "132"]);
+    // Theory lesson (10) + best quiz attempt 1 × 2 (2) + approved task (20) + certificate (100) = 132, plus trophies:
+    // Eerste stap, Quizstarter, Aan de slag, Eerste badge, Dat ben ik (5 × 15) + Gediplomeerd, Herkansing (2 × 40) = 287.
+    await expect(participantRow.locator(".ranking-count")).toHaveText(["25", "287"]);
     await colleagueLink.press("Enter");
     await expect(peer).toHaveURL(new RegExp(`${sharedPath}$`));
     await expect(peer.getByRole("article", { name: title })).toBeVisible();
@@ -307,9 +315,10 @@ test("the leaderboard ranks XP from badges and certificates within the organizat
     await expect(board.getByRole("columnheader")).toHaveText(["#Plaats", "Naam", "Level", "XP"]);
     await expect(board.getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
     for (const [name, values] of [
-      ["Adam", ["1", "20", "200"]],
-      ["Cleo", ["2", "16", "150"]],
-      ["Bo", ["3", "12", "100"]],
+      // Awards plus the trophies Eerste badge (15) and, with a certificate, Gediplomeerd (40).
+      ["Adam", ["1", "23", "255"]],
+      ["Cleo", ["2", "20", "205"]],
+      ["Bo", ["3", "14", "115"]],
     ] as const) {
       const row = board.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });
       await expect(row.getByRole("cell")).toHaveText(values);
