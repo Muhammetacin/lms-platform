@@ -197,6 +197,9 @@ jobs:
       - name: AI quiz unit tests
         run: pnpm test:ai-quiz
 
+      - name: AI task unit tests
+        run: pnpm test:ai-task
+
       - name: Course Module unit tests
         run: pnpm test:course-module
 
@@ -265,6 +268,9 @@ jobs:
 
       - name: PostgreSQL AI quiz tests
         run: pnpm test:ai-quiz:db
+
+      - name: PostgreSQL AI task tests
+        run: pnpm test:ai-task:db
 
       - name: PostgreSQL MVP release gate tests
         run: pnpm test:release-gates:db

@@ -71,7 +71,9 @@ export function LessonContentEditorDrawerView({
     ? h("div", { className: "lesson-content-panel" },
         h("p", { className: "content-status" }, h(StatusBadge, { tone: configured ? "positive" : "warning" }, configured ? t("Inhoud toegevoegd", "İçerik eklendi") : t("Inhoud ontbreekt", "İçerik eksik"))),
         summary ? h("p", { className: "lesson-content-summary" }, summary) : null,
-        taskReviewHref ? h("a", { className: "secondary-action", href: taskReviewHref }, t("Inzendingen beoordelen", "Gönderimleri değerlendir")) : null,
+        taskReviewHref ? h("a", { className: "secondary-action", href: taskReviewHref }, editable
+          ? t("Taak en criteria (met AI)", "Görev ve ölçütler (yapay zekâ ile)")
+          : t("Inzendingen beoordelen", "Gönderimleri değerlendir")) : null,
       )
     : h("div", { className: "lesson-content-panel" },
         h("p", { className: "content-status" }, h(StatusBadge, { tone: configured ? "positive" : "warning" }, configured ? t("Inhoud toegevoegd", "İçerik eklendi") : t("Inhoud ontbreekt", "İçerik eksik"))),

@@ -5,11 +5,14 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
+import { AiTaskAuthoring } from "@/components/ai-task-authoring";
 import { CourseTaskForm } from "@/components/course-task-form";
+import { getAiQuizPanelData, getAiTaskStore } from "@/lib/ai-generation-server";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { taskStatusLabel, type TaskAddress } from "@/lib/course-task-core";
 import { getCourseTaskStore, requireTaskReviewer } from "@/lib/course-task-server";
 import "@/components/quiz.css";
+import "@/components/ai-quiz.css";
 
 export const dynamic = "force-dynamic";
 
@@ -18,14 +21,28 @@ export default async function ReviewTaskPage({ params }: { params: Promise<TaskA
   const t = interfaceText(language);
   const address = await params;
   let task;
+  let authoring;
+  let panel: Awaited<ReturnType<typeof getAiQuizPanelData>> | null = null;
   try {
     const tenant = await requireTaskReviewer();
-    task = await (await getCourseTaskStore()).getForReview(tenant.organizationId, address);
+    // LMS-131: in a draft course the teacher writes the task (optionally with AI); once published, submissions are reviewed.
+    authoring = await (await getAiTaskStore()).getForAuthoring(tenant.organizationId, address);
+    if (authoring?.editable) panel = await getAiQuizPanelData(address.courseId);
+    task = authoring?.editable ? null : await (await getCourseTaskStore()).getForReview(tenant.organizationId, address);
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
     if (access === "denied") return <AccessUnavailableView language={language} />;
     return <AdminDataUnavailableView language={language} />;
+  }
+  if (authoring?.editable && panel) {
+    return (
+      <div className="admin-page quiz-page">
+        <Link className="back-link" href={`/admin/courses/${address.courseId}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
+        <PageHeader title={authoring.title} eyebrow={t("Taak opstellen", "Görev hazırlama")} />
+        <AiTaskAuthoring address={address} task={{ instructions: authoring.instructions, criteria: authoring.criteria }} panel={panel} />
+      </div>
+    );
   }
   if (!task) notFound();
 
@@ -34,6 +51,12 @@ export default async function ReviewTaskPage({ params }: { params: Promise<TaskA
       <Link className="back-link" href={`/admin/courses/${address.courseId}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
       <PageHeader title={task.title} eyebrow={t("Taakbeoordeling", "Görev değerlendirme")} />
       <p className="preview-text">{task.textContent}</p>
+      {task.taskCriteria.length ? (
+        <section className="quiz-card task-criteria" aria-labelledby="task-criteria-title">
+          <h2 id="task-criteria-title">{t("Beoordelingscriteria", "Değerlendirme ölçütleri")}</h2>
+          <ul>{task.taskCriteria.map((criterion, index) => <li key={index}>{criterion}</li>)}</ul>
+        </section>
+      ) : null}
       <h2>{t("Inzendingen", "Gönderimler")}</h2>
       {task.taskSubmissions.length === 0 ? <p>{t("Er zijn nog geen inzendingen.", "Henüz gönderim yok.")}</p> : null}
       {task.taskSubmissions.map((attempt) => (

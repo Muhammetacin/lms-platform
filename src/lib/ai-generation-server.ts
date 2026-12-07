@@ -11,6 +11,8 @@ import { createPrismaAiGenerationStore } from "@/lib/ai-generation-prisma-store"
 import { createAnthropicAiGenerator } from "@/lib/anthropic-ai-generator";
 import { createAiQuizHandlers, type AiQuizSourceSummary } from "@/lib/ai-quiz-core";
 import { createPrismaAiQuizStore } from "@/lib/ai-quiz-prisma-store";
+import { createAiTaskHandlers } from "@/lib/ai-task-core";
+import { createPrismaAiTaskStore } from "@/lib/ai-task-prisma-store";
 import { requireTenantContext } from "@/lib/tenant-context";
 
 function apiKey() {
@@ -73,7 +75,7 @@ export type AiQuizPanelData = {
   sources: AiQuizSourceSummary[];
 };
 
-/** Data for the "Quiz maken met AI" panel; the caller has already checked MANAGE_COURSES. */
+/** Data for the "… maken met AI" panels (quiz and task); the caller has already checked MANAGE_COURSES. */
 export async function getAiQuizPanelData(courseId: string): Promise<AiQuizPanelData> {
   const tenant = await requireTenantContext();
   await requireOrganizationPermission(tenant.organizationId, "MANAGE_COURSES");
@@ -84,3 +86,18 @@ export async function getAiQuizPanelData(courseId: string): Promise<AiQuizPanelD
   const reason = apiKey() === null ? "not_configured" : settings.enabled ? "ready" : "disabled";
   return { available: reason === "ready", reason, sources };
 }
+
+export async function getAiTaskStore() {
+  const { db } = await import("@/lib/db");
+  return createPrismaAiTaskStore(db);
+}
+
+export const aiTaskHandlers = createAiTaskHandlers({
+  requireTenantContext,
+  requirePermission: requireOrganizationPermission,
+  getTaskStore: getAiTaskStore,
+  generation: aiGenerationDependencies,
+  isTrustedRequest: isTrustedAuthRequest,
+  // Instructions may be as long as a text lesson (100.000 characters).
+  readBody: (request) => readJsonBody(request, 512 * 1024),
+});
