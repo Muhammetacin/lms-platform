@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -35,6 +35,8 @@
     "test:course": "node --experimental-strip-types --test tests/course.test.ts",
     "test:course-assignment": "node --experimental-strip-types --test tests/course-assignment.test.ts",
     "test:quiz": "node --experimental-strip-types --test tests/quiz.test.ts",
+    "test:ai-generation": "node --experimental-strip-types --test tests/ai-generation.test.ts",
+    "test:ai-generation:db": "node --conditions=react-server --experimental-strip-types --test tests/ai-generation-postgres.test.ts",
     "test:release-gates:db": "node --conditions=react-server --experimental-strip-types --test tests/release-gates-postgres.test.ts",
     "test:reporting:db": "node --conditions=react-server --experimental-strip-types --test tests/reporting-postgres.test.ts",
     "test:learning-progress:db": "node --conditions=react-server --experimental-strip-types --test tests/learning-progress-postgres.test.ts tests/course-awards-postgres.test.ts",
@@ -67,6 +69,7 @@
     "test:tenant-isolation:db": "node --conditions=react-server --experimental-strip-types --test tests/tenant-isolation-postgres.test.ts tests/employee-profile-postgres.test.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
     "@prisma/adapter-pg": "7.3.0",
     "@prisma/client": "7.3.0",
     "csv-parse": "7.0.3",

@@ -24,6 +24,7 @@ const paths = {
   pause: "M9 5v14m6-14v14",
   play: "m9 5 11 7-11 7z",
   plus: "M12 5v14M5 12h14",
+  sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
 };
 
 export type UiIconName = keyof typeof paths;

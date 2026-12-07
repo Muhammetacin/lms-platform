@@ -11,6 +11,7 @@ A multi-tenant learning platform (v1.0) with an Admin Portal and a Learner Porta
 - **Learning:** course catalog with self-enrolment, assignments to members and teams, progress tracking, quizzes and practical tasks with review.
 - **Reporting:** course and learner progress reports for authorized administrators.
 - **Achievements:** badges and certificates, shareable learner profiles and a leaderboard within the organization.
+- **AI course assistant (foundation):** per-school on/off switch, monthly budget and daily limit per teacher, and a log of every AI draft with tokens and cost. Requires `ANTHROPIC_API_KEY` on the server; default model `claude-sonnet-5-5`.
 
 ## Requirements
 
@@ -37,6 +38,8 @@ pnpm dev
 Open [http://localhost:3000](http://localhost:3000) and sign in with the bootstrap email and password. Keep real credentials in ignored environment files; never commit them. See [database setup](./docs/database.md), [the browser smoke flow](./docs/local-admin-smoke-test.md), [Course Epic local acceptance](./docs/course-epic-local-acceptance.md), and the [central MVP backlog](./docs/mvp-backlog.md).
 
 Transactional invitation email setup and safe local testing are documented in [Email Delivery Setup](./docs/email-delivery.md). Brevo credentials and a verified sender address are required for live sends; automated tests use a mock provider.
+
+The AI course assistant needs a server-side `ANTHROPIC_API_KEY` from the Anthropic Console (optional `AI_MODEL`, default `claude-sonnet-5-5`). Without a key the AI features stay off; automated tests use a fake generator and never call the API.
 
 ## Commands
 

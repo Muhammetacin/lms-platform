@@ -1,0 +1,345 @@
+import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
+import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+
+/**
+ * AI generation foundation (LMS-129).
+ *
+ * The AI only ever produces drafts from course content. A teacher reviews a draft
+ * before it is applied. Learner data (names, answers, scores) is never sent.
+ */
+
+export const defaultAiModel = "claude-sonnet-5-5";
+
+/** Price in micro-USD per token (= USD per million tokens). */
+const modelPricing: Record<string, { input: number; output: number }> = {
+  "claude-sonnet-5-5": { input: 2, output: 10 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  "claude-opus-5-5": { input: 4, output: 20 },
+};
+
+export function isSupportedAiModel(model: string | undefined): model is string {
+  return typeof model === "string" && Object.hasOwn(modelPricing, model);
+}
+
+export function resolveAiModel(configured: string | undefined) {
+  return isSupportedAiModel(configured) ? configured : defaultAiModel;
+}
+
+export function aiCostMicroUsd(model: string, inputTokens: number, outputTokens: number) {
+  const price = modelPricing[model] ?? modelPricing["claude-opus-5-5"];
+  return Math.ceil(Math.max(0, inputTokens) * price.input + Math.max(0, outputTokens) * price.output);
+}
+
+export const microUsdPerCent = 10_000;
+
+export type AiSettings = {
+  enabled: boolean;
+  monthlyBudgetCents: number;
+  dailyLimitPerMember: number;
+};
+
+export const defaultAiSettings: AiSettings = {
+  enabled: false,
+  monthlyBudgetCents: 0,
+  dailyLimitPerMember: 20,
+};
+
+export const aiSettingsLimits = {
+  maxMonthlyBudgetCents: 1_000_000,
+  maxDailyLimitPerMember: 500,
+};
+
+export type AiUsage = { monthCostMicroUsd: number; monthGenerations: number };
+
+export type AiGenerationKind = "QUIZ";
+
+export type AiGenerationInput = {
+  system: string;
+  prompt: string;
+  schema: Record<string, unknown>;
+  maxTokens: number;
+};
+
+export type AiGeneratorResult = {
+  model: string;
+  output: unknown;
+  inputTokens: number;
+  outputTokens: number;
+};
+
+export type AiGeneratorErrorCode = "refused" | "invalid_output" | "unavailable";
+
+type AiUsageTokens = { model: string; inputTokens: number; outputTokens: number };
+
+export class AiGeneratorError extends Error {
+  readonly code: AiGeneratorErrorCode;
+  readonly usage: AiUsageTokens | null;
+
+  constructor(code: AiGeneratorErrorCode, usage: AiUsageTokens | null = null) {
+    super(`AI generation failed: ${code}`);
+    this.name = "AiGeneratorError";
+    this.code = code;
+    this.usage = usage;
+  }
+}
+
+export interface AiGenerator {
+  readonly model: string;
+  generate(input: AiGenerationInput): Promise<AiGeneratorResult>;
+}
+
+export type AiReservation = {
+  userId: string;
+  kind: AiGenerationKind;
+  model: string;
+  sourceLessonIds: string[];
+  request: Record<string, unknown>;
+  monthStart: Date;
+  dayStart: Date;
+};
+
+export type AiCompletion =
+  | { status: "DRAFT"; output: unknown; inputTokens: number; outputTokens: number; costMicroUsd: number }
+  | { status: "FAILED"; error: string; inputTokens: number; outputTokens: number; costMicroUsd: number };
+
+export type AiReserveResult =
+  | { kind: "reserved"; id: string }
+  | { kind: "disabled" | "budget_exhausted" | "daily_limit" };
+
+export interface AiGenerationStore {
+  getSettings(organizationId: string): Promise<AiSettings>;
+  saveSettings(organizationId: string, settings: AiSettings): Promise<AiSettings>;
+  usage(organizationId: string, monthStart: Date): Promise<AiUsage>;
+  /** Checks settings, budget and the daily limit and reserves a PENDING row atomically. */
+  reserve(organizationId: string, reservation: AiReservation): Promise<AiReserveResult>;
+  complete(organizationId: string, id: string, completion: AiCompletion): Promise<void>;
+}
+
+export function startOfUtcMonth(now: Date) {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+export function startOfUtcDay(now: Date) {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
+/** A reservation is refused once the month's spend reaches the budget. */
+export function aiBudgetExhausted(settings: AiSettings, monthCostMicroUsd: number) {
+  return monthCostMicroUsd >= settings.monthlyBudgetCents * microUsdPerCent;
+}
+
+function isWholeNumber(value: unknown, min: number, max: number): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
+}
+
+export function parseAiSettingsUpdate(value: unknown): AiSettings | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const input = value as Record<string, unknown>;
+  const keys = ["enabled", "monthlyBudgetCents", "dailyLimitPerMember"];
+  if (Object.keys(input).some((key) => !keys.includes(key))) return null;
+  if (typeof input.enabled !== "boolean") return null;
+  if (!isWholeNumber(input.monthlyBudgetCents, 0, aiSettingsLimits.maxMonthlyBudgetCents)) return null;
+  if (!isWholeNumber(input.dailyLimitPerMember, 1, aiSettingsLimits.maxDailyLimitPerMember)) return null;
+  return {
+    enabled: input.enabled,
+    monthlyBudgetCents: input.monthlyBudgetCents,
+    dailyLimitPerMember: input.dailyLimitPerMember,
+  };
+}
+
+type TenantDependencies = {
+  requireTenantContext(): Promise<TenantContext>;
+  requirePermission(organizationId: string, permission: OrganizationPermission): Promise<unknown>;
+};
+
+export type AiGenerationDependencies = TenantDependencies & {
+  getStore(): Promise<AiGenerationStore>;
+  /** Returns null when no API key is configured on the server. */
+  getGenerator(): AiGenerator | null;
+  now?(): Date;
+};
+
+export type AiGenerationErrorCode =
+  | "ai_not_configured"
+  | "ai_disabled"
+  | "ai_budget_exhausted"
+  | "ai_daily_limit"
+  | "ai_refused"
+  | "ai_invalid_output"
+  | "ai_unavailable";
+
+export const aiGenerationErrorStatus: Record<AiGenerationErrorCode, number> = {
+  ai_not_configured: 503,
+  ai_disabled: 403,
+  ai_budget_exhausted: 429,
+  ai_daily_limit: 429,
+  ai_refused: 422,
+  ai_invalid_output: 502,
+  ai_unavailable: 503,
+};
+
+export type AiGenerationResult =
+  | { kind: "ok"; id: string; output: unknown }
+  | { kind: "error"; code: AiGenerationErrorCode; id?: string };
+
+export type AiGenerationRequest = {
+  kind: AiGenerationKind;
+  sourceLessonIds: string[];
+  /** Teacher-chosen options, stored in the log. Never learner data. */
+  request: Record<string, unknown>;
+  input: AiGenerationInput;
+  /** Validates the model output; return null to reject it. */
+  validate(output: unknown): unknown | null;
+};
+
+/**
+ * Runs one generation for the current teacher: checks permission, settings,
+ * budget and daily limit, calls the model and records the result as a draft.
+ */
+export async function runAiGeneration(
+  dependencies: AiGenerationDependencies,
+  generation: AiGenerationRequest,
+): Promise<AiGenerationResult> {
+  const tenant = await dependencies.requireTenantContext();
+  await dependencies.requirePermission(tenant.organizationId, "MANAGE_COURSES");
+  const generator = dependencies.getGenerator();
+  if (!generator) return { kind: "error", code: "ai_not_configured" };
+
+  const now = dependencies.now?.() ?? new Date();
+  const store = await dependencies.getStore();
+  const reservation = await store.reserve(tenant.organizationId, {
+    userId: tenant.userId,
+    kind: generation.kind,
+    model: generator.model,
+    sourceLessonIds: generation.sourceLessonIds,
+    request: generation.request,
+    monthStart: startOfUtcMonth(now),
+    dayStart: startOfUtcDay(now),
+  });
+  if (reservation.kind !== "reserved") {
+    const code = reservation.kind === "disabled" ? "ai_disabled"
+      : reservation.kind === "budget_exhausted" ? "ai_budget_exhausted" : "ai_daily_limit";
+    return { kind: "error", code };
+  }
+
+  const id = reservation.id;
+  const fail = async (code: AiGenerationErrorCode, usage: AiGeneratorError["usage"]) => {
+    const inputTokens = usage?.inputTokens ?? 0;
+    const outputTokens = usage?.outputTokens ?? 0;
+    await store.complete(tenant.organizationId, id, {
+      status: "FAILED",
+      error: code,
+      inputTokens,
+      outputTokens,
+      costMicroUsd: usage ? aiCostMicroUsd(usage.model, inputTokens, outputTokens) : 0,
+    });
+    return { kind: "error" as const, code, id };
+  };
+
+  let result: AiGeneratorResult;
+  try {
+    result = await generator.generate(generation.input);
+  } catch (error) {
+    if (error instanceof AiGeneratorError) {
+      const code = error.code === "refused" ? "ai_refused"
+        : error.code === "invalid_output" ? "ai_invalid_output" : "ai_unavailable";
+      return fail(code, error.usage);
+    }
+    return fail("ai_unavailable", null);
+  }
+
+  const output = generation.validate(result.output);
+  if (output === null) return fail("ai_invalid_output", result);
+
+  await store.complete(tenant.organizationId, id, {
+    status: "DRAFT",
+    output,
+    inputTokens: result.inputTokens,
+    outputTokens: result.outputTokens,
+    costMicroUsd: aiCostMicroUsd(result.model, result.inputTokens, result.outputTokens),
+  });
+  return { kind: "ok", id, output };
+}
+
+export type AiSettingsView = {
+  settings: AiSettings;
+  usage: { monthCostCents: number; monthGenerations: number };
+  configured: boolean;
+  model: string;
+  canManage: boolean;
+};
+
+export type AiSettingsDependencies = TenantDependencies & {
+  getStore(): Promise<AiGenerationStore>;
+  isConfigured(): boolean;
+  model(): string;
+  now?(): Date;
+};
+
+export async function loadAiSettingsView(dependencies: AiSettingsDependencies): Promise<AiSettingsView> {
+  const tenant = await dependencies.requireTenantContext();
+  await dependencies.requirePermission(tenant.organizationId, "MANAGE_COURSES");
+  let canManage = true;
+  try {
+    await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_SETTINGS");
+  } catch (error) {
+    if (!(error instanceof AuthorizationError) || error.code !== "forbidden") throw error;
+    canManage = false;
+  }
+  const store = await dependencies.getStore();
+  const now = dependencies.now?.() ?? new Date();
+  const [settings, usage] = await Promise.all([
+    store.getSettings(tenant.organizationId),
+    store.usage(tenant.organizationId, startOfUtcMonth(now)),
+  ]);
+  return {
+    settings,
+    usage: {
+      monthCostCents: Math.ceil(usage.monthCostMicroUsd / microUsdPerCent),
+      monthGenerations: usage.monthGenerations,
+    },
+    configured: dependencies.isConfigured(),
+    model: dependencies.model(),
+    canManage,
+  };
+}
+
+const json = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+
+function errorResponse(error: unknown) {
+  if (error instanceof AuthorizationError || error instanceof TenantContextError) {
+    return json({ error: error.code }, error.status);
+  }
+  console.error("AI settings request could not be completed.");
+  return json({ error: "ai_settings_unavailable" }, 503);
+}
+
+export function createAiSettingsHandlers(dependencies: AiSettingsDependencies & {
+  isTrustedRequest(request: Request): boolean;
+  readBody(request: Request): Promise<unknown>;
+}) {
+  return {
+    async GET() {
+      try {
+        return json(await loadAiSettingsView(dependencies));
+      } catch (error) {
+        return errorResponse(error);
+      }
+    },
+
+    async PUT(request: Request) {
+      if (!dependencies.isTrustedRequest(request)) return json({ error: "invalid_request" }, 403);
+      try {
+        const tenant = await dependencies.requireTenantContext();
+        await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_SETTINGS");
+        const settings = parseAiSettingsUpdate(await dependencies.readBody(request));
+        if (!settings) return json({ error: "invalid_ai_settings" }, 400);
+        const store = await dependencies.getStore();
+        return json({ settings: await store.saveSettings(tenant.organizationId, settings) });
+      } catch (error) {
+        return errorResponse(error);
+      }
+    },
+  };
+}
