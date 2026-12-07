@@ -48,15 +48,15 @@ export default async function CourseReportPage({ params, searchParams }: {
       <PageHeader title={result.course.title} eyebrow={t("Cursusrapport", "Kurs raporu")} />
       <ReportFilters path={path} filters={filters} detail />
       <dl className="report-metrics">
-        <div><dt>{t("Medewerkers met toegang", "Erişimi olan çalışanlar")}</dt><dd>{format(result.assigned)}</dd></div>
-        <div><dt>{t("Medewerkers met minstens één quizinzending", "En az bir test gönderen çalışanlar")}</dt><dd>{format(result.quizParticipants)}</dd></div>
+        <div><dt>{t("Leerlingen met toegang", "Erişimi olan öğrenciler")}</dt><dd>{format(result.assigned)}</dd></div>
+        <div><dt>{t("Leerlingen met minstens één quizinzending", "En az bir test gönderen öğrenciler")}</dt><dd>{format(result.quizParticipants)}</dd></div>
       </dl>
       {result.members.length ? (
-        <div className="report-table" role="region" aria-label={t("Rapport per medewerker", "Çalışana göre rapor")} tabIndex={0}>
-          <table role="table" aria-label={t("Voortgang en quizscores per medewerker", "Çalışana göre ilerleme ve test puanları")}>
+        <div className="report-table" role="region" aria-label={t("Rapport per leerling", "Öğrenciye göre rapor")} tabIndex={0}>
+          <table role="table" aria-label={t("Voortgang en quizscores per leerling", "Öğrenciye göre ilerleme ve test puanları")}>
             <thead>
               <tr role="row">
-                <th scope="col">{t("Medewerker", "Çalışan")}</th>
+                <th scope="col">{t("Leerling", "Öğrenci")}</th>
                 <th scope="col">{t("Status", "Durum")}</th>
                 <th scope="col">{t("Lessen", "Dersler")}</th>
                 <th scope="col">{t("Laatste score per quiz", "Teste göre son puan")}</th>
@@ -88,8 +88,8 @@ export default async function CourseReportPage({ params, searchParams }: {
         </div>
       ) : (
         <p className="report-empty">
-          {filters.page > 1 ? <>{t("Geen medewerkers op deze pagina.", "Bu sayfada çalışan yok.")}{" "}<Link href={reportHref(path, filters)}>{t("Naar de eerste pagina", "İlk sayfaya git")}</Link></>
-            : t("Geen medewerkers met toegang voor deze filters.", "Bu filtrelerle eşleşen erişim sahibi çalışan yok.")}
+          {filters.page > 1 ? <>{t("Geen leerlingen op deze pagina.", "Bu sayfada öğrenci yok.")}{" "}<Link href={reportHref(path, filters)}>{t("Naar de eerste pagina", "İlk sayfaya git")}</Link></>
+            : t("Geen leerlingen met toegang voor deze filters.", "Bu filtrelerle eşleşen erişim sahibi öğrenci yok.")}
         </p>
       )}
       <ReportPagination path={path} filters={filters} hasNext={result.hasNext} />

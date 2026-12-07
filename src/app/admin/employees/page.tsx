@@ -5,7 +5,7 @@ import { EmployeeOverview } from "@/components/employee-management";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Medewerkers | LMS Platform", "Çalışanlar | LMS Platform") };
+  return { title: t("Leerlingen | LMS Platform", "Öğrenciler | LMS Platform") };
 }
 
 export const dynamic = "force-dynamic";

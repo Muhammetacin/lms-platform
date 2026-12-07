@@ -52,7 +52,7 @@ export default async function OrganizationsPage({ searchParams }: {
   if (access.kind === "unavailable") return <AdminDataUnavailableView language={language} />;
   if (directory.platformAdmin) {
     return (
-      <AdminWorkspace profile={{ name: user.name, email: user.email, organizationName: t("Alle organisaties", "Tüm kuruluşlar") }} language={language}>
+      <AdminWorkspace profile={{ name: user.name, email: user.email, organizationName: t("Alle scholen", "Tüm okullar") }} language={language}>
         {content}
       </AdminWorkspace>
     );

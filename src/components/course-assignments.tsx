@@ -13,7 +13,7 @@ import type { CourseAssignmentEntry, CourseAssignmentType } from "@/lib/course-a
 
 function errorMessage(status: number, t: ReturnType<typeof interfaceText>): string {
   if (status === 403) return t("Je hebt geen toegang tot deze toewijzingen.", "Bu atamalara erişiminiz yok.");
-  if (status === 404) return t("De cursus of het gekozen doel is niet meer beschikbaar.", "Kurs veya seçilen kişi ya da ekip artık kullanılamıyor.");
+  if (status === 404) return t("De cursus of het gekozen doel is niet meer beschikbaar.", "Kurs veya seçilen kişi ya da sınıf artık kullanılamıyor.");
   if (status === 409) return t("Publiceer de cursus voordat je die toewijst.", "Kursu atamadan önce yayımlayın.");
   return t("De aanvraag is mislukt. Probeer het opnieuw.", "İstek tamamlanamadı. Tekrar deneyin.");
 }
@@ -149,11 +149,11 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
           searchFor(search.type, query);
         }}>
           <div className="form-field">
-            <label id="assignment-type-label" htmlFor="assignment-type">{t("Toewijzen aan", "Atanacak kişi veya ekip")}</label>
+            <label id="assignment-type-label" htmlFor="assignment-type">{t("Toewijzen aan", "Atanacak kişi veya sınıf")}</label>
             <CourseBuilderSelect<CourseAssignmentType> id="assignment-type" labelId="assignment-type-label"
               name="type" value={search.type} disabled={pending} options={[
-                { value: "member", label: t("Medewerker", "Çalışan") },
-                { value: "team", label: t("Team", "Ekip") },
+                { value: "member", label: t("Leerling", "Öğrenci") },
+                { value: "team", label: t("Klas", "Sınıf") },
               ]} onValueChange={(type) => { setQuery(""); searchFor(type, ""); }} />
           </div>
           <div className="form-field">
@@ -170,7 +170,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
         {candidates?.length === 50 ? <p>{t("Verfijn je zoekopdracht om meer resultaten te vinden.", "Daha fazla sonuç için aramanızı daraltın.")}</p> : null}
         <form className="assignment-search" onSubmit={grant}>
           <div className="form-field">
-            <label id="assignment-target-label" htmlFor="assignment-target">{search.type === "member" ? t("Kies een medewerker", "Bir çalışan seçin") : t("Kies een team", "Bir ekip seçin")}</label>
+            <label id="assignment-target-label" htmlFor="assignment-target">{search.type === "member" ? t("Kies een leerling", "Bir öğrenci seçin") : t("Kies een klas", "Bir sınıf seçin")}</label>
             <CourseBuilderSelect id="assignment-target" labelId="assignment-target-label" name="target" value={selected}
               disabled={pending || !assignments || !available?.length}
               options={[
@@ -202,7 +202,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
               <li key={`${item.type}:${item.targetId}`}>
                 <div>
                   <strong>{item.name}</strong>
-                  <p>{item.type === "team" ? t("Team", "Ekip") : t("Medewerker", "Çalışan")}{!item.active && <> <StatusBadge tone="neutral">{t("Inactief", "Etkin değil")}</StatusBadge></>}</p>
+                  <p>{item.type === "team" ? t("Klas", "Sınıf") : t("Leerling", "Öğrenci")}{!item.active && <> <StatusBadge tone="neutral">{t("Inactief", "Etkin değil")}</StatusBadge></>}</p>
                   {item.email && item.email !== item.name ? <p>{item.email}</p> : null}
                 </div>
                 <button className="secondary-action" type="button" disabled={pending}

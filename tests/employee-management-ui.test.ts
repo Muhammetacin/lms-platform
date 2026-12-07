@@ -29,8 +29,8 @@ const profile: EmployeeProfile = {
 test("Admin navigation exposes Employees and marks list and profile routes active", () => {
   const list = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin/employees" }));
   const profileRoute = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: `/admin/employees/${profile.id}` }));
-  assert.match(list, /href="\/admin\/employees"[^>]*aria-current="page"[^>]* aria-label="Medewerkers"/);
-  assert.match(profileRoute, /href="\/admin\/employees"[^>]*aria-current="page"[^>]* aria-label="Medewerkers"/);
+  assert.match(list, /href="\/admin\/employees"[^>]*aria-current="page"[^>]* aria-label="Leerlingen"/);
+  assert.match(profileRoute, /href="\/admin\/employees"[^>]*aria-current="page"[^>]* aria-label="Leerlingen"/);
 });
 
 test("profile editor matches the organization profile contract and keeps identity fields read only", () => {
@@ -70,12 +70,12 @@ test("profile without an organization-specific name can be partially updated", (
 });
 
 test("API and CSV failures show actionable safe messages without leaking backend details", () => {
-  assert.equal(employeeApiErrorMessage(409, { error: "last_owner_required" }), "Je kunt de laatste actieve eigenaar niet deactiveren.");
-  assert.equal(employeeApiErrorMessage(409, { error: "employee_number_already_exists" }), "Dit personeelsnummer is al in gebruik binnen je organisatie.");
-  assert.equal(employeeApiErrorMessage(503, { error: "private_sql", message: "database password" }), "Medewerkersbeheer is tijdelijk niet beschikbaar. Probeer het zo opnieuw.");
+  assert.equal(employeeApiErrorMessage(409, { error: "last_owner_required" }), "Je kunt de laatste actieve directeur niet deactiveren.");
+  assert.equal(employeeApiErrorMessage(409, { error: "employee_number_already_exists" }), "Dit leerlingnummer is al in gebruik binnen je school.");
+  assert.equal(employeeApiErrorMessage(503, { error: "private_sql", message: "database password" }), "Leerlingenbeheer is tijdelijk niet beschikbaar. Probeer het zo opnieuw.");
   assert.equal(employeeApiErrorMessage(503, { error: "invitation_delivery_unavailable" }), "Uitnodigingsmail is niet ingesteld. Neem contact op met je beheerder voordat je opnieuw probeert.");
   assert.equal(employeeApiErrorMessage(503, { error: "invitation_delivery_failed" }), "De e-mailprovider kon de uitnodiging niet accepteren. Probeer het zo opnieuw.");
-  assert.equal(employeeApiErrorMessage(409, { error: "employee_invitation_unavailable" }), "Deze medewerker kan geen activatie-uitnodiging ontvangen. Het account is mogelijk al actief.");
+  assert.equal(employeeApiErrorMessage(409, { error: "employee_invitation_unavailable" }), "Deze leerling kan geen activatie-uitnodiging ontvangen. Het account is mogelijk al actief.");
   assert.deepEqual(employeeImportErrorMessages({ errors: [
     { row: 1, field: "email", code: "missing_required_header" },
     { row: 3, field: "email", code: "duplicate_email", value: "private@example.test" },
@@ -86,7 +86,7 @@ test("API and CSV failures show actionable safe messages without leaking backend
     "Bestand: Het CSV-bestand mag maximaal 1 MiB groot zijn.",
   ]);
   assert.deepEqual(employeeImportApiErrorMessage(503, { error: "employee_import_unavailable", message: "private database details" }), [
-    "De import kon niet worden bevestigd. Controleer de medewerkerslijst voordat je opnieuw probeert.",
+    "De import kon niet worden bevestigd. Controleer de leerlingenlijst voordat je opnieuw probeert.",
   ]);
   assert.equal(employeeApiErrorMessage(503, { error: "invitation_delivery_failed" }, "tr"), "E-posta sağlayıcısı daveti kabul edemedi. Biraz sonra tekrar deneyin.");
   assert.doesNotMatch(JSON.stringify(employeeImportErrorMessages({ errors: [{ row: 2, field: "email", code: "duplicate_email", value: "private@example.test" }] })), /private@example\.test/);

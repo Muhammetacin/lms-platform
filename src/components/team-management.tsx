@@ -224,8 +224,8 @@ export function TeamOverview() {
         : [...current, savedTeam].sort((left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id)).slice(0, 100));
       closeTeamDialog();
       announceCourseBuilderToast({
-        title: isEditing ? t("Team bijgewerkt", "Ekip güncellendi") : t("Team aangemaakt", "Ekip oluşturuldu"),
-        message: t(`Je kunt “${savedTeam.name}” nu beheren.`, `“${savedTeam.name}” ekibini artık yönetebilirsiniz.`),
+        title: isEditing ? t("Klas bijgewerkt", "Sınıf güncellendi") : t("Klas aangemaakt", "Sınıf oluşturuldu"),
+        message: t(`Je kunt “${savedTeam.name}” nu beheren.`, `“${savedTeam.name}” sınıfını artık yönetebilirsiniz.`),
       });
     } catch (error) {
       setTeamError(failureMessage(error, language));
@@ -247,8 +247,8 @@ export function TeamOverview() {
       if (!response.ok) throw new ApiFailure(response.status, body);
       setTeams((current) => current.filter((team) => team.id !== deleteTarget.id));
       announceCourseBuilderToast({
-        title: t("Team verwijderd", "Ekip silindi"),
-        message: t(`“${deleteTarget.name}” en de teamlidmaatschappen zijn verwijderd.`, `“${deleteTarget.name}” ekibi ve üyelikleri silindi.`),
+        title: t("Klas verwijderd", "Sınıf silindi"),
+        message: t(`“${deleteTarget.name}” en de klaslidmaatschappen zijn verwijderd.`, `“${deleteTarget.name}” sınıfı ve üyelikleri silindi.`),
       });
       setDeleteTarget(null);
     } catch (error) {
@@ -260,19 +260,19 @@ export function TeamOverview() {
 
   return (
     <div className="admin-page team-page">
-      <PageHeader title={t("Teams", "Ekipler")} eyebrow={t("Organisatie", "Kuruluş")}
-        description={t("Groepeer medewerkers in teams. Een medewerker kan bij meerdere teams horen.", "Çalışanları ekiplerine göre gruplandırın. Bir çalışan birden fazla ekibe üye olabilir.")} />
+      <PageHeader title={t("Klassen", "Sınıflar")} eyebrow={t("School", "Okul")}
+        description={t("Groepeer leerlingen in klassen. Een leerling kan bij meerdere klassen horen.", "Öğrencileri sınıflarına göre gruplandırın. Bir öğrenci birden fazla sınıfa üye olabilir.")} />
       <div className="organization-table-heading">
-        <h2 id="team-list-heading">{t("Teams van de organisatie", "Kuruluş ekipleri")}</h2>
+        <h2 id="team-list-heading">{t("Klassen van de school", "Okul sınıfları")}</h2>
         <button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}
-          aria-label={t("Team aanmaken", "Ekip oluştur")}><UiIcon name="plus" />{t("Aanmaken", "Oluştur")}</button>
+          aria-label={t("Klas aanmaken", "Sınıf oluştur")}><UiIcon name="plus" />{t("Aanmaken", "Oluştur")}</button>
       </div>
 
 
-      {loading ? <p className="team-state" role="status">{t("Teams laden…", "Ekipler yükleniyor…")}</p> : null}
+      {loading ? <p className="team-state" role="status">{t("Klassen laden…", "Sınıflar yükleniyor…")}</p> : null}
       {!loading && loadError ? (
         <section className="team-error-panel" role="alert">
-          <h2>{t("Teams niet beschikbaar", "Ekipler kullanılamıyor")}</h2>
+          <h2>{t("Klassen niet beschikbaar", "Sınıflar kullanılamıyor")}</h2>
           <p>{loadError}</p>
           <button className="secondary-action" type="button" onClick={retryTeams}>{t("Probeer opnieuw", "Tekrar dene")}</button>
         </section>
@@ -281,9 +281,9 @@ export function TeamOverview() {
       {!loading && !loadError && teams.length === 0 ? (
         <section className="admin-empty-state team-empty-state" aria-labelledby="empty-teams-title">
           <div className="employee-empty-icon"><TeamIcon className="team-overview-icon" /></div>
-          <h2 id="empty-teams-title">{t("Er zijn nog geen teams", "Henüz ekip yok")}</h2>
-          <p>{t("Maak een team aan om medewerkers te groeperen.", "Çalışanları gruplandırmak için bir ekip oluşturun.")}</p>
-          <button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}><UiIcon name="plus" />{t("Maak je eerste team aan", "İlk ekibinizi oluşturun")}</button>
+          <h2 id="empty-teams-title">{t("Er zijn nog geen klassen", "Henüz sınıf yok")}</h2>
+          <p>{t("Maak een klas aan om leerlingen te groeperen.", "Öğrencileri gruplandırmak için bir sınıf oluşturun.")}</p>
+          <button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}><UiIcon name="plus" />{t("Maak je eerste klas aan", "İlk sınıfınızı oluşturun")}</button>
         </section>
       ) : null}
 
@@ -291,18 +291,18 @@ export function TeamOverview() {
         <section className="employee-list-panel team-list-panel" aria-labelledby="team-list-heading">
           <div className="employee-list-panel__heading">
             <div>
-              <p>{t("Er worden maximaal 100 teams geladen. Je zoekt binnen deze lijst.", "En fazla 100 ekip yüklenir. Arama bu listeyle sınırlıdır.")}</p>
+              <p>{t("Er worden maximaal 100 klassen geladen. Je zoekt binnen deze lijst.", "En fazla 100 sınıf yüklenir. Arama bu listeyle sınırlıdır.")}</p>
             </div>
-            <span className="employee-count">{t(`${interfaceNumber(language).format(teams.length)} geladen`, `${interfaceNumber(language).format(teams.length)} ekip yüklendi`)}</span>
+            <span className="employee-count">{t(`${interfaceNumber(language).format(teams.length)} geladen`, `${interfaceNumber(language).format(teams.length)} sınıf yüklendi`)}</span>
           </div>
           <div className="employee-filters team-filters">
             <div className="form-field">
-              <label htmlFor="team-search">{t("Zoek in geladen teams", "Yüklenen ekiplerde ara")}</label>
+              <label htmlFor="team-search">{t("Zoek in geladen klassen", "Yüklenen sınıflarda ara")}</label>
               <input id="team-search" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder={t("Naam of beschrijving", "Ad veya açıklama")} />
             </div>
           </div>
-          {filteredTeams.length === 0 ? <p className="employee-state" role="status">{t("Geen teams gevonden in de geladen lijst.", "Yüklenen listede eşleşen ekip bulunamadı.")}</p> : (
-            <ul className="employee-list team-list" aria-label={t("Teams", "Ekipler")}>
+          {filteredTeams.length === 0 ? <p className="employee-state" role="status">{t("Geen klassen gevonden in de geladen lijst.", "Yüklenen listede eşleşen sınıf bulunamadı.")}</p> : (
+            <ul className="employee-list team-list" aria-label={t("Klassen", "Sınıflar")}>
               {filteredTeams.map((team) => (
                 <li key={team.id}>
                   <article className="employee-card team-card">
@@ -314,7 +314,7 @@ export function TeamOverview() {
                       </div>
                     </div>
                     <div className="team-card__actions">
-                      <Link className="secondary-action" href={"/admin/teams/" + encodeURIComponent(team.id)}>{t("Team beheren", "Ekibi yönet")}</Link>
+                      <Link className="secondary-action" href={"/admin/teams/" + encodeURIComponent(team.id)}>{t("Klas beheren", "Sınıfı yönet")}</Link>
                       <button className="secondary-action ui-action-with-icon" type="button" onClick={() => openEdit(team)}><UiIcon name="pencil" />{t("Bewerken", "Düzenle")}</button>
                       <button className="employee-inline-danger" type="button" onClick={() => { setDeleteError(null); setDeleteTarget(team); }}>{t("Verwijderen", "Sil")}</button>
                     </div>
@@ -329,15 +329,15 @@ export function TeamOverview() {
       <CourseBuilderDialog
 
         open={dialogMode !== null}
-        title={dialogMode === "edit" ? t("Team bewerken", "Ekibi düzenle") : t("Team aanmaken", "Ekip oluştur")}
-        description={dialogMode === "edit" ? t("Werk de teamnaam en beschrijving bij.", "Ekip adını ve açıklamasını güncelleyin.") : t("Maak een team aan voor medewerkers in je organisatie.", "Kuruluşunuzdaki çalışanlar için ekip oluşturun.")}
+        title={dialogMode === "edit" ? t("Klas bewerken", "Sınıfı düzenle") : t("Klas aanmaken", "Sınıf oluştur")}
+        description={dialogMode === "edit" ? t("Werk de klasnaam en beschrijving bij.", "Sınıf adını ve açıklamasını güncelleyin.") : t("Maak een klas aan voor leerlingen in je school.", "Okulunuzdaki öğrenciler için sınıf oluşturun.")}
         dirty={teamDirty}
         pending={teamPending}
         onClose={closeTeamDialog}
       >
         {(requestClose) => <form className="employee-form team-form" onSubmit={submitTeam} noValidate>
           <div className="form-field">
-            <label htmlFor="team-name">{t("Teamnaam", "Ekip adı")}</label>
+            <label htmlFor="team-name">{t("Klasnaam", "Sınıf adı")}</label>
             <input id="team-name" name="name" autoFocus value={teamName} maxLength={120} aria-invalid={teamErrors.name ? "true" : undefined} aria-describedby={teamErrors.name ? "team-name-error" : undefined} onChange={(event) => setTeamName(event.currentTarget.value)} required />
             {teamErrors.name ? <p className="field-error" id="team-name-error" role="alert">{teamErrors.name}</p> : null}
           </div>
@@ -349,7 +349,7 @@ export function TeamOverview() {
           {teamError ? <p className="team-form-error" role="alert">{teamError}</p> : null}
           <div className="form-actions">
             <button className="secondary-action" type="button" disabled={teamPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
-            <button className="primary-action ui-action-with-icon" type="submit" disabled={teamPending}><UiIcon name={dialogMode === "edit" ? "pencil" : "plus"} />{teamPending ? t("Opslaan…", "Kaydediliyor…") : dialogMode === "edit" ? t("Wijzigingen opslaan", "Değişiklikleri kaydet") : t("Team aanmaken", "Ekip oluştur")}</button>
+            <button className="primary-action ui-action-with-icon" type="submit" disabled={teamPending}><UiIcon name={dialogMode === "edit" ? "pencil" : "plus"} />{teamPending ? t("Opslaan…", "Kaydediliyor…") : dialogMode === "edit" ? t("Wijzigingen opslaan", "Değişiklikleri kaydet") : t("Klas aanmaken", "Sınıf oluştur")}</button>
           </div>
         </form>}
       </CourseBuilderDialog>
@@ -357,18 +357,18 @@ export function TeamOverview() {
       <CourseBuilderDialog
 
         open={deleteTarget !== null}
-        title={t("Team verwijderen?", "Ekip silinsin mi?")}
-        description={t("Hiermee verwijder je het team en de teamlidmaatschappen definitief. De medewerkersaccounts blijven bestaan.", "Ekip ve ekip üyelikleri kalıcı olarak silinir. Çalışan hesapları korunur.")}
+        title={t("Klas verwijderen?", "Sınıf silinsin mi?")}
+        description={t("Hiermee verwijder je de klas en de klaslidmaatschappen definitief. De leerlingaccounts blijven bestaan.", "Sınıf ve sınıf üyelikleri kalıcı olarak silinir. Öğrenci hesapları korunur.")}
         size="confirmation"
         pending={deletePending}
         onClose={() => { if (!deletePending) { setDeleteTarget(null); setDeleteError(null); } }}
       >
         <div className="team-confirmation">
-          <p>{t(`Wil je “${deleteTarget?.name}” en de teamlidmaatschappen verwijderen?`, `“${deleteTarget?.name}” ekibi ve üyelikleri silinsin mi?`)}</p>
+          <p>{t(`Wil je “${deleteTarget?.name}” en de klaslidmaatschappen verwijderen?`, `“${deleteTarget?.name}” sınıfı ve üyelikleri silinsin mi?`)}</p>
           {deleteError ? <p className="team-form-error" role="alert">{deleteError}</p> : null}
           <div className="form-actions">
             <button className="secondary-action" type="button" disabled={deletePending} onClick={() => setDeleteTarget(null)}>{t("Annuleren", "İptal")}</button>
-            <button className="destructive-action" type="button" disabled={deletePending} onClick={() => void confirmDelete()}>{deletePending ? t("Verwijderen…", "Siliniyor…") : t("Team verwijderen", "Ekibi sil")}</button>
+            <button className="destructive-action" type="button" disabled={deletePending} onClick={() => void confirmDelete()}>{deletePending ? t("Verwijderen…", "Siliniyor…") : t("Klas verwijderen", "Sınıfı sil")}</button>
           </div>
         </div>
       </CourseBuilderDialog>
@@ -430,7 +430,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
         } else {
           const loadedTeam = teamFromBody(body);
           if (loadedTeam) setTeam(loadedTeam);
-          else { setTeamError(t("Dit team is niet meer beschikbaar in je organisatie.", "Bu ekip artık kuruluşunuzda kullanılamıyor.")); setTeam(null); }
+          else { setTeamError(t("Deze klas is niet meer beschikbaar in je school.", "Bu sınıf artık okulunuzda kullanılamıyor.")); setTeam(null); }
         }
       }
       setTeamLoading(false);
@@ -440,37 +440,37 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       } else {
         const body = await responseBody(membersResult.value);
         if (!membersResult.value.ok) setMembersError(membersResult.value.status >= 500
-          ? t("Teamlidmaatschappen zijn tijdelijk niet beschikbaar. Probeer opnieuw.", "Ekip üyelikleri geçici olarak kullanılamıyor. Tekrar deneyin.")
+          ? t("Klaslidmaatschappen zijn tijdelijk niet beschikbaar. Probeer opnieuw.", "Sınıf üyelikleri geçici olarak kullanılamıyor. Tekrar deneyin.")
           : teamApiErrorMessage(membersResult.value.status, body, language));
         else {
           const loadedMembers = membersFromBody(body);
           if (loadedMembers) setMembers(loadedMembers);
-          else setMembersError(t("Teamleden zijn tijdelijk niet beschikbaar. Probeer opnieuw.", "Ekip üyeleri geçici olarak kullanılamıyor. Tekrar deneyin."));
+          else setMembersError(t("Leerlingen van de klas zijn tijdelijk niet beschikbaar. Probeer opnieuw.", "Sınıftaki öğrenciler geçici olarak kullanılamıyor. Tekrar deneyin."));
         }
       }
       setMembersLoading(false);
 
       if (employeesResult.status === "rejected") {
-        setEmployeesError(t("De medewerkerslijst is onbereikbaar. Probeer het zo opnieuw.", "Çalışan listesine ulaşılamadı. Biraz sonra tekrar deneyin."));
+        setEmployeesError(t("De leerlingenlijst is onbereikbaar. Probeer het zo opnieuw.", "Öğrenci listesine ulaşılamadı. Biraz sonra tekrar deneyin."));
       } else {
         const body = await responseBody(employeesResult.value);
         if (!employeesResult.value.ok) {
           setEmployeesError(employeesResult.value.status === 403
-            ? t("Je mag de medewerkers van deze organisatie niet meer bekijken.", "Artık bu kuruluşun çalışanlarını görüntüleme izniniz yok.")
-            : t("De medewerkerslijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
+            ? t("Je mag de leerlingen van deze school niet meer bekijken.", "Artık bu okulun öğrencilerini görüntüleme izniniz yok.")
+            : t("De leerlingenlijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Öğrenci listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
         } else {
           const loadedEmployees = employeesFromBody(body);
           if (loadedEmployees) setEmployees(loadedEmployees);
-          else setEmployeesError(t("De medewerkerslijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
+          else setEmployeesError(t("De leerlingenlijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Öğrenci listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
         }
       }
       setEmployeesLoading(false);
     };
     void load().catch(() => {
       if (cancelled) return;
-      setTeamError(t("Dit team kon niet worden geladen. Probeer het zo opnieuw.", "Bu ekip yüklenemedi. Biraz sonra tekrar deneyin."));
-      setMembersError(t("De teamleden zijn tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Ekip üyeleri geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
-      setEmployeesError(t("De medewerkerslijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Çalışan listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
+      setTeamError(t("Deze klas kon niet worden geladen. Probeer het zo opnieuw.", "Bu sınıf yüklenemedi. Biraz sonra tekrar deneyin."));
+      setMembersError(t("De leerlingen van de klas zijn tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Sınıftaki öğrenciler geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
+      setEmployeesError(t("De leerlingenlijst is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Öğrenci listesi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin."));
       setTeamLoading(false);
       setMembersLoading(false);
       setEmployeesLoading(false);
@@ -503,7 +503,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
     event.preventDefault();
     if (addPending) return;
     if (!selectedEmployee || !selectedEmployee.active || !addableEmployees.some((item) => item.id === employeeId)) {
-      setAddError(t("Kies een actieve medewerker die nog geen lid is van dit team.", "Henüz bu ekipte yer almayan etkin bir çalışan seçin."));
+      setAddError(t("Kies een actieve leerling die nog geen lid is van deze klas.", "Henüz bu sınıfta yer almayan etkin bir öğrenci seçin."));
       return;
     }
     setAddPending(true);
@@ -521,7 +521,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       if (!added) throw new ApiFailure(503, null);
       setMembers((current) => [...current, added].sort((left, right) => readName(left.employeeName, left.email).localeCompare(readName(right.employeeName, right.email)) || left.id.localeCompare(right.id)).slice(0, 100));
       closeAdd();
-      announceCourseBuilderToast({ title: t("Medewerker toegevoegd aan team", "Çalışan ekibe eklendi"), message: t(`${readName(added.employeeName, added.email)} is nu lid van dit team.`, `${readName(added.employeeName, added.email)} artık bu ekibin üyesi.`) });
+      announceCourseBuilderToast({ title: t("Leerling toegevoegd aan klas", "Öğrenci sınıfa eklendi"), message: t(`${readName(added.employeeName, added.email)} is nu lid van deze klas.`, `${readName(added.employeeName, added.email)} artık bu sınıfın üyesi.`) });
     } catch (error) {
       setAddError(failureMessage(error, language));
     } finally {
@@ -541,7 +541,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       const body = await responseBody(response);
       if (!response.ok) throw new ApiFailure(response.status, body);
       setMembers((current) => current.filter((member) => member.id !== removeTarget.id));
-      announceCourseBuilderToast({ title: t("Medewerker verwijderd uit team", "Çalışan ekipten kaldırıldı"), message: t(`${readName(removeTarget.employeeName, removeTarget.email)} blijft lid van je organisatie en eventuele andere teams.`, `${readName(removeTarget.employeeName, removeTarget.email)} kuruluşunuzda ve varsa diğer ekiplerde üye olarak kalır.`) });
+      announceCourseBuilderToast({ title: t("Leerling verwijderd uit klas", "Öğrenci sınıftan kaldırıldı"), message: t(`${readName(removeTarget.employeeName, removeTarget.email)} blijft lid van je school en eventuele andere klassen.`, `${readName(removeTarget.employeeName, removeTarget.email)} okulunuzda ve varsa diğer sınıflarda üye olarak kalır.`) });
       setRemoveTarget(null);
     } catch (error) {
       setRemoveError(failureMessage(error, language));
@@ -550,14 +550,14 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
     }
   }
 
-  if (teamLoading) return <div className="admin-page team-detail-page"><p className="team-state" role="status">{t("Team laden…", "Ekip yükleniyor…")}</p></div>;
+  if (teamLoading) return <div className="admin-page team-detail-page"><p className="team-state" role="status">{t("Klas laden…", "Sınıf yükleniyor…")}</p></div>;
   if (teamError || !team) {
     return (
       <div className="admin-page team-detail-page">
-        <Link className="back-link" href="/admin/teams">{t("← Terug naar teams", "← Ekiplere dön")}</Link>
+        <Link className="back-link" href="/admin/teams">{t("← Terug naar klassen", "← Sınıflara dön")}</Link>
         <section className="team-error-panel" role="alert">
-          <h1>{t("Team niet beschikbaar", "Ekip kullanılamıyor")}</h1>
-          <p>{teamError ?? t("Dit team is niet meer beschikbaar in je organisatie.", "Bu ekip artık kuruluşunuzda kullanılamıyor.")}</p>
+          <h1>{t("Klas niet beschikbaar", "Sınıf kullanılamıyor")}</h1>
+          <p>{teamError ?? t("Deze klas is niet meer beschikbaar in je school.", "Bu sınıf artık okulunuzda kullanılamıyor.")}</p>
           <button className="secondary-action" type="button" onClick={retryLoad}>{t("Probeer opnieuw", "Tekrar dene")}</button>
         </section>
       </div>
@@ -566,10 +566,10 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
 
   return (
     <div className="admin-page team-detail-page">
-      <Link className="back-link" href="/admin/teams">{t("← Terug naar teams", "← Ekiplere dön")}</Link>
+      <Link className="back-link" href="/admin/teams">{t("← Terug naar klassen", "← Sınıflara dön")}</Link>
       <header className="team-detail-header">
         <div className="team-detail-heading">
-          <p className="admin-eyebrow">{t("Team", "Ekip")}</p>
+          <p className="admin-eyebrow">{t("Klas", "Sınıf")}</p>
           <h1>{team.name}</h1>
           <p>{team.description || t("Geen beschrijving", "Açıklama yok")}</p>
         </div>
@@ -582,19 +582,19 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
             <h2 id="team-members-heading">{t("Huidige actieve leden", "Etkin üyeler")}</h2>
             <p className="team-section-note">{t("Er worden maximaal 100 actieve leden getoond.", "En fazla 100 etkin üye gösterilir.")}</p>
           </div>
-          <button className="primary-action ui-action-with-icon" type="button" onClick={openAdd} disabled={membersLoading || Boolean(membersError) || employeesLoading || Boolean(employeesError)}><UiIcon name="plus" />{t("Medewerker toevoegen", "Çalışan ekle")}</button>
+          <button className="primary-action ui-action-with-icon" type="button" onClick={openAdd} disabled={membersLoading || Boolean(membersError) || employeesLoading || Boolean(employeesError)}><UiIcon name="plus" />{t("Leerling toevoegen", "Öğrenci ekle")}</button>
         </div>
 
-        {membersLoading ? <p className="team-state" role="status">{t("Teamleden laden…", "Ekip üyeleri yükleniyor…")}</p> : null}
+        {membersLoading ? <p className="team-state" role="status">{t("Leerlingen van de klas laden…", "Sınıftaki öğrenciler yükleniyor…")}</p> : null}
         {!membersLoading && membersError ? (
           <section className="team-error-panel" role="alert">
             <p>{membersError}</p>
             <button className="secondary-action" type="button" onClick={retryLoad}>{t("Probeer opnieuw", "Tekrar dene")}</button>
           </section>
         ) : null}
-        {!membersLoading && !membersError && members.length === 0 ? <p className="employee-state" role="status">{t("Dit team heeft nog geen actieve leden.", "Bu ekibin henüz etkin üyesi yok.")}</p> : null}
+        {!membersLoading && !membersError && members.length === 0 ? <p className="employee-state" role="status">{t("Deze klas heeft nog geen actieve leden.", "Bu sınıfın henüz etkin üyesi yok.")}</p> : null}
         {!membersLoading && !membersError && members.length > 0 ? (
-          <ul className="employee-list team-member-list" aria-label={t("Actieve teamleden", "Etkin ekip üyeleri")}>
+          <ul className="employee-list team-member-list" aria-label={t("Actieve leerlingen van de klas", "Sınıftaki etkin öğrenciler")}>
             {members.map((member) => (
               <li key={member.id}>
                 <article className="employee-card team-member-card">
@@ -620,7 +620,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
         {employeesError ? (
           <div className="team-inline-warning" role="status">
             <span>{employeesError}</span>
-            <button className="secondary-action" type="button" onClick={retryLoad}>{t("Medewerkerslijst opnieuw laden", "Çalışan listesini yeniden yükle")}</button>
+            <button className="secondary-action" type="button" onClick={retryLoad}>{t("Leerlingenlijst opnieuw laden", "Öğrenci listesini yeniden yükle")}</button>
           </div>
         ) : null}
       </section>
@@ -628,36 +628,36 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       <CourseBuilderDialog
 
         open={addOpen}
-        title={t("Medewerker aan team toevoegen", "Ekibe çalışan ekle")}
-        description={t("Kies een actieve medewerker. Een medewerker kan lid zijn van meerdere teams.", "Etkin bir çalışan seçin. Çalışanlar birden fazla ekibe üye olabilir.")}
+        title={t("Leerling aan klas toevoegen", "Sınıfa öğrenci ekle")}
+        description={t("Kies een actieve leerling. Een leerling kan lid zijn van meerdere klassen.", "Etkin bir öğrenci seçin. Öğrenciler birden fazla sınıfa üye olabilir.")}
         dirty={Boolean(employeeId)}
         pending={addPending}
         onClose={closeAdd}
       >
         {(requestClose) => <form className="employee-form team-form" onSubmit={submitAdd} noValidate>
-          <p className="team-picker-limit">{t("Er worden maximaal 100 medewerkers geladen. Je zoekt binnen deze lijst.", "En fazla 100 çalışan yüklenir. Arama bu listeyle sınırlıdır.")}</p>
+          <p className="team-picker-limit">{t("Er worden maximaal 100 leerlingen geladen. Je zoekt binnen deze lijst.", "En fazla 100 öğrenci yüklenir. Arama bu listeyle sınırlıdır.")}</p>
           {employeesError ? <p className="team-form-error" role="alert">{employeesError}</p> : null}
           <div className="form-field">
-            <label htmlFor="team-employee-search">{t("Zoek in geladen actieve medewerkers", "Yüklenen etkin çalışanlarda ara")}</label>
+            <label htmlFor="team-employee-search">{t("Zoek in geladen actieve leerlingen", "Yüklenen etkin öğrencilerde ara")}</label>
             <input id="team-employee-search" type="search" value={employeeSearch} onChange={(event) => { setEmployeeSearch(event.currentTarget.value); setEmployeeId(""); }} placeholder={t("Naam of e-mailadres", "Ad veya e-posta")} />
           </div>
           <div className="form-field">
-            <label id="team-employee-select-label" htmlFor="team-employee-select">{t("Actieve medewerker", "Etkin çalışan")}</label>
+            <label id="team-employee-select-label" htmlFor="team-employee-select">{t("Actieve leerling", "Etkin öğrenci")}</label>
             <CourseBuilderSelect id="team-employee-select" labelId="team-employee-select-label"
               name="employee" value={employeeId} disabled={addPending || employeesLoading || Boolean(employeesError)}
               options={[
-                { value: "", label: t("Kies een medewerker", "Çalışan seçin") },
+                { value: "", label: t("Kies een leerling", "Öğrenci seçin") },
                 ...addableEmployees.map((employee) => {
                   const name = readName(employee.name, employee.email);
                   return { value: employee.id, label: name === employee.email ? name : `${name} — ${employee.email}` };
                 }),
               ]} onValueChange={setEmployeeId} />
-            {!employeesLoading && !employeesError && addableEmployees.length === 0 ? <p className="field-hint">{t("Er zijn geen actieve medewerkers in deze lijst die je kunt toevoegen.", "Bu listede ekleyebileceğiniz etkin çalışan yok.")}</p> : null}
+            {!employeesLoading && !employeesError && addableEmployees.length === 0 ? <p className="field-hint">{t("Er zijn geen actieve leerlingen in deze lijst die je kunt toevoegen.", "Bu listede ekleyebileceğiniz etkin öğrenci yok.")}</p> : null}
           </div>
           {addError ? <p className="team-form-error" role="alert">{addError}</p> : null}
           <div className="form-actions">
             <button className="secondary-action" type="button" disabled={addPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
-            <button className="primary-action ui-action-with-icon" type="submit" disabled={addPending || employeesLoading || Boolean(employeesError)}><UiIcon name="plus" />{addPending ? t("Toevoegen…", "Ekleniyor…") : t("Aan team toevoegen", "Ekibe ekle")}</button>
+            <button className="primary-action ui-action-with-icon" type="submit" disabled={addPending || employeesLoading || Boolean(employeesError)}><UiIcon name="plus" />{addPending ? t("Toevoegen…", "Ekleniyor…") : t("Aan klas toevoegen", "Sınıfa ekle")}</button>
           </div>
         </form>}
       </CourseBuilderDialog>
@@ -665,18 +665,18 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       <CourseBuilderDialog
 
         open={removeTarget !== null}
-        title={t("Medewerker uit team verwijderen?", "Çalışan ekipten kaldırılsın mı?")}
-        description={t("Het medewerkersaccount blijft bestaan. Alleen het lidmaatschap van dit team wordt verwijderd.", "Çalışan hesabı korunur. Yalnızca bu ekibin üyeliği kaldırılır.")}
+        title={t("Leerling uit klas verwijderen?", "Öğrenci sınıftan kaldırılsın mı?")}
+        description={t("Het leerlingaccount blijft bestaan. Alleen het lidmaatschap van deze klas wordt verwijderd.", "Öğrenci hesabı korunur. Yalnızca bu sınıfın üyeliği kaldırılır.")}
         size="confirmation"
         pending={removePending}
         onClose={() => { if (!removePending) { setRemoveTarget(null); setRemoveError(null); } }}
       >
         <div className="team-confirmation">
-          {removeTarget ? <p>{t(`Wil je ${readName(removeTarget.employeeName, removeTarget.email)} uit “${team.name}” verwijderen?`, `${readName(removeTarget.employeeName, removeTarget.email)} “${team.name}” ekibinden kaldırılsın mı?`)}</p> : null}
+          {removeTarget ? <p>{t(`Wil je ${readName(removeTarget.employeeName, removeTarget.email)} uit “${team.name}” verwijderen?`, `${readName(removeTarget.employeeName, removeTarget.email)} “${team.name}” sınıfından kaldırılsın mı?`)}</p> : null}
           {removeError ? <p className="team-form-error" role="alert">{removeError}</p> : null}
           <div className="form-actions">
             <button className="secondary-action" type="button" disabled={removePending} onClick={() => setRemoveTarget(null)}>{t("Annuleren", "İptal")}</button>
-            <button className="destructive-action" type="button" disabled={removePending} onClick={() => void confirmRemove()}>{removePending ? t("Verwijderen…", "Kaldırılıyor…") : t("Uit team verwijderen", "Ekipten kaldır")}</button>
+            <button className="destructive-action" type="button" disabled={removePending} onClick={() => void confirmRemove()}>{removePending ? t("Verwijderen…", "Kaldırılıyor…") : t("Uit klas verwijderen", "Sınıftan kaldır")}</button>
           </div>
         </div>
       </CourseBuilderDialog>

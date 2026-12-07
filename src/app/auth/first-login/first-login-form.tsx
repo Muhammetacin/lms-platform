@@ -46,7 +46,7 @@ export default function FirstLoginForm() {
           <p role="status">{t("Als je account klaarstaat, ontvang je een e-mail met een link om je wachtwoord te kiezen.", "Hesabınız hazırsa parola belirleme bağlantısı içeren bir e-posta alırsınız.")}</p>
         ) : (
           <form className="auth-form" method="post" action="/api/auth/invitations/request" onSubmit={requestLink}>
-            <p>{t("Gebruik het e-mailadres dat je organisatie voor je account heeft opgegeven.", "Kuruluşunuzun hesabınız için belirttiği e-posta adresini kullanın.")}</p>
+            <p>{t("Gebruik het e-mailadres dat je school voor je account heeft opgegeven.", "Okulunuzun hesabınız için belirttiği e-posta adresini kullanın.")}</p>
             <label htmlFor="first-login-email">{t("E-mailadres", "E-posta adresi")}</label>
             <input name="email" id="first-login-email" type="email" autoComplete="email" required disabled={pending} />
             {error && <p className="auth-error" role="alert">{error}</p>}

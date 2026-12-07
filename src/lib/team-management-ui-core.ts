@@ -32,7 +32,7 @@ export function validateTeamDraft(nameValue: string, descriptionValue: string, l
   const description = descriptionValue.trim();
   const nameLength = [...name].length;
   if (nameLength < 2 || nameLength > 120 || controlCharacterPattern.test(name)) {
-    errors.name = t("Voer een teamnaam van 2 tot 120 tekens in, zonder controletekens.", "Kontrol karakteri içermeyen 2–120 karakterlik bir ekip adı girin.");
+    errors.name = t("Voer een klasnaam van 2 tot 120 tekens in, zonder controletekens.", "Kontrol karakteri içermeyen 2–120 karakterlik bir sınıf adı girin.");
   }
   if ([...description].length > 500 || controlCharacterPattern.test(description)) {
     errors.description = t("Gebruik maximaal 500 tekens, zonder controletekens.", "Kontrol karakteri olmadan en fazla 500 karakter kullanın.");
@@ -72,14 +72,14 @@ export function teamApiErrorMessage(status: number, body: unknown, language: Int
     : "";
   if (status === 0) return t("De server is onbereikbaar. Controleer je verbinding en probeer opnieuw.", "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.");
   if (status === 401) return t("Je sessie is verlopen. Meld je opnieuw aan.", "Oturumunuz sona erdi. Devam etmek için yeniden oturum açın.");
-  if (status === 403) return t("Je hebt geen toestemming meer om teams te beheren.", "Artık ekipleri yönetme izniniz yok.");
-  if (code === "team_name_conflict") return t("Er bestaat al een team met deze naam in je organisatie.", "Kuruluşunuzda aynı ada sahip bir ekip zaten var.");
-  if (code === "team_membership_conflict") return t("Deze medewerker is al lid van dit team.", "Bu çalışan zaten ekibin üyesi.");
-  if (code === "employee_not_found") return t("Je kunt alleen actieve medewerkers uit je organisatie toevoegen. Deze medewerker is mogelijk inactief of niet beschikbaar.", "Yalnızca kuruluşunuzdaki etkin çalışanları ekleyebilirsiniz. Bu çalışan devre dışı veya kullanılamıyor olabilir.");
-  if (code === "team_membership_not_found") return t("Deze medewerker is geen actief lid meer van dit team.", "Bu çalışan artık ekibin etkin bir üyesi değil.");
-  if (code === "team_not_found") return t("Dit team is niet meer beschikbaar in je organisatie.", "Bu ekip artık kuruluşunuzda kullanılamıyor.");
+  if (status === 403) return t("Je hebt geen toestemming meer om klassen te beheren.", "Artık sınıfları yönetme izniniz yok.");
+  if (code === "team_name_conflict") return t("Er bestaat al een klas met deze naam in je school.", "Okulunuzda aynı ada sahip bir sınıf zaten var.");
+  if (code === "team_membership_conflict") return t("Deze leerling is al lid van deze klas.", "Bu öğrenci zaten sınıfın üyesi.");
+  if (code === "employee_not_found") return t("Je kunt alleen actieve leerlingen uit je school toevoegen. Deze leerling is mogelijk inactief of niet beschikbaar.", "Yalnızca okulunuzdaki etkin öğrencileri ekleyebilirsiniz. Bu öğrenci devre dışı veya kullanılamıyor olabilir.");
+  if (code === "team_membership_not_found") return t("Deze leerling is geen actief lid meer van deze klas.", "Bu öğrenci artık sınıfın etkin bir üyesi değil.");
+  if (code === "team_not_found") return t("Deze klas is niet meer beschikbaar in je school.", "Bu sınıf artık okulunuzda kullanılamıyor.");
   if (status === 404) return t("De gevraagde gegevens zijn niet gevonden. Vernieuw de pagina en probeer opnieuw.", "İstenen kayıt bulunamadı. Sayfayı yenileyip tekrar deneyin.");
-  if (status === 400) return t("Controleer de teamgegevens en probeer opnieuw.", "Ekip bilgilerini kontrol edip tekrar deneyin.");
-  if (status >= 500) return t("Teambeheer is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Ekip yönetimi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin.");
-  return t("De teamwijziging is mislukt. Controleer de gegevens en probeer opnieuw.", "Ekip değişikliği tamamlanamadı. Bilgileri kontrol edip tekrar deneyin.");
+  if (status === 400) return t("Controleer de klasgegevens en probeer opnieuw.", "Sınıf bilgilerini kontrol edip tekrar deneyin.");
+  if (status >= 500) return t("Klasbeheer is tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Sınıf yönetimi geçici olarak kullanılamıyor. Biraz sonra tekrar deneyin.");
+  return t("De klaswijziging is mislukt. Controleer de gegevens en probeer opnieuw.", "Sınıf değişikliği tamamlanamadı. Bilgileri kontrol edip tekrar deneyin.");
 }
