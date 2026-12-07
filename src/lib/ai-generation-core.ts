@@ -55,8 +55,6 @@ export type AiGenerationKind = "QUIZ" | "TASK";
 
 export type AiDocument = { title: string; mediaType: "application/pdf"; data: Uint8Array };
 
-export type AiDocument = { title: string; mediaType: "application/pdf"; data: Uint8Array };
-
 export type AiGenerationInput = {
   system: string;
   prompt: string;
