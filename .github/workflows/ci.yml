@@ -191,6 +191,9 @@ jobs:
       - name: Learner XP and level unit tests
         run: pnpm test:learner-xp
 
+      - name: AI generation unit tests
+        run: pnpm test:ai-generation
+
       - name: Course Module unit tests
         run: pnpm test:course-module
 
@@ -253,6 +256,9 @@ jobs:
 
       - name: PostgreSQL learner XP tests
         run: pnpm test:learner-xp:db
+
+      - name: PostgreSQL AI generation tests
+        run: pnpm test:ai-generation:db
 
       - name: PostgreSQL MVP release gate tests
         run: pnpm test:release-gates:db
