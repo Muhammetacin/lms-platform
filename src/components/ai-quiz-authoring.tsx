@@ -169,7 +169,7 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
           }
           setQuestionCount((current) => String(Math.min(Number(current) || 10, quizQuestionLimit(next))));
         }}>
-          {quizKinds.filter((value) => value !== "CROSSWORD").map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
+          {quizKinds.map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
         </select>
       </div>
       <fieldset disabled={pending}>
@@ -258,7 +258,7 @@ export function AiQuizAuthoring({ address, quiz, panel }: { address: QuizAddress
 
   return (
     <>
-      {quiz.editable && quiz.settings?.kind !== "CROSSWORD" ? (
+      {quiz.editable ? (
         <details className="ai-quiz-panel" open={panel.available && quiz.questions.length === 0 ? true : undefined}>
           <summary>{t("Quiz, toets, examen of kruiswoordraadsel maken met AI", "Yapay zekâ ile test, yazılı, sınav veya bulmaca oluştur")}</summary>
           <AiQuizPanel panel={panel} address={address} onDraft={setDraft} interfaceLanguage={language} initialKind={quiz.settings?.kind ?? "QUIZ"} />
