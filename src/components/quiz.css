@@ -82,3 +82,21 @@
   outline: 2px solid var(--green-dark);
   outline-offset: 3px;
 }
+
+.quiz-review {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.quiz-review fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.quiz-review legend {
+  font-weight: 700;
+}

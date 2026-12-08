@@ -1,9 +1,26 @@
 import { isCourseId } from "./course-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
-import { MAX_QUIZ_OPTIONS, MAX_QUIZ_QUESTIONS, type AuthorQuizQuestion, type QuizQuestion, type QuizResult } from "./quiz-core.ts";
+import {
+  MAX_QUIZ_OPEN_ANSWER_LENGTH,
+  MAX_QUIZ_OPTIONS,
+  MAX_QUIZ_QUESTIONS,
+  gradeQuizAnswers,
+  quizScore,
+  type AuthorQuizQuestion,
+  type QuizAnswer,
+  type QuizQuestion,
+  type QuizResult,
+} from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
 
-export type QuizSubmission = { submissionId: string; selections: number[] };
+/** Older clients send selections (one option index per question); answers also hold multiple choices and texts. */
+export type QuizSubmission =
+  | { submissionId: string; answers: QuizAnswer[] }
+  | { submissionId: string; selections: number[] };
+
+export function submissionAnswers(submission: QuizSubmission): QuizAnswer[] {
+  return "answers" in submission ? submission.answers : submission.selections;
+}
 export type LearnerQuiz = { title: string; questions: QuizQuestion[]; minimumScore?: number; latestResult: QuizResult | null };
 export type QuizSubmissionResult =
   | { kind: "scored"; result: QuizResult }
@@ -19,26 +36,37 @@ export function validQuizAddress({ courseId, lessonId }: QuizAddress) {
   return isCourseId(courseId) && isCourseId(lessonId);
 }
 
-export function parseQuizSubmission(value: unknown): QuizSubmission | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  if (Object.keys(value).length !== 2 || !("submissionId" in value) || !("selections" in value)) return null;
-  const { submissionId, selections } = value;
-  if (!isCourseId(submissionId) || !Array.isArray(selections) || selections.length < 1 || selections.length > MAX_QUIZ_QUESTIONS) return null;
-  if (!selections.every((index) => Number.isInteger(index) && index >= 0 && index < MAX_QUIZ_OPTIONS)) return null;
-  return { submissionId, selections };
+const isOption = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) < MAX_QUIZ_OPTIONS;
+
+function isAnswer(value: unknown): value is QuizAnswer {
+  if (typeof value === "string") return [...value].length <= MAX_QUIZ_OPEN_ANSWER_LENGTH;
+  if (Array.isArray(value)) return value.length >= 1 && value.length <= MAX_QUIZ_OPTIONS && value.every(isOption);
+  return isOption(value);
 }
 
-export function scoreQuiz(questions: AuthorQuizQuestion[], selections: number[]): QuizResult | null {
-  if (questions.length === 0 || selections.length !== questions.length) return null;
-  let score = 0;
-  for (const [index, question] of questions.entries()) {
-    const selection = selections[index];
-    if (selection === undefined || !Number.isInteger(selection) || selection < 0 || selection >= question.options.length) {
-      return null;
-    }
-    if (selection === question.correctIndex) score++;
-  }
-  return { score, totalQuestions: questions.length };
+/** Accepts { submissionId, answers } and, from older clients, { submissionId, selections }. */
+export function parseQuizSubmission(value: unknown): QuizSubmission | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const keys = Object.keys(value);
+  const field = keys.includes("answers") ? "answers" : "selections";
+  if (keys.length !== 2 || !keys.includes("submissionId") || !keys.includes(field)) return null;
+  const { submissionId } = value as { submissionId: unknown };
+  const answers = (value as Record<string, unknown>)[field];
+  if (!isCourseId(submissionId) || !Array.isArray(answers) || answers.length < 1 || answers.length > MAX_QUIZ_QUESTIONS) return null;
+  if (field === "selections" ? !answers.every(isOption) : !answers.every(isAnswer)) return null;
+  return field === "selections"
+    ? { submissionId, selections: answers as number[] }
+    : { submissionId, answers: answers as QuizAnswer[] };
+}
+
+export function scoreQuiz(questions: AuthorQuizQuestion[], answers: QuizAnswer[]): QuizResult | null {
+  const graded = gradeQuizAnswers(questions, answers);
+  if (!graded) return null;
+  return {
+    score: quizScore(graded),
+    totalQuestions: questions.length,
+    ...(graded.some((item) => item.correct === null) ? { pendingReview: true } : {}),
+  };
 }
 
 const json = (body: unknown, status = 200) =>

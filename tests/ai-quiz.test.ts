@@ -49,7 +49,9 @@ test("the prompt carries only lesson content and options; pdfs go as documents",
     { id: pdfLessonId, title: "Fotosynthese", kind: "pdf", bytes: new Uint8Array([37, 80, 68, 70]) },
   ];
   const input = buildAiQuizInput(sources, { sourceLessonIds: [textLessonId, pdfLessonId], questionCount: 5, difficulty: "easy", language: "tr" });
-  assert.match(input.prompt, /Maak 5 meerkeuzevragen in het Turks/);
+  assert.match(input.prompt, /Maak 5 vragen in het Turks/);
+  assert.match(input.prompt, /- SINGLE:/);
+  assert.doesNotMatch(input.prompt, /- OPEN:/);
   assert.match(input.prompt, /<les titel="De 'cel'">\nEen cel heeft een kern\.\n<\/les>/);
   assert.match(input.prompt, /Bijgevoegde pdf-lessen: Fotosynthese/);
   assert.match(input.system, /uitsluitend informatie uit de meegegeven lesinhoud/);
@@ -57,12 +59,14 @@ test("the prompt carries only lesson content and options; pdfs go as documents",
 });
 
 test("generated quizzes follow the normal quiz rules and get shuffled options", () => {
-  const output = { questions: [{ prompt: "Wat heeft een cel?", options: ["Een kern", "Wielen", "Vleugels", "Een motor"], correctIndex: 0 }] };
+  const output = { questions: [{ type: "SINGLE", prompt: "Wat heeft een cel?", options: ["Een kern", "Wielen", "Vleugels", "Een motor"], correctIndexes: [0], modelAnswer: "" }] };
   const [question] = validateAiQuiz(output, 3, fixedRandom)!;
-  assert.equal(question!.options[question!.correctIndex], "Een kern");
-  assert.notEqual(question!.correctIndex, 0);
+  assert.ok(question && "correctIndex" in question && question.type !== "TRUE_FALSE");
+  assert.equal(question.options[question.correctIndex], "Een kern");
+  assert.notEqual(question.correctIndex, 0);
   assert.equal(validateAiQuiz({ questions: [] }, 3), null);
-  assert.equal(validateAiQuiz({ questions: [{ prompt: "?", options: ["a", "a"], correctIndex: 0 }] }, 3), null);
+  assert.equal(validateAiQuiz({ questions: [{ type: "SINGLE", prompt: "?", options: ["a", "a"], correctIndexes: [0], modelAnswer: "" }] }, 3), null);
+  assert.equal(validateAiQuiz({ questions: [{ type: "SINGLE", prompt: "?", options: ["a", "b"], correctIndexes: [0, 1], modelAnswer: "" }] }, 3), null);
   assert.equal(validateAiQuiz({ questions: Array.from({ length: 4 }, () => output.questions[0]) }, 3), null);
 });
 
@@ -125,7 +129,7 @@ function handlers(store: Store, ai: AiGenerator | null, role: TenantContext["rol
 
 const post = (body: unknown) => new Request("https://lms.test/ai", { method: "POST", body: JSON.stringify(body) });
 const goodOutput = { questions: Array.from({ length: 3 }, (_, index) => ({
-  prompt: `Vraag ${index + 1}?`, options: ["Juist", "Fout 1", "Fout 2", "Fout 3"], correctIndex: 0,
+  type: "SINGLE", prompt: `Vraag ${index + 1}?`, options: ["Juist", "Fout 1", "Fout 2", "Fout 3"], correctIndexes: [0], modelAnswer: "",
 })) };
 
 test("a teacher gets a validated quiz draft from the lesson content", async () => {

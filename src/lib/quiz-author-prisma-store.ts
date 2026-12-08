@@ -1,6 +1,7 @@
 import type { PrismaClient, Prisma } from "../generated/prisma/client.ts";
 import { lockCourseStructure } from "./course-structure-lock.ts";
 import type { QuizAddress, QuizAuthorStore } from "./quiz-author-core.ts";
+import { authorQuizQuestion, quizQuestionRow } from "./quiz-core.ts";
 
 function lessonWhere(organizationId: string, { courseId, lessonId }: QuizAddress): Prisma.LessonWhereInput {
   return { id: lessonId, organizationId, type: "QUIZ", module: { courseId, organizationId } };
@@ -17,7 +18,10 @@ export function createPrismaQuizAuthorStore(db: PrismaClient): QuizAuthorStore {
           quiz: {
             select: {
               minimumScore: true,
-              questions: { orderBy: { position: "asc" }, select: { prompt: true, options: true, correctIndex: true } },
+              questions: {
+                orderBy: { position: "asc" },
+                select: { type: true, prompt: true, options: true, correctIndex: true, correctIndexes: true, modelAnswer: true },
+              },
             },
           },
         },
@@ -26,7 +30,7 @@ export function createPrismaQuizAuthorStore(db: PrismaClient): QuizAuthorStore {
         title: lesson.title,
         editable: lesson.module.course.status === "DRAFT",
         ...(lesson.quiz?.minimumScore != null ? { minimumScore: lesson.quiz.minimumScore } : {}),
-        questions: lesson.quiz?.questions ?? [],
+        questions: (lesson.quiz?.questions ?? []).map(authorQuizQuestion),
       } : null;
     },
     replace(organizationId, address, questions, minimumScore) {
@@ -48,7 +52,7 @@ export function createPrismaQuizAuthorStore(db: PrismaClient): QuizAuthorStore {
         await transaction.quizQuestion.deleteMany({ where: { organizationId, quizId: quiz.id } });
         await transaction.quizQuestion.createMany({
           data: questions.map((question, index) => ({
-            ...question, position: index + 1, organizationId, quizId: quiz.id,
+            ...quizQuestionRow(question), position: index + 1, organizationId, quizId: quiz.id,
           })),
         });
         return "saved";
