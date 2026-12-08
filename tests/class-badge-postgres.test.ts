@@ -40,7 +40,7 @@ test("PostgreSQL stores class badges per school and counts them for XP", {
     const team = await db.team.create({ data: { organizationId: orgA, name: "Klas 3" } });
     await db.teamMembership.create({ data: { organizationId: orgA, teamId: team.id, membershipId: ayse.membershipId } });
 
-    const input = { titleNl: "Surah Al-Fatiha", titleTr: "Fatiha suresi", descriptionNl: null, descriptionTr: null, icon: "BOOK", grade: "SILVER" } as const;
+    const input = { titleNl: "Surah Al-Fatiha", titleTr: "Fatiha suresi", descriptionNl: null, descriptionTr: null, icon: "BOOK", grade: "SILVER", validityMonths: null } as const;
     const created = await store.create(orgA, teacher.userId, input);
     assert.equal(created.kind, "saved");
     const badgeId = created.kind === "saved" ? created.badge.id : "";
@@ -96,9 +96,55 @@ test("PostgreSQL stores class badges per school and counts them for XP", {
     assert.equal(await store.delete(orgA, teacher.userId, unused.kind === "saved" ? unused.badge.id : ""), "deleted");
     assert.deepEqual((await store.list(orgA)).map(({ titleNl }) => titleNl), ["Surah Al-Fatiha"]);
 
+    // Part 2: a badge with a validity of 12 months.
+    const yearly = await store.create(orgA, teacher.userId, { ...input, titleNl: "Dua voor het slapen", validityMonths: 12 });
+    assert.equal(yearly.kind, "saved");
+    const yearlyId = yearly.kind === "saved" ? yearly.badge.id : "";
+    assert.equal((await store.award(orgA, teacher.userId, yearlyId, [ayse.membershipId, emre.membershipId], null)).kind, "awarded");
+    const yearlyAwards = await db.classBadgeAward.findMany({ where: { badgeId: yearlyId }, orderBy: { membershipId: "asc" } });
+    for (const award of yearlyAwards) {
+      const months = (award.expiresAt!.getUTCFullYear() - award.approvedAt.getUTCFullYear()) * 12 + award.expiresAt!.getUTCMonth() - award.approvedAt.getUTCMonth();
+      assert.equal(months, 12);
+    }
+    const now = new Date();
+    assert.deepEqual(await store.reviewQueue(orgA, now), []);
+
+    // Ayşe's badge expires in 10 days, Emre's expired yesterday.
+    const ayseYearly = yearlyAwards.find(({ membershipId }) => membershipId === ayse.membershipId)!;
+    const emreYearly = yearlyAwards.find(({ membershipId }) => membershipId === emre.membershipId)!;
+    const day = 86_400_000;
+    await db.classBadgeAward.update({ where: { id: ayseYearly.id }, data: { approvedAt: new Date(now.getTime() - 355 * day), expiresAt: new Date(now.getTime() + 10 * day) } });
+    await db.classBadgeAward.update({ where: { id: emreYearly.id }, data: { approvedAt: new Date(now.getTime() - 366 * day), expiresAt: new Date(now.getTime() - day) } });
+    const queue = await store.reviewQueue(orgA, now);
+    assert.deepEqual(queue.map(({ name }) => name), ["Emre", "Ayşe"]);
+    assert.equal(queue[0]?.titleNl, "Dua voor het slapen");
+    assert.deepEqual(await store.reviewQueue(orgB, now), []);
+
+    // An expired badge stays on the profile and keeps its XP.
+    const emreBadges = await readLearnerClassBadges(db, orgA, emre.membershipId);
+    assert.ok(emreBadges.find(({ titleNl }) => titleNl === "Dua voor het slapen")!.expiresAt! < now);
+    assert.equal(await xpOf(emre.membershipId), 80);
+
+    // Renew Ayşe: valid for another year from today, and off the list.
+    assert.equal(await store.renew(orgB, otherTeacher.userId, yearlyId, ayseYearly.id), "not_found");
+    assert.equal(await store.renew(orgA, teacher.userId, yearlyId, ayseYearly.id), "renewed");
+    const renewed = await db.classBadgeAward.findUniqueOrThrow({ where: { id: ayseYearly.id } });
+    assert.ok(renewed.expiresAt! > new Date(now.getTime() + 360 * day));
+
+    // Emre is not renewed: he leaves the list; handing the badge out again renews it.
+    assert.equal(await store.decline(orgA, teacher.userId, yearlyId, emreYearly.id), "declined");
+    assert.deepEqual(await store.reviewQueue(orgA, now), []);
+    assert.equal(await store.decline(orgA, teacher.userId, badgeId, detail!.holders.find(({ name }) => name === "Emre")!.awardId), "no_expiry");
+    assert.deepEqual(await store.award(orgA, teacher.userId, yearlyId, [emre.membershipId, ayse.membershipId], null), { kind: "awarded", awarded: 1, alreadyHeld: 1 });
+    const emreAgain = await db.classBadgeAward.findUniqueOrThrow({ where: { id: emreYearly.id } });
+    assert.equal(emreAgain.renewalDeclinedAt, null);
+    assert.ok(emreAgain.expiresAt! > now);
+    assert.equal(await db.classBadgeAward.count({ where: { badgeId: yearlyId } }), 2);
+
     const audit = await db.auditEvent.groupBy({ by: ["action"], where: { organizationId: orgA }, _count: true });
     assert.deepEqual(Object.fromEntries(audit.map((row) => [row.action, row._count])), {
-      CLASS_BADGE_CREATED: 2, CLASS_BADGE_DELETED: 1, CLASS_BADGE_AWARDED: 3, CLASS_BADGE_REVOKED: 1,
+      CLASS_BADGE_CREATED: 3, CLASS_BADGE_DELETED: 1, CLASS_BADGE_AWARDED: 5, CLASS_BADGE_REVOKED: 1,
+      CLASS_BADGE_RENEWED: 2, CLASS_BADGE_RENEWAL_DECLINED: 1,
     });
   } finally {
     if (seeded) await db.organization.deleteMany({ where: { id: { in: [orgA, orgB] } } });

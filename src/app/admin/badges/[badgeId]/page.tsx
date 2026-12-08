@@ -40,7 +40,13 @@ export default async function ClassBadgeDetailPage({ params }: { params: Promise
       <PageHeader title={classBadgeTitle(detail.badge, language)} eyebrow={t("Klasbadge", "Sınıf rozeti")} />
       <ClassBadgeDetail
         badge={detail.badge}
-        holders={detail.holders.map((holder) => ({ ...holder, awardedAt: holder.awardedAt.toISOString() }))}
+        holders={detail.holders.map((holder) => ({
+          ...holder,
+          awardedAt: holder.awardedAt.toISOString(),
+          approvedAt: holder.approvedAt.toISOString(),
+          expiresAt: holder.expiresAt?.toISOString() ?? null,
+        }))}
+        now={new Date().toISOString()}
         learners={detail.learners}
         teams={detail.teams}
       />

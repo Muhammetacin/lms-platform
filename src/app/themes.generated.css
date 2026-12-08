@@ -72,6 +72,18 @@ html[data-theme-mode="dark"] .class-badge-page .form-field select {
   background: rgb(255 255 255 / 3%);
 }
 
+html[data-theme-mode="dark"] .class-badge-state[data-state="review"] {
+  color: hsl(39 85% 80%);
+}
+
+html[data-theme-mode="dark"] .class-badge-state[data-state="expired"] {
+  color: hsl(5 58% 80%);
+}
+
+html[data-theme-mode="dark"] .class-badge-review {
+  border-color: hsl(42 71% 65% / 40%);
+}
+
 html[data-theme-mode="light"]:not([data-theme="gece"]) .class-badge-choice input[name="class-badge-icon"]:checked + .class-badge-mark {
   outline: 2px solid var(--green-dark);
 }

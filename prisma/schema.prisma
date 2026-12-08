@@ -495,12 +495,15 @@ model ClassBadgeAward {
   expiresAt      DateTime?
   revokedAt      DateTime?
   revokedById    String?   @db.Uuid
+  /// A teacher chose not to renew; the grant lapses at expiresAt and leaves the review list.
+  renewalDeclinedAt DateTime?
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   badge          ClassBadge @relation(fields: [badgeId, organizationId], references: [id, organizationId], onDelete: Cascade)
   membership     OrganizationMembership @relation(fields: [membershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
 
   @@index([organizationId, membershipId])
   @@index([organizationId, badgeId])
+  @@index([organizationId, expiresAt])
 }
 
 model LoginAttemptBucket {
@@ -542,6 +545,8 @@ enum AuditAction {
   CLASS_BADGE_DELETED
   CLASS_BADGE_AWARDED
   CLASS_BADGE_REVOKED
+  CLASS_BADGE_RENEWED
+  CLASS_BADGE_RENEWAL_DECLINED
 }
 
 model AuditEvent {

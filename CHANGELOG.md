@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.19 — 2026-12-08
+- Klasbadges met jaarlijkse controle (LMS-140, #134, deel 2): een klasbadge kan een geldigheid krijgen (standaard 12 maanden na de laatste goedkeuring). Een maand voor het einde staat de leerling bij Te controleren, waar de leraar de badge opnieuw goedkeurt of niet verlengt. Zonder nieuwe goedkeuring vervalt de badge: de leerling ziet hem grijs als verlopen en houdt de XP. Opnieuw toekennen of goedkeuren maakt hem weer geldig.
+
 ## v1.0.18 — 2026-12-08
 - Klasbadges (LMS-140, #134, deel 1): leraren, schoolbeheerders en de directeur maken onder Klasbadges eigen badges (naam in NL en TR, icoon, brons/zilver/goud) voor prestaties in de klas, zoals een dua of surah uit het hoofd leren, en kennen ze per klas toe aan leerlingen met een optionele notitie. De leerling ziet de badge op het profiel en krijgt XP (15/40/100); intrekken kan ook. Geldigheid en jaarlijkse controle volgen in deel 2.
 
