@@ -9,7 +9,7 @@ import {
 import { getAdminCourses, getAdminPortalAccess } from "@/lib/admin-portal-server";
 
 export async function generateMetadata() {
-  return { title: interfaceText(await readInterfaceLanguage())("Cursussen | LMS Platform", "Kurslar | LMS Platform") };
+  return { title: interfaceText(await readInterfaceLanguage())("Cursussen | Kademe", "Kurslar | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

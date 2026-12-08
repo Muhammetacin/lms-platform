@@ -10,7 +10,7 @@ import { EmailDeliveryError } from "../src/lib/email-delivery-core.ts";
 const configuration = {
   apiKey: "test-api-key",
   senderEmail: "noreply@example.test",
-  senderName: "LMS Platform",
+  senderName: "Kademe",
 };
 
 test("Brevo configuration requires a private API key and valid verified-sender fields", () => {
@@ -27,7 +27,7 @@ test("invitation template includes HTML and plain text without inserting recipie
     `https://lms.example.test/auth/activate#token=${token}`,
   );
   assert.equal(email.to, "<employee@example.test>");
-  assert.match(email.subject, /Activate your LMS Platform account/);
+  assert.match(email.subject, /Activate your Kademe account/);
   assert.match(email.text, new RegExp(token));
   assert.match(email.text, /expires in 72 hours/);
   assert.match(email.html, /Set your password/);
@@ -82,7 +82,7 @@ test("Brevo rejection is sanitized and never includes provider body or request d
 
 test("missing Brevo configuration fails before making a network request", async () => {
   let requestCount = 0;
-  const provider = createBrevoEmailProvider({ senderName: "LMS Platform" }, {
+  const provider = createBrevoEmailProvider({ senderName: "Kademe" }, {
     fetchImplementation: async () => {
       requestCount += 1;
       return Response.json({ messageId: "unexpected" }, { status: 201 });

@@ -188,6 +188,9 @@ jobs:
       - name: Quiz unit tests
         run: pnpm test:quiz
 
+      - name: Interface theme unit tests
+        run: pnpm test:interface-theme
+
       - name: Learner XP and level unit tests
         run: pnpm test:learner-xp
 

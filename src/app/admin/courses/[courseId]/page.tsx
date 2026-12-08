@@ -18,7 +18,7 @@ import { getManagedCourseBuilder } from "@/lib/course-builder-server";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Cursusbeheer | LMS Platform", "Kurs yönetimi | LMS Platform") };
+  return { title: t("Cursusbeheer | Kademe", "Kurs yönetimi | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

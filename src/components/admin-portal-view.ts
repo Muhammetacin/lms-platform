@@ -11,12 +11,13 @@ import { CourseStatusBadge, displayDate } from "./course-management-view.ts";
 import { interfaceNumber, organizationRoleLabel, interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 
 import { UiIcon, type UiIconName } from "./ui-icon.ts";
+import { KademeMark } from "./brand-logo.ts";
 
 export function AccessUnavailableView({ language = "nl" }: { language?: InterfaceLanguage } = {}) {
   const t = interfaceText(language);
   return h("main", { className: "admin-unavailable" },
     h("section", { className: "admin-unavailable-card", "aria-labelledby": "access-unavailable-title" },
-      h("p", { className: "admin-eyebrow" }, "LMS Platform"),
+      h("p", { className: "admin-eyebrow" }, "Kademe"),
       h("h1", { id: "access-unavailable-title" }, t("Geen toegang", "Erişim yok")),
       h("p", null, t("Je account heeft geen toegang tot deze beheeromgeving.", "Hesabınızın bu yönetim alanına erişimi yok.")),
       h("a", { className: "back-link", href: "/organizations" }, t("Scholen", "Okullar")),
@@ -108,9 +109,9 @@ export function AdminShellView({
     h("a", { className: "skip-link", href: "#admin-main" }, t("Naar hoofdinhoud", "Ana içeriğe git")),
     h("header", { className: "admin-header" },
       h("a", { className: "admin-brand", href: role ? "/admin" : "/organizations", "aria-label": role
-        ? t("LMS Platform dashboard", "LMS Platform kontrol paneli") : t("LMS Platform Scholen", "LMS Platform Okullar") },
-        h("span", { className: "admin-brand-mark", "aria-hidden": true }, "L"),
-        h("span", null, "LMS Platform"),
+        ? t("Kademe dashboard", "Kademe kontrol paneli") : t("Kademe Scholen", "Kademe Okullar") },
+        h("span", { className: "admin-brand-mark", "aria-hidden": true }, h(KademeMark)),
+        h("span", null, "Kademe"),
       ),
       h("div", { className: "admin-header-details" },
         h("div", { className: "admin-organization" },

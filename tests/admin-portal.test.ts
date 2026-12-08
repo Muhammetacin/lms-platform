@@ -57,7 +57,7 @@ test("login form has labelled email and password fields without echoing credenti
     onSubmit: () => {},
   }));
 
-  assert.match(markup, /LMS Platform/);
+  assert.match(markup, /Kademe/);
   assert.match(markup, /Meld je aan bij je werkruimte/);
   assert.match(markup, /<label for="email">E-mailadres<\/label>/);
   assert.match(markup, /<input[^>]*type="email"[^>]*autocomplete="username"/i);

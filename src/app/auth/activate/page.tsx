@@ -6,7 +6,7 @@ import ActivationForm from "./activation-form";
 export async function generateMetadata(): Promise<Metadata> {
   const t = interfaceText(await readInterfaceLanguage());
   return {
-  title: t("Account activeren | LMS Platform", "Hesabı etkinleştirin | LMS Platform"),
+  title: t("Account activeren | Kademe", "Hesabı etkinleştirin | Kademe"),
   robots: { index: false, follow: false },
   referrer: "no-referrer",
   };

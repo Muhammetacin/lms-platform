@@ -3,6 +3,7 @@
 import { LanguagePicker, useInterfaceLanguage } from "@/components/interface-language";
 import { interfaceText } from "@/lib/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { KademeMark } from "@/components/brand-logo";
 
 type ViewState =
   | "loading"
@@ -115,7 +116,7 @@ export default function ActivationForm() {
     <main className="page-shell">
       <section className="welcome-card activation-card" aria-labelledby="activation-title">
         <LanguagePicker />
-        <div className="brand-mark" aria-hidden="true">L</div>
+        <div className="brand-mark" aria-hidden="true"><KademeMark /></div>
         <p className="admin-eyebrow">{t("Account activeren", "Hesabı etkinleştirme")}</p>
         <h1 id="activation-title">
           {state === "complete" ? t("Je bent klaar.", "Hazırsınız.") : t("Kies je wachtwoord.", "Parolanızı belirleyin.")}
@@ -175,7 +176,7 @@ export default function ActivationForm() {
 
         {state === "ready" && submitting && <p className="welcome-copy" role="status">{t("Je account activeren…", "Hesabınız etkinleştiriliyor…")}</p>}
       </section>
-      <footer className="page-footer">{t("LMS Platform · Gemaakt om te leren", "LMS Platform · Öğrenmek için tasarlandı")}</footer>
+      <footer className="page-footer">{t("Kademe · Gemaakt om te leren", "Kademe · Öğrenmek için tasarlandı")}</footer>
     </main>
   );
 }

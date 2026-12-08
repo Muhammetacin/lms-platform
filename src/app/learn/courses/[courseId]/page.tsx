@@ -16,7 +16,7 @@ import "../../courses.css";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Cursus volgen | LMS Platform", "Kursu takip et | LMS Platform") };
+  return { title: t("Cursus volgen | Kademe", "Kursu takip et | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

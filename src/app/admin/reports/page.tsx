@@ -12,7 +12,7 @@ import "./reports.css";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Rapportage | LMS Platform", "Raporlar | LMS Platform") };
+  return { title: t("Rapportage | Kademe", "Raporlar | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

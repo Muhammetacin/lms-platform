@@ -8,7 +8,7 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const t = interfaceText(await readInterfaceLanguage());
   return {
-    title: "LMS Platform",
+    title: "Kademe",
     description: t("Leerplatform voor scholen en hun leerlingen.", "Okullar ve öğrencileri için eğitim platformu."),
   };
 }

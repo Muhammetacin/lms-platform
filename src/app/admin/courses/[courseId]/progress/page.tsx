@@ -13,7 +13,7 @@ import "./progress.css";
 export async function generateMetadata() {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
-  return { title: t("Leervoortgang | LMS Platform", "Öğrenme ilerlemesi | LMS Platform") };
+  return { title: t("Leervoortgang | Kademe", "Öğrenme ilerlemesi | Kademe") };
 }
 
 export const dynamic = "force-dynamic";
