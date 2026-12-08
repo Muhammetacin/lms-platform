@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.8 — 2026-12-08
+- Goedkeuring voor AI-cursussen: een cursus met AI-inhoud (AI-cursusopzet, toegepaste AI-quiz of AI-taak) kan pas gepubliceerd worden als een schoolbeheerder of de directeur de AI-inhoud heeft goedgekeurd. Nieuwe AI-inhoud trekt de goedkeuring weer in.
+
 ## v1.0.7 — 2026-12-08
 - Cursus maken met AI (LMS-132, #110): bij Cursus aanmaken geeft de leraar een onderwerp, leerjaar, leerdoelen en eventueel een pdf op. De AI maakt een voorbeeld met modules en tekstlessen; pas bij Cursus aanmaken wordt het een conceptcursus die de leraar verder aanpast. Het document wordt niet bewaard.
 

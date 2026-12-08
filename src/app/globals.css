@@ -3924,3 +3924,23 @@ input[type="checkbox"]:focus-visible {
   .tile-table .ranking-count { grid-area: 1 / 2; text-align: right; }
   .tile-table .ranking-identity { grid-row: 2; }
 }
+
+.course-ai-approval {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: clamp(18px, 3vw, 25px);
+  border: 1px solid #ecd9a6;
+  border-radius: 12px;
+  background: #fffbf0;
+}
+
+.course-ai-approval h3,
+.course-ai-approval p {
+  margin: 0;
+}
+
+.course-ai-approval h3 {
+  font-family: var(--font-ui);
+  letter-spacing: -0.02em;
+}

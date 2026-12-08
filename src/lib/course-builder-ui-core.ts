@@ -275,6 +275,9 @@ export function mapPublishIssues(body: unknown, builder: CourseBuilderData, lang
   const messages = response.issues.map((unknownIssue) => {
     const issue = recordValue(unknownIssue);
     if (!issue || typeof issue.code !== "string") return generic;
+    if (issue.code === "ai_approval_required") {
+      return t("Deze cursus bevat AI-inhoud. Een schoolbeheerder moet de cursus eerst goedkeuren.", "Bu kurs yapay zekâ içeriği barındırıyor. Önce bir okul yöneticisinin kursu onaylaması gerekir.");
+    }
     if (issue.code === "course_requires_module") return t("Voeg minstens één module toe.", "En az bir modül ekleyin.");
     if (issue.code === "module_order_invalid") return t("Controleer de volgorde van de modules.", "Modül sırasını kontrol edin.");
     if (issue.code === "module_requires_lesson" && typeof issue.moduleId === "string") {

@@ -19,7 +19,7 @@ export function createPrismaAiCourseStore(db: PrismaClient): AiCourseStore {
         if (!outline) throw new Error("Stored AI course outline is invalid.");
 
         const course = await transaction.course.create({
-          data: { organizationId, title: outline.title, description: outline.description, status: "DRAFT" },
+          data: { organizationId, title: outline.title, description: outline.description, status: "DRAFT", aiContent: true },
           select: { id: true },
         });
         for (const [moduleIndex, courseModule] of outline.modules.entries()) {

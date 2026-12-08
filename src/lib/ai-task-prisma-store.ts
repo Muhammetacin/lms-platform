@@ -2,6 +2,7 @@ import type { PrismaClient } from "../generated/prisma/client.ts";
 import type { AiTaskStore } from "./ai-task-core.ts";
 import { listAiSources, loadAiSources } from "./ai-quiz-prisma-store.ts";
 import { lockCourseStructure } from "./course-structure-lock.ts";
+import { markCourseAiContent } from "./course-ai-approval-prisma-store.ts";
 
 export function createPrismaAiTaskStore(db: PrismaClient): AiTaskStore {
   return {
@@ -43,6 +44,7 @@ export function createPrismaAiTaskStore(db: PrismaClient): AiTaskStore {
             data: { status: "APPLIED" },
           });
           if (applied.count !== 1) return "ai_generation_not_found";
+          await markCourseAiContent(transaction, organizationId, courseId);
         }
         await transaction.lesson.update({
           where: { id: lesson.id },

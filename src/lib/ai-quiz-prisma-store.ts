@@ -1,4 +1,5 @@
 import type { PrismaClient } from "../generated/prisma/client.ts";
+import { markCourseAiContent } from "./course-ai-approval-prisma-store.ts";
 import type { AiQuizSourceContent, AiQuizSourceSummary, AiQuizStore } from "./ai-quiz-core.ts";
 
 const sourceTypes = ["TEXT", "PDF"] as const;
@@ -70,11 +71,21 @@ export function createPrismaAiQuizStore(db: PrismaClient): AiQuizStore {
     loadSources: (organizationId, courseId, lessonIds) => loadAiSources(db, organizationId, courseId, lessonIds),
 
     async markApplied(organizationId, generationId, userId) {
-      const updated = await db.aiGeneration.updateMany({
-        where: { id: generationId, organizationId, userId, kind: "QUIZ", status: { in: ["DRAFT", "APPLIED"] } },
-        data: { status: "APPLIED" },
+      return db.$transaction(async (transaction) => {
+        const updated = await transaction.aiGeneration.updateMany({
+          where: { id: generationId, organizationId, userId, kind: "QUIZ", status: { in: ["DRAFT", "APPLIED"] } },
+          data: { status: "APPLIED" },
+        });
+        if (updated.count !== 1) return false;
+        const generation = await transaction.aiGeneration.findUniqueOrThrow({ where: { id: generationId }, select: { request: true } });
+        const request = generation.request as { quizLessonId?: unknown } | null;
+        const lessonId = typeof request?.quizLessonId === "string" ? request.quizLessonId : null;
+        const lesson = lessonId
+          ? await transaction.lesson.findFirst({ where: { id: lessonId, organizationId }, select: { module: { select: { courseId: true } } } })
+          : null;
+        if (lesson) await markCourseAiContent(transaction, organizationId, lesson.module.courseId);
+        return true;
       });
-      return updated.count === 1;
     },
   };
 }

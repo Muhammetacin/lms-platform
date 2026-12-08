@@ -203,6 +203,9 @@ jobs:
       - name: AI course unit tests
         run: pnpm test:ai-course
 
+      - name: Course AI approval unit tests
+        run: pnpm test:course-ai-approval
+
       - name: Course Module unit tests
         run: pnpm test:course-module
 
@@ -277,6 +280,9 @@ jobs:
 
       - name: PostgreSQL AI course tests
         run: pnpm test:ai-course:db
+
+      - name: PostgreSQL course AI approval tests
+        run: pnpm test:course-ai-approval:db
 
       - name: PostgreSQL MVP release gate tests
         run: pnpm test:release-gates:db
