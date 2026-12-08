@@ -1,5 +1,6 @@
 import { recordAuditEvent } from "./audit-event.ts";
 import { AuthorizationError } from "./authorization-core.ts";
+import { hasPlatformAdminAccess } from "./platform-admin-access.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import {
@@ -22,6 +23,7 @@ async function employeeWriteScope(
     where: { userId_organizationId: { userId: actorUserId, organizationId } },
     select: { role: true, active: true },
   }) : null;
+  if (actorUserId && await hasPlatformAdminAccess(transaction, actorUserId, organizationId)) return { id, organizationId };
   if (actorUserId && !actor?.active) throw new AuthorizationError("forbidden");
   if (actor?.role === "MEMBER") {
     if (!allowMemberSelf) throw new AuthorizationError("forbidden");

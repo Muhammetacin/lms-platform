@@ -28,7 +28,7 @@ export default async function OrganizationsPage({ searchParams }: {
   ]);
   const t = interfaceText(language);
   const organizations = directory.organizations.map(({ id, name, memberships, archivedAt, inactiveAt }) => {
-    const role = memberships[0]?.role;
+    const role = directory.platformAdmin && archivedAt === null ? "OWNER" as const : memberships[0]?.role;
     return {
       id,
       name,

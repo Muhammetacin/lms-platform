@@ -239,6 +239,9 @@ jobs:
       - name: Admin Portal unit and rendering tests
         run: pnpm test:admin-portal
 
+      - name: Platform administrator unit tests
+        run: pnpm test:platform-admin
+
       - name: Employee Management UI tests
         run: pnpm test:employee-management-ui
 
@@ -343,6 +346,9 @@ jobs:
 
       - name: PostgreSQL Admin Portal tests
         run: pnpm test:admin-portal:db
+
+      - name: Platform administrator PostgreSQL tests
+        run: pnpm test:platform-admin:db
 
       - name: PostgreSQL Course Management UI integration tests
         run: pnpm test:course-management-ui:db

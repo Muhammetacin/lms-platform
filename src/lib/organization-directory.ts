@@ -51,8 +51,8 @@ export async function changeOrganization(userId: string, change: OrganizationCha
       const organization = await transaction.organization.create({
         data: {
           name: change.name,
+          // The platform administrator manages every school without a membership.
           slug: `org-${randomUUID()}`,
-          memberships: { create: { userId, role: "OWNER" } },
         },
         select: { id: true },
       });

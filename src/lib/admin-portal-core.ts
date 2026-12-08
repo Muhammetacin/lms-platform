@@ -12,6 +12,8 @@ export type AdminPortalProfile = {
   email: string;
   name: string | null;
   organizationName: string;
+  /** Shown as "Platformbeheerder" instead of a school role. */
+  platformAdmin?: boolean;
 };
 
 export type AdminPortalAccess =

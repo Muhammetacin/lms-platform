@@ -1,5 +1,6 @@
 import type { Prisma } from "../generated/prisma/client.ts";
 import type { AuditAction } from "../generated/prisma/enums.ts";
+import { hasPlatformAdminAccess } from "./platform-admin-access.ts";
 
 export async function recordAuditEvent(
   transaction: Prisma.TransactionClient,
@@ -15,7 +16,7 @@ export async function recordAuditEvent(
     where: { userId_organizationId: { userId: actorUserId, organizationId } },
     select: { id: true },
   });
-  if (!actor) throw new Error("Audit actor does not belong to the organization.");
+  if (!actor && !await hasPlatformAdminAccess(transaction, actorUserId, organizationId)) throw new Error("Audit actor does not belong to the organization.");
   await transaction.auditEvent.create({
     // The audit column stores UTC without an offset. Passing an instant avoids
     // a database default that depends on the connection's time zone.

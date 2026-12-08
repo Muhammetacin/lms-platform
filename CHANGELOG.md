@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.21 — 2026-12-08
+- Platformbeheerder met volledige toegang (LMS-141, #138): de enige platformbeheerder opent elke school, ook een inactieve, met directeursrechten zonder lidmaatschap. Hij verschijnt niet in leerlingen- of lerarenlijsten, staat in de kop als "Platformbeheerder", kan ook directeuren aanstellen of wijzigen en zijn acties staan in het auditlog.
+
 ## v1.0.20 — 2026-12-08
 - Demoschool met klasbadges (LMS-140): de seed van Weekendschool Yıldız zet nu zes klasbadges klaar (zoals Surah Al-Fatiha, Ayat al-Kursi en Gebedsdua's), uitgereikt door de leraren, met badges die altijd gelden, jaarlijks gelden, binnenkort gecontroleerd moeten worden of al verlopen zijn.
 

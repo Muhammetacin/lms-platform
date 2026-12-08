@@ -123,7 +123,7 @@ export function AdminShellView({
         ),
         h("div", { className: "admin-user" },
           h("span", { className: "admin-user-name" }, displayName),
-          h("span", { className: "admin-role" }, role ? organizationRoleLabel(role, language) : t("Platformbeheerder", "Platform yöneticisi")),
+          h("span", { className: "admin-role" }, role && !profile.platformAdmin ? organizationRoleLabel(role, language) : t("Platformbeheerder", "Platform yöneticisi")),
         ),
       ),
     ),

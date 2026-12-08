@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "1.0.20",
+  "version": "1.0.21",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -58,6 +58,8 @@
     "themes:check": "node scripts/generate-theme-css.mjs --check",
     "test:interface-theme": "node --experimental-strip-types --test tests/interface-theme.test.ts",
     "test:learner-xp": "node --experimental-strip-types --test tests/learner-xp.test.ts tests/learner-trophy.test.ts",
+    "test:platform-admin": "node --experimental-strip-types --test tests/platform-admin.test.ts",
+    "test:platform-admin:db": "node --conditions=react-server --experimental-strip-types --test tests/platform-admin-postgres.test.ts",
     "test:class-badge": "node --experimental-strip-types --test tests/class-badge.test.ts",
     "test:class-badge:db": "node --conditions=react-server --experimental-strip-types --test tests/class-badge-postgres.test.ts",
     "test:learner-xp:db": "node --conditions=react-server --experimental-strip-types --test tests/learner-xp-postgres.test.ts",
