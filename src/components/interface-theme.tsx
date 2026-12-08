@@ -12,10 +12,11 @@ import {
   type InterfaceAppearance,
   type InterfaceTheme,
 } from "@/lib/interface-theme";
-import { useInterfaceLanguage } from "./interface-language-context";
+import { useInterfaceAppearance, useInterfaceLanguage } from "./interface-language-context";
 
 /** Kleurkiezer (bolletjes) en zon/maan-knop voor lichte of donkere modus. */
-export function AppearanceControls({ theme, mode }: InterfaceAppearance) {
+export function AppearanceControls() {
+  const { theme, mode } = useInterfaceAppearance();
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const router = useRouter();

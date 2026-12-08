@@ -92,6 +92,7 @@ export function AdminShellView({
   navigation,
   logoutControl,
   languageControl,
+  appearanceControl,
   language = "nl",
   children,
 }: {
@@ -100,6 +101,7 @@ export function AdminShellView({
   navigation: ReactNode;
   logoutControl: ReactNode;
   languageControl?: ReactNode;
+  appearanceControl?: ReactNode;
   language?: InterfaceLanguage;
   children?: ReactNode;
 }) {
@@ -129,6 +131,7 @@ export function AdminShellView({
         h("p", { className: "admin-sidebar-label" }, t("Werkruimte", "Çalışma alanı")),
         h("div", { className: "admin-sidebar-scroll" }, navigation),
         h("div", { className: "admin-sidebar-footer" },
+          appearanceControl,
           h("div", { className: "portal-version-group" },
             languageControl,
             h("small", { className: "portal-version-label" }, RELEASE_VERSION),

@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.16 — 2026-12-08
+- Thema voor iedereen (LMS-138, #130): kleur en licht/donker gelden nu op alle pagina's, ook voor leraren, schoolbeheerders en de directeur, met de keuze ook in de beheerzijbalk. Light mode gebruikt geen kleurverlopen meer maar een effen groen, blauw of paars.
+
 ## v1.0.15 — 2026-12-08
 - Kruiswoordraadsel maken met AI (LMS-135, #113, deel 2): in het AI-paneel kies je Kruiswoordraadsel. De AI levert alleen woorden en omschrijvingen uit de gekozen lessen; onbruikbare of dubbele woorden vallen weg en het rooster bouwt het platform zelf. Keuzelijsten in de quizbouwer hebben nu dezelfde stijl als de andere velden.
 
