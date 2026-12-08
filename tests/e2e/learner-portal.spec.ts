@@ -67,7 +67,7 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   );
   expect(hasHorizontalOverflow).toBe(false);
 
-  const homeLink = page.getByRole("link", { name: "LMS Platform — Mijn cursussen" });
+  const homeLink = page.getByRole("link", { name: "Kademe — Mijn cursussen" });
   const logout = page.getByRole("button", { name: "Uitloggen" });
   await expect(homeLink).toHaveAttribute("aria-current", "page");
   await homeLink.focus();
@@ -77,6 +77,8 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   await expect(page.getByRole("link", { name: "Profiel", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Scorebord", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Thema: Licht")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Taal: Nederlands")).toBeFocused();
   await page.keyboard.press("Tab");

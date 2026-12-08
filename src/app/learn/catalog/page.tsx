@@ -14,7 +14,7 @@ import "../courses.css";
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Catalogus | LMS Platform", "Katalog | LMS Platform") };
+  return { title: t("Catalogus | Kademe", "Katalog | Kademe") };
 }
 
 export default async function CourseCatalogPage() {

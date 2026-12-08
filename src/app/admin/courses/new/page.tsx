@@ -15,7 +15,7 @@ import "@/components/ai-quiz.css";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Cursus aanmaken | LMS Platform", "Kurs oluştur | LMS Platform") };
+  return { title: t("Cursus aanmaken | Kademe", "Kurs oluştur | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

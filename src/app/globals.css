@@ -465,6 +465,11 @@ h1 {
   box-shadow: 0 22px 64px rgb(38 67 48 / 9%);
 }
 
+.kademe-mark {
+  width: 68%;
+  height: 68%;
+}
+
 .auth-brand-mark,
 .admin-brand-mark {
   display: grid;
@@ -3452,20 +3457,20 @@ h1 {
   white-space: nowrap;
 }
 
-.language-picker,
+:is(.language-picker, .theme-picker),
 .filter-picker {
   position: relative;
   min-width: 0;
 }
 
-.language-picker {
+:is(.language-picker, .theme-picker) {
   width: max-content;
   max-width: 100%;
   z-index: 4;
 }
 
-.language-picker summary,
-.language-picker button {
+:is(.language-picker, .theme-picker) summary,
+:is(.language-picker, .theme-picker) button {
   display: flex;
   min-height: 32px;
   align-items: center;
@@ -3481,17 +3486,17 @@ h1 {
   cursor: pointer;
 }
 
-.language-picker button {
+:is(.language-picker, .theme-picker) button {
   width: 100%;
   border-color: transparent;
   white-space: nowrap;
 }
 
-.language-picker button:is(:hover, [aria-pressed="true"]) {
+:is(.language-picker, .theme-picker) button:is(:hover, [aria-pressed="true"]) {
   background: #e8f1e5;
 }
 
-.language-picker svg {
+:is(.language-picker, .theme-picker) svg {
   width: 18px;
   height: 12px;
   flex: 0 0 auto;
@@ -3499,7 +3504,7 @@ h1 {
   box-shadow: 0 0 0 1px #0002;
 }
 
-:is(.language-picker, .filter-picker) summary::-webkit-details-marker {
+:is(.language-picker, .theme-picker, .filter-picker) summary::-webkit-details-marker {
   display: none;
 }
 

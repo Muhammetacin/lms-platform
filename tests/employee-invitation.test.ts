@@ -259,7 +259,7 @@ test("mock Brevo acceptance sends the activation link while persisting only its 
   const provider = createBrevoEmailProvider({
     apiKey: "test-api-key",
     senderEmail: "noreply@example.test",
-    senderName: "LMS Platform",
+    senderName: "Kademe",
   }, {
     fetchImplementation: async (_input, init) => {
       serializedPayload = String(init?.body);

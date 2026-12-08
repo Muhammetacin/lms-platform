@@ -15,7 +15,7 @@ import "./courses.css";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export async function generateMetadata() {
-  return { title: interfaceText(await readInterfaceLanguage())("Mijn cursussen | LMS Platform", "Kurslarım | LMS Platform") };
+  return { title: interfaceText(await readInterfaceLanguage())("Mijn cursussen | Kademe", "Kurslarım | Kademe") };
 }
 
 type LearnerCourse = Awaited<ReturnType<LearnerCourseStore["list"]>>[number];

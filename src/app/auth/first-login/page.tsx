@@ -6,7 +6,7 @@ import FirstLoginForm from "./first-login-form";
 export async function generateMetadata(): Promise<Metadata> {
   const t = interfaceText(await readInterfaceLanguage());
   return {
-  title: t("Eerste keer aanmelden | LMS Platform", "İlk giriş | LMS Platform"),
+  title: t("Eerste keer aanmelden | Kademe", "İlk giriş | Kademe"),
   robots: { index: false, follow: false },
   };
 }

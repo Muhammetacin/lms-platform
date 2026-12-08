@@ -2,9 +2,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoutButton } from "@/components/logout-button";
 import { LanguagePicker } from "@/components/interface-language";
+import { ThemePicker } from "@/components/interface-theme";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
+import { interfaceThemeMode } from "@/lib/interface-theme";
+import { readInterfaceTheme } from "@/lib/interface-theme-server";
 import { RELEASE_VERSION } from "@/lib/release-version";
+import "@/app/learn/learner-themes.css";
+import { KademeMark } from "@/components/brand-logo";
 
 export async function LearnerShell({ children, home = false, catalog = false, profile = false, leaderboard = false }: {
   children: ReactNode;
@@ -13,16 +18,17 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
   profile?: boolean;
   leaderboard?: boolean;
 }) {
-  const t = interfaceText(await readInterfaceLanguage());
+  const [language, theme] = await Promise.all([readInterfaceLanguage(), readInterfaceTheme()]);
+  const t = interfaceText(language);
   return (
-    <div className="learner-shell">
+    <div className="learner-shell" data-theme={theme} data-theme-mode={interfaceThemeMode(theme)}>
       <a className="skip-link" href="#learner-main">{t("Naar hoofdinhoud", "Ana içeriğe git")}</a>
       <header className="learner-header">
         <div className="learner-header-inner">
           <nav className="learner-navigation" aria-label={t("Leeromgeving", "Öğrenme alanı")}>
             <Link className="admin-brand learner-home-link" href="/learn"
-              aria-current={home ? "page" : undefined} aria-label={t("LMS Platform — Mijn cursussen", "LMS Platform — Kurslarım")}>
-              <span className="admin-brand-mark" aria-hidden="true">L</span>
+              aria-current={home ? "page" : undefined} aria-label={t("Kademe — Mijn cursussen", "Kademe — Kurslarım")}>
+              <span className="admin-brand-mark" aria-hidden="true"><KademeMark /></span>
               <span>{t("Mijn cursussen", "Kurslarım")}</span>
             </Link>
             <Link className="learner-text-link" href="/learn/catalog" aria-current={catalog ? "page" : undefined}>
@@ -37,6 +43,7 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
           </nav>
           <div className="learner-header-actions">
             <div className="portal-version-group">
+              <ThemePicker theme={theme} />
               <LanguagePicker />
               <small className="portal-version-label">{RELEASE_VERSION}</small>
             </div>

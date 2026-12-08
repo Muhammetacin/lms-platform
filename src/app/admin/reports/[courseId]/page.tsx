@@ -15,7 +15,7 @@ import "../reports.css";
 export async function generateMetadata() {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
-  return { title: t("Cursusrapport | LMS Platform", "Kurs raporu | LMS Platform") };
+  return { title: t("Cursusrapport | Kademe", "Kurs raporu | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

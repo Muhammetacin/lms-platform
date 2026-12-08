@@ -14,7 +14,7 @@ import { getTenantContext } from "@/lib/tenant-context";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Mijn profiel | LMS Platform", "Profilim | LMS Platform") };
+  return { title: t("Mijn profiel | Kademe", "Profilim | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

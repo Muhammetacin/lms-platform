@@ -10,7 +10,7 @@ import "./ai-settings.css";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("AI-assistent | LMS Platform", "Yapay zekâ asistanı | LMS Platform") };
+  return { title: t("AI-assistent | Kademe", "Yapay zekâ asistanı | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

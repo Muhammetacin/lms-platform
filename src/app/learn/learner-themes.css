@@ -1,0 +1,361 @@
+/* LMS-136: kleurthema's voor de leeromgeving. "light" is de standaard huisstijl. */
+
+.theme-swatch {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 18%), inset 0 0 0 1px rgb(255 255 255 / 25%);
+}
+
+.learner-header-actions .theme-picker .language-picker-options {
+  display: flex;
+  gap: 4px;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}
+
+.theme-picker .language-picker-options button {
+  width: auto;
+  min-height: 36px;
+  padding: 6px;
+}
+
+.theme-picker button[aria-pressed="true"] .theme-swatch {
+  box-shadow: 0 0 0 2px var(--green-dark);
+}
+
+.learner-shell[data-theme="gece"] {
+  --theme-bg: #0a1410;
+  --theme-ink: #f0fdf4;
+  --theme-muted: #a7c4b2;
+  --theme-accent: #6ee7a0;
+  --theme-glow-1: rgb(34 197 94 / 20%);
+  --theme-glow-2: rgb(234 179 8 / 12%);
+  --theme-gradient: linear-gradient(100deg, #22c55e, #eab308);
+  --theme-on-accent: #06120b;
+}
+
+.learner-shell[data-theme="lacivert"] {
+  --theme-bg: #0a1128;
+  --theme-ink: #f0f9ff;
+  --theme-muted: #a9bcd8;
+  --theme-accent: #5eead4;
+  --theme-glow-1: rgb(45 212 191 / 18%);
+  --theme-glow-2: rgb(59 130 246 / 16%);
+  --theme-gradient: linear-gradient(100deg, #2dd4bf, #60a5fa);
+  --theme-on-accent: #04122a;
+}
+
+.learner-shell[data-theme="mor"] {
+  --theme-bg: #120b1f;
+  --theme-ink: #faf5ff;
+  --theme-muted: #c4b5d9;
+  --theme-accent: #c4b5fd;
+  --theme-glow-1: rgb(139 92 246 / 24%);
+  --theme-glow-2: rgb(244 63 94 / 14%);
+  --theme-gradient: linear-gradient(100deg, #a78bfa, #fb7185);
+  --theme-on-accent: #160a24;
+}
+
+html:has(.learner-shell[data-theme-mode="dark"]),
+html:has(.learner-shell[data-theme-mode="dark"]) body {
+  background: var(--theme-page-bg, #0b0f1a);
+}
+
+html:has(.learner-shell[data-theme="gece"]) { --theme-page-bg: #0a1410; }
+html:has(.learner-shell[data-theme="lacivert"]) { --theme-page-bg: #0a1128; }
+html:has(.learner-shell[data-theme="mor"]) { --theme-page-bg: #120b1f; }
+
+.learner-shell[data-theme-mode="dark"] {
+  --theme-surface: rgb(255 255 255 / 5%);
+  --theme-surface-strong: rgb(255 255 255 / 10%);
+  --theme-border: rgb(255 255 255 / 13%);
+  --ink: var(--theme-ink);
+  --muted: var(--theme-muted);
+  --green: var(--theme-accent);
+  --green-dark: var(--theme-accent);
+  --canvas: var(--theme-bg);
+  --control-border: var(--theme-border);
+  --focus-ring: 2px solid var(--theme-accent);
+  color-scheme: dark;
+  background:
+    radial-gradient(900px 520px at 85% -10%, var(--theme-glow-1), transparent 70%),
+    radial-gradient(800px 520px at 0% 100%, var(--theme-glow-2), transparent 70%),
+    var(--theme-bg);
+  color: var(--theme-ink);
+}
+
+/* Kop */
+.learner-shell[data-theme-mode="dark"] .learner-header {
+  border-bottom-color: var(--theme-border);
+  background: color-mix(in srgb, var(--theme-bg) 78%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.learner-shell[data-theme-mode="dark"] .admin-brand {
+  color: var(--theme-ink);
+}
+
+.learner-shell[data-theme-mode="dark"] :is(.admin-brand-mark, .primary-action, .admin-logout button) {
+  background: var(--theme-gradient);
+  color: var(--theme-on-accent);
+}
+
+.learner-shell[data-theme-mode="dark"] :is(.primary-action, .admin-logout button):hover:not(:disabled) {
+  background: var(--theme-gradient);
+  filter: brightness(1.1);
+}
+
+.learner-shell[data-theme-mode="dark"] .secondary-action {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-accent);
+}
+
+.learner-shell[data-theme-mode="dark"] .secondary-action:hover:not(:disabled) {
+  background: var(--theme-surface-strong);
+}
+
+.learner-shell[data-theme-mode="dark"] .skip-link {
+  background: var(--theme-bg);
+  color: var(--theme-accent);
+}
+
+.learner-shell[data-theme-mode="dark"] :is(.language-picker, .theme-picker) :is(summary, button) {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+}
+
+.learner-shell[data-theme-mode="dark"] :is(.language-picker, .theme-picker) button {
+  border-color: transparent;
+  background: transparent;
+}
+
+.learner-shell[data-theme-mode="dark"] :is(.language-picker, .theme-picker) button:is(:hover, [aria-pressed="true"]) {
+  background: var(--theme-surface-strong);
+}
+
+.learner-shell[data-theme-mode="dark"] .language-picker-options {
+  border-color: var(--theme-border);
+  background: var(--theme-bg);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+}
+
+/* Glaskaarten */
+.learner-shell[data-theme-mode="dark"] :is(
+  .learner-empty,
+  .learner-course-list li,
+  .learner-personal,
+  .learner-award,
+  .learner-level,
+  .learner-trophy,
+  .learner-ranking,
+  .quiz-card,
+  .course-description-panel,
+  .admin-unavailable-card,
+  .preview-header,
+  .preview-content,
+  .preview-unavailable,
+  .preview-module,
+  .preview-lesson
+) {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-course-card-next,
+.learner-shell[data-theme-mode="dark"] .learner-personal-value {
+  border-color: var(--theme-border);
+  background: var(--theme-surface-strong);
+  color: var(--theme-ink);
+}
+
+.learner-shell[data-theme-mode="dark"] :is(
+  .portal-access-notice p,
+  .learner-empty p,
+  .learner-course-list p,
+  .learner-course-heading p,
+  .admin-unavailable-card > p:last-child,
+  .preview-description,
+  .preview-module-description,
+  .preview-draft-notice,
+  .preview-published-at,
+  .preview-lesson-index,
+  .preview-placeholder,
+  .preview-resource-host,
+  .preview-unavailable > p:last-child
+) {
+  color: var(--theme-muted);
+}
+
+.learner-shell[data-theme-mode="dark"] :is(.error-message, .field-error, .learner-lesson-action [role="alert"]) {
+  color: #fca5a5;
+}
+
+.learner-shell[data-theme-mode="dark"] :is(textarea, select, input:not([type="radio"], [type="checkbox"], [type="file"])) {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+}
+
+.learner-shell[data-theme-mode="dark"] input[type="checkbox"] {
+  border-color: var(--theme-muted);
+  background: transparent;
+}
+
+.learner-shell[data-theme-mode="dark"] input[type="checkbox"]:checked {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-on-accent);
+}
+
+/* Prestaties en certificaten */
+.learner-shell[data-theme-mode="dark"] :is(.learner-award-mark, .learner-avatar) {
+  background: var(--theme-surface-strong);
+  color: var(--theme-accent);
+}
+
+.learner-shell[data-theme-mode="dark"] :is(.learner-award-mark[data-kind="CERTIFICATE"], .ranking-place [data-rank="1"]) {
+  background: rgb(250 204 21 / 16%);
+  color: #fde68a;
+}
+
+/* Level: lichtere rangkleuren op een donkere achtergrond */
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge) { --level-color: #a8c4b4; }
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge)[data-rank="1"] { --level-color: #6ee7a0; }
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge)[data-rank="2"] { --level-color: #5eead4; }
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge)[data-rank="3"] { --level-color: #7dd3fc; }
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge)[data-rank="4"] { --level-color: #a5b4fc; }
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge)[data-rank="5"] { --level-color: #c4b5fd; }
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge)[data-rank="6"] { --level-color: #f0abfc; }
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge)[data-rank="7"] { --level-color: #fda4af; }
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge)[data-rank="8"] { --level-color: #fdba74; }
+.learner-shell[data-theme-mode="dark"] :is(.learner-level, .learner-level-badge)[data-rank="9"] { --level-color: #fde047; }
+
+.learner-shell[data-theme-mode="dark"] .learner-level-bar {
+  background: rgb(255 255 255 / 10%);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-level-bar > span {
+  background: var(--theme-gradient);
+}
+
+/* Trofeeën: brons, zilver, goud en platina blijven herkenbaar */
+.learner-shell[data-theme-mode="dark"] .learner-trophy {
+  --grade-color: #f0b98a;
+  --grade-background: rgb(232 163 106 / 16%);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-trophy[data-grade="SILVER"] {
+  --grade-color: #e2e8f0;
+  --grade-background: rgb(203 213 225 / 14%);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-trophy[data-grade="GOLD"] {
+  --grade-color: #fde047;
+  --grade-background: rgb(250 204 21 / 15%);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-trophy[data-grade="PLATINUM"] {
+  --grade-color: #bae6fd;
+  --grade-background: rgb(186 230 253 / 14%);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-trophy:not([data-earned]) {
+  background: rgb(255 255 255 / 2%);
+  color: var(--theme-muted);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-trophy:not([data-earned]) .learner-trophy-mark {
+  --grade-color: #8d97a6;
+  --grade-background: rgb(255 255 255 / 5%);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-award-tier {
+  background: rgb(232 163 106 / 18%);
+  color: #f3c29b;
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-award-tier[data-tier="SILVER"] {
+  background: rgb(203 213 225 / 15%);
+  color: #e2e8f0;
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-award-tier[data-tier="GOLD"] {
+  background: rgb(250 204 21 / 16%);
+  color: #fde68a;
+}
+
+/* Scorebord */
+.learner-shell[data-theme-mode="dark"] .learner-ranking thead {
+  background: var(--theme-surface-strong);
+  color: var(--theme-accent);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-ranking tbody tr {
+  border-top-color: var(--theme-border);
+}
+
+.learner-shell[data-theme-mode="dark"] .learner-ranking tbody.ranking-own-section {
+  border-top-color: var(--theme-border);
+}
+
+.learner-shell[data-theme-mode="dark"] :is(.learner-ranking tbody tr[data-own], .learner-ranking tbody tr:hover) {
+  background: var(--theme-surface-strong);
+}
+
+.learner-shell[data-theme-mode="dark"] .ranking-column-icon {
+  background: transparent;
+}
+
+.learner-shell[data-theme-mode="dark"] .ranking-place [data-rank]:not([data-rank="1"]) {
+  background: var(--theme-surface-strong);
+  color: var(--theme-accent);
+}
+
+.learner-shell[data-theme-mode="dark"] .ranking-combined {
+  background: var(--theme-surface);
+  color: var(--theme-accent);
+}
+
+.learner-shell[data-theme-mode="dark"] .ranking-periods a {
+  border-color: var(--theme-border);
+  color: var(--theme-accent);
+}
+
+.learner-shell[data-theme-mode="dark"] .ranking-periods a[aria-current="page"] {
+  border-color: transparent;
+  background: var(--theme-gradient);
+  color: var(--theme-on-accent);
+}
+
+/* Cursusinhoud */
+.learner-shell[data-theme-mode="dark"] .preview-module {
+  background: rgb(255 255 255 / 3%);
+}
+
+.learner-shell[data-theme-mode="dark"] :is(.learner-main a:not([class]), .preview-resource-link) {
+  color: var(--theme-accent);
+}
+
+.learner-shell[data-theme-mode="dark"] .preview-type {
+  border-color: var(--theme-border);
+  background: var(--theme-surface-strong);
+  color: var(--theme-ink);
+}
+
+/* Statuslabels */
+.learner-shell[data-theme-mode="dark"] .status-badge--positive { background: rgb(74 222 128 / 16%); color: #bbf7d0; }
+.learner-shell[data-theme-mode="dark"] .status-badge--neutral { background: rgb(255 255 255 / 10%); color: #e2e8f0; }
+.learner-shell[data-theme-mode="dark"] .status-badge--warning { background: rgb(251 191 36 / 16%); color: #fde68a; }
+.learner-shell[data-theme-mode="dark"] .status-badge--negative { background: rgb(248 113 113 / 16%); color: #fecaca; }
+.learner-shell[data-theme-mode="dark"] .status-badge--info { background: rgb(96 165 250 / 16%); color: #bfdbfe; }
+
+.learner-shell[data-theme-mode="dark"] :is(.preview-module-list, .preview-lesson-list) {
+  background: transparent;
+}
