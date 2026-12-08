@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.21 — 2026-12-08
+- Platformbeheerder met volledige toegang (LMS-141, #138): de enige platformbeheerder opent elke school, ook een inactieve, met directeursrechten zonder lidmaatschap. Hij verschijnt niet in leerlingen- of lerarenlijsten, staat in de kop als "Platformbeheerder", kan ook directeuren aanstellen of wijzigen en zijn acties staan in het auditlog.
+
 ## v1.0.19 — 2026-12-08
 - Klasbadges met jaarlijkse controle (LMS-140, #134, deel 2): een klasbadge kan een geldigheid krijgen (standaard 12 maanden na de laatste goedkeuring). Een maand voor het einde staat de leerling bij Te controleren, waar de leraar de badge opnieuw goedkeurt of niet verlengt. Zonder nieuwe goedkeuring vervalt de badge: de leerling ziet hem grijs als verlopen en houdt de XP. Opnieuw toekennen of goedkeuren maakt hem weer geldig.
 

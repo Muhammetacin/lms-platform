@@ -17,5 +17,6 @@ export default async function AdminEmployeeProfilePage({
   params: Promise<{ employeeId: string }>;
 }) {
   const [{ employeeId }, access] = await Promise.all([params, getAdminPortalAccess()]);
-  return access.kind === "allowed" && <EmployeeProfilePage employeeId={employeeId} actorRole={access.tenant.role} />;
+  return access.kind === "allowed" && <EmployeeProfilePage employeeId={employeeId} actorRole={access.tenant.role}
+    platformAdmin={access.profile.platformAdmin === true} />;
 }

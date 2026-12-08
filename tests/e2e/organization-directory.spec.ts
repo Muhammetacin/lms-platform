@@ -96,7 +96,7 @@ test("only platform administrators can create, remove and restore organizations"
     await page.goto("/organizations");
     const external = organizationRow(page, e2e.organizationB.name);
     await expect(external).toBeVisible();
-    await expect(external.getByRole("button", { name: /Beheren|Selecteren/ })).toHaveCount(0);
+    await expect(external.getByRole("button", { name: `Beheren: ${e2e.organizationB.name}` })).toBeVisible();
     await expect(page.getByRole("table", { name: "Actieve scholen" })).toBeVisible();
     const sidebar = page.getByRole("complementary", { name: "Beheeromgeving" });
     await expect(sidebar.getByRole("link", { name: "Scholen" })).toHaveAttribute("aria-current", "page");
@@ -155,8 +155,9 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(page.getByRole("status")).toHaveText("School inactief gezet.");
     const inactive = page.getByRole("table", { name: "Inactieve scholen" });
     await expect(inactive.getByText(name, { exact: true })).toBeVisible();
-    await expect(inactive.getByRole("link", { name: /Beheren|Selecteren/ })).toHaveCount(0);
-    expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(404);
+    // The platform administrator keeps access to an inactive school.
+    await expect(inactive.getByRole("link", { name: `Beheren: ${name}` })).toBeVisible();
+    expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(200);
 
     await inactive.getByRole("button", { name: `School heractiveren: ${name}` }).click();
     await page.getByRole("dialog", { name: "School heractiveren" })
@@ -205,6 +206,30 @@ test("only platform administrators can create, remove and restore organizations"
   } finally {
     await memberContext.close();
     await db.query('DELETE FROM "Organization" WHERE name = $1', [name]);
+    await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
+    await db.end();
+  }
+});
+
+test("the platform administrator opens every school as directeur without a membership", async ({ page, e2e }) => {
+  const db = await testDatabase();
+  try {
+    await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
+    const { rows } = await db.query(`
+      SELECT count(*)::int AS count FROM "OrganizationMembership" m JOIN "User" u ON u.id = m."userId"
+      WHERE u.email = $1 AND m."organizationId" = $2
+    `, [e2e.users.ownerA.email, e2e.organizationB.id]);
+    expect(rows[0].count).toBe(0);
+    await login(page, e2e.users.ownerA);
+    await page.goto("/organizations");
+    await organizationRow(page, e2e.organizationB.name).getByRole("button", { name: `Beheren: ${e2e.organizationB.name}` }).click();
+    await expect(page).toHaveURL("/admin");
+    await expect(page.locator("body")).toHaveAttribute("data-organization-id", e2e.organizationB.id);
+    await expect(page.locator(".admin-role")).toHaveText("Platformbeheerder");
+    const employees = await apiRequest(page, "/api/organizations/employees", "GET");
+    expect(employees.status).toBe(200);
+    expect(JSON.stringify(employees.body)).not.toContain(e2e.users.ownerA.email);
+  } finally {
     await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
     await db.end();
   }

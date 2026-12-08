@@ -8,9 +8,10 @@ import { interfaceText, organizationRoleLabel } from "@/lib/interface-language";
 import { tenantFetch } from "@/lib/tenant-fetch";
 import type { EmployeeProfile } from "@/lib/employee-profile-core";
 
-export function EmployeeRoleControl({ employee, canAssignAdmin, onSave }: {
+export function EmployeeRoleControl({ employee, canAssignAdmin, platformAdmin = false, onSave }: {
   employee: EmployeeProfile;
   canAssignAdmin: boolean;
+  platformAdmin?: boolean;
   onSave(role: EmployeeProfile["role"]): void;
 }) {
   const language = useInterfaceLanguage();
@@ -19,11 +20,12 @@ export function EmployeeRoleControl({ employee, canAssignAdmin, onSave }: {
   const [role, setRole] = useState(employee.role);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ message: string; error: boolean } | null>(null);
-  const roles = canAssignAdmin ? ["MEMBER", "COACH", "ADMIN"] as const : ["MEMBER", "COACH"] as const;
+  const roles = platformAdmin ? ["MEMBER", "COACH", "ADMIN", "OWNER"] as const
+    : canAssignAdmin ? ["MEMBER", "COACH", "ADMIN"] as const : ["MEMBER", "COACH"] as const;
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || !assignableEmployeeRole(role)) return;
+    if (pending || !assignableEmployeeRole(role, platformAdmin)) return;
     setPending(true);
     setFeedback(null);
     const generic = t("De rol kon niet worden opgeslagen.", "Rol kaydedilemedi.");
@@ -40,7 +42,9 @@ export function EmployeeRoleControl({ employee, canAssignAdmin, onSave }: {
         const body = await response.json().catch(() => null);
         const message = body?.error === "employee_role_account_inactive"
           ? t("Laat de leerling eerst het account activeren.", "Önce öğrencinin hesabını etkinleştirmesini sağlayın.")
-          : generic;
+          : body?.error === "last_owner_required"
+            ? t("Een school heeft minstens één actieve directeur nodig.", "Bir okulun en az bir etkin müdürü olmalıdır.")
+            : generic;
         setFeedback({ message, error: true });
       }
     } catch {

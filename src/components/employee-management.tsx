@@ -439,7 +439,9 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
 
 type EmployeeAccessAction = "deactivate" | "reactivate" | "delete";
 
-export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: string; actorRole: EmployeeProfile["role"] }) {
+export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = false }: {
+  employeeId: string; actorRole: EmployeeProfile["role"]; platformAdmin?: boolean;
+}) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const router = useRouter();
@@ -679,9 +681,9 @@ export function EmployeeProfilePage({ employeeId, actorRole }: { employeeId: str
         </dl>
       </section>
 
-      {profile.active && canChangeEmployeeRole(actorRole, profile.role) && (
+      {profile.active && canChangeEmployeeRole(actorRole, profile.role, platformAdmin) && (
         <section className="employee-profile-panel" aria-label={t("Rol wijzigen", "Rolü değiştir")}>
-          <EmployeeRoleControl employee={profile} canAssignAdmin={actorRole === "OWNER"}
+          <EmployeeRoleControl employee={profile} canAssignAdmin={actorRole === "OWNER"} platformAdmin={platformAdmin}
             onSave={(role) => setProfile((current) => current && { ...current, role })} />
         </section>
       )}

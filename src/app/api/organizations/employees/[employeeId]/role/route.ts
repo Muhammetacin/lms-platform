@@ -3,6 +3,7 @@ import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { isEmployeeId } from "@/lib/employee-management-core";
 import { assignableEmployeeRole, canChangeEmployeeRole } from "@/lib/employee-role-policy";
 import { recordAuditEvent } from "@/lib/audit-event";
+import { findEffectiveOrganizationRole, hasPlatformAdminAccess } from "@/lib/platform-admin-access";
 import { Prisma } from "@/generated/prisma/client";
 
 const json = (body: { error: string } | { role: string }, status: number) =>
@@ -17,26 +18,30 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ em
 
     const body = await readJsonBody(request);
     if (!body || typeof body !== "object" || Object.keys(body).length !== 1 || !("role" in body)
-      || !assignableEmployeeRole(body.role)) return json({ error: "invalid_request" }, 400);
+      || !assignableEmployeeRole(body.role, true)) return json({ error: "invalid_request" }, 400);
     const role = body.role;
 
     const { db } = await import("@/lib/db");
     return await db.$transaction(async (transaction) => {
-      const [actor, target] = await Promise.all([
-        transaction.organizationMembership.findUnique({
-          where: { userId_organizationId: { userId, organizationId }, active: true, organization: { archivedAt: null, inactiveAt: null } },
-          select: { role: true },
-        }),
+      const [actor, platformAdmin, target] = await Promise.all([
+        findEffectiveOrganizationRole(transaction, userId, organizationId),
+        hasPlatformAdminAccess(transaction, userId, organizationId),
         transaction.organizationMembership.findFirst({
           where: { id: employeeId, organizationId },
           select: { role: true, active: true, userId: true, user: { select: { passwordCredential: { select: { id: true } } } } },
         }),
       ]);
-      if (!actor || !canChangeEmployeeRole(actor.role, role)) return json({ error: "forbidden" }, 403);
+      if (!actor || !assignableEmployeeRole(role, platformAdmin) || !canChangeEmployeeRole(actor, role, platformAdmin)) {
+        return json({ error: "forbidden" }, 403);
+      }
       if (!target) return json({ error: "employee_not_found" }, 404);
-      if (!canChangeEmployeeRole(actor.role, target.role) || target.userId === userId) return json({ error: "forbidden" }, 403);
+      if (!canChangeEmployeeRole(actor, target.role, platformAdmin) || target.userId === userId) return json({ error: "forbidden" }, 403);
       if (!target.active || (role !== "MEMBER" && !target.user.passwordCredential)) {
         return json({ error: "employee_role_account_inactive" }, 409);
+      }
+      if (target.role === "OWNER" && role !== "OWNER") {
+        const activeOwners = await transaction.organizationMembership.count({ where: { organizationId, role: "OWNER", active: true } });
+        if (activeOwners <= 1) return json({ error: "last_owner_required" }, 409);
       }
       if (target.role !== role) {
         await transaction.organizationMembership.update({ where: { id: employeeId }, data: { role } });

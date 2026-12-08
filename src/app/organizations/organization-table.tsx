@@ -152,6 +152,23 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     );
   }
 
+  function openAndRowActions(row: Row) {
+    const manageLabel = `${row.role === "MEMBER" ? t("Selecteren", "Seç") : t("Beheren", "Yönet")}: ${row.name}`;
+    return (
+      <>
+        {row.role && (row.selected ? (
+          <OrganizationAction icon="manage" label={manageLabel} href={row.role === "MEMBER" ? "/learn" : "/admin"} />
+        ) : (
+          <form action={selectOrganization}>
+            <input type="hidden" name="organizationId" value={row.id} />
+            <OrganizationAction icon="manage" label={manageLabel} />
+          </form>
+        ))}
+        {rowActions(row)}
+      </>
+    );
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -190,28 +207,13 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
           </button>}
         </div>
         {active.length ? (
-          <OrganizationRows rows={active} headingId="active-organizations" renderActions={(row) => {
-            const manageLabel = `${row.role === "MEMBER" ? t("Selecteren", "Seç") : t("Beheren", "Yönet")}: ${row.name}`;
-            return (
-              <>
-                {row.role && (row.selected ? (
-                  <OrganizationAction icon="manage" label={manageLabel} href={row.role === "MEMBER" ? "/learn" : "/admin"} />
-                ) : (
-                  <form action={selectOrganization}>
-                    <input type="hidden" name="organizationId" value={row.id} />
-                    <OrganizationAction icon="manage" label={manageLabel} />
-                  </form>
-                ))}
-                {rowActions(row)}
-              </>
-            );
-          }} />
+          <OrganizationRows rows={active} headingId="active-organizations" renderActions={openAndRowActions} />
         ) : <p>{t("Er zijn geen actieve scholen beschikbaar.", "Kullanılabilir etkin okul yok.")}</p>}
       </section>
       {platformAdmin && inactive.length > 0 && (
         <section aria-labelledby="inactive-organizations">
           <h2 id="inactive-organizations">{t("Inactieve scholen", "Etkin olmayan okullar")}</h2>
-          <OrganizationRows rows={inactive} headingId="inactive-organizations" renderActions={rowActions} />
+          <OrganizationRows rows={inactive} headingId="inactive-organizations" renderActions={openAndRowActions} />
         </section>
       )}
       {platformAdmin && archived.length > 0 && (
