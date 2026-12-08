@@ -39,6 +39,8 @@ Open [http://localhost:3000](http://localhost:3000) and sign in with the bootstr
 
 Transactional invitation email setup and safe local testing are documented in [Email Delivery Setup](./docs/email-delivery.md). Brevo credentials and a verified sender address are required for live sends; automated tests use a mock provider.
 
+A demo school for presentations (Weekendschool Yıldız: directeur, schoolbeheerder, leraren, klassen, leerlingen, cursussen with every quiz type, voortgang, XP, trofeeën and badges) is built with `pnpm demo:seed`; see [demo school](./docs/demo-school.md).
+
 The AI course assistant needs a server-side `ANTHROPIC_API_KEY` from the Anthropic Console (optional `AI_MODEL`, default `claude-sonnet-5-5`). Without a key the AI features stay off; automated tests use a fake generator and never call the API.
 
 ## Commands
