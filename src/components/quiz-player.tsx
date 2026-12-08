@@ -36,6 +36,8 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
   const submissionRef = useRef<QuizSubmission | null>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState("");
+  const [attemptsUsed, setAttemptsUsed] = useState(quiz.attempts?.used ?? 0);
+  const attemptsLeft = quiz.attempts ? quiz.attempts.max - attemptsUsed : null;
 
   useEffect(() => {
     if (result) resultHeading.current?.focus();
@@ -70,13 +72,22 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
         setError(t("Deze quiz is niet meer beschikbaar voor jouw account.", "Bu test artık hesabınız için kullanılamıyor."));
         return;
       }
-      if (response.status === 409) submissionRef.current = null;
+      if (response.status === 409) {
+        submissionRef.current = null;
+        const body = await response.json().catch(() => ({})) as { error?: string };
+        if (body.error === "quiz_attempt_limit_reached") {
+          if (quiz.attempts) setAttemptsUsed(quiz.attempts.max);
+          setError(t("Je hebt al je pogingen gebruikt.", "Tüm deneme haklarını kullandın."));
+          return;
+        }
+      }
       if (!response.ok) {
         setError(t("De quiz kon niet worden ingediend. Probeer het opnieuw.", "Test gönderilemedi. Lütfen tekrar deneyin."));
         return;
       }
       const body = await response.json() as { result: QuizResult };
       setResult(body.result);
+      if (quiz.attempts) setAttemptsUsed((used) => Math.min(used + 1, quiz.attempts!.max));
     } catch {
       setError(t("Indienen kon niet worden bevestigd. Probeer het opnieuw.", "Gönderim doğrulanamadı. Lütfen tekrar deneyin."));
     } finally {
@@ -96,17 +107,31 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
         )}</p>
       ) : null}
       {quiz.minimumScore !== undefined && !result.pendingReview ? <p><StatusBadge tone={result.passed ? "positive" : "negative"}>{result.passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")}</StatusBadge> · {t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
-      <button type="button" className="secondary-action" onClick={() => {
-        setResult(null);
-        setAnswers(emptyAnswers(quiz));
-        submissionRef.current = null;
-      }}>{t("Opnieuw proberen", "Tekrar dene")}</button>
+      {quiz.attempts ? (
+        <p>{t(
+          `Je hebt ${format(attemptsUsed)} van ${format(quiz.attempts.max)} pogingen gebruikt.`,
+          `${format(quiz.attempts.max)} deneme hakkından ${format(attemptsUsed)} tanesini kullandın.`,
+        )}</p>
+      ) : null}
+      {attemptsLeft === null || attemptsLeft > 0 ? (
+        <button type="button" className="secondary-action" onClick={() => {
+          setResult(null);
+          setAnswers(emptyAnswers(quiz));
+          submissionRef.current = null;
+        }}>{t("Opnieuw proberen", "Tekrar dene")}</button>
+      ) : null}
     </section>
   );
 
   return (
     <form className="quiz-form" onSubmit={submit} noValidate>
       <p>{t("Beantwoord elke vraag.", "Her soruyu yanıtlayın.")}</p>
+      {quiz.attempts ? (
+        <p>{t(
+          `Poging ${format(Math.min(attemptsUsed + 1, quiz.attempts.max))} van ${format(quiz.attempts.max)}. Je kunt een poging niet terugnemen.`,
+          `${format(quiz.attempts.max)} denemeden ${format(Math.min(attemptsUsed + 1, quiz.attempts.max))}. deneme. Gönderilen deneme geri alınamaz.`,
+        )}</p>
+      ) : null}
       {quiz.minimumScore !== undefined ? <p>{t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
       {quiz.questions.map((question, index) => (
         <fieldset className="quiz-card" key={index} disabled={pending}>

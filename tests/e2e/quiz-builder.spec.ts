@@ -234,3 +234,66 @@ test("a teacher builds a quiz with every question type and checks the open answe
     await apiRequest(page, `${courseApi}/assignments`, "DELETE", target);
   }
 });
+
+test("a teacher makes a toets with a pass mark and one attempt", async ({ page, browser, baseURL, e2e }) => {
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const title = `LMS-134 course ${suffix}`;
+  const testTitle = `Toets ${suffix}`;
+  await login(page, e2e.users.adminA);
+  const { courseId } = await createCourse(page, title);
+  const courseApi = `/api/organizations/courses/${courseId}`;
+  await addModule(page, "Toets module");
+  await addLesson(page, "Toets module", testTitle, "QUIZ");
+  await page.getByRole("link", { name: "Quiz bewerken" }).click();
+  await expect(page.getByRole("heading", { name: testTitle, level: 1 })).toBeVisible();
+  const lessonId = new URL(page.url()).pathname.split("/").at(-1)!;
+  const save = page.getByRole("button", { name: "Quiz opslaan" });
+  await save.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Vul elke vraag" })).toBeVisible();
+
+  await page.getByLabel("Soort").selectOption("TEST");
+  await page.getByLabel("Aantal pogingen").fill("1");
+  const first = page.getByRole("group", { name: "Vraag 1" });
+  await first.getByLabel("Vraagtekst").fill("Hoeveel is drie keer drie?");
+  await first.getByLabel("Optie 1").fill("Negen");
+  await first.getByLabel("Optie 2").fill("Zes");
+  await first.getByRole("radio", { name: "Juist antwoord 1" }).check();
+  await save.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Een toets of examen heeft een slaaggrens nodig." })).toBeVisible();
+  await page.getByLabel("Slaaggrens (%)").fill("60");
+  await save.click();
+  await expect(page.getByRole("status").filter({ hasText: "Quiz opgeslagen." })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Soort")).toHaveValue("TEST");
+  await expect(page.getByLabel("Aantal pogingen")).toHaveValue("1");
+  expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
+  await page.reload();
+  await expect(page.getByText("Soort: Toets")).toBeVisible();
+
+  const employees = (await apiRequest(page, "/api/organizations/employees", "GET")).body as {
+    employees: Array<{ id: string; email: string }>;
+  };
+  const member = employees.employees.find(({ email }) => email === e2e.users.memberA.email)!;
+  const target = { type: "member", targetId: member.id };
+  expect((await apiRequest(page, `${courseApi}/assignments`, "PUT", target)).status).toBe(200);
+  const learnerContext = await browser.newContext({ baseURL });
+  try {
+    const learnerPage = await learnerContext.newPage();
+    await login(learnerPage, e2e.users.memberA);
+    const quizPath = `/learn/courses/${courseId}/quizzes/${lessonId}`;
+    await learnerPage.goto(quizPath);
+    await expect(learnerPage.getByText("Toets", { exact: true })).toBeVisible();
+    await expect(learnerPage.getByText(/Poging 1 van 1/)).toBeVisible();
+    await learnerPage.getByRole("radio", { name: "Zes", exact: true }).check();
+    await learnerPage.getByRole("button", { name: "Quiz indienen" }).click();
+    await expect(learnerPage.getByRole("status").filter({ hasText: "0 van 1 punten" })).toBeVisible();
+    await expect(learnerPage.getByText("Je hebt 1 van 1 pogingen gebruikt.")).toBeVisible();
+    await expect(learnerPage.getByRole("button", { name: "Opnieuw proberen" })).toHaveCount(0);
+    expect((await apiRequest(learnerPage, `/api${quizPath}/attempts`, "POST", {
+      submissionId: crypto.randomUUID(), selections: [0],
+    })).body).toEqual({ error: "quiz_attempt_limit_reached" });
+  } finally {
+    await learnerContext.close();
+    await apiRequest(page, `${courseApi}/assignments`, "DELETE", target);
+  }
+});

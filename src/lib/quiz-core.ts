@@ -1,4 +1,7 @@
+/** Most questions in a quiz or toets; an examen may hold up to MAX_EXAM_QUESTIONS. */
 export const MAX_QUIZ_QUESTIONS = 20;
+export const MAX_EXAM_QUESTIONS = 40;
+export const MAX_QUIZ_ATTEMPTS = 10;
 export const MAX_QUIZ_OPTIONS = 6;
 export const MAX_QUIZ_PROMPT_LENGTH = 300;
 export const MAX_QUIZ_OPTION_LENGTH = 180;
@@ -9,6 +12,30 @@ export const MAX_QUIZ_MODEL_ANSWER_LENGTH = 1_000;
 /** LMS-133: SINGLE (one correct option), MULTIPLE (all correct options), TRUE_FALSE and OPEN (checked by a teacher). */
 export type QuizQuestionType = "SINGLE" | "MULTIPLE" | "TRUE_FALSE" | "OPEN";
 export const quizQuestionTypes: QuizQuestionType[] = ["SINGLE", "MULTIPLE", "TRUE_FALSE", "OPEN"];
+
+/** LMS-134: a quiz practises one lesson; a toets (TEST) or examen (EXAM) covers several lessons or the course and needs a pass mark. */
+export type QuizKind = "QUIZ" | "TEST" | "EXAM";
+export const quizKinds: QuizKind[] = ["QUIZ", "TEST", "EXAM"];
+export type QuizSettings = { kind: QuizKind; maxAttempts: number | null };
+
+export function quizQuestionLimit(kind: QuizKind) {
+  return kind === "EXAM" ? MAX_EXAM_QUESTIONS : MAX_QUIZ_QUESTIONS;
+}
+
+/** Undefined when the body leaves the settings out (older clients); null when they are invalid. */
+export function parseQuizSettings(input: unknown): QuizSettings | null | undefined {
+  if (!isRecord(input) || (!("kind" in input) && !("maxAttempts" in input))) return undefined;
+  const kind = input.kind ?? "QUIZ";
+  const maxAttempts = input.maxAttempts ?? null;
+  if (typeof kind !== "string" || !quizKinds.includes(kind as QuizKind)) return null;
+  if (maxAttempts !== null && (typeof maxAttempts !== "number" || !Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > MAX_QUIZ_ATTEMPTS)) return null;
+  return { kind: kind as QuizKind, maxAttempts };
+}
+
+/** A toets or examen needs a pass mark; the number of questions depends on the kind. */
+export function validQuizSettings(settings: QuizSettings, minimumScore: number | null, questionCount: number) {
+  return (settings.kind === "QUIZ" || minimumScore !== null) && questionCount <= quizQuestionLimit(settings.kind);
+}
 
 /** What a learner sees: never the correct answers. */
 export type QuizQuestion = { type?: QuizQuestionType; prompt: string; options: string[] };
@@ -131,9 +158,10 @@ function parseQuestion(question: unknown): AuthorQuizQuestion | null {
 
 export function parseQuizDefinition(input: unknown): AuthorQuizQuestion[] | null {
   if (!isRecord(input) || !Array.isArray(input.questions) ||
-    Object.keys(input).some((key) => key !== "questions" && key !== "minimumScore") ||
-    ("minimumScore" in input && parseQuizMinimumScore(input) === undefined)) return null;
-  if (input.questions.length === 0 || input.questions.length > MAX_QUIZ_QUESTIONS) return null;
+    Object.keys(input).some((key) => !["questions", "minimumScore", "kind", "maxAttempts"].includes(key)) ||
+    ("minimumScore" in input && parseQuizMinimumScore(input) === undefined) ||
+    parseQuizSettings(input) === null) return null;
+  if (input.questions.length === 0 || input.questions.length > MAX_EXAM_QUESTIONS) return null;
 
   const questions: AuthorQuizQuestion[] = [];
   for (const question of input.questions) {

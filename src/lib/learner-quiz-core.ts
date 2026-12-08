@@ -3,11 +3,12 @@ import type { QuizAddress } from "./quiz-author-core.ts";
 import {
   MAX_QUIZ_OPEN_ANSWER_LENGTH,
   MAX_QUIZ_OPTIONS,
-  MAX_QUIZ_QUESTIONS,
+  MAX_EXAM_QUESTIONS,
   gradeQuizAnswers,
   quizScore,
   type AuthorQuizQuestion,
   type QuizAnswer,
+  type QuizKind,
   type QuizQuestion,
   type QuizResult,
 } from "./quiz-core.ts";
@@ -21,10 +22,19 @@ export type QuizSubmission =
 export function submissionAnswers(submission: QuizSubmission): QuizAnswer[] {
   return "answers" in submission ? submission.answers : submission.selections;
 }
-export type LearnerQuiz = { title: string; questions: QuizQuestion[]; minimumScore?: number; latestResult: QuizResult | null };
+export type LearnerQuiz = {
+  title: string;
+  questions: QuizQuestion[];
+  minimumScore?: number;
+  latestResult: QuizResult | null;
+  /** LMS-134: left out for a plain quiz. */
+  kind?: Exclude<QuizKind, "QUIZ">;
+  /** Left out when attempts are unlimited. */
+  attempts?: { used: number; max: number };
+};
 export type QuizSubmissionResult =
   | { kind: "scored"; result: QuizResult }
-  | { kind: "missing" | "invalid" | "conflict" };
+  | { kind: "missing" | "invalid" | "conflict" | "limit" };
 type LearnerIdentity = Pick<TenantContext, "organizationId" | "userId">;
 
 export interface LearnerQuizStore {
@@ -52,7 +62,7 @@ export function parseQuizSubmission(value: unknown): QuizSubmission | null {
   if (keys.length !== 2 || !keys.includes("submissionId") || !keys.includes(field)) return null;
   const { submissionId } = value as { submissionId: unknown };
   const answers = (value as Record<string, unknown>)[field];
-  if (!isCourseId(submissionId) || !Array.isArray(answers) || answers.length < 1 || answers.length > MAX_QUIZ_QUESTIONS) return null;
+  if (!isCourseId(submissionId) || !Array.isArray(answers) || answers.length < 1 || answers.length > MAX_EXAM_QUESTIONS) return null;
   if (field === "selections" ? !answers.every(isOption) : !answers.every(isAnswer)) return null;
   return field === "selections"
     ? { submissionId, selections: answers as number[] }
@@ -90,6 +100,7 @@ export function createLearnerQuizHandler(dependencies: {
       if (result.kind === "scored") return json({ result: result.result });
       if (result.kind === "missing") return json({ error: "quiz_not_found" }, 404);
       if (result.kind === "conflict") return json({ error: "quiz_submission_conflict" }, 409);
+      if (result.kind === "limit") return json({ error: "quiz_attempt_limit_reached" }, 409);
       return json({ error: "invalid_quiz_submission" }, 400);
     } catch (error) {
       if (error instanceof TenantContextError) return json({ error: error.code }, error.status);

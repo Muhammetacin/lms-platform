@@ -1,14 +1,28 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import { isCourseId } from "./course-core.ts";
-import { parseQuizDefinition, parseQuizMinimumScore, type AuthorQuizQuestion } from "./quiz-core.ts";
+import { parseQuizDefinition, parseQuizMinimumScore, parseQuizSettings, type AuthorQuizQuestion, type QuizSettings } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
 
 export type QuizAddress = { courseId: string; lessonId: string };
-export type AuthorQuiz = { title: string; editable: boolean; minimumScore?: number | null; questions: AuthorQuizQuestion[] };
+export type AuthorQuiz = {
+  title: string;
+  editable: boolean;
+  minimumScore?: number | null;
+  questions: AuthorQuizQuestion[];
+  /** LMS-134: quiz, toets or examen; absent before the quiz is first saved. */
+  settings?: QuizSettings;
+};
 
 export interface QuizAuthorStore {
   get(organizationId: string, address: QuizAddress): Promise<AuthorQuiz | null>;
-  replace(organizationId: string, address: QuizAddress, questions: AuthorQuizQuestion[], minimumScore?: number | null): Promise<"saved" | "missing" | "locked">;
+  /** Undefined minimumScore or settings keep the stored values; "invalid" when a toets or examen would lose its pass mark or has too many questions. */
+  replace(
+    organizationId: string,
+    address: QuizAddress,
+    questions: AuthorQuizQuestion[],
+    minimumScore?: number | null,
+    settings?: QuizSettings,
+  ): Promise<"saved" | "missing" | "locked" | "invalid">;
 }
 
 type AuthorDependencies = {
@@ -51,9 +65,9 @@ export function createQuizAuthorHandlers(dependencies: AuthorDependencies & {
         if (!questions) return json({ error: "invalid_quiz" }, 400);
         const store = await dependencies.getStore();
         const minimumScore = parseQuizMinimumScore(body);
-        const result = minimumScore === undefined
-          ? await store.replace(organizationId, address, questions)
-          : await store.replace(organizationId, address, questions, minimumScore);
+        const settings = parseQuizSettings(body) ?? undefined;
+        const result = await store.replace(organizationId, address, questions, minimumScore, settings);
+        if (result === "invalid") return json({ error: "invalid_quiz" }, 400);
         if (result === "missing") return json({ error: "quiz_not_found" }, 404);
         if (result === "locked") return json({ error: "published_course_structure_locked" }, 409);
         return json({ success: true });
