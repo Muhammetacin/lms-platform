@@ -1,3 +1,5 @@
+import { MAX_CROSSWORD_WORDS, MAX_CROSSWORD_WORD_LENGTH, MIN_CROSSWORD_WORDS, crosswordLetters, parseCrosswordWord, sameCrosswordWord } from "./crossword-core.ts";
+
 /** Most questions in a quiz or toets; an examen may hold up to MAX_EXAM_QUESTIONS. */
 export const MAX_QUIZ_QUESTIONS = 20;
 export const MAX_EXAM_QUESTIONS = 40;
@@ -10,16 +12,18 @@ export const MAX_QUIZ_OPEN_ANSWER_LENGTH = 2_000;
 export const MAX_QUIZ_MODEL_ANSWER_LENGTH = 1_000;
 
 /** LMS-133: SINGLE (one correct option), MULTIPLE (all correct options), TRUE_FALSE and OPEN (checked by a teacher). */
-export type QuizQuestionType = "SINGLE" | "MULTIPLE" | "TRUE_FALSE" | "OPEN";
+/** LMS-135: WORD is a crossword word with its clue; it only appears in a crossword. */
+export type QuizQuestionType = "SINGLE" | "MULTIPLE" | "TRUE_FALSE" | "OPEN" | "WORD";
+/** Question types for a quiz, toets or examen. */
 export const quizQuestionTypes: QuizQuestionType[] = ["SINGLE", "MULTIPLE", "TRUE_FALSE", "OPEN"];
 
 /** LMS-134: a quiz practises one lesson; a toets (TEST) or examen (EXAM) covers several lessons or the course and needs a pass mark. */
-export type QuizKind = "QUIZ" | "TEST" | "EXAM";
-export const quizKinds: QuizKind[] = ["QUIZ", "TEST", "EXAM"];
+export type QuizKind = "QUIZ" | "TEST" | "EXAM" | "CROSSWORD";
+export const quizKinds: QuizKind[] = ["QUIZ", "TEST", "EXAM", "CROSSWORD"];
 export type QuizSettings = { kind: QuizKind; maxAttempts: number | null };
 
 export function quizQuestionLimit(kind: QuizKind) {
-  return kind === "EXAM" ? MAX_EXAM_QUESTIONS : MAX_QUIZ_QUESTIONS;
+  return kind === "EXAM" ? MAX_EXAM_QUESTIONS : kind === "CROSSWORD" ? MAX_CROSSWORD_WORDS : MAX_QUIZ_QUESTIONS;
 }
 
 /** Undefined when the body leaves the settings out (older clients); null when they are invalid. */
@@ -32,9 +36,12 @@ export function parseQuizSettings(input: unknown): QuizSettings | null | undefin
   return { kind: kind as QuizKind, maxAttempts };
 }
 
-/** A toets or examen needs a pass mark; the number of questions depends on the kind. */
-export function validQuizSettings(settings: QuizSettings, minimumScore: number | null, questionCount: number) {
-  return (settings.kind === "QUIZ" || minimumScore !== null) && questionCount <= quizQuestionLimit(settings.kind);
+/** A toets or examen needs a pass mark; a crossword holds only words, other kinds none; the number of questions depends on the kind. */
+export function validQuizSettings(settings: QuizSettings, minimumScore: number | null, questions: AuthorQuizQuestion[]) {
+  if ((settings.kind === "TEST" || settings.kind === "EXAM") && minimumScore === null) return false;
+  if (questions.length > quizQuestionLimit(settings.kind)) return false;
+  const words = questions.filter((question) => question.type === "WORD").length;
+  return settings.kind === "CROSSWORD" ? words === questions.length && words >= MIN_CROSSWORD_WORDS : words === 0;
 }
 
 /** What a learner sees: never the correct answers. */
@@ -44,7 +51,8 @@ export type AuthorQuizQuestion =
   | { type?: "SINGLE"; prompt: string; options: string[]; correctIndex: number }
   | { type: "TRUE_FALSE"; prompt: string; options: string[]; correctIndex: number }
   | { type: "MULTIPLE"; prompt: string; options: string[]; correctIndexes: number[] }
-  | { type: "OPEN"; prompt: string; modelAnswer: string | null };
+  | { type: "OPEN"; prompt: string; modelAnswer: string | null }
+  | { type: "WORD"; prompt: string; word: string };
 export type QuizResult = { score: number; totalQuestions: number; passed?: boolean; pendingReview?: boolean };
 
 /** One answer per question: an option index, a list of option indexes or a text. */
@@ -61,6 +69,9 @@ export function quizQuestionRow(question: AuthorQuizQuestion) {
   if (question.type === "OPEN") {
     return { type, prompt: question.prompt, options: [], correctIndex: 0, correctIndexes: [], modelAnswer: question.modelAnswer };
   }
+  if (question.type === "WORD") {
+    return { type, prompt: question.prompt, options: [], correctIndex: 0, correctIndexes: [], modelAnswer: question.word };
+  }
   if (question.type === "MULTIPLE") {
     return { type, prompt: question.prompt, options: question.options, correctIndex: question.correctIndexes[0] ?? 0, correctIndexes: question.correctIndexes, modelAnswer: null };
   }
@@ -72,6 +83,7 @@ export function authorQuizQuestion(row: {
   type: QuizQuestionType; prompt: string; options: string[]; correctIndex: number; correctIndexes: number[]; modelAnswer: string | null;
 }): AuthorQuizQuestion {
   if (row.type === "OPEN") return { type: "OPEN", prompt: row.prompt, modelAnswer: row.modelAnswer };
+  if (row.type === "WORD") return { type: "WORD", prompt: row.prompt, word: row.modelAnswer ?? "" };
   if (row.type === "MULTIPLE") return { type: "MULTIPLE", prompt: row.prompt, options: row.options, correctIndexes: row.correctIndexes };
   if (row.type === "TRUE_FALSE") return { type: "TRUE_FALSE", prompt: row.prompt, options: row.options, correctIndex: row.correctIndex };
   return { prompt: row.prompt, options: row.options, correctIndex: row.correctIndex };
@@ -124,7 +136,7 @@ function sameKeys(value: Record<string, unknown>, keys: string[]) {
 function parseQuestion(question: unknown): AuthorQuizQuestion | null {
   if (!isRecord(question)) return null;
   const type = question.type ?? "SINGLE";
-  if (typeof type !== "string" || !quizQuestionTypes.includes(type as QuizQuestionType)) return null;
+  if (typeof type !== "string" || (type !== "WORD" && !quizQuestionTypes.includes(type as QuizQuestionType))) return null;
   const typed = "type" in question ? ["type"] : [];
   const prompt = quizText(question.prompt, MAX_QUIZ_PROMPT_LENGTH);
   if (!prompt) return null;
@@ -137,6 +149,12 @@ function parseQuestion(question: unknown): AuthorQuizQuestion | null {
     if (!trimmed) return { type, prompt, modelAnswer: null };
     if ([...trimmed].length > MAX_QUIZ_MODEL_ANSWER_LENGTH || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(trimmed)) return null;
     return { type, prompt, modelAnswer: trimmed };
+  }
+
+  if (type === "WORD") {
+    if (!sameKeys(question, [...typed, "prompt", "word"])) return null;
+    const word = parseCrosswordWord(question.word);
+    return word ? { type, prompt, word } : null;
   }
 
   if (type === "MULTIPLE") {
@@ -179,7 +197,11 @@ export function gradeQuizAnswers(questions: AuthorQuizQuestion[], answers: QuizA
   for (const [index, question] of questions.entries()) {
     const answer = answers[index];
     if (answer === undefined) return null;
-    if (question.type === "OPEN") {
+    if (question.type === "WORD") {
+      // Empty squares are allowed: an unfinished word simply counts as wrong.
+      if (typeof answer !== "string" || [...answer].length > MAX_CROSSWORD_WORD_LENGTH * 2) return null;
+      graded.push({ answer: crosswordLetters(answer).join(""), correct: sameCrosswordWord(answer, question.word) });
+    } else if (question.type === "OPEN") {
       if (typeof answer !== "string") return null;
       const text = answer.trim();
       if (!text || [...text].length > MAX_QUIZ_OPEN_ANSWER_LENGTH) return null;

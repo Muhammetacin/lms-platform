@@ -297,3 +297,66 @@ test("a teacher makes a toets with a pass mark and one attempt", async ({ page, 
     await apiRequest(page, `${courseApi}/assignments`, "DELETE", target);
   }
 });
+
+test("a teacher makes a crossword from words and clues and a learner solves it", async ({ page, browser, baseURL, e2e }) => {
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const title = `LMS-135 course ${suffix}`;
+  const puzzleTitle = `Puzzel ${suffix}`;
+  await login(page, e2e.users.adminA);
+  const { courseId } = await createCourse(page, title);
+  const courseApi = `/api/organizations/courses/${courseId}`;
+  await addModule(page, "Puzzel module");
+  await addLesson(page, "Puzzel module", puzzleTitle, "QUIZ");
+  await page.getByRole("link", { name: "Quiz bewerken" }).click();
+  await expect(page.getByRole("heading", { name: puzzleTitle, level: 1 })).toBeVisible();
+  const lessonId = new URL(page.url()).pathname.split("/").at(-1)!;
+  const save = page.getByRole("button", { name: "Quiz opslaan" });
+  await save.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Vul elke vraag" })).toBeVisible();
+
+  await page.getByLabel("Soort").selectOption("CROSSWORD");
+  const words = [["zon", "Geeft licht overdag"], ["blad", "Groen deel van een plant"], ["zuurstof", "Gas dat planten maken"]];
+  for (const [index, [word, clue]] of words.entries()) {
+    const group = page.getByRole("group", { name: `Woord ${index + 1}` });
+    await group.getByLabel("Woord (alleen letters)").fill(index === 0 ? "z o n" : word!);
+    await group.getByLabel("Omschrijving").fill(clue!);
+  }
+  await save.click();
+  await expect(page.getByRole("alert").filter({ hasText: "alleen uit letters" })).toBeVisible();
+  await page.getByRole("group", { name: "Woord 1" }).getByLabel("Woord (alleen letters)").fill("zon");
+  await save.click();
+  await expect(page.getByRole("status").filter({ hasText: "Quiz opgeslagen." })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Soort")).toHaveValue("CROSSWORD");
+  await expect(page.getByRole("group", { name: "Woord 3" }).getByLabel("Woord (alleen letters)")).toHaveValue("zuurstof");
+  expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
+
+  const employees = (await apiRequest(page, "/api/organizations/employees", "GET")).body as {
+    employees: Array<{ id: string; email: string }>;
+  };
+  const member = employees.employees.find(({ email }) => email === e2e.users.memberA.email)!;
+  const target = { type: "member", targetId: member.id };
+  expect((await apiRequest(page, `${courseApi}/assignments`, "PUT", target)).status).toBe(200);
+  const learnerContext = await browser.newContext({ baseURL });
+  try {
+    const learnerPage = await learnerContext.newPage();
+    await login(learnerPage, e2e.users.memberA);
+    await learnerPage.goto(`/learn/courses/${courseId}/quizzes/${lessonId}`);
+    await expect(learnerPage.getByText("Kruiswoordraadsel", { exact: true })).toBeVisible();
+    expect((await learnerPage.content()).toLowerCase()).not.toContain("zuurstof");
+    await learnerPage.getByRole("button", { name: "Quiz indienen" }).click();
+    await expect(learnerPage.getByRole("alert").filter({ hasText: "Vul eerst letters" })).toBeVisible();
+    for (const [word, clue] of words) {
+      await learnerPage.getByRole("button", { name: new RegExp(clue!) }).click();
+      await learnerPage.keyboard.type(word!);
+    }
+    await learnerPage.setViewportSize({ width: 375, height: 812 });
+    await assertNoHorizontalOverflow(learnerPage);
+    await learnerPage.setViewportSize({ width: 1280, height: 720 });
+    await learnerPage.getByRole("button", { name: "Quiz indienen" }).click();
+    await expect(learnerPage.getByRole("status").filter({ hasText: "3 van 3 punten" })).toBeVisible();
+  } finally {
+    await learnerContext.close();
+    await apiRequest(page, `${courseApi}/assignments`, "DELETE", target);
+  }
+});

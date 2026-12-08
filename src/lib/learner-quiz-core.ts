@@ -1,4 +1,5 @@
 import { isCourseId } from "./course-core.ts";
+import type { CrosswordLayout } from "./crossword-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
 import {
   MAX_QUIZ_OPEN_ANSWER_LENGTH,
@@ -31,6 +32,8 @@ export type LearnerQuiz = {
   kind?: Exclude<QuizKind, "QUIZ">;
   /** Left out when attempts are unlimited. */
   attempts?: { used: number; max: number };
+  /** LMS-135: the grid of a crossword; it holds positions and lengths, never the words. */
+  crossword?: CrosswordLayout;
 };
 export type QuizSubmissionResult =
   | { kind: "scored"; result: QuizResult }

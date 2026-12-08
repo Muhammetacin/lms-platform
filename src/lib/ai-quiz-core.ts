@@ -118,7 +118,7 @@ export const aiQuizOutputSchema = {
   additionalProperties: false,
 } as const;
 
-const typeText: Record<QuizQuestionType, string> = {
+const typeText: Record<Exclude<QuizQuestionType, "WORD">, string> = {
   SINGLE: "SINGLE: meerkeuzevraag met 4 opties en precies één juist antwoord (correctIndexes bevat één positie)",
   MULTIPLE: "MULTIPLE: meerkeuzevraag met 4 tot 6 opties waarvan er twee of meer juist zijn (correctIndexes bevat alle juiste posities)",
   TRUE_FALSE: "TRUE_FALSE: een stelling; options is precies [\"Waar\", \"Onwaar\"] (in het Turks [\"Doğru\", \"Yanlış\"]) en correctIndexes bevat de juiste positie",
@@ -152,7 +152,7 @@ export function buildAiQuizInput(sources: AiQuizSourceContent[], request: AiQuiz
   const pdfTitles = sources.flatMap((source) => source.kind === "pdf" ? [source.title] : []);
   const prompt = [
     `Maak ${request.questionCount} vragen in het ${languageText[request.language]}.`,
-    `Toegestane vraagtypen (gebruik een mix als er meer dan één is):\n${(request.questionTypes ?? ["SINGLE"]).map((type) => `- ${typeText[type]}`).join("\n")}`,
+    `Toegestane vraagtypen (gebruik een mix als er meer dan één is):\n${(request.questionTypes ?? ["SINGLE"]).map((type) => `- ${typeText[type as Exclude<QuizQuestionType, "WORD">]}`).join("\n")}`,
     `Niveau: ${difficultyText[request.difficulty]}.`,
     request.kind
       ? `Dit is een ${request.kind === "EXAM" ? "examen" : "toets"} over meerdere lessen: verdeel de vragen evenwichtig over alle meegegeven lessen en vraag naar de belangrijkste leerstof, niet naar details in de marge. Elke vraag staat op zichzelf.`
@@ -202,7 +202,7 @@ export function validateAiQuiz(
   if (!questions || questions.length > questionCount) return null;
   if (!questions.every((question) => allowedTypes.includes(question.type ?? "SINGLE"))) return null;
   return questions.map((question): AuthorQuizQuestion => {
-    if (question.type === "OPEN" || question.type === "TRUE_FALSE") return question;
+    if (question.type === "OPEN" || question.type === "TRUE_FALSE" || question.type === "WORD") return question;
     const order = shuffled(question.options.map((_, index) => index), random);
     const options = order.map((index) => question.options[index]!);
     if (question.type === "MULTIPLE") {

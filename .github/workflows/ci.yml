@@ -215,6 +215,9 @@ jobs:
       - name: Toets and examen unit tests
         run: pnpm test:quiz-exam
 
+      - name: Crossword unit tests
+        run: pnpm test:crossword
+
       - name: Course Module unit tests
         run: pnpm test:course-module
 
@@ -298,6 +301,9 @@ jobs:
 
       - name: PostgreSQL toets and examen tests
         run: pnpm test:quiz-exam:db
+
+      - name: PostgreSQL crossword tests
+        run: pnpm test:crossword:db
 
       - name: PostgreSQL MVP release gate tests
         run: pnpm test:release-gates:db

@@ -52,7 +52,7 @@ export function createPrismaQuizAuthorStore(db: PrismaClient): QuizAuthorStore {
         });
         const finalSettings = settings ?? (stored ? { kind: stored.kind, maxAttempts: stored.maxAttempts } : { kind: "QUIZ" as const, maxAttempts: null });
         const finalMinimum = minimumScore === undefined ? stored?.minimumScore ?? null : minimumScore;
-        if (!validQuizSettings(finalSettings, finalMinimum, questions.length)) return "invalid";
+        if (!validQuizSettings(finalSettings, finalMinimum, questions)) return "invalid";
         const quiz = await transaction.quiz.upsert({
           where: { lessonId_organizationId: { lessonId: lesson.id, organizationId } },
           create: { organizationId, lessonId: lesson.id, minimumScore: finalMinimum, ...finalSettings },

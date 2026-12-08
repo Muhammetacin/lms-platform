@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.14 — 2026-12-08
+- Kruiswoordraadsel, handmatig (LMS-135, #113, deel 1): in de quizbouwer kies je de soort Kruiswoordraadsel en vul je 3 tot 30 woorden met een omschrijving in. Het platform bouwt zelf het rooster; de leerling vult het in de browser in (ook met de pijltjestoetsen). Elk goed woord is een punt en het telt mee zoals een quiz (slaaggrens, pogingen, badge en XP). Woorden maken met AI volgt in een volgende versie.
+
 ## v1.0.13 — 2026-12-08
 - Toets en examen maken met AI (LMS-134, #112, deel 2): in het AI-paneel van de quizbouwer kies je Quiz, Toets of Examen. Een toets of examen kan tot 30 lessen of de hele cursus als bron gebruiken; een examen telt tot 40 vragen. De AI verdeelt de vragen over alle gekozen lessen; de leraar controleert en slaat zelf op.
 

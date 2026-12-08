@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { LearnerQuiz, QuizSubmission } from "@/lib/learner-quiz-core";
 import type { QuizAddress } from "@/lib/quiz-author-core";
+import { CrosswordGrid, crosswordAnswers, type CrosswordCells } from "@/components/crossword-grid";
 import { MAX_QUIZ_OPEN_ANSWER_LENGTH, quizQuestionType, type QuizAnswer, type QuizResult } from "@/lib/quiz-core";
 
 type Draft = number | number[] | string | null;
@@ -36,6 +37,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
   const submissionRef = useRef<QuizSubmission | null>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState("");
+  const [cells, setCells] = useState<CrosswordCells>({});
   const [attemptsUsed, setAttemptsUsed] = useState(quiz.attempts?.used ?? 0);
   const attemptsLeft = quiz.attempts ? quiz.attempts.max - attemptsUsed : null;
 
@@ -46,7 +48,11 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pendingRef.current) return;
-    if (!answers.every(answered)) {
+    if (quiz.crossword && !Object.values(cells).some(Boolean)) {
+      setError(t("Vul eerst letters in het rooster in.", "Önce bulmacaya harf yaz."));
+      return;
+    }
+    if (!quiz.crossword && !answers.every(answered)) {
       setError(t("Beantwoord alle vragen voordat je de quiz indient.", "Testi göndermeden önce tüm soruları yanıtlayın."));
       return;
     }
@@ -54,7 +60,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
     setPending(true);
     setError("");
     try {
-      const submitted = answers as QuizAnswer[];
+      const submitted = quiz.crossword ? crosswordAnswers(quiz.crossword, quiz.questions.length, cells) : answers as QuizAnswer[];
       if (!submissionRef.current || !("answers" in submissionRef.current) ||
         JSON.stringify(submissionRef.current.answers) !== JSON.stringify(submitted)) {
         submissionRef.current = { submissionId: crypto.randomUUID(), answers: submitted };
@@ -117,6 +123,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
         <button type="button" className="secondary-action" onClick={() => {
           setResult(null);
           setAnswers(emptyAnswers(quiz));
+          setCells({});
           submissionRef.current = null;
         }}>{t("Opnieuw proberen", "Tekrar dene")}</button>
       ) : null}
@@ -125,7 +132,9 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
 
   return (
     <form className="quiz-form" onSubmit={submit} noValidate>
-      <p>{t("Beantwoord elke vraag.", "Her soruyu yanıtlayın.")}</p>
+      <p>{quiz.crossword
+        ? t("Klik op een omschrijving of een vakje en typ de letters. Met de pijltjestoetsen wissel je tussen horizontaal en verticaal.", "Bir açıklamaya veya kareye tıkla ve harfleri yaz. Ok tuşlarıyla yatay ve dikey arasında geçiş yaparsın.")
+        : t("Beantwoord elke vraag.", "Her soruyu yanıtlayın.")}</p>
       {quiz.attempts ? (
         <p>{t(
           `Poging ${format(Math.min(attemptsUsed + 1, quiz.attempts.max))} van ${format(quiz.attempts.max)}. Je kunt een poging niet terugnemen.`,
@@ -133,7 +142,12 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
         )}</p>
       ) : null}
       {quiz.minimumScore !== undefined ? <p>{t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
-      {quiz.questions.map((question, index) => (
+      {quiz.crossword ? (
+        <div className="quiz-card">
+          <CrosswordGrid layout={quiz.crossword} clues={quiz.questions.map(({ prompt }) => prompt)} cells={cells}
+            onChange={(next) => { setCells(next); setError(""); }} disabled={pending} t={t} />
+        </div>
+      ) : quiz.questions.map((question, index) => (
         <fieldset className="quiz-card" key={index} disabled={pending}>
           <legend>{index + 1}. {question.prompt}</legend>
           {quizQuestionType(question) === "OPEN" ? (
