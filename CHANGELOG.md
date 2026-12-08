@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.11 — 2026-12-08
+- Lichte en donkere modus (LMS-137, #124): leerlingen kiezen apart een kleur (Gece & Altın, Lacivert & Turkuaz, Mor & Nar) en met de zon/maan-knop licht of donker. Lacivert & Turkuaz en Mor & Nar hebben nu ook een lichte versie; eerdere keuzes blijven behouden.
+
 ## v1.0.10 — 2026-12-08
 - Meer vraagtypen in quizzen (LMS-133, #111): naast één juist antwoord ook meerdere juiste antwoorden, waar/onwaar en open vragen. Open vragen kijkt de leraar na op de quizpagina; tot dan staat de poging op "Wordt nagekeken" en telt ze niet mee voor slagen, badge of XP. Werkt in de handmatige quizbouwer en bij Quiz maken met AI (de leraar kiest welke vraagtypen de AI mag gebruiken).
 
