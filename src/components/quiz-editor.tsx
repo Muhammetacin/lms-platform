@@ -7,10 +7,35 @@ import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import type { AuthorQuiz, QuizAddress } from "@/lib/quiz-author-core";
-import { MAX_QUIZ_OPTIONS, MAX_QUIZ_QUESTIONS, parseQuizDefinition } from "@/lib/quiz-core";
+import {
+  MAX_QUIZ_MODEL_ANSWER_LENGTH,
+  MAX_QUIZ_OPTIONS,
+  MAX_QUIZ_QUESTIONS,
+  parseQuizDefinition,
+  quizQuestionType,
+  type AuthorQuizQuestion,
+  type QuizQuestionType,
+} from "@/lib/quiz-core";
 
-type DraftQuestion = { key: number; prompt: string; options: string[]; correctIndex: number | null };
-const blankQuestion = (key: number): DraftQuestion => ({ key, prompt: "", options: ["", ""], correctIndex: null });
+type DraftQuestion = { key: number; type: QuizQuestionType; prompt: string; options: string[]; correct: number[]; modelAnswer: string };
+const blankQuestion = (key: number): DraftQuestion => ({ key, type: "SINGLE", prompt: "", options: ["", ""], correct: [], modelAnswer: "" });
+
+function draftQuestion(question: AuthorQuizQuestion, key: number): DraftQuestion {
+  const type = quizQuestionType(question);
+  if (question.type === "OPEN") return { key, type, prompt: question.prompt, options: ["", ""], correct: [], modelAnswer: question.modelAnswer ?? "" };
+  if (question.type === "MULTIPLE") return { key, type, prompt: question.prompt, options: question.options, correct: question.correctIndexes, modelAnswer: "" };
+  return { key, type, prompt: question.prompt, options: question.options, correct: [question.correctIndex], modelAnswer: "" };
+}
+
+/** Shape sent to the server; incomplete questions are caught by parseQuizDefinition. */
+function definitionQuestion(question: DraftQuestion) {
+  if (question.type === "OPEN") return { type: "OPEN", prompt: question.prompt, modelAnswer: question.modelAnswer };
+  if (question.type === "MULTIPLE") return { type: "MULTIPLE", prompt: question.prompt, options: question.options, correctIndexes: question.correct };
+  const correctIndex = question.correct.length === 1 ? question.correct[0] : null;
+  return question.type === "TRUE_FALSE"
+    ? { type: "TRUE_FALSE", prompt: question.prompt, options: question.options, correctIndex }
+    : { prompt: question.prompt, options: question.options, correctIndex };
+}
 
 export function QuizEditor({ address, quiz, aiGenerationId = null }: {
   address: QuizAddress;
@@ -24,7 +49,7 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
   const percent = interfaceNumber(language, { style: "percent" });
   const router = useRouter();
   const [questions, setQuestions] = useState<DraftQuestion[]>(() =>
-    quiz.questions.length ? quiz.questions.map((question, index) => ({ ...question, key: index })) : [blankQuestion(0)],
+    quiz.questions.length ? quiz.questions.map(draftQuestion) : [blankQuestion(0)],
   );
   const [minimumScore, setMinimumScore] = useState(quiz.minimumScore?.toString() ?? "");
   const nextKey = useRef(questions.length);
@@ -43,10 +68,14 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
     return {
       ...question,
       options: question.options.filter((_, optionIndex) => optionIndex !== index),
-      correctIndex: question.correctIndex === index ? null
-        : question.correctIndex !== null && question.correctIndex > index ? question.correctIndex - 1
-          : question.correctIndex,
+      correct: question.correct.filter((value) => value !== index).map((value) => value > index ? value - 1 : value),
     };
+  }
+
+  function changeType(question: DraftQuestion, type: QuizQuestionType): DraftQuestion {
+    if (type === "TRUE_FALSE") return { ...question, type, options: [t("Waar", "Doğru"), t("Onwaar", "Yanlış")], correct: [] };
+    const options = question.type === "TRUE_FALSE" ? ["", ""] : question.options;
+    return { ...question, type, options, correct: type === "MULTIPLE" ? question.correct : question.correct.slice(0, 1) };
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -58,11 +87,12 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
       setError(t("Vul een slaaggrens tussen 1 en 100% in of laat het veld leeg.", "Geçme sınırını %1 ile %100 arasında girin veya boş bırakın."));
       return;
     }
-    const definition = parseQuizDefinition({
-      questions: questions.map(({ prompt, options, correctIndex }) => ({ prompt, options, correctIndex })),
-    });
+    const definition = parseQuizDefinition({ questions: questions.map(definitionQuestion) });
     if (!definition) {
-      setError(t("Vul elke vraag en alle unieke antwoordopties in. Kies per vraag één juist antwoord. Gebruik maximaal 300 tekens per vraag en 180 per optie.", "Her soruyu ve birbirinden farklı tüm seçenekleri doldurun. Her soru için bir doğru cevap seçin. Sorular en fazla 300, seçenekler en fazla 180 karakter olabilir."));
+      setError(t(
+        "Vul elke vraag en alle unieke antwoordopties in. Kies per vraag het juiste antwoord, of bij meerdere juiste antwoorden minstens één. Gebruik maximaal 300 tekens per vraag en 180 per optie.",
+        "Her soruyu ve birbirinden farklı tüm seçenekleri doldurun. Her soru için doğru cevabı, birden fazla doğru cevapta en az birini seçin. Sorular en fazla 300, seçenekler en fazla 180 karakter olabilir.",
+      ));
       return;
     }
     pendingRef.current = true;
@@ -83,7 +113,7 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
       } else if (!response.ok) {
         setError(t("De quiz kon niet worden opgeslagen. Probeer het opnieuw.", "Test kaydedilemedi. Tekrar deneyin."));
       } else {
-        setQuestions((current) => definition.map((question, index) => ({ ...question, key: current[index]!.key })));
+        setQuestions((current) => definition.map((question, index) => draftQuestion(question, current[index]!.key)));
         setNotice(t("Quiz opgeslagen.", "Test kaydedildi."));
         if (aiGenerationId) {
           void tenantFetch(`/api/organizations/ai-generations/${aiGenerationId}/apply`, {
@@ -101,6 +131,13 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
     }
   }
 
+  function typeLabel(type: QuizQuestionType) {
+    return type === "MULTIPLE" ? t("Meerdere juiste antwoorden", "Birden fazla doğru cevap")
+      : type === "TRUE_FALSE" ? t("Waar of onwaar", "Doğru veya yanlış")
+        : type === "OPEN" ? t("Open vraag (nakijken door leraar)", "Açık uçlu soru (öğretmen değerlendirir)")
+          : t("Eén juist antwoord", "Tek doğru cevap");
+  }
+
   if (!quiz.editable) return (
     <section aria-label={t("Gepubliceerde quiz", "Yayımlanmış test")}>
       <p>{t("Gepubliceerde quiz · Alleen-lezen", "Yayımlanmış test · Salt okunur")}</p>
@@ -109,11 +146,17 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
         {quiz.questions.map((question, index) => (
           <li key={index} className="quiz-card">
             <h2>{question.prompt}</h2>
-            <ol>
-              {question.options.map((option, optionIndex) => (
-                <li key={optionIndex}>{option}{question.correctIndex === optionIndex ? t(" (juist)", " (doğru)") : ""}</li>
-              ))}
-            </ol>
+            <p className="form-hint">{typeLabel(quizQuestionType(question))}</p>
+            {question.type === "OPEN"
+              ? (question.modelAnswer ? <p>{t("Voorbeeldantwoord: ", "Örnek cevap: ")}{question.modelAnswer}</p> : null)
+              : (
+                <ol>
+                  {question.options.map((option, optionIndex) => {
+                    const correct = question.type === "MULTIPLE" ? question.correctIndexes.includes(optionIndex) : question.correctIndex === optionIndex;
+                    return <li key={optionIndex}>{option}{correct ? t(" (juist)", " (doğru)") : ""}</li>;
+                  })}
+                </ol>
+              )}
           </li>
         ))}
       </ol>
@@ -125,8 +168,8 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
       {aiGenerationId ? (
         <p className="ai-quiz-draft-notice" role="note">
           {t(
-            "AI-concept geladen. Controleer elke vraag en het juiste antwoord, pas aan waar nodig en sla daarna de quiz op.",
-            "Yapay zekâ taslağı yüklendi. Her soruyu ve doğru cevabı kontrol edin, gerekirse düzenleyin ve ardından testi kaydedin.",
+            "AI-concept geladen. Controleer elke vraag en de juiste antwoorden, pas aan waar nodig en sla daarna de quiz op.",
+            "Yapay zekâ taslağı yüklendi. Her soruyu ve doğru cevapları kontrol edin, gerekirse düzenleyin ve ardından testi kaydedin.",
           )}
         </p>
       ) : null}
@@ -150,7 +193,28 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
               updateQuestion(question.key, (current) => ({ ...current, prompt }));
             }} />
           </div>
-          {question.options.map((option, optionIndex) => (
+          <div className="form-field">
+            <label htmlFor={`quiz-type-${question.key}`}>{t("Vraagtype", "Soru tipi")}</label>
+            <select id={`quiz-type-${question.key}`} value={question.type}
+              onChange={(event) => {
+                const type = event.currentTarget.value as QuizQuestionType;
+                updateQuestion(question.key, (current) => changeType(current, type));
+              }}>
+              {(["SINGLE", "MULTIPLE", "TRUE_FALSE", "OPEN"] as const).map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}
+            </select>
+          </div>
+          {question.type === "OPEN" ? (
+            <div className="form-field">
+              <label htmlFor={`quiz-model-${question.key}`}>{t("Voorbeeldantwoord voor de leraar (optioneel)", "Öğretmen için örnek cevap (isteğe bağlı)")}</label>
+              <textarea id={`quiz-model-${question.key}`} rows={3} maxLength={MAX_QUIZ_MODEL_ANSWER_LENGTH} value={question.modelAnswer}
+                onChange={(event) => {
+                  const modelAnswer = event.currentTarget.value;
+                  updateQuestion(question.key, (current) => ({ ...current, modelAnswer }));
+                }} />
+              <small>{t("Leerlingen typen zelf een antwoord. Jij of een collega kijkt het na; tot dan telt de poging nog niet als geslaagd.", "Öğrenciler cevabı kendileri yazar. Siz veya bir meslektaşınız değerlendirir; o zamana kadar deneme başarılı sayılmaz.")}</small>
+            </div>
+          ) : null}
+          {question.type === "OPEN" ? null : question.options.map((option, optionIndex) => (
             <div key={optionIndex} className="quiz-option">
               <div className="form-field">
                 <label htmlFor={`quiz-option-${question.key}-${optionIndex}`}>{t("Optie", "Seçenek")} {format(optionIndex + 1)}</label>
@@ -162,13 +226,27 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
                   }));
                 }} />
               </div>
-              <label className="quiz-radio">
-                <input type="radio" name={`quiz-correct-${question.key}`}
-                  checked={question.correctIndex === optionIndex}
-                  onChange={() => updateQuestion(question.key, (current) => ({ ...current, correctIndex: optionIndex }))} />
-                {t("Juist antwoord", "Doğru cevap")} {optionIndex + 1}
-              </label>
-              {question.options.length > 2 ? (
+              {question.type === "MULTIPLE" ? (
+                <label className="quiz-radio">
+                  <input type="checkbox" checked={question.correct.includes(optionIndex)}
+                    onChange={(event) => {
+                      const checked = event.currentTarget.checked;
+                      updateQuestion(question.key, (current) => ({
+                        ...current,
+                        correct: checked ? [...current.correct, optionIndex].sort((a, b) => a - b) : current.correct.filter((value) => value !== optionIndex),
+                      }));
+                    }} />
+                  {t("Juist antwoord", "Doğru cevap")} {optionIndex + 1}
+                </label>
+              ) : (
+                <label className="quiz-radio">
+                  <input type="radio" name={`quiz-correct-${question.key}`}
+                    checked={question.correct[0] === optionIndex}
+                    onChange={() => updateQuestion(question.key, (current) => ({ ...current, correct: [optionIndex] }))} />
+                  {t("Juist antwoord", "Doğru cevap")} {optionIndex + 1}
+                </label>
+              )}
+              {question.type !== "TRUE_FALSE" && question.options.length > 2 ? (
                 <button type="button" className="secondary-action" onClick={() =>
                   updateQuestion(question.key, (current) => removeOption(current, optionIndex))}>
                   {t("Verwijder optie", "Seçeneği sil")} {optionIndex + 1}
@@ -177,10 +255,12 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
             </div>
           ))}
           <div className="quiz-actions">
-            <button type="button" className="secondary-action ui-action-with-icon" disabled={question.options.length >= MAX_QUIZ_OPTIONS}
-              onClick={() => updateQuestion(question.key, (current) => ({ ...current, options: [...current.options, ""] }))}>
-              <UiIcon name="plus" />{t("Optie toevoegen", "Seçenek ekle")}
-            </button>
+            {question.type === "SINGLE" || question.type === "MULTIPLE" ? (
+              <button type="button" className="secondary-action ui-action-with-icon" disabled={question.options.length >= MAX_QUIZ_OPTIONS}
+                onClick={() => updateQuestion(question.key, (current) => ({ ...current, options: [...current.options, ""] }))}>
+                <UiIcon name="plus" />{t("Optie toevoegen", "Seçenek ekle")}
+              </button>
+            ) : null}
             {questions.length > 1 ? (
               <button type="button" className="secondary-action" onClick={() => {
                 setNotice("");

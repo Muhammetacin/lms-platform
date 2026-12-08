@@ -26,7 +26,8 @@ export async function readMemberStats(
       select: { membershipId: true, completedAt: true },
     }),
     transaction.quizAttempt.findMany({
-      where: memberScope,
+      // Attempts with open answers count once a teacher has checked them.
+      where: { ...memberScope, pendingReview: false },
       select: {
         membershipId: true, quizId: true, score: true, totalQuestions: true, createdAt: true,
         quiz: { select: { minimumScore: true, lesson: { select: { module: { select: { courseId: true } } } } } },

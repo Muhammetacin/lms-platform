@@ -154,3 +154,83 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     await apiRequest(page, `${courseApi}/assignments`, "DELETE", target);
   }
 });
+
+test("a teacher builds a quiz with every question type and checks the open answer", async ({ page, browser, baseURL, e2e }) => {
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const title = `LMS-133 course ${suffix}`;
+  const quizTitle = `Vraagtypen ${suffix}`;
+  await login(page, e2e.users.adminA);
+  const { courseId } = await createCourse(page, title);
+  const courseApi = `/api/organizations/courses/${courseId}`;
+  await addModule(page, "Typen module");
+  await addLesson(page, "Typen module", quizTitle, "QUIZ");
+  await page.getByRole("link", { name: "Quiz bewerken" }).click();
+  await expect(page.getByRole("heading", { name: quizTitle, level: 1 })).toBeVisible();
+  const lessonId = new URL(page.url()).pathname.split("/").at(-1)!;
+  // Wait until the editor reacts before changing question types.
+  await page.getByRole("button", { name: "Quiz opslaan" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Vul elke vraag" })).toBeVisible();
+
+  const first = page.getByRole("group", { name: "Vraag 1" });
+  await first.getByLabel("Vraagtype").selectOption("MULTIPLE");
+  await first.getByLabel("Vraagtekst").fill("Welke getallen zijn even?");
+  await first.getByLabel("Optie 1").fill("2");
+  await first.getByLabel("Optie 2").fill("3");
+  await first.getByRole("button", { name: "Optie toevoegen" }).click();
+  await first.getByLabel("Optie 3").fill("4");
+  await first.getByRole("checkbox", { name: "Juist antwoord 1" }).check();
+  await first.getByRole("checkbox", { name: "Juist antwoord 3" }).check();
+  await page.getByRole("button", { name: "Vraag toevoegen" }).click();
+  const second = page.getByRole("group", { name: "Vraag 2" });
+  await second.getByLabel("Vraagtype").selectOption("TRUE_FALSE");
+  await second.getByLabel("Vraagtekst").fill("De zon is een ster.");
+  await expect(second.getByLabel("Optie 1")).toHaveValue("Waar");
+  await second.getByRole("radio", { name: "Juist antwoord 1" }).check();
+  await page.getByRole("button", { name: "Vraag toevoegen" }).click();
+  const third = page.getByRole("group", { name: "Vraag 3" });
+  await third.getByLabel("Vraagtype").selectOption("OPEN");
+  await third.getByLabel("Vraagtekst").fill("Waarom hebben planten licht nodig?");
+  await third.getByLabel("Voorbeeldantwoord voor de leraar (optioneel)").fill("Voor fotosynthese.");
+  await page.getByRole("button", { name: "Quiz opslaan" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Quiz opgeslagen." })).toBeVisible();
+  await page.reload();
+  await expect(first.getByRole("checkbox", { name: "Juist antwoord 3" })).toBeChecked();
+  await expect(third.getByLabel("Voorbeeldantwoord voor de leraar (optioneel)")).toHaveValue("Voor fotosynthese.");
+  expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
+
+  const employees = (await apiRequest(page, "/api/organizations/employees", "GET")).body as {
+    employees: Array<{ id: string; email: string }>;
+  };
+  const member = employees.employees.find(({ email }) => email === e2e.users.memberA.email)!;
+  const target = { type: "member", targetId: member.id };
+  expect((await apiRequest(page, `${courseApi}/assignments`, "PUT", target)).status).toBe(200);
+  const learnerContext = await browser.newContext({ baseURL });
+  try {
+    const learnerPage = await learnerContext.newPage();
+    await login(learnerPage, e2e.users.memberA);
+    await learnerPage.goto(`/learn/courses/${courseId}/quizzes/${lessonId}`);
+    expect(await learnerPage.content()).not.toContain("Voor fotosynthese");
+    await learnerPage.getByRole("checkbox", { name: "2", exact: true }).check();
+    await learnerPage.getByRole("checkbox", { name: "4", exact: true }).check();
+    await learnerPage.getByRole("radio", { name: "Waar", exact: true }).check();
+    await learnerPage.getByLabel("Jouw antwoord").fill("Om suiker te maken.");
+    await learnerPage.getByRole("button", { name: "Quiz indienen" }).click();
+    await expect(learnerPage.getByRole("status").filter({ hasText: "2 van 3 punten" })).toBeVisible();
+    await expect(learnerPage.getByText("Wordt nagekeken")).toBeVisible();
+
+    await page.goto(`/admin/courses/${courseId}/quizzes/${lessonId}`);
+    const review = page.getByRole("region", { name: "Open antwoorden nakijken" });
+    await expect(review.getByText("Om suiker te maken.")).toBeVisible();
+    await expect(review.getByText("Voorbeeldantwoord: Voor fotosynthese.")).toBeVisible();
+    await review.getByRole("radio", { name: "Juist", exact: true }).check();
+    await review.getByRole("button", { name: "Nakijken opslaan" }).click();
+    await expect(review).toHaveCount(0);
+
+    await learnerPage.reload();
+    await expect(learnerPage.getByRole("status").filter({ hasText: "3 van 3 punten" })).toBeVisible();
+    await expect(learnerPage.getByText("Wordt nagekeken")).toHaveCount(0);
+  } finally {
+    await learnerContext.close();
+    await apiRequest(page, `${courseApi}/assignments`, "DELETE", target);
+  }
+});

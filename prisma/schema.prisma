@@ -356,14 +356,26 @@ model Quiz {
   @@index([organizationId])
 }
 
+enum QuizQuestionType {
+  SINGLE
+  MULTIPLE
+  TRUE_FALSE
+  OPEN
+}
+
 model QuizQuestion {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @db.Uuid
   quizId         String @db.Uuid
   position       Int
+  /// LMS-133: SINGLE en TRUE_FALSE gebruiken correctIndex, MULTIPLE gebruikt correctIndexes, OPEN wordt door de leraar nagekeken.
+  type           QuizQuestionType @default(SINGLE)
   prompt         String
   options        String[]
   correctIndex   Int
+  correctIndexes Int[]    @default([])
+  /// Alleen voor de leraar: voorbeeldantwoord of nakijkhulp bij een open vraag.
+  modelAnswer    String?
   quiz           Quiz @relation(fields: [quizId, organizationId], references: [id, organizationId], onDelete: Cascade)
 
   @@unique([quizId, position])
@@ -376,6 +388,12 @@ model QuizAttempt {
   membershipId   String @db.Uuid
   submissionId   String @db.Uuid
   selections     Int[]
+  /// LMS-133: antwoord per vraag met uitslag: [{ answer: number | number[] | string, correct: boolean | null }].
+  answers        Json?
+  /// true zolang open antwoorden nog niet door een leraar zijn nagekeken; telt dan niet als geslaagd.
+  pendingReview  Boolean  @default(false)
+  reviewedAt     DateTime?
+  reviewedById   String?  @db.Uuid
   score          Int
   totalQuestions Int
   createdAt      DateTime @default(now())
@@ -385,6 +403,7 @@ model QuizAttempt {
   @@unique([quizId, membershipId, submissionId])
   @@index([quizId, membershipId, createdAt])
   @@index([organizationId, membershipId])
+  @@index([organizationId, quizId, pendingReview])
 }
 
 enum CourseAwardKind {

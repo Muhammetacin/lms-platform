@@ -8,7 +8,20 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { LearnerQuiz, QuizSubmission } from "@/lib/learner-quiz-core";
 import type { QuizAddress } from "@/lib/quiz-author-core";
-import { sameQuizSelections, type QuizResult } from "@/lib/quiz-core";
+import { MAX_QUIZ_OPEN_ANSWER_LENGTH, quizQuestionType, type QuizAnswer, type QuizResult } from "@/lib/quiz-core";
+
+type Draft = number | number[] | string | null;
+
+function emptyAnswers(quiz: LearnerQuiz): Draft[] {
+  return quiz.questions.map((question) => {
+    const type = quizQuestionType(question);
+    return type === "MULTIPLE" ? [] : type === "OPEN" ? "" : null;
+  });
+}
+
+function answered(answer: Draft) {
+  return typeof answer === "number" || (Array.isArray(answer) && answer.length > 0) || (typeof answer === "string" && answer.trim() !== "");
+}
 
 export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: LearnerQuiz }) {
   const language = useInterfaceLanguage();
@@ -16,7 +29,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
   const { format } = interfaceNumber(language);
   const percent = interfaceNumber(language, { style: "percent" });
   const router = useRouter();
-  const [selections, setSelections] = useState<number[]>(() => quiz.questions.map(() => -1));
+  const [answers, setAnswers] = useState<Draft[]>(() => emptyAnswers(quiz));
   const [result, setResult] = useState(quiz.latestResult);
   const [pending, setPending] = useState(false);
   const pendingRef = useRef(false);
@@ -31,7 +44,7 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pendingRef.current) return;
-    if (selections.some((selection) => selection < 0)) {
+    if (!answers.every(answered)) {
       setError(t("Beantwoord alle vragen voordat je de quiz indient.", "Testi göndermeden önce tüm soruları yanıtlayın."));
       return;
     }
@@ -39,8 +52,10 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
     setPending(true);
     setError("");
     try {
-      if (!submissionRef.current || !sameQuizSelections(submissionRef.current.selections, selections)) {
-        submissionRef.current = { submissionId: crypto.randomUUID(), selections };
+      const submitted = answers as QuizAnswer[];
+      if (!submissionRef.current || !("answers" in submissionRef.current) ||
+        JSON.stringify(submissionRef.current.answers) !== JSON.stringify(submitted)) {
+        submissionRef.current = { submissionId: crypto.randomUUID(), answers: submitted };
       }
       const response = await tenantFetch(`/api/learn/courses/${address.courseId}/quizzes/${address.lessonId}/attempts`, {
         method: "POST",
@@ -74,10 +89,16 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
     <section className="quiz-card" aria-labelledby="quiz-result-title">
       <h2 id="quiz-result-title" ref={resultHeading} tabIndex={-1}>{t("Je score", "Puanınız")}</h2>
       <p role="status">{t(`${format(result.score)} van ${format(result.totalQuestions)} punten`, `${format(result.totalQuestions)} üzerinden ${format(result.score)} puan`)}</p>
-      {quiz.minimumScore !== undefined ? <p><StatusBadge tone={result.passed ? "positive" : "negative"}>{result.passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")}</StatusBadge> · {t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
+      {result.pendingReview ? (
+        <p><StatusBadge tone="info">{t("Wordt nagekeken", "Değerlendiriliyor")}</StatusBadge> · {t(
+          "Je leraar kijkt je open antwoorden nog na. Je score kan daarna nog stijgen.",
+          "Öğretmenin açık uçlu cevaplarını henüz değerlendiriyor. Puanın sonrasında artabilir.",
+        )}</p>
+      ) : null}
+      {quiz.minimumScore !== undefined && !result.pendingReview ? <p><StatusBadge tone={result.passed ? "positive" : "negative"}>{result.passed ? t("Geslaagd", "Başarılı") : t("Nog niet geslaagd", "Henüz başarılı değil")}</StatusBadge> · {t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
       <button type="button" className="secondary-action" onClick={() => {
         setResult(null);
-        setSelections(quiz.questions.map(() => -1));
+        setAnswers(emptyAnswers(quiz));
         submissionRef.current = null;
       }}>{t("Opnieuw proberen", "Tekrar dene")}</button>
     </section>
@@ -85,15 +106,44 @@ export function QuizPlayer({ address, quiz }: { address: QuizAddress; quiz: Lear
 
   return (
     <form className="quiz-form" onSubmit={submit} noValidate>
-      <p>{t("Kies één antwoord per vraag.", "Her soru için bir yanıt seçin.")}</p>
+      <p>{t("Beantwoord elke vraag.", "Her soruyu yanıtlayın.")}</p>
       {quiz.minimumScore !== undefined ? <p>{t(`Slaaggrens ${percent.format(quiz.minimumScore / 100)}`, `Geçme puanı ${percent.format(quiz.minimumScore / 100)}`)}</p> : null}
       {quiz.questions.map((question, index) => (
         <fieldset className="quiz-card" key={index} disabled={pending}>
           <legend>{index + 1}. {question.prompt}</legend>
-          {question.options.map((option, optionIndex) => (
+          {quizQuestionType(question) === "OPEN" ? (
+            <div className="form-field">
+              <label htmlFor={`quiz-answer-${index}`}>{t("Jouw antwoord", "Cevabın")}</label>
+              <textarea id={`quiz-answer-${index}`} rows={4} maxLength={MAX_QUIZ_OPEN_ANSWER_LENGTH}
+                value={typeof answers[index] === "string" ? answers[index] as string : ""}
+                onChange={(event) => {
+                  const text = event.currentTarget.value;
+                  setAnswers((current) => current.map((value, i) => i === index ? text : value));
+                  setError("");
+                }} />
+            </div>
+          ) : quizQuestionType(question) === "MULTIPLE" ? (
+            <>
+              <p className="form-hint">{t("Kies alle juiste antwoorden.", "Tüm doğru cevapları seçin.")}</p>
+              {question.options.map((option, optionIndex) => {
+                const chosen = Array.isArray(answers[index]) ? answers[index] as number[] : [];
+                return (
+                  <label className="quiz-radio" key={optionIndex}>
+                    <input type="checkbox" checked={chosen.includes(optionIndex)} onChange={(event) => {
+                      const checked = event.currentTarget.checked;
+                      const next = checked ? [...chosen, optionIndex].sort((a, b) => a - b) : chosen.filter((value) => value !== optionIndex);
+                      setAnswers((current) => current.map((value, i) => i === index ? next : value));
+                      setError("");
+                    }} />
+                    {option}
+                  </label>
+                );
+              })}
+            </>
+          ) : question.options.map((option, optionIndex) => (
             <label className="quiz-radio" key={optionIndex}>
-              <input type="radio" name={`question-${index}`} checked={selections[index] === optionIndex} onChange={() => {
-                setSelections((current) => current.map((value, i) => i === index ? optionIndex : value));
+              <input type="radio" name={`question-${index}`} checked={answers[index] === optionIndex} onChange={() => {
+                setAnswers((current) => current.map((value, i) => i === index ? optionIndex : value));
                 setError("");
               }} />
               {option}

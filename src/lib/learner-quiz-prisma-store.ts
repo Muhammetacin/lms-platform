@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { accessibleCourseWhere, activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
-import { scoreQuiz, validQuizAddress, type LearnerQuizStore } from "./learner-quiz-core.ts";
-import { sameQuizSelections } from "./quiz-core.ts";
+import { submissionAnswers, validQuizAddress, type LearnerQuizStore } from "./learner-quiz-core.ts";
+import { authorQuizQuestion, gradeQuizAnswers, quizScore } from "./quiz-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
 
 import { issueCourseAward, lockAwardProgress } from "./course-award-prisma-store.ts";
@@ -43,20 +43,27 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
             id: true,
             minimumScore: true,
             lesson: { select: { title: true } },
-            questions: { orderBy: { position: "asc" }, select: { prompt: true, options: true } },
+            questions: { orderBy: { position: "asc" }, select: { type: true, prompt: true, options: true } },
             attempts: {
               where: { organizationId: identity.organizationId, membershipId: member.id },
               orderBy: [{ createdAt: "desc" }, { id: "desc" }],
               take: 1,
-              select: { score: true, totalQuestions: true },
+              select: { score: true, totalQuestions: true, pendingReview: true },
             },
           },
         });
         if (!quiz) return null;
-        const latest = quiz.attempts[0] ?? null;
+        const attempt = quiz.attempts[0] ?? null;
+        const latest = attempt && {
+          score: attempt.score,
+          totalQuestions: attempt.totalQuestions,
+          ...(attempt.pendingReview ? { pendingReview: true } : {}),
+        };
         return {
           title: quiz.lesson.title,
-          questions: quiz.questions,
+          questions: quiz.questions.map((question) => question.type === "SINGLE"
+            ? { prompt: question.prompt, options: question.options }
+            : question),
           ...(quiz.minimumScore === null ? {} : { minimumScore: quiz.minimumScore }),
           latestResult: latest && quiz.minimumScore !== null
             ? { ...latest, passed: await quizPassed(transaction, identity.organizationId, quiz.id, member.id) }
@@ -77,31 +84,44 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
             minimumScore: true,
             questions: {
               orderBy: { position: "asc" },
-              select: { prompt: true, options: true, correctIndex: true },
+              select: { type: true, prompt: true, options: true, correctIndex: true, correctIndexes: true, modelAnswer: true },
             },
           },
         });
         if (!quiz) return { kind: "missing" };
-        const result = scoreQuiz(quiz.questions, submission.selections);
-        if (!result) return { kind: "invalid" };
+        const graded = gradeQuizAnswers(quiz.questions.map(authorQuizQuestion), submissionAnswers(submission));
+        if (!graded) return { kind: "invalid" };
+        const pendingReview = graded.some((item) => item.correct === null);
+        const result = { score: quizScore(graded), totalQuestions: quiz.questions.length };
 
         const identityKey = { quizId: quiz.id, membershipId: member.id, submissionId: submission.submissionId };
         await transaction.quizAttempt.createMany({
-          data: { ...identityKey, organizationId: identity.organizationId, selections: submission.selections, ...result },
+          data: {
+            ...identityKey,
+            organizationId: identity.organizationId,
+            // Kept for reports and older readers: the option index, or -1 for multiple-choice and open answers.
+            selections: graded.map((item) => typeof item.answer === "number" ? item.answer : -1),
+            answers: graded as unknown as Prisma.InputJsonValue,
+            pendingReview,
+            ...result,
+          },
           skipDuplicates: true,
         });
         // READ COMMITTED makes a concurrent submission with the same key visible after the insert settles.
         const saved = await transaction.quizAttempt.findUniqueOrThrow({
           where: { quizId_membershipId_submissionId: identityKey, organizationId: identity.organizationId },
-          select: { score: true, totalQuestions: true, selections: true },
+          select: { score: true, totalQuestions: true, answers: true, pendingReview: true },
         });
-        if (!sameQuizSelections(saved.selections, submission.selections)) return { kind: "conflict" };
+        const sameAnswers = JSON.stringify(((saved.answers ?? []) as Array<{ answer: unknown }>).map((item) => item.answer)) ===
+          JSON.stringify(graded.map((item) => item.answer));
+        if (!sameAnswers) return { kind: "conflict" };
         await issueCourseAward(transaction, award);
         return {
           kind: "scored",
           result: {
             score: saved.score,
             totalQuestions: saved.totalQuestions,
+            ...(saved.pendingReview ? { pendingReview: true } : {}),
             ...(quiz.minimumScore === null ? {} : {
               passed: await quizPassed(transaction, identity.organizationId, quiz.id, member.id),
             }),

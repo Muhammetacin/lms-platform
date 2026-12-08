@@ -14,7 +14,7 @@ import {
 } from "@/lib/ai-quiz-core";
 import { interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import type { AuthorQuiz, QuizAddress } from "@/lib/quiz-author-core";
-import { MAX_QUIZ_QUESTIONS, type AuthorQuizQuestion } from "@/lib/quiz-core";
+import { MAX_QUIZ_QUESTIONS, quizQuestionTypes, type AuthorQuizQuestion, type QuizQuestionType } from "@/lib/quiz-core";
 import { tenantFetch } from "@/lib/tenant-fetch";
 
 export type AiQuizPanelProps = {
@@ -59,8 +59,15 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
   const [questionCount, setQuestionCount] = useState("10");
   const [difficulty, setDifficulty] = useState<AiQuizDifficulty>("medium");
   const [language, setLanguage] = useState<AiQuizLanguage>(interfaceLanguage);
+  const [questionTypes, setQuestionTypes] = useState<QuizQuestionType[]>(["SINGLE"]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const typeLabels: Record<QuizQuestionType, string> = {
+    SINGLE: t("Eén juist antwoord", "Tek doğru cevap"),
+    MULTIPLE: t("Meerdere juiste antwoorden", "Birden fazla doğru cevap"),
+    TRUE_FALSE: t("Waar of onwaar", "Doğru veya yanlış"),
+    OPEN: t("Open vraag (nakijken door leraar)", "Açık uçlu soru (öğretmen değerlendirir)"),
+  };
 
   if (!panel.available) {
     return (
@@ -85,14 +92,24 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
     setSelected((current) => checked ? [...current, id] : current.filter((value) => value !== id));
   }
 
+  function toggleType(type: QuizQuestionType, checked: boolean) {
+    setError("");
+    setQuestionTypes((current) => checked ? quizQuestionTypes.filter((value) => value === type || current.includes(value)) : current.filter((value) => value !== type));
+  }
+
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+    if (questionTypes.length === 0) {
+      setError(t("Kies minstens één vraagtype.", "En az bir soru türü seçin."));
+      return;
+    }
     const request = parseAiQuizRequest({
       sourceLessonIds: selected,
       questionCount: Number(questionCount),
       difficulty,
       language,
+      questionTypes,
     });
     if (!request) {
       setError(t(
@@ -148,6 +165,20 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
               </li>
             );
           })}
+        </ul>
+      </fieldset>
+      <fieldset disabled={pending}>
+        <legend>{t("Vraagtypen", "Soru türleri")}</legend>
+        <ul className="ai-quiz-sources">
+          {quizQuestionTypes.map((type) => (
+            <li key={type}>
+              <label>
+                <input type="checkbox" checked={questionTypes.includes(type)}
+                  onChange={(event) => toggleType(type, event.currentTarget.checked)} />
+                <span>{typeLabels[type]}</span>
+              </label>
+            </li>
+          ))}
         </ul>
       </fieldset>
       <div className="ai-quiz-options">

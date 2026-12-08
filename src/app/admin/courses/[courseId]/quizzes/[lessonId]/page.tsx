@@ -8,7 +8,8 @@ import { AiQuizAuthoring } from "@/components/ai-quiz-authoring";
 import { getAiQuizPanelData } from "@/lib/ai-generation-server";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import type { AuthorQuiz, QuizAddress } from "@/lib/quiz-author-core";
-import { getAuthorQuiz } from "@/lib/quiz-author-server";
+import { getAuthorQuiz, getQuizReview } from "@/lib/quiz-author-server";
+import { QuizReviewList } from "@/components/quiz-review-list";
 import "@/components/quiz.css";
 import "@/components/ai-quiz.css";
 
@@ -20,8 +21,11 @@ export default async function AuthorQuizPage({ params }: { params: Promise<QuizA
   const address = await params;
   let quiz: AuthorQuiz | null;
   let panel: Awaited<ReturnType<typeof getAiQuizPanelData>>;
+  let review: Awaited<ReturnType<typeof getQuizReview>> = null;
   try {
     quiz = await getAuthorQuiz(address);
+    // LMS-133: learners only answer published quizzes, so open answers wait for review there.
+    if (quiz && !quiz.editable) review = await getQuizReview(address);
     panel = quiz ? await getAiQuizPanelData(address.courseId) : { available: false, reason: "disabled", sources: [] };
   } catch (error) {
     const access = builderPageAccessMessage(error);
@@ -35,6 +39,10 @@ export default async function AuthorQuizPage({ params }: { params: Promise<QuizA
     <div className="admin-page quiz-page">
       <Link className="back-link" href={`/admin/courses/${address.courseId}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
       <PageHeader title={quiz.title} eyebrow={t("Quizbewerking", "Test düzenleme")} />
+      {review && review.attempts.length > 0 ? (
+        <QuizReviewList address={address}
+          attempts={review.attempts.map((attempt) => ({ ...attempt, submittedAt: attempt.submittedAt.toISOString() }))} />
+      ) : null}
       <AiQuizAuthoring address={address} quiz={quiz} panel={panel} />
     </div>
   );

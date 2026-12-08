@@ -3,9 +3,52 @@ export const MAX_QUIZ_OPTIONS = 6;
 export const MAX_QUIZ_PROMPT_LENGTH = 300;
 export const MAX_QUIZ_OPTION_LENGTH = 180;
 
-export type QuizQuestion = { prompt: string; options: string[] };
-export type AuthorQuizQuestion = QuizQuestion & { correctIndex: number };
-export type QuizResult = { score: number; totalQuestions: number; passed?: boolean };
+export const MAX_QUIZ_OPEN_ANSWER_LENGTH = 2_000;
+export const MAX_QUIZ_MODEL_ANSWER_LENGTH = 1_000;
+
+/** LMS-133: SINGLE (one correct option), MULTIPLE (all correct options), TRUE_FALSE and OPEN (checked by a teacher). */
+export type QuizQuestionType = "SINGLE" | "MULTIPLE" | "TRUE_FALSE" | "OPEN";
+export const quizQuestionTypes: QuizQuestionType[] = ["SINGLE", "MULTIPLE", "TRUE_FALSE", "OPEN"];
+
+/** What a learner sees: never the correct answers. */
+export type QuizQuestion = { type?: QuizQuestionType; prompt: string; options: string[] };
+/** Without a type a question is SINGLE, as before LMS-133. */
+export type AuthorQuizQuestion =
+  | { type?: "SINGLE"; prompt: string; options: string[]; correctIndex: number }
+  | { type: "TRUE_FALSE"; prompt: string; options: string[]; correctIndex: number }
+  | { type: "MULTIPLE"; prompt: string; options: string[]; correctIndexes: number[] }
+  | { type: "OPEN"; prompt: string; modelAnswer: string | null };
+export type QuizResult = { score: number; totalQuestions: number; passed?: boolean; pendingReview?: boolean };
+
+/** One answer per question: an option index, a list of option indexes or a text. */
+export type QuizAnswer = number | number[] | string;
+export type GradedQuizAnswer = { answer: QuizAnswer; correct: boolean | null };
+
+export function quizQuestionType(question: { type?: QuizQuestionType }): QuizQuestionType {
+  return question.type ?? "SINGLE";
+}
+
+/** Stored row shape (QuizQuestion table) for an author question. */
+export function quizQuestionRow(question: AuthorQuizQuestion) {
+  const type = quizQuestionType(question);
+  if (question.type === "OPEN") {
+    return { type, prompt: question.prompt, options: [], correctIndex: 0, correctIndexes: [], modelAnswer: question.modelAnswer };
+  }
+  if (question.type === "MULTIPLE") {
+    return { type, prompt: question.prompt, options: question.options, correctIndex: question.correctIndexes[0] ?? 0, correctIndexes: question.correctIndexes, modelAnswer: null };
+  }
+  return { type, prompt: question.prompt, options: question.options, correctIndex: question.correctIndex, correctIndexes: [], modelAnswer: null };
+}
+
+/** Author question from a stored row; SINGLE keeps its original three fields. */
+export function authorQuizQuestion(row: {
+  type: QuizQuestionType; prompt: string; options: string[]; correctIndex: number; correctIndexes: number[]; modelAnswer: string | null;
+}): AuthorQuizQuestion {
+  if (row.type === "OPEN") return { type: "OPEN", prompt: row.prompt, modelAnswer: row.modelAnswer };
+  if (row.type === "MULTIPLE") return { type: "MULTIPLE", prompt: row.prompt, options: row.options, correctIndexes: row.correctIndexes };
+  if (row.type === "TRUE_FALSE") return { type: "TRUE_FALSE", prompt: row.prompt, options: row.options, correctIndex: row.correctIndex };
+  return { prompt: row.prompt, options: row.options, correctIndex: row.correctIndex };
+}
 
 export function parseQuizMinimumScore(input: unknown): number | null | undefined {
   if (!isRecord(input) || !("minimumScore" in input)) return undefined;
@@ -32,6 +75,60 @@ function quizText(value: unknown, max: number): string | null {
     : null;
 }
 
+function parseOptions(value: unknown, min: number, max: number) {
+  if (!Array.isArray(value) || value.length < min || value.length > max) return null;
+  const options: string[] = [];
+  for (const inputOption of value) {
+    const option = quizText(inputOption, MAX_QUIZ_OPTION_LENGTH);
+    if (!option || options.includes(option)) return null;
+    options.push(option);
+  }
+  return options;
+}
+
+const isIndex = (value: unknown, length: number): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value < length;
+
+function sameKeys(value: Record<string, unknown>, keys: string[]) {
+  const actual = Object.keys(value);
+  return actual.length === keys.length && keys.every((key) => actual.includes(key));
+}
+
+function parseQuestion(question: unknown): AuthorQuizQuestion | null {
+  if (!isRecord(question)) return null;
+  const type = question.type ?? "SINGLE";
+  if (typeof type !== "string" || !quizQuestionTypes.includes(type as QuizQuestionType)) return null;
+  const typed = "type" in question ? ["type"] : [];
+  const prompt = quizText(question.prompt, MAX_QUIZ_PROMPT_LENGTH);
+  if (!prompt) return null;
+
+  if (type === "OPEN") {
+    if (!sameKeys(question, [...typed, "prompt", "modelAnswer"])) return null;
+    if (question.modelAnswer === null) return { type, prompt, modelAnswer: null };
+    if (typeof question.modelAnswer !== "string") return null;
+    const trimmed = question.modelAnswer.trim();
+    if (!trimmed) return { type, prompt, modelAnswer: null };
+    if ([...trimmed].length > MAX_QUIZ_MODEL_ANSWER_LENGTH || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(trimmed)) return null;
+    return { type, prompt, modelAnswer: trimmed };
+  }
+
+  if (type === "MULTIPLE") {
+    if (!sameKeys(question, [...typed, "prompt", "options", "correctIndexes"])) return null;
+    const options = parseOptions(question.options, 2, MAX_QUIZ_OPTIONS);
+    const indexes = question.correctIndexes;
+    if (!options || !Array.isArray(indexes) || indexes.length < 1 || !indexes.every((index) => isIndex(index, options.length))) return null;
+    if (new Set(indexes).size !== indexes.length) return null;
+    return { type, prompt, options, correctIndexes: [...(indexes as number[])].sort((a, b) => a - b) };
+  }
+
+  if (!sameKeys(question, [...typed, "prompt", "options", "correctIndex"])) return null;
+  const options = type === "TRUE_FALSE" ? parseOptions(question.options, 2, 2) : parseOptions(question.options, 2, MAX_QUIZ_OPTIONS);
+  if (!options || !isIndex(question.correctIndex, options.length)) return null;
+  return type === "TRUE_FALSE"
+    ? { type, prompt, options, correctIndex: question.correctIndex }
+    : { prompt, options, correctIndex: question.correctIndex };
+}
+
 export function parseQuizDefinition(input: unknown): AuthorQuizQuestion[] | null {
   if (!isRecord(input) || !Array.isArray(input.questions) ||
     Object.keys(input).some((key) => key !== "questions" && key !== "minimumScore") ||
@@ -40,20 +137,38 @@ export function parseQuizDefinition(input: unknown): AuthorQuizQuestion[] | null
 
   const questions: AuthorQuizQuestion[] = [];
   for (const question of input.questions) {
-    if (!isRecord(question) || Object.keys(question).length !== 3 || !Array.isArray(question.options)) return null;
-    const prompt = quizText(question.prompt, MAX_QUIZ_PROMPT_LENGTH);
-    if (!prompt || question.options.length < 2 || question.options.length > MAX_QUIZ_OPTIONS) return null;
-    const options: string[] = [];
-    for (const inputOption of question.options) {
-      const option = quizText(inputOption, MAX_QUIZ_OPTION_LENGTH);
-      if (!option || options.includes(option)) return null;
-      options.push(option);
-    }
-    const { correctIndex } = question;
-    if (typeof correctIndex !== "number" || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) {
-      return null;
-    }
-    questions.push({ prompt, options, correctIndex });
+    const parsed = parseQuestion(question);
+    if (!parsed) return null;
+    questions.push(parsed);
   }
   return questions;
+}
+
+/** Grades each answer; open answers stay null until a teacher checks them. Null when an answer does not fit its question. */
+export function gradeQuizAnswers(questions: AuthorQuizQuestion[], answers: QuizAnswer[]): GradedQuizAnswer[] | null {
+  if (questions.length === 0 || answers.length !== questions.length) return null;
+  const graded: GradedQuizAnswer[] = [];
+  for (const [index, question] of questions.entries()) {
+    const answer = answers[index];
+    if (answer === undefined) return null;
+    if (question.type === "OPEN") {
+      if (typeof answer !== "string") return null;
+      const text = answer.trim();
+      if (!text || [...text].length > MAX_QUIZ_OPEN_ANSWER_LENGTH) return null;
+      graded.push({ answer: text, correct: null });
+    } else if (question.type === "MULTIPLE") {
+      if (!Array.isArray(answer) || answer.length === 0 || !answer.every((value) => isIndex(value, question.options.length))) return null;
+      if (new Set(answer).size !== answer.length) return null;
+      const chosen = [...answer].sort((a, b) => a - b);
+      graded.push({ answer: chosen, correct: sameQuizSelections(chosen, question.correctIndexes) });
+    } else {
+      if (!isIndex(answer, question.options.length)) return null;
+      graded.push({ answer, correct: answer === question.correctIndex });
+    }
+  }
+  return graded;
+}
+
+export function quizScore(graded: GradedQuizAnswer[]) {
+  return graded.filter((item) => item.correct === true).length;
 }
