@@ -102,3 +102,31 @@
   margin: 0;
   padding-left: 20px;
 }
+
+.ai-course-preview {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.ai-course-preview h2,
+.ai-course-preview h3 {
+  margin: 0;
+}
+
+.ai-course-modules {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.ai-course-modules ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 22px;
+}
+
+.ai-course-modules summary {
+  cursor: pointer;
+}

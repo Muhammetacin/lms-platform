@@ -12,6 +12,8 @@ import { createAnthropicAiGenerator } from "@/lib/anthropic-ai-generator";
 import { createAiQuizHandlers, type AiQuizSourceSummary } from "@/lib/ai-quiz-core";
 import { createPrismaAiQuizStore } from "@/lib/ai-quiz-prisma-store";
 import { createAiTaskHandlers } from "@/lib/ai-task-core";
+import { AI_COURSE_MAX_BODY_BYTES, createAiCourseHandlers } from "@/lib/ai-course-core";
+import { createPrismaAiCourseStore } from "@/lib/ai-course-prisma-store";
 import { createPrismaAiTaskStore } from "@/lib/ai-task-prisma-store";
 import { requireTenantContext } from "@/lib/tenant-context";
 
@@ -101,3 +103,27 @@ export const aiTaskHandlers = createAiTaskHandlers({
   // Instructions may be as long as a text lesson (100.000 characters).
   readBody: (request) => readJsonBody(request, 512 * 1024),
 });
+
+async function getAiCourseStore() {
+  const { db } = await import("@/lib/db");
+  return createPrismaAiCourseStore(db);
+}
+
+export const aiCourseHandlers = createAiCourseHandlers({
+  requireTenantContext,
+  requirePermission: requireOrganizationPermission,
+  getCourseStore: getAiCourseStore,
+  generation: aiGenerationDependencies,
+  isTrustedRequest: isTrustedAuthRequest,
+  // An optional PDF travels as base64 inside the JSON body.
+  readBody: (request) => readJsonBody(request, AI_COURSE_MAX_BODY_BYTES),
+});
+
+/** Whether the AI can be used by this school right now; the caller has already checked MANAGE_COURSES. */
+export async function getAiAvailability(): Promise<Pick<AiQuizPanelData, "available" | "reason">> {
+  const tenant = await requireTenantContext();
+  await requireOrganizationPermission(tenant.organizationId, "MANAGE_COURSES");
+  const settings = await getStore().then((store) => store.getSettings(tenant.organizationId));
+  const reason = apiKey() === null ? "not_configured" : settings.enabled ? "ready" : "disabled";
+  return { available: reason === "ready", reason };
+}

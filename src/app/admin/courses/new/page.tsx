@@ -7,7 +7,11 @@ import {
 } from "@/components/admin-portal-view";
 import { CreateCoursePageView } from "@/components/course-management-view";
 import { CourseForm } from "@/components/course-form";
+import { AiCourseCreator, type AiAvailability } from "@/components/ai-course-creator";
 import { getAdminPortalAccess } from "@/lib/admin-portal-server";
+import { getAiAvailability } from "@/lib/ai-generation-server";
+import "@/components/quiz.css";
+import "@/components/ai-quiz.css";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -24,5 +28,15 @@ export default async function NewCoursePage() {
   if (access.kind === "forbidden") return <AccessUnavailableView language={language} />;
   if (access.kind === "unavailable") return <AdminDataUnavailableView language={language} />;
 
-  return <CreateCoursePageView language={language} form={<CourseForm mode="create" />} />;
+  // LMS-132: the AI panel only shows for staff who may manage courses.
+  let availability: AiAvailability | null = null;
+  try {
+    availability = await getAiAvailability();
+  } catch {
+    availability = null;
+  }
+
+  return <CreateCoursePageView language={language}
+    aiPanel={availability ? <AiCourseCreator availability={availability} /> : null}
+    form={<CourseForm mode="create" />} />;
 }
