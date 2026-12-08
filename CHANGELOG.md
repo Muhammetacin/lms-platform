@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.20 — 2026-12-08
+- Demoschool met klasbadges (LMS-140): de seed van Weekendschool Yıldız zet nu zes klasbadges klaar (zoals Surah Al-Fatiha, Ayat al-Kursi en Gebedsdua's), uitgereikt door de leraren, met badges die altijd gelden, jaarlijks gelden, binnenkort gecontroleerd moeten worden of al verlopen zijn.
+
 ## v1.0.19 — 2026-12-08
 - Klasbadges met jaarlijkse controle (LMS-140, #134, deel 2): een klasbadge kan een geldigheid krijgen (standaard 12 maanden na de laatste goedkeuring). Een maand voor het einde staat de leerling bij Te controleren, waar de leraar de badge opnieuw goedkeurt of niet verlengt. Zonder nieuwe goedkeuring vervalt de badge: de leerling ziet hem grijs als verlopen en houdt de XP. Opnieuw toekennen of goedkeuren maakt hem weer geldig.
 

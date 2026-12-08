@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
