@@ -82,6 +82,8 @@ model Organization {
   auditEvents AuditEvent[]
   aiSettings OrganizationAiSettings?
   aiGenerations AiGeneration[]
+  classBadges ClassBadge[]
+  classBadgeAwards ClassBadgeAward[]
   archivedAt DateTime?
   inactiveAt DateTime?
   createdAt    DateTime                 @default(now())
@@ -119,6 +121,7 @@ model OrganizationMembership {
   @@index([organizationId, createdAt, id])
   taskSubmissions TaskSubmission[]
   courseAwards CourseAward[]
+  classBadgeAwards ClassBadgeAward[]
   profilePhoto LearnerProfilePhoto?
 }
 
@@ -440,6 +443,66 @@ model CourseAward {
   @@index([organizationId, membershipId, issuedAt])
 }
 
+/// LMS-140: a badge a teacher hands out for something done in class (e.g. learning a surah by heart).
+enum ClassBadgeGrade {
+  BRONZE
+  SILVER
+  GOLD
+}
+
+enum ClassBadgeIcon {
+  BOOK
+  STAR
+  MOON
+  HEART
+  MEDAL
+  LAMP
+  PEN
+  HANDS
+}
+
+model ClassBadge {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  titleNl        String
+  titleTr        String?
+  descriptionNl  String?
+  descriptionTr  String?
+  icon           ClassBadgeIcon
+  grade          ClassBadgeGrade
+  /// Months a grant stays valid after the last approval; null = forever (LMS-140 part 2).
+  validityMonths Int?
+  createdById    String          @db.Uuid
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  awards         ClassBadgeAward[]
+
+  @@unique([organizationId, titleNl])
+  @@unique([id, organizationId])
+}
+
+model ClassBadgeAward {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  badgeId        String    @db.Uuid
+  membershipId   String    @db.Uuid
+  awardedById    String    @db.Uuid
+  note           String?
+  awardedAt      DateTime  @default(now())
+  /// Last approval by a teacher; equals awardedAt until it is renewed.
+  approvedAt     DateTime  @default(now())
+  expiresAt      DateTime?
+  revokedAt      DateTime?
+  revokedById    String?   @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  badge          ClassBadge @relation(fields: [badgeId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  membership     OrganizationMembership @relation(fields: [membershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([organizationId, membershipId])
+  @@index([organizationId, badgeId])
+}
+
 model LoginAttemptBucket {
   key       String   @db.Char(64)
   windowEnd DateTime @db.Timestamptz(3)
@@ -474,6 +537,11 @@ enum AuditAction {
   ORGANIZATION_DEACTIVATED
   ORGANIZATION_REACTIVATED
   EMPLOYEE_ROLE_UPDATED
+  CLASS_BADGE_CREATED
+  CLASS_BADGE_UPDATED
+  CLASS_BADGE_DELETED
+  CLASS_BADGE_AWARDED
+  CLASS_BADGE_REVOKED
 }
 
 model AuditEvent {

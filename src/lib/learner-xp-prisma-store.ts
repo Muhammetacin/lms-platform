@@ -20,7 +20,7 @@ export async function readMemberStats(
   if (members.length === 0) return [];
   const memberScope = { organizationId, membershipId: { in: members.map(({ id }) => id) } };
 
-  const [completions, attempts, submissions, awards, quizzes] = await Promise.all([
+  const [completions, attempts, submissions, awards, quizzes, classBadges] = await Promise.all([
     transaction.lessonCompletion.findMany({
       where: { ...memberScope, lesson: { organizationId, type: { notIn: ["QUIZ", "TASK"] } } },
       select: { membershipId: true, completedAt: true },
@@ -45,6 +45,10 @@ export async function readMemberStats(
       where: { organizationId, lesson: { type: "QUIZ" } },
       select: { id: true, lesson: { select: { module: { select: { courseId: true } } } } },
     }),
+    transaction.classBadgeAward.findMany({
+      where: { ...memberScope, revokedAt: null },
+      select: { membershipId: true, awardedAt: true, badge: { select: { grade: true } } },
+    }),
   ]);
 
   const courseQuizzes = new Map<string, string[]>();
@@ -54,7 +58,7 @@ export async function readMemberStats(
   }
 
   const events = new Map<string, LearnerEvents>(members.map((member) => [member.id, {
-    lessons: [], quizAttempts: [], taskSubmissions: [], awards: [], hasPhoto: Boolean(member.profilePhoto),
+    lessons: [], quizAttempts: [], taskSubmissions: [], awards: [], hasPhoto: Boolean(member.profilePhoto), classBadges: [],
   }]));
   for (const row of completions) events.get(row.membershipId)!.lessons.push(row.completedAt);
   for (const row of attempts) {
@@ -76,6 +80,10 @@ export async function readMemberStats(
   }
   for (const row of awards) {
     events.get(row.membershipId)!.awards.push({ id: row.id, courseId: row.courseId, kind: row.kind, at: row.issuedAt });
+  }
+
+  for (const row of classBadges) {
+    events.get(row.membershipId)!.classBadges!.push({ grade: row.badge.grade, at: row.awardedAt });
   }
 
   return [...events].map(([membershipId, memberEvents]) => ({

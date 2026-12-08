@@ -3,6 +3,7 @@ import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { redirect } from "next/navigation";
 import { LearnerAwardCard } from "@/components/learner-award-card";
+import { LearnerClassBadges } from "@/components/learner-class-badges";
 import { LearnerLevelCard } from "@/components/learner-level";
 import { LearnerTrophyCase } from "@/components/learner-trophy-case";
 import { LearnerProfilePhoto } from "@/components/learner-profile-photo";
@@ -71,6 +72,7 @@ export default async function LearnerProfilePage() {
           </ul>
         )}
       </section>
+      <LearnerClassBadges badges={profile.classBadges} language={language} headingId="own-class-badges" />
       <LearnerTrophyCase trophies={profile.trophies} language={language} headingId="own-trophies" />
     </LearnerShell>
   );
