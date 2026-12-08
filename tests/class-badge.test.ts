@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { AuthorizationError } from "../src/lib/authorization-core.ts";
 import {
+  addMonths,
   classBadgeTitle,
+  classBadgeValidity,
   createClassBadgeHandlers,
   parseClassBadgeAwardInput,
   parseClassBadgeInput,
@@ -19,7 +21,7 @@ const learnerId = "7b0f7a9e-1d1f-4c55-9a51-0b5f0e3b7c11";
 
 const badge: ClassBadge = {
   id: badgeId, titleNl: "Surah Al-Fatiha", titleTr: "Fatiha suresi", descriptionNl: null, descriptionTr: null,
-  icon: "BOOK", grade: "SILVER", activeAwards: 0,
+  icon: "BOOK", grade: "SILVER", validityMonths: 12, activeAwards: 0,
 };
 
 class Store implements ClassBadgeStore {
@@ -31,6 +33,9 @@ class Store implements ClassBadgeStore {
   async delete(...args: unknown[]) { this.calls.push(["delete", ...args]); return "has_awards" as const; }
   async award(...args: unknown[]) { this.calls.push(["award", ...args]); return { kind: "awarded" as const, awarded: 1, alreadyHeld: 0 }; }
   async revoke(...args: unknown[]) { this.calls.push(["revoke", ...args]); return "revoked" as const; }
+  async renew(...args: unknown[]) { this.calls.push(["renew", ...args]); return "renewed" as const; }
+  async decline(...args: unknown[]) { this.calls.push(["decline", ...args]); return "no_expiry" as const; }
+  async reviewQueue() { return []; }
 }
 
 function handlers(store: Store, role: TenantContext["role"], trusted = true) {
@@ -50,8 +55,13 @@ const valid = { titleNl: "  Surah   Al-Fatiha ", titleTr: "", descriptionNl: " U
 
 test("class badge input is trimmed and validated", () => {
   assert.deepEqual(parseClassBadgeInput(valid), {
-    titleNl: "Surah Al-Fatiha", titleTr: null, descriptionNl: "Uit het hoofd.", descriptionTr: null, icon: "MOON", grade: "GOLD",
+    titleNl: "Surah Al-Fatiha", titleTr: null, descriptionNl: "Uit het hoofd.", descriptionTr: null, icon: "MOON", grade: "GOLD", validityMonths: null,
   });
+  assert.equal(parseClassBadgeInput({ ...valid, validityMonths: 12 })?.validityMonths, 12);
+  assert.equal(parseClassBadgeInput({ ...valid, validityMonths: 0 }), null);
+  assert.equal(parseClassBadgeInput({ ...valid, validityMonths: 61 }), null);
+  assert.equal(parseClassBadgeInput({ ...valid, validityMonths: 1.5 }), null);
+  assert.equal(parseClassBadgeInput({ ...valid, validityMonths: "12" }), null);
   assert.equal(parseClassBadgeInput({ ...valid, titleNl: " " }), null);
   assert.equal(parseClassBadgeInput({ ...valid, titleNl: "x".repeat(61) }), null);
   assert.equal(parseClassBadgeInput({ ...valid, icon: "ROCKET" }), null);
@@ -110,4 +120,24 @@ test("class badges add XP by grade", () => {
   }, new Map(), now);
   assert.equal(withBadges.baseXp - without.baseXp, 115);
   assert.equal(withBadges.weekXp - without.weekXp, 100);
+});
+
+test("validity runs in calendar months and opens a review window 30 days before the end", () => {
+  assert.equal(addMonths(new Date("2026-12-08T10:00:00Z"), 12).toISOString(), "2027-12-08T10:00:00.000Z");
+  assert.equal(addMonths(new Date("2027-01-31T10:00:00Z"), 1).toISOString(), "2027-02-28T10:00:00.000Z");
+  assert.equal(addMonths(new Date("2028-02-29T10:00:00Z"), 12).toISOString(), "2029-02-28T10:00:00.000Z");
+  const now = new Date("2026-12-08T12:00:00Z");
+  assert.equal(classBadgeValidity(null, now), "permanent");
+  assert.equal(classBadgeValidity(new Date("2027-02-01T00:00:00Z"), now), "valid");
+  assert.equal(classBadgeValidity(new Date("2027-01-06T00:00:00Z"), now), "review");
+  assert.equal(classBadgeValidity(now, now), "expired");
+});
+
+test("renewing and declining go through the store", async () => {
+  const store = new Store();
+  assert.equal((await handlers(store, "MEMBER").renew(post({}), badgeId, learnerId)).status, 403);
+  assert.equal((await handlers(store, "COACH").renew(post({}), badgeId, learnerId)).status, 204);
+  assert.equal((await handlers(store, "COACH").decline(post({}), badgeId, learnerId)).status, 409);
+  assert.equal((await handlers(store, "COACH").renew(post({}), badgeId, "x")).status, 404);
+  assert.deepEqual(store.calls.map(([name]) => name), ["renew", "decline"]);
 });

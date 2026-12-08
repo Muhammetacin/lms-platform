@@ -229,3 +229,44 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.class-badge-validity {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.class-badge-validity legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.class-badge-months {
+  max-width: 260px;
+  margin-top: 8px;
+}
+
+.class-badge-holder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.class-badge-holder > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.class-badge-state[data-state="review"] {
+  color: #8a5a00;
+  font-weight: 600;
+}
+
+.class-badge-state[data-state="expired"] {
+  color: #a1352b;
+  font-weight: 600;
+}
+
+.class-badge-review {
+  border-color: #e8c77a;
+}

@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
-import { ClassBadgeOverview } from "@/components/class-badge-management";
+import { ClassBadgeOverview, ClassBadgeReviewList } from "@/components/class-badge-management";
 import { PageHeader } from "@/components/page-header";
-import type { ClassBadge } from "@/lib/class-badge-core";
+import type { ClassBadge, ClassBadgeReviewItem } from "@/lib/class-badge-core";
 import { getClassBadgeStore, requireClassBadgeManager } from "@/lib/class-badge-server";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { interfaceText } from "@/lib/interface-language";
@@ -19,10 +19,13 @@ export const dynamic = "force-dynamic";
 export default async function ClassBadgesPage() {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
+  const now = new Date();
   let badges: ClassBadge[];
+  let review: ClassBadgeReviewItem[];
   try {
     const tenant = await requireClassBadgeManager();
-    badges = await (await getClassBadgeStore()).list(tenant.organizationId);
+    const store = await getClassBadgeStore();
+    [badges, review] = await Promise.all([store.list(tenant.organizationId), store.reviewQueue(tenant.organizationId, now)]);
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
@@ -39,6 +42,11 @@ export default async function ClassBadgesPage() {
           "Sınıftaki başarılar için rozetler oluşturun (örneğin bir dua veya sure ezberlemek) ve öğrencilere verin. Rozet öğrenciye XP kazandırır ve profilinde görünür.",
         )}
       </p>
+      {badges.some(({ validityMonths }) => validityMonths !== null) || review.length ? (
+        <ClassBadgeReviewList now={now.toISOString()} items={review.map((item) => ({
+          ...item, approvedAt: item.approvedAt.toISOString(), expiresAt: item.expiresAt.toISOString(),
+        }))} />
+      ) : null}
       <ClassBadgeOverview badges={badges} />
     </div>
   );

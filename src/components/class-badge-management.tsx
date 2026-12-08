@@ -6,8 +6,8 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import {
-  CLASS_BADGE_DESCRIPTION_MAX, CLASS_BADGE_NOTE_MAX, CLASS_BADGE_TITLE_MAX,
-  classBadgeDescription, classBadgeGrades, classBadgeIconLabel, classBadgeIcons, classBadgeTitle, classBadgeXp,
+  CLASS_BADGE_DEFAULT_VALIDITY, CLASS_BADGE_DESCRIPTION_MAX, CLASS_BADGE_NOTE_MAX, CLASS_BADGE_TITLE_MAX, CLASS_BADGE_VALIDITY_MAX,
+  classBadgeDescription, classBadgeValidity, classBadgeGrades, classBadgeIconLabel, classBadgeIcons, classBadgeTitle, classBadgeXp,
   type ClassBadge, type ClassBadgeGrade, type ClassBadgeIcon, type ClassBadgeInput,
 } from "@/lib/class-badge-core";
 import { interfaceLocale, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
@@ -36,7 +36,18 @@ async function send(path: string, method: string, body?: unknown) {
   });
 }
 
-const emptyInput: ClassBadgeInput = { titleNl: "", titleTr: null, descriptionNl: null, descriptionTr: null, icon: "BOOK", grade: "BRONZE" };
+const emptyInput: ClassBadgeInput = {
+  titleNl: "", titleTr: null, descriptionNl: null, descriptionTr: null, icon: "BOOK", grade: "BRONZE", validityMonths: null,
+};
+
+function validityLabel(months: number | null, t: (nl: string, tr: string) => string) {
+  if (months === null) return t("Altijd geldig", "Süresiz geçerli");
+  return months === 12 ? t("Elk jaar controleren", "Her yıl kontrol") : t(`Elke ${months} maanden controleren`, `Her ${months} ayda bir kontrol`);
+}
+
+function useDateFormat(language: InterfaceLanguage) {
+  return new Intl.DateTimeFormat(interfaceLocale(language), { dateStyle: "medium", timeZone: "Europe/Brussels" });
+}
 
 /** Create or edit form; `badge` set means edit. */
 export function ClassBadgeForm({ badge, onDone }: { badge?: ClassBadge; onDone?(): void }) {
@@ -44,8 +55,10 @@ export function ClassBadgeForm({ badge, onDone }: { badge?: ClassBadge; onDone?(
   const t = interfaceText(language);
   const router = useRouter();
   const [values, setValues] = useState<ClassBadgeInput>(badge ? {
-    titleNl: badge.titleNl, titleTr: badge.titleTr, descriptionNl: badge.descriptionNl, descriptionTr: badge.descriptionTr, icon: badge.icon, grade: badge.grade,
+    titleNl: badge.titleNl, titleTr: badge.titleTr, descriptionNl: badge.descriptionNl, descriptionTr: badge.descriptionTr,
+    icon: badge.icon, grade: badge.grade, validityMonths: badge.validityMonths,
   } : emptyInput);
+  const [months, setMonths] = useState(String(badge?.validityMonths ?? CLASS_BADGE_DEFAULT_VALIDITY));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const set = <Key extends keyof ClassBadgeInput>(key: Key, value: ClassBadgeInput[Key]) => setValues((current) => ({ ...current, [key]: value }));
@@ -56,7 +69,8 @@ export function ClassBadgeForm({ badge, onDone }: { badge?: ClassBadge; onDone?(
     setPending(true);
     setError("");
     try {
-      const response = await send(badge ? `/api/organizations/class-badges/${badge.id}` : "/api/organizations/class-badges", badge ? "PUT" : "POST", values);
+      const validityMonths = values.validityMonths === null ? null : Number(months);
+      const response = await send(badge ? `/api/organizations/class-badges/${badge.id}` : "/api/organizations/class-badges", badge ? "PUT" : "POST", { ...values, validityMonths });
       if (response.status === 401) return router.replace("/login");
       if (response.status === 409) {
         setError(t("Er bestaat al een klasbadge met deze naam.", "Bu adda bir sınıf rozeti zaten var."));
@@ -134,6 +148,27 @@ export function ClassBadgeForm({ badge, onDone }: { badge?: ClassBadge; onDone?(
           </label>
         ))}
       </fieldset>
+      <fieldset className="class-badge-validity" disabled={pending}>
+        <legend>{t("Geldigheid", "Geçerlilik")}</legend>
+        <label className="class-badge-learner">
+          <input type="checkbox" checked={values.validityMonths !== null}
+            onChange={(event) => set("validityMonths", event.currentTarget.checked ? Number(months) || CLASS_BADGE_DEFAULT_VALIDITY : null)} />
+          {t("De leraar moet deze badge regelmatig opnieuw goedkeuren", "Öğretmen bu rozeti düzenli olarak yeniden onaylamalı")}
+        </label>
+        {values.validityMonths !== null ? (
+          <div className="form-field class-badge-months">
+            <label htmlFor="class-badge-months">{t("Geldig (maanden na goedkeuring)", "Geçerlilik (onaydan sonra ay)")}</label>
+            <input id="class-badge-months" type="number" inputMode="numeric" min={1} max={CLASS_BADGE_VALIDITY_MAX} step={1} required
+              value={months} onChange={(event) => setMonths(event.currentTarget.value)} />
+          </div>
+        ) : null}
+        <p className="form-hint">{values.validityMonths !== null
+          ? t(
+            "Een maand voor het einde staat de leerling bij Te controleren. Zonder nieuwe goedkeuring vervalt de badge; de verdiende XP blijft. Een wijziging geldt vanaf de volgende goedkeuring.",
+            "Süre bitmeden bir ay önce öğrenci Kontrol edilecekler listesinde görünür. Yeniden onaylanmazsa rozetin süresi dolar; kazanılan XP kalır. Değişiklik bir sonraki onaydan itibaren geçerlidir.",
+          )
+          : t("Zonder geldigheid blijft de badge voor altijd.", "Geçerlilik süresi olmadan rozet süresiz kalır.")}</p>
+      </fieldset>
       {error ? <p className="error-message" role="alert">{error}</p> : null}
       <div className="class-badge-actions">
         <button type="submit" className="primary-action" disabled={pending}>
@@ -142,6 +177,100 @@ export function ClassBadgeForm({ badge, onDone }: { badge?: ClassBadge; onDone?(
         {onDone ? <button type="button" className="secondary-action" disabled={pending} onClick={onDone}>{t("Annuleren", "İptal")}</button> : null}
       </div>
     </form>
+  );
+}
+
+export type ClassBadgeReviewEntry = {
+  awardId: string; badgeId: string; titleNl: string; titleTr: string | null; icon: ClassBadgeIcon; grade: ClassBadgeGrade;
+  membershipId: string; name: string; approvedAt: string; expiresAt: string;
+};
+
+/** Renew or decline one grant, then refresh the page. */
+function useRenewal() {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const router = useRouter();
+  const [pending, setPending] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  async function change(badgeId: string, awardId: string, renew: boolean) {
+    if (pending) return;
+    setPending(awardId);
+    setError("");
+    try {
+      const response = await send(`/api/organizations/class-badges/${badgeId}/awards/${awardId}/renewal`, renew ? "POST" : "DELETE");
+      if (response.status === 401) return router.replace("/login");
+      if (!response.ok) {
+        setError(t("Dat lukte niet. Vernieuw de pagina.", "Bu işlem yapılamadı. Sayfayı yenileyin."));
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError(t("Dat lukte niet. Probeer het opnieuw.", "Bu işlem yapılamadı. Tekrar deneyin."));
+    } finally {
+      setPending(null);
+    }
+  }
+  return { pending, error, change };
+}
+
+/** LMS-140 part 2: grants that expire within a month or have expired. */
+export function ClassBadgeReviewList({ items, now }: { items: ClassBadgeReviewEntry[]; now: string }) {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const date = useDateFormat(language);
+  const { pending, error, change } = useRenewal();
+  return (
+    <section className="class-badge-panel class-badge-review" aria-labelledby="class-badge-review">
+      <h2 id="class-badge-review">{t(`Te controleren (${items.length})`, `Kontrol edilecekler (${items.length})`)}</h2>
+      {items.length === 0 ? (
+        <p className="form-hint">{t("Er zijn geen badges die binnenkort vervallen.", "Yakında süresi dolacak rozet yok.")}</p>
+      ) : (
+        <>
+          <p className="form-hint">{t(
+            "Heeft de leerling het nog altijd onder de knie? Keur de badge opnieuw goed of verleng hem niet.",
+            "Öğrenci hâlâ biliyor mu? Rozeti yeniden onaylayın veya uzatmayın.",
+          )}</p>
+          {error ? <p className="error-message" role="alert">{error}</p> : null}
+          <ul className="class-badge-holders">
+            {items.map((item) => {
+              const expiresAt = new Date(item.expiresAt);
+              const expired = classBadgeValidity(expiresAt, new Date(now)) === "expired";
+              return (
+                <li key={item.awardId}>
+                  <span className="class-badge-holder">
+                    <ClassBadgeMark icon={item.icon} grade={item.grade} language={language} />
+                    <span>
+                      <strong>{item.name}</strong>
+                      <span className="class-badge-card-meta">
+                        <Link href={`/admin/badges/${item.badgeId}`}>{classBadgeTitle(item, language)}</Link>
+                        {" · "}
+                        <span className="class-badge-state" data-state={expired ? "expired" : "review"}>
+                          {expired
+                            ? t(`Verlopen op ${date.format(expiresAt)}`, `${date.format(expiresAt)} tarihinde süresi doldu`)
+                            : t(`Vervalt op ${date.format(expiresAt)}`, `${date.format(expiresAt)} tarihinde süresi doluyor`)}
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                  <span className="class-badge-actions">
+                    <button type="button" className="primary-action" disabled={pending !== null}
+                      aria-label={t(`Opnieuw goedkeuren voor ${item.name}`, `${item.name} için yeniden onayla`)}
+                      onClick={() => void change(item.badgeId, item.awardId, true)}>
+                      {t("Opnieuw goedkeuren", "Yeniden onayla")}
+                    </button>
+                    <button type="button" className="secondary-action" disabled={pending !== null}
+                      aria-label={t(`Niet verlengen voor ${item.name}`, `${item.name} için uzatma`)}
+                      onClick={() => void change(item.badgeId, item.awardId, false)}>
+                      {t("Niet verlengen", "Uzatma")}
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -173,7 +302,7 @@ export function ClassBadgeOverview({ badges }: { badges: ClassBadge[] }) {
                     <strong>{classBadgeTitle(badge, language)}</strong>
                     {description ? <span className="class-badge-card-text">{description}</span> : null}
                     <span className="class-badge-card-meta">
-                      {trophyGradeLabel(badge.grade, language)} · {t(`${badge.activeAwards} leerling(en)`, `${badge.activeAwards} öğrenci`)}
+                      {trophyGradeLabel(badge.grade, language)} · {validityLabel(badge.validityMonths, t)} · {t(`${badge.activeAwards} leerling(en)`, `${badge.activeAwards} öğrenci`)}
                     </span>
                   </span>
                 </Link>
@@ -188,12 +317,16 @@ export function ClassBadgeOverview({ badges }: { badges: ClassBadge[] }) {
 
 export type ClassBadgeDetailProps = {
   badge: ClassBadge;
-  holders: Array<{ awardId: string; membershipId: string; name: string; note: string | null; awardedAt: string; awardedByName: string | null }>;
+  holders: Array<{
+    awardId: string; membershipId: string; name: string; note: string | null; awardedAt: string; awardedByName: string | null;
+    approvedAt: string; expiresAt: string | null; renewalDeclined: boolean;
+  }>;
+  now: string;
   learners: Array<{ membershipId: string; name: string; teamIds: string[] }>;
   teams: Array<{ id: string; name: string }>;
 };
 
-export function ClassBadgeDetail({ badge, holders, learners, teams }: ClassBadgeDetailProps) {
+export function ClassBadgeDetail({ badge, holders, learners, teams, now }: ClassBadgeDetailProps) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const router = useRouter();
@@ -205,8 +338,12 @@ export function ClassBadgeDetail({ badge, holders, learners, teams }: ClassBadge
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  const holderIds = useMemo(() => new Set(holders.map(({ membershipId }) => membershipId)), [holders]);
-  const date = new Intl.DateTimeFormat(interfaceLocale(language), { dateStyle: "medium", timeZone: "Europe/Brussels" });
+  const renewal = useRenewal();
+  // Learners whose badge expired can receive it again; that approves it again.
+  const holderIds = useMemo(() => new Set(holders
+    .filter(({ expiresAt }) => classBadgeValidity(expiresAt ? new Date(expiresAt) : null, new Date(now)) !== "expired")
+    .map(({ membershipId }) => membershipId)), [holders, now]);
+  const date = useDateFormat(language);
   const normalize = (value: string) => value.toLocaleLowerCase(interfaceLocale(language)).normalize("NFD").replace(/\p{M}/gu, "");
   const visible = learners.filter((learner) => !holderIds.has(learner.membershipId)
     && (!teamId || learner.teamIds.includes(teamId))
@@ -280,7 +417,9 @@ export function ClassBadgeDetail({ badge, holders, learners, teams }: ClassBadge
         <div>
           <h2 id="class-badge-summary">{classBadgeTitle(badge, language)}</h2>
           {description ? <p>{description}</p> : null}
-          <p className="class-badge-card-meta">{trophyGradeLabel(badge.grade, language)} · +{classBadgeXp[badge.grade]} XP</p>
+          <p className="class-badge-card-meta">
+            {trophyGradeLabel(badge.grade, language)} · +{classBadgeXp[badge.grade]} XP · {validityLabel(badge.validityMonths, t)}
+          </p>
         </div>
         {!editing ? (
           <div className="class-badge-actions">
@@ -297,7 +436,7 @@ export function ClassBadgeDetail({ badge, holders, learners, teams }: ClassBadge
           <ClassBadgeForm badge={badge} onDone={() => setEditing(false)} />
         </section>
       ) : null}
-      {error ? <p className="error-message" role="alert">{error}</p> : null}
+      {error || renewal.error ? <p className="error-message" role="alert">{error || renewal.error}</p> : null}
       {status ? <p role="status">{status}</p> : null}
 
       <section className="class-badge-panel" aria-labelledby="class-badge-award">
@@ -357,23 +496,53 @@ export function ClassBadgeDetail({ badge, holders, learners, teams }: ClassBadge
         <h2 id="class-badge-holders">{t(`Leerlingen met deze badge (${holders.length})`, `Bu rozete sahip öğrenciler (${holders.length})`)}</h2>
         {holders.length === 0 ? <p className="form-hint">{t("Nog niemand heeft deze badge.", "Bu rozet henüz kimseye verilmedi.")}</p> : (
           <ul className="class-badge-holders">
-            {holders.map((holder) => (
-              <li key={holder.awardId}>
-                <span>
-                  <strong>{holder.name}</strong>
-                  <span className="class-badge-card-meta">
-                    {date.format(new Date(holder.awardedAt))}
-                    {holder.awardedByName ? ` · ${holder.awardedByName}` : ""}
-                    {holder.note ? ` · ${holder.note}` : ""}
+            {holders.map((holder) => {
+              const expiresAt = holder.expiresAt ? new Date(holder.expiresAt) : null;
+              const state = classBadgeValidity(expiresAt, new Date(now));
+              const busy = pending || renewal.pending !== null;
+              return (
+                <li key={holder.awardId}>
+                  <span>
+                    <strong>{holder.name}</strong>
+                    <span className="class-badge-card-meta">
+                      {date.format(new Date(holder.awardedAt))}
+                      {holder.awardedByName ? ` · ${holder.awardedByName}` : ""}
+                      {holder.note ? ` · ${holder.note}` : ""}
+                    </span>
+                    {expiresAt ? (
+                      <span className="class-badge-card-meta class-badge-state" data-state={state}>
+                        {state === "expired"
+                          ? t(`Verlopen op ${date.format(expiresAt)}`, `${date.format(expiresAt)} tarihinde süresi doldu`)
+                          : holder.renewalDeclined
+                            ? t(`Niet verlengd, vervalt op ${date.format(expiresAt)}`, `Uzatılmadı, ${date.format(expiresAt)} tarihinde süresi doluyor`)
+                            : t(`Geldig tot ${date.format(expiresAt)}`, `${date.format(expiresAt)} tarihine kadar geçerli`)}
+                      </span>
+                    ) : null}
                   </span>
-                </span>
-                <button type="button" className="secondary-action" disabled={pending}
-                  aria-label={t(`Badge intrekken bij ${holder.name}`, `${holder.name} için rozeti geri al`)}
-                  onClick={() => void revoke(holder.awardId)}>
-                  {t("Intrekken", "Geri al")}
-                </button>
-              </li>
-            ))}
+                  <span className="class-badge-actions">
+                    {expiresAt ? (
+                      <button type="button" className="secondary-action" disabled={busy}
+                        aria-label={t(`Opnieuw goedkeuren voor ${holder.name}`, `${holder.name} için yeniden onayla`)}
+                        onClick={() => void renewal.change(badge.id, holder.awardId, true)}>
+                        {t("Opnieuw goedkeuren", "Yeniden onayla")}
+                      </button>
+                    ) : null}
+                    {expiresAt && state !== "expired" && !holder.renewalDeclined ? (
+                      <button type="button" className="secondary-action" disabled={busy}
+                        aria-label={t(`Niet verlengen voor ${holder.name}`, `${holder.name} için uzatma`)}
+                        onClick={() => void renewal.change(badge.id, holder.awardId, false)}>
+                        {t("Niet verlengen", "Uzatma")}
+                      </button>
+                    ) : null}
+                    <button type="button" className="secondary-action" disabled={busy}
+                      aria-label={t(`Badge intrekken bij ${holder.name}`, `${holder.name} için rozeti geri al`)}
+                      onClick={() => void revoke(holder.awardId)}>
+                      {t("Intrekken", "Geri al")}
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

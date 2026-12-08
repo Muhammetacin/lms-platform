@@ -8,6 +8,10 @@ import { TenantContextError, type TenantContext } from "./tenant-context-core.ts
  *
  * A teacher defines badges for things done in class (learning a dua or surah by heart, …) and hands them out
  * to learners. A grant gives XP once by grade; revoking it takes that XP away again.
+ *
+ * Part 2: a badge can have a validity in months. A grant then expires that long after the last approval,
+ * unless a teacher approves it again. From `CLASS_BADGE_REVIEW_DAYS` before the end it is listed for review.
+ * An expired grant stays visible as expired and keeps its XP; approving it again makes it active.
  */
 
 export type ClassBadgeGrade = "BRONZE" | "SILVER" | "GOLD";
@@ -25,6 +29,37 @@ export const CLASS_BADGE_TITLE_MAX = 60;
 export const CLASS_BADGE_DESCRIPTION_MAX = 300;
 export const CLASS_BADGE_NOTE_MAX = 200;
 export const CLASS_BADGE_AWARD_BATCH_MAX = 200;
+export const CLASS_BADGE_VALIDITY_MAX = 60;
+export const CLASS_BADGE_DEFAULT_VALIDITY = 12;
+export const CLASS_BADGE_REVIEW_DAYS = 30;
+
+/** Adds calendar months in UTC; the 31st of a shorter month becomes its last day. */
+export function addMonths(date: Date, months: number) {
+  const result = new Date(date);
+  const day = result.getUTCDate();
+  result.setUTCDate(1);
+  result.setUTCMonth(result.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
+  result.setUTCDate(Math.min(day, lastDay));
+  return result;
+}
+
+export function classBadgeExpiry(approvedAt: Date, validityMonths: number | null) {
+  return validityMonths === null ? null : addMonths(approvedAt, validityMonths);
+}
+
+/** Start of the review window: a grant expiring before this moment needs a teacher's check. */
+export function classBadgeReviewHorizon(now: Date) {
+  return new Date(now.getTime() + CLASS_BADGE_REVIEW_DAYS * 86_400_000);
+}
+
+export type ClassBadgeValidity = "permanent" | "valid" | "review" | "expired";
+
+export function classBadgeValidity(expiresAt: Date | null, now: Date): ClassBadgeValidity {
+  if (!expiresAt) return "permanent";
+  if (expiresAt <= now) return "expired";
+  return expiresAt <= classBadgeReviewHorizon(now) ? "review" : "valid";
+}
 
 export type ClassBadgeInput = {
   titleNl: string;
@@ -33,6 +68,8 @@ export type ClassBadgeInput = {
   descriptionTr: string | null;
   icon: ClassBadgeIcon;
   grade: ClassBadgeGrade;
+  /** Months a grant stays valid after the last approval; null = forever. */
+  validityMonths: number | null;
 };
 
 export type ClassBadge = ClassBadgeInput & { id: string; activeAwards: number };
@@ -44,6 +81,9 @@ export type ClassBadgeHolder = {
   note: string | null;
   awardedAt: Date;
   awardedByName: string | null;
+  approvedAt: Date;
+  expiresAt: Date | null;
+  renewalDeclined: boolean;
 };
 
 export type ClassBadgeLearner = { membershipId: string; name: string; teamIds: string[] };
@@ -67,12 +107,30 @@ export type LearnerClassBadge = {
   note: string | null;
   awardedAt: Date;
   awardedByName: string | null;
+  expiresAt: Date | null;
+};
+
+/** A grant that needs a teacher's check: it expires within the review window or has expired. */
+export type ClassBadgeReviewItem = {
+  awardId: string;
+  badgeId: string;
+  titleNl: string;
+  titleTr: string | null;
+  icon: ClassBadgeIcon;
+  grade: ClassBadgeGrade;
+  membershipId: string;
+  name: string;
+  approvedAt: Date;
+  expiresAt: Date;
 };
 
 export type ClassBadgeSaveResult = { kind: "saved"; badge: ClassBadge } | { kind: "not_found" } | { kind: "duplicate_title" };
 export type ClassBadgeDeleteResult = "deleted" | "not_found" | "has_awards";
+/** `awarded` counts new and renewed (previously expired) grants. */
 export type ClassBadgeAwardResult = { kind: "awarded"; awarded: number; alreadyHeld: number } | { kind: "not_found" } | { kind: "invalid_learners" };
 export type ClassBadgeRevokeResult = "revoked" | "not_found";
+export type ClassBadgeRenewResult = "renewed" | "not_found";
+export type ClassBadgeDeclineResult = "declined" | "not_found" | "no_expiry";
 
 export interface ClassBadgeStore {
   list(organizationId: string): Promise<ClassBadge[]>;
@@ -83,6 +141,12 @@ export interface ClassBadgeStore {
   delete(organizationId: string, userId: string, badgeId: string): Promise<ClassBadgeDeleteResult>;
   award(organizationId: string, userId: string, badgeId: string, membershipIds: string[], note: string | null): Promise<ClassBadgeAwardResult>;
   revoke(organizationId: string, userId: string, badgeId: string, awardId: string): Promise<ClassBadgeRevokeResult>;
+  /** Approves a grant again: it stays valid for the badge's validity from now (forever if the badge has none). */
+  renew(organizationId: string, userId: string, badgeId: string, awardId: string): Promise<ClassBadgeRenewResult>;
+  /** Not renewed: the grant leaves the review list and lapses at its expiry date. */
+  decline(organizationId: string, userId: string, badgeId: string, awardId: string): Promise<ClassBadgeDeclineResult>;
+  /** Grants of active learners that expire within the review window or have expired, oldest first. */
+  reviewQueue(organizationId: string, now: Date): Promise<ClassBadgeReviewItem[]>;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -104,7 +168,7 @@ function multiline(value: unknown, max: number): string | null | undefined {
   return trimmed.length <= max ? trimmed : undefined;
 }
 
-const badgeFields = new Set(["titleNl", "titleTr", "descriptionNl", "descriptionTr", "icon", "grade"]);
+const badgeFields = new Set(["titleNl", "titleTr", "descriptionNl", "descriptionTr", "icon", "grade", "validityMonths"]);
 
 export function parseClassBadgeInput(input: unknown): ClassBadgeInput | null {
   if (!isRecord(input) || Object.keys(input).some((key) => !badgeFields.has(key))) return null;
@@ -114,8 +178,11 @@ export function parseClassBadgeInput(input: unknown): ClassBadgeInput | null {
   const descriptionTr = multiline(input.descriptionTr, CLASS_BADGE_DESCRIPTION_MAX);
   const icon = classBadgeIcons.find((value) => value === input.icon);
   const grade = classBadgeGrades.find((value) => value === input.grade);
-  if (!titleNl || titleTr === undefined || descriptionNl === undefined || descriptionTr === undefined || !icon || !grade) return null;
-  return { titleNl, titleTr, descriptionNl, descriptionTr, icon, grade };
+  const validityMonths = input.validityMonths ?? null;
+  const validValidity = validityMonths === null
+    || (Number.isInteger(validityMonths) && (validityMonths as number) >= 1 && (validityMonths as number) <= CLASS_BADGE_VALIDITY_MAX);
+  if (!titleNl || titleTr === undefined || descriptionNl === undefined || descriptionTr === undefined || !icon || !grade || !validValidity) return null;
+  return { titleNl, titleTr, descriptionNl, descriptionTr, icon, grade, validityMonths: validityMonths as number | null };
 }
 
 export function parseClassBadgeAwardInput(input: unknown): { membershipIds: string[]; note: string | null } | null {
@@ -226,6 +293,21 @@ export function createClassBadgeHandlers(dependencies: Dependencies) {
       if (!isCourseId(badgeId) || !isCourseId(awardId)) return notFound();
       const result = await store.revoke(tenant.organizationId, tenant.userId, badgeId, awardId);
       if (result === "not_found") return json({ error: "class_badge_award_not_found" }, 404);
+      return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    }),
+
+    renew: (request: Request, badgeId: string, awardId: string) => run(request, true, async (tenant, store) => {
+      if (!isCourseId(badgeId) || !isCourseId(awardId)) return notFound();
+      const result = await store.renew(tenant.organizationId, tenant.userId, badgeId, awardId);
+      if (result === "not_found") return json({ error: "class_badge_award_not_found" }, 404);
+      return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    }),
+
+    decline: (request: Request, badgeId: string, awardId: string) => run(request, true, async (tenant, store) => {
+      if (!isCourseId(badgeId) || !isCourseId(awardId)) return notFound();
+      const result = await store.decline(tenant.organizationId, tenant.userId, badgeId, awardId);
+      if (result === "not_found") return json({ error: "class_badge_award_not_found" }, 404);
+      if (result === "no_expiry") return json({ error: "no_expiry" }, 409);
       return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
     }),
   };
