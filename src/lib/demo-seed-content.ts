@@ -460,3 +460,59 @@ export const demoTaskFeedback = {
   approved: ["Goed gedaan! · Aferin!", "Mooi geschreven, let nog op de hoofdletters. · Güzel, büyük harflere dikkat et.", "Heel netjes. · Çok düzenli."],
   rejected: "Te kort: schrijf minstens drie volledige zinnen en probeer het opnieuw. · Çok kısa: en az üç tam cümle yaz ve tekrar dene.",
 } as const;
+
+/**
+ * LMS-140: class badges the teachers hand out. `awardedWeeksAgo` places each grant in the past, so the demo shows
+ * every state: forever valid, valid for a year, due for review soon and expired (or renewed after expiry).
+ */
+export type DemoClassBadge = {
+  titleNl: string;
+  titleTr: string;
+  descriptionNl: string;
+  descriptionTr: string;
+  icon: "BOOK" | "STAR" | "MOON" | "HEART" | "MEDAL" | "LAMP" | "PEN" | "HANDS";
+  grade: "BRONZE" | "SILVER" | "GOLD";
+  validityMonths: number | null;
+  teacher: string;
+  classes: string[];
+  /** Share of the learners in those classes who have it, from the most active down. */
+  share: number;
+  awardedWeeksAgo: number;
+  /** Learners (by position among the receivers) whose expired grant the teacher already approved again. */
+  renewedEvery?: number;
+  notes?: string[];
+};
+
+export const demoClassBadges: readonly DemoClassBadge[] = [
+  {
+    titleNl: "Surah Al-Fatiha uit het hoofd", titleTr: "Fatiha suresi ezber",
+    descriptionNl: "Kan de Fatiha foutloos opzeggen.", descriptionTr: "Fatiha suresini hatasız okuyabilir.",
+    icon: "BOOK", grade: "BRONZE", validityMonths: null, teacher: "elif", classes: ["g34", "g56"], share: 0.8, awardedWeeksAgo: 8,
+  },
+  {
+    titleNl: "Ayat al-Kursi uit het hoofd", titleTr: "Ayetel Kürsi ezber",
+    descriptionNl: "Kent Ayat al-Kursi uit het hoofd. Elk jaar opnieuw opzeggen bij de leraar.", descriptionTr: "Ayetel Kürsi'yi ezbere bilir. Her yıl öğretmene yeniden okunur.",
+    icon: "STAR", grade: "GOLD", validityMonths: 12, teacher: "zeynep", classes: ["brug", "tieners"], share: 0.5, awardedWeeksAgo: 5,
+  },
+  {
+    titleNl: "Dua voor en na het eten", titleTr: "Yemek duası",
+    descriptionNl: "Kent de dua voor en na het eten.", descriptionTr: "Yemekten önce ve sonra okunan duayı bilir.",
+    icon: "HANDS", grade: "BRONZE", validityMonths: 12, teacher: "elif", classes: ["g34"], share: 1, awardedWeeksAgo: 3,
+  },
+  {
+    titleNl: "Gebedsdua's", titleTr: "Namaz duaları",
+    descriptionNl: "Kent Subhanaka, Attahiyyatu en Salli-Barik. Elke drie maanden opnieuw controleren.", descriptionTr: "Sübhaneke, Ettehiyyatü ve Salli-Barik dualarını bilir. Üç ayda bir kontrol edilir.",
+    icon: "MOON", grade: "SILVER", validityMonths: 3, teacher: "murat", classes: ["g56", "brug"], share: 0.6, awardedWeeksAgo: 11,
+  },
+  {
+    titleNl: "Surah Al-Ikhlas en Al-Falaq", titleTr: "İhlas ve Felak sureleri",
+    descriptionNl: "Kent beide korte surahs uit het hoofd; elke twee maanden herhalen.", descriptionTr: "İki kısa sureyi ezbere bilir; iki ayda bir tekrar edilir.",
+    icon: "LAMP", grade: "SILVER", validityMonths: 2, teacher: "elif", classes: ["g34", "g56"], share: 0.5, awardedWeeksAgo: 10, renewedEvery: 2,
+  },
+  {
+    titleNl: "Behulpzaam in de klas", titleTr: "Sınıfta yardımsever",
+    descriptionNl: "Helpt klasgenoten en de leraar.", descriptionTr: "Sınıf arkadaşlarına ve öğretmene yardım eder.",
+    icon: "HEART", grade: "BRONZE", validityMonths: null, teacher: "zeynep", classes: ["g34", "brug", "tieners"], share: 0.3, awardedWeeksAgo: 2,
+    notes: ["Hielp bij het opruimen na het iftar-feest", "Legde een klasgenoot de oefening uit", "Zette elke week de stoelen klaar"],
+  },
+];

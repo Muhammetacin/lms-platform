@@ -11,6 +11,7 @@ export type DemoSeedSummary = {
   attempts: number;
   submissions: number;
   awards: number;
+  classBadgeAwards: number;
 };
 
 /**
@@ -72,6 +73,8 @@ export async function writeDemoSchool(db: PrismaClient, plan: DemoPlan, password
     await transaction.quizAttempt.createMany({ data: plan.attempts.map(swap) });
     await transaction.taskSubmission.createMany({ data: plan.submissions.map(swap) });
     await transaction.courseAward.createMany({ data: plan.awards });
+    await transaction.classBadge.createMany({ data: plan.classBadges.map((row) => ({ ...row, createdById: userId(row.createdById) })) });
+    await transaction.classBadgeAward.createMany({ data: plan.classBadgeAwards.map((row) => ({ ...row, awardedById: userId(row.awardedById) })) });
 
     return {
       replaced: Boolean(existing),
@@ -82,6 +85,7 @@ export async function writeDemoSchool(db: PrismaClient, plan: DemoPlan, password
       attempts: plan.attempts.length,
       submissions: plan.submissions.length,
       awards: plan.awards.length,
+      classBadgeAwards: plan.classBadgeAwards.length,
     };
   }, { timeout: 60_000, maxWait: 10_000 });
 }

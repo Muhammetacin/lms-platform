@@ -18,7 +18,7 @@ async function main() {
   try {
     const summary = await writeDemoSchool(db, buildDemoPlan(new Date()), await hashPassword(config.password));
     console.log(`${summary.replaced ? "Demo school rebuilt" : "Demo school created"}: ${DEMO_SCHOOL.name} (${DEMO_SCHOOL.slug})`);
-    console.log(`${summary.classes} classes, ${summary.courses} courses, ${summary.lessons} lessons, ${summary.attempts} quiz attempts, ${summary.submissions} task submissions, ${summary.awards} badges/certificates.`);
+    console.log(`${summary.classes} classes, ${summary.courses} courses, ${summary.lessons} lessons, ${summary.attempts} quiz attempts, ${summary.submissions} task submissions, ${summary.awards} badges/certificates, ${summary.classBadgeAwards} class badges.`);
     console.log("Accounts (password: DEMO_SEED_PASSWORD):");
     for (const account of demoAccounts()) console.log(`  ${account.role.padEnd(6)} ${account.email}  ${account.name}`);
   } finally {

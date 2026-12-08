@@ -7,6 +7,7 @@
 - **Klassen**: Groep 3-4, Groep 5-6, Brugklas en Tieners, met lestijden op zaterdag en zondag. Leraren zitten in hun klassen.
 - **Cursussen** (NL + TR): Turkse taal (quiz met alle vraagtypen, opdracht, kruiswoordraadsel, badge), Rekenen (quizzen + toets met 3 pogingen, badge), Nederlands (quizzen, opdracht, certificaat), Geschiedenis en cultuur (quiz, opdracht, examen met 2 pogingen, certificaat, ook in de catalogus) en een conceptcursus.
 - **Voortgang** over de laatste tien weken, vooral op weekenddagen: lessen, quizpogingen (met herkansingen), open antwoorden en opdrachten die door een leraar zijn nagekeken, een paar die nog wachten op nakijken, een opdracht die werd teruggestuurd, en badges/certificaten volgens dezelfde regels als in de app. XP, levels en trofeeën volgen daar vanzelf uit.
+- **Klasbadges** (LMS-140): o.a. Surah Al-Fatiha (altijd geldig), Ayat al-Kursi en de dua voor het eten (jaarlijks), Gebedsdua's (elke drie maanden, staat binnenkort bij Te controleren) en Surah Al-Ikhlas en Al-Falaq (elke twee maanden, deels verlopen en deels al opnieuw goedgekeurd), plus Behulpzaam in de klas met een notitie. Ze worden uitgereikt door een leraar van de klas.
 
 ## Uitvoeren
 ```bash

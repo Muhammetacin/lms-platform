@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
+import { createPrismaClassBadgeStore } from "../src/lib/class-badge-prisma-store.ts";
 import { DEMO_SCHOOL } from "../src/lib/demo-seed-content.ts";
 import { buildDemoPlan, DemoSeedError } from "../src/lib/demo-seed-core.ts";
 import { writeDemoSchool } from "../src/lib/demo-seed-prisma-store.ts";
@@ -52,6 +53,13 @@ test("the demo seed builds a lively school, can run again and never touches anot
     assert.ok(stats.some(({ level }) => level >= 10));
     assert.ok(stats.some(({ weekXp }) => weekXp > 0) || ![0, 1, 6].includes(now.getUTCDay()));
     assert.ok(stats.some(({ trophies }) => trophies.filter(({ earned }) => earned).length >= 5));
+
+    // Class badges: stored with the stored teacher account and counted in the review list.
+    const badgeAwards = await db.classBadgeAward.findMany({ where: { organizationId }, select: { awardedById: true } });
+    assert.equal(badgeAwards.length, second.classBadgeAwards);
+    const teacherIds = new Set((await db.organizationMembership.findMany({ where: { organizationId, role: "COACH" }, select: { userId: true } })).map(({ userId }) => userId));
+    assert.ok(badgeAwards.every(({ awardedById }) => teacherIds.has(awardedById)));
+    assert.ok((await createPrismaClassBadgeStore(db).reviewQueue(organizationId, now)).length > 0);
 
     // An account that also belongs to another school is never taken over.
     const demoUser = await db.user.findFirstOrThrow({ where: { email: `elif.kaya@${DEMO_SCHOOL.emailDomain}` }, select: { id: true } });
