@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.18 — 2026-12-08
+- Klasbadges (LMS-140, #134, deel 1): leraren, schoolbeheerders en de directeur maken onder Klasbadges eigen badges (naam in NL en TR, icoon, brons/zilver/goud) voor prestaties in de klas, zoals een dua of surah uit het hoofd leren, en kennen ze per klas toe aan leerlingen met een optionele notitie. De leerling ziet de badge op het profiel en krijgt XP (15/40/100); intrekken kan ook. Geldigheid en jaarlijkse controle volgen in deel 2.
+
 ## v1.0.17 — 2026-12-08
 - Demoschool (LMS-139, #132): `pnpm demo:seed` bouwt de fictieve Weekendschool Yıldız met directeur, schoolbeheerder, 3 leraren, 4 klassen, 24 leerlingen, 5 cursussen (quiz, toets, examen, kruiswoordraadsel, opdrachten) en tien weken voortgang met XP, trofeeën, badges en certificaten. Herhaalbaar, alleen met bevestiging, nooit in productie en zonder e-mails.
 

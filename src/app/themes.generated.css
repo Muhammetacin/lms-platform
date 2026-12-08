@@ -27,6 +27,64 @@ html[data-theme-mode="dark"] .ai-settings-form {
   background: rgb(255 255 255 / 3%);
 }
 
+/* src/app/admin/badges/class-badges.css */
+
+html[data-theme-mode="dark"] .class-badge-intro {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .class-badge-panel {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .class-badge-choice input[name="class-badge-icon"]:checked + .class-badge-mark {
+  outline: 2px solid var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .class-badge-choice input[name="class-badge-icon"]:focus-visible + .class-badge-mark {
+  outline: 3px solid var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .class-badge-grade-option {
+  border: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .class-badge-card {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .class-badge-card:hover,
+html[data-theme-mode="dark"] .class-badge-card:focus-visible {
+  border-color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .class-badge-card-meta {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .class-badge-holders li {
+  border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .class-badge-page .form-field select {
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .class-badge-choice input[name="class-badge-icon"]:checked + .class-badge-mark {
+  outline: 2px solid var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .class-badge-choice input[name="class-badge-icon"]:focus-visible + .class-badge-mark {
+  outline: 3px solid var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .class-badge-card:hover,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .class-badge-card:focus-visible {
+  border-color: var(--green-dark);
+}
+
 /* src/app/admin/courses/[courseId]/assignments/assignments.css */
 
 html[data-theme-mode="dark"] .assignment-course-title {

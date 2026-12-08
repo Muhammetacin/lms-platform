@@ -4,6 +4,7 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LearnerAwardCard } from "@/components/learner-award-card";
+import { LearnerClassBadges } from "@/components/learner-class-badges";
 import { LearnerLevelCard } from "@/components/learner-level";
 import { LearnerTrophyCase } from "@/components/learner-trophy-case";
 import { LearnerShell } from "@/components/learner-shell";
@@ -44,6 +45,7 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
           </ul>
         )}
       </section>
+      <LearnerClassBadges badges={profile.classBadges} language={language} headingId="shared-class-badges" />
       <LearnerTrophyCase trophies={profile.trophies} language={language} headingId="shared-trophies" />
     </LearnerShell>
   );

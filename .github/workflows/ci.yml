@@ -197,6 +197,9 @@ jobs:
       - name: Learner XP and level unit tests
         run: pnpm test:learner-xp
 
+      - name: Class badge unit tests
+        run: pnpm test:class-badge
+
       - name: AI generation unit tests
         run: pnpm test:ai-generation
 
@@ -286,6 +289,9 @@ jobs:
 
       - name: PostgreSQL learner XP tests
         run: pnpm test:learner-xp:db
+
+      - name: Class badge PostgreSQL tests
+        run: pnpm test:class-badge:db
 
       - name: PostgreSQL demo school seed tests
         run: pnpm test:demo-seed:db

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
+import { readLearnerClassBadges } from "./class-badge-prisma-store.ts";
 import { isCourseId } from "./course-core.ts";
 import { activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
 import { readMemberStats, readMemberXp, type MemberStats } from "./learner-xp-prisma-store.ts";
@@ -22,7 +23,7 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         const member = await activeLearnerMembership(transaction, identity);
         if (!member) return null;
-        const [awards, ownProfile, [stats]] = await Promise.all([
+        const [awards, ownProfile, [stats], classBadges] = await Promise.all([
           transaction.courseAward.findMany({
             where: { organizationId: identity.organizationId, membershipId: member.id },
             select: awardDisplay,
@@ -38,9 +39,11 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
             },
           }),
           readMemberStats(transaction, identity.organizationId, { membershipId: member.id }),
+          readLearnerClassBadges(transaction, identity.organizationId, member.id),
         ]);
         return {
           awards: withTiers(awards, stats),
+          classBadges,
           xp: stats?.xp ?? 0,
           trophies: stats?.trophies ?? [],
           photoUrl: ownProfile.profilePhoto ? photoPath(member.id) : undefined,
@@ -95,11 +98,15 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
           },
         });
         if (!colleague) return null;
-        const [stats] = await readMemberStats(transaction, organizationId, { membershipId });
+        const [[stats], classBadges] = await Promise.all([
+          readMemberStats(transaction, organizationId, { membershipId }),
+          readLearnerClassBadges(transaction, organizationId, membershipId),
+        ]);
         if (colleague.courseAwards.length === 0 && !stats?.xp) return null;
         return {
           name: displayName(colleague),
           awards: withTiers(colleague.courseAwards, stats),
+          classBadges,
           xp: stats?.xp ?? 0,
           trophies: stats?.trophies ?? [],
         };

@@ -1,0 +1,231 @@
+/* LMS-140: klasbadges maken en toekennen. */
+.class-badge-page {
+  max-width: 900px;
+}
+
+.class-badge-intro {
+  margin: 8px 0 20px;
+  color: #4e6055;
+}
+
+.class-badge-panel {
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  border: 1px solid #dce5dc;
+  border-radius: 12px;
+  background: #fffffd;
+}
+
+.class-badge-panel h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.class-badge-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.class-badge-summary > div:first-of-type {
+  flex: 1 1 240px;
+}
+
+.class-badge-summary p {
+  margin: 4px 0 0;
+}
+
+.class-badge-mark {
+  --grade-color: #9a6a3d;
+  --grade-background: #f6ebe0;
+  display: inline-grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 2px solid var(--grade-color);
+  border-radius: 50%;
+  background: var(--grade-background);
+  color: var(--grade-color);
+}
+
+.class-badge-mark[data-grade="SILVER"] { --grade-color: #5f6b73; --grade-background: #eceff1; }
+.class-badge-mark[data-grade="GOLD"] { --grade-color: #8a6a00; --grade-background: #faf0c8; }
+
+.class-badge-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 16px;
+}
+
+.class-badge-form textarea {
+  resize: vertical;
+}
+
+.class-badge-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.class-badge-choice legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.class-badge-choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.class-badge-choice input[name="class-badge-icon"] {
+  position: absolute;
+  opacity: 0;
+}
+
+.class-badge-choice input[name="class-badge-icon"] + .class-badge-mark {
+  opacity: 0.45;
+}
+
+.class-badge-choice input[name="class-badge-icon"]:checked + .class-badge-mark {
+  opacity: 1;
+  outline: 2px solid #317653;
+  outline-offset: 2px;
+}
+
+.class-badge-choice input[name="class-badge-icon"]:focus-visible + .class-badge-mark {
+  outline: 3px solid #205b3d;
+  outline-offset: 2px;
+}
+
+.class-badge-grade-option {
+  padding: 6px 10px;
+  border: 1px solid #dce5dc;
+  border-radius: 8px;
+}
+
+.class-badge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.class-badge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.class-badge-card {
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-start;
+  gap: 12px;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dce5dc;
+  border-radius: 12px;
+  background: #fffffd;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.class-badge-card:hover,
+.class-badge-card:focus-visible {
+  border-color: #317653;
+}
+
+.class-badge-card > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.class-badge-card-text {
+  font-size: 14px;
+}
+
+.class-badge-card-meta {
+  display: block;
+  color: #4e6055;
+  font-size: 13px;
+}
+
+.class-badge-learners {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 4px 12px;
+  max-height: 320px;
+  margin: 0 0 16px;
+  padding: 8px 0;
+  overflow: auto;
+  border: 0;
+}
+
+.class-badge-learner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.class-badge-learner-all {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.class-badge-holders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.class-badge-holders li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid #e6ebe5;
+}
+
+.class-badge-holders li:first-child {
+  border-top: 0;
+}
+
+.class-badge-page .form-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.class-badge-page .form-field {
+  margin-bottom: 14px;
+}
+
+.class-badge-page .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

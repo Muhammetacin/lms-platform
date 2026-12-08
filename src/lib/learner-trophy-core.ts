@@ -1,3 +1,4 @@
+import { classBadgeXp, type ClassBadgeGrade } from "./class-badge-core.ts";
 import { levelForXp, xpForLevel, xpRewards } from "./learner-xp-core.ts";
 
 /**
@@ -26,6 +27,8 @@ export type LearnerEvents = {
   taskSubmissions: Array<{ lessonId: string; approved: boolean; submittedAt: Date; reviewedAt: Date | null }>;
   awards: Array<{ id: string; courseId: string; kind: "BADGE" | "CERTIFICATE"; at: Date }>;
   hasPhoto: boolean;
+  /** LMS-140: class badges a teacher handed out (revoked ones are left out). */
+  classBadges?: Array<{ grade: ClassBadgeGrade; at: Date }>;
 };
 
 /** Quiz ids per course, for course badge tiers. */
@@ -290,6 +293,7 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
     ...[...best.values()].map((attempt) => ({ xp: attempt.score * xpRewards.quizCorrectAnswer, at: attempt.at })),
     ...[...approvedByLesson.values()].map((at) => ({ xp: xpRewards.approvedTask, at })),
     ...events.awards.map((award) => ({ xp: award.kind === "CERTIFICATE" ? xpRewards.certificate : xpRewards.badge, at: award.at })),
+    ...(events.classBadges ?? []).map((badge) => ({ xp: classBadgeXp[badge.grade], at: badge.at })),
   ];
 
   const derived: Derived = {
