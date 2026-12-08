@@ -5,7 +5,7 @@ test("learners pick a colour and a light or dark mode that persist across pages 
   await login(page, e2e.users.memberA);
   await expect(page).toHaveTitle("Mijn cursussen | Kademe");
   await expect(page.getByRole("link", { name: "Kademe — Mijn cursussen" }).locator(".kademe-mark")).toBeVisible();
-  const shell = page.locator(".learner-shell");
+  const shell = page.locator("html");
   const picker = page.locator(".theme-picker summary");
   const modeToggle = page.getByRole("button", { name: "Donkere modus" });
   const heading = page.getByRole("heading", { name: "Mijn cursussen", level: 1 });
@@ -26,8 +26,8 @@ test("learners pick a colour and a light or dark mode that persist across pages 
   await expect(shell).toHaveAttribute("data-theme-mode", "light");
   await expect(picker).toBeFocused();
   await expect(picker).toHaveAccessibleName("Thema: Lacivert & Turkuaz");
-  await expect(heading).toHaveCSS("color", "rgb(16, 34, 58)");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(240, 245, 248)");
+  await expect(heading).toHaveCSS("color", "rgb(15, 27, 51)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(241, 245, 251)");
 
   await modeToggle.press("Enter");
   await expect(shell).toHaveAttribute("data-theme-mode", "dark");
@@ -66,6 +66,33 @@ test("learners pick a colour and a light or dark mode that persist across pages 
 test("a dark theme chosen before light variants existed stays dark", async ({ page, e2e, context, baseURL }) => {
   await context.addCookies([{ name: "lms-interface-theme", value: "mor", url: baseURL! }]);
   await login(page, e2e.users.memberA);
-  await expect(page.locator(".learner-shell")).toHaveAttribute("data-theme", "mor");
-  await expect(page.locator(".learner-shell")).toHaveAttribute("data-theme-mode", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "mor");
+  await expect(page.locator("html")).toHaveAttribute("data-theme-mode", "dark");
+});
+
+test("staff choose colour and mode in the admin sidebar and it applies to every page", async ({ page, e2e }) => {
+  await login(page, e2e.users.ownerA);
+  const root = page.locator("html");
+  const sidebar = page.getByRole("complementary", { name: "Beheeromgeving" });
+  await expect(root).toHaveAttribute("data-theme", "gece");
+  await expect(root).toHaveAttribute("data-theme-mode", "light");
+
+  await sidebar.locator(".theme-picker summary").click();
+  await sidebar.getByRole("button", { name: "Mor & Nar" }).click();
+  await expect(root).toHaveAttribute("data-theme", "mor");
+  await expect(page.locator(".admin-brand-mark")).toHaveCSS("background-color", "rgb(109, 40, 217)");
+  await expect(page.locator(".admin-brand-mark")).toHaveCSS("background-image", "none");
+
+  await sidebar.getByRole("button", { name: "Donkere modus" }).click();
+  await expect(root).toHaveAttribute("data-theme-mode", "dark");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(18, 11, 31)");
+  for (const path of ["/admin/courses", "/admin/employees", "/admin/reports"]) {
+    await page.goto(path);
+    await expect(root).toHaveAttribute("data-theme-mode", "dark");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(250, 245, 255)");
+  }
+  await page.getByRole("button", { name: /Uitloggen/ }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(root).toHaveAttribute("data-theme", "mor");
+  await expect(root).toHaveAttribute("data-theme-mode", "dark");
 });

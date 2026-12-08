@@ -4,12 +4,21 @@ import { useRef, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { interfaceLanguageCookie, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 
-import { InterfaceLanguageContext, useInterfaceLanguage } from "./interface-language-context";
+import { InterfaceAppearanceContext, InterfaceLanguageContext, useInterfaceLanguage } from "./interface-language-context";
+import type { InterfaceAppearance } from "@/lib/interface-theme";
 
 export { useInterfaceLanguage };
 
-export function InterfaceLanguageProvider({ language, children }: { language: InterfaceLanguage; children: ReactNode }) {
-  return <InterfaceLanguageContext.Provider value={language}>{children}</InterfaceLanguageContext.Provider>;
+export function InterfaceLanguageProvider({ language, appearance, children }: {
+  language: InterfaceLanguage;
+  appearance: InterfaceAppearance;
+  children: ReactNode;
+}) {
+  return (
+    <InterfaceLanguageContext.Provider value={language}>
+      <InterfaceAppearanceContext.Provider value={appearance}>{children}</InterfaceAppearanceContext.Provider>
+    </InterfaceLanguageContext.Provider>
+  );
 }
 
 export function LanguagePicker() {

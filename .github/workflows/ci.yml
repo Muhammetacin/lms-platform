@@ -191,6 +191,9 @@ jobs:
       - name: Interface theme unit tests
         run: pnpm test:interface-theme
 
+      - name: Generated theme stylesheet is up to date
+        run: pnpm themes:check
+
       - name: Learner XP and level unit tests
         run: pnpm test:learner-xp
 

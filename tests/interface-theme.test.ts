@@ -23,3 +23,13 @@ test("theme names are available in Dutch and Turkish", () => {
   assert.equal(interfaceThemeName("gece", "nl"), "Gece & Altın");
   assert.equal(interfaceThemeName("lacivert", "tr"), "Lacivert & Turkuaz");
 });
+
+test("the theme generator maps fixed light colours to dark and palette colours", async () => {
+  const { generate, parseRules } = await import("../scripts/generate-theme-css.mjs");
+  const rules = parseRules("@media (max-width: 600px) { .card { background: #fff; color: #17231e; } } @keyframes pulse { from { color: #000; } }");
+  assert.equal(rules.length, 1);
+  assert.deepEqual(rules[0].atRules, ["@media (max-width: 600px)"]);
+  const css: string = generate();
+  assert.match(css, /html\[data-theme-mode="dark"\] \.learner-header \{\n {2}border-bottom: 1px solid rgb\(255 255 255 \/ 14%\);/);
+  assert.match(css, /html\[data-theme-mode="light"\]:not\(\[data-theme="gece"\]\) \.secondary-action:hover:not\(:disabled\) \{\n {2}background: var\(--theme-light-tint\);/);
+});

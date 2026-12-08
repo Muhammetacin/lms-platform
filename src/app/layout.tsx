@@ -3,7 +3,10 @@ import { InterfaceLanguageProvider } from "@/components/interface-language";
 import { interfaceLocale, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { getTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { readInterfaceAppearance } from "@/lib/interface-theme-server";
 import "./globals.css";
+import "./themes.generated.css";
+import "./themes.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = interfaceText(await readInterfaceLanguage());
@@ -14,16 +17,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [language, tenant] = await Promise.all([
+  const [language, appearance, tenant] = await Promise.all([
     readInterfaceLanguage(),
+    readInterfaceAppearance(),
     getTenantContext().catch((error: unknown) => {
       if (error instanceof TenantContextError) return null;
       throw error;
     }),
   ]);
   return (
-    <html lang={interfaceLocale(language)}>
-      <body data-organization-id={tenant?.organizationId}><InterfaceLanguageProvider language={language}>{children}</InterfaceLanguageProvider></body>
+    <html lang={interfaceLocale(language)} data-theme={appearance.theme} data-theme-mode={appearance.mode}>
+      <body data-organization-id={tenant?.organizationId}><InterfaceLanguageProvider language={language} appearance={appearance}>{children}</InterfaceLanguageProvider></body>
     </html>
   );
 }
