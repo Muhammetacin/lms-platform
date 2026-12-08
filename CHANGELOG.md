@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.13 — 2026-12-08
+- Toets en examen maken met AI (LMS-134, #112, deel 2): in het AI-paneel van de quizbouwer kies je Quiz, Toets of Examen. Een toets of examen kan tot 30 lessen of de hele cursus als bron gebruiken; een examen telt tot 40 vragen. De AI verdeelt de vragen over alle gekozen lessen; de leraar controleert en slaat zelf op.
+
 ## v1.0.11 — 2026-12-08
 - Toets en examen, handmatig (LMS-134, #112, deel 1): in de quizbouwer kiest de leraar de soort Quiz, Toets (tot 20 vragen) of Examen (tot 40 vragen) en optioneel een maximum aantal pogingen (1 tot 10). Een toets of examen heeft altijd een slaaggrens. De leerling ziet de soort en welke poging het is; na de laatste poging verdwijnt Opnieuw proberen. Toets of examen maken met AI volgt in een volgende versie.
 
