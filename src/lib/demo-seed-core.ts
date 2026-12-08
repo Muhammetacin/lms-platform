@@ -7,9 +7,10 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "../generated/prisma/client.ts";
 import {
-  DEMO_SCHOOL, demoClasses, demoCourses, demoLearners, demoOpenAnswers, demoStaff, demoTaskAnswers, demoTaskFeedback,
+  DEMO_SCHOOL, demoClassBadges, demoClasses, demoCourses, demoLearners, demoOpenAnswers, demoStaff, demoTaskAnswers, demoTaskFeedback,
   type DemoLesson, type DemoQuiz,
 } from "./demo-seed-content.ts";
+import { classBadgeExpiry } from "./class-badge-core.ts";
 import { gradeQuizAnswers, quizQuestionRow, quizScore, validQuizSettings, type AuthorQuizQuestion, type GradedQuizAnswer, type QuizAnswer } from "./quiz-core.ts";
 
 export class DemoSeedError extends Error {
@@ -96,6 +97,8 @@ export type DemoPlan = {
   attempts: Prisma.QuizAttemptCreateManyInput[];
   submissions: Prisma.TaskSubmissionCreateManyInput[];
   awards: Prisma.CourseAwardCreateManyInput[];
+  classBadges: Prisma.ClassBadgeCreateManyInput[];
+  classBadgeAwards: Prisma.ClassBadgeAwardCreateManyInput[];
 };
 
 type PlannedLesson = { id: string; courseIndex: number; lesson: DemoLesson; quizId?: string };
@@ -124,7 +127,7 @@ export function buildDemoPlan(now: Date): DemoPlan {
   const plan: DemoPlan = {
     organization: { id: organizationId, name: DEMO_SCHOOL.name, slug: DEMO_SCHOOL.slug, createdAt: new Date(now.getTime() - (DEMO_SEED_WEEKS + 2) * 7 * DAY) },
     users: [], memberships: [], teams: [], teamMemberships: [], courses: [], modules: [], lessons: [], quizzes: [], questions: [],
-    teamAssignments: [], enrollments: [], completions: [], attempts: [], submissions: [], awards: [],
+    teamAssignments: [], enrollments: [], completions: [], attempts: [], submissions: [], awards: [], classBadges: [], classBadgeAwards: [],
   };
 
   const userIdByKey = new Map<string, string>();
@@ -214,7 +217,46 @@ export function buildDemoPlan(now: Date): DemoPlan {
   }
 
   simulateProgress(plan, now, learners, lessonsByCourse, quizById, userIdByKey);
+  planClassBadges(plan, now, learners, userIdByKey);
   return plan;
+}
+
+/** Saturday 11:00 UTC on or before `weeksAgo` weeks before `now`: badges are handed out in class. */
+function classDay(now: Date, weeksAgo: number) {
+  const date = new Date(now.getTime() - weeksAgo * 7 * DAY);
+  const back = (date.getUTCDay() + 1) % 7;
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - back, 11));
+}
+
+/** LMS-140: class badges, handed out by a teacher of the class to its most active learners. */
+function planClassBadges(plan: DemoPlan, now: Date, learners: Array<Learner & { classKey: string }>, teacherUserIds: Map<string, string>) {
+  const organizationId = plan.organization.id!;
+  for (const badge of demoClassBadges) {
+    const badgeId = randomUUID();
+    const teacher = teacherUserIds.get(badge.teacher)!;
+    const awardedAt = classDay(now, badge.awardedWeeksAgo);
+    plan.classBadges.push({
+      id: badgeId, organizationId, titleNl: badge.titleNl, titleTr: badge.titleTr, descriptionNl: badge.descriptionNl, descriptionTr: badge.descriptionTr,
+      icon: badge.icon, grade: badge.grade, validityMonths: badge.validityMonths, createdById: teacher, createdAt: new Date(awardedAt.getTime() - DAY),
+    });
+    const receivers = learners
+      .filter(({ classKey }) => badge.classes.includes(classKey))
+      .sort((a, b) => b.engagement - a.engagement || a.name.localeCompare(b.name));
+    const count = Math.max(1, Math.round(receivers.length * badge.share));
+    for (const [index, learner] of receivers.slice(0, count).entries()) {
+      let approvedAt = awardedAt;
+      let expiresAt = classBadgeExpiry(approvedAt, badge.validityMonths);
+      // Some expired grants were approved again on the last class day.
+      if (badge.renewedEvery && expiresAt && expiresAt < now && index % badge.renewedEvery === 0) {
+        approvedAt = classDay(now, 0) < now ? classDay(now, 0) : classDay(now, 1);
+        expiresAt = classBadgeExpiry(approvedAt, badge.validityMonths);
+      }
+      plan.classBadgeAwards.push({
+        id: randomUUID(), organizationId, badgeId, membershipId: learner.membershipId, awardedById: teacher,
+        note: badge.notes ? badge.notes[index % badge.notes.length]! : null, awardedAt, approvedAt, expiresAt,
+      });
+    }
+  }
 }
 
 /** Walks every learner through their courses on the weekends before `now`. */

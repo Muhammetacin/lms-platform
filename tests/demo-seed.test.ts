@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEMO_SCHOOL, demoCourses, demoLearners, demoStaff } from "../src/lib/demo-seed-content.ts";
+import { classBadgeValidity } from "../src/lib/class-badge-core.ts";
+import { DEMO_SCHOOL, demoClassBadges, demoClasses, demoCourses, demoLearners, demoStaff } from "../src/lib/demo-seed-content.ts";
 import { buildDemoPlan, demoDays, DemoSeedError, readDemoSeedConfig } from "../src/lib/demo-seed-core.ts";
 import { parseQuizDefinition, type AuthorQuizQuestion } from "../src/lib/quiz-core.ts";
 
@@ -87,4 +88,25 @@ test("the draft course stays a draft without learners", () => {
   const drafts = plan.courses.filter(({ status }) => status === "DRAFT");
   assert.equal(drafts.length, 1);
   assert.ok(!plan.teamAssignments.some(({ courseId }) => courseId === drafts[0]!.id));
+});
+
+test("class badges are handed out by a teacher of the class and show every validity state", () => {
+  const plan = buildDemoPlan(now);
+  assert.equal(plan.classBadges.length, demoClassBadges.length);
+  const teachers = new Map(demoStaff.map(({ key }, index) => [key, plan.users[index]!.id]));
+  const learnerClass = new Map(plan.memberships.filter(({ role }) => role === "MEMBER").map(({ id, department }) => [id, department]));
+  for (const [index, badge] of demoClassBadges.entries()) {
+    const row = plan.classBadges[index]!;
+    assert.equal(row.createdById, teachers.get(badge.teacher));
+    assert.ok(demoClasses.filter(({ key }) => badge.classes.includes(key)).every(({ teachers: classTeachers }) => classTeachers.includes(badge.teacher)), badge.titleNl);
+    const awards = plan.classBadgeAwards.filter(({ badgeId }) => badgeId === row.id);
+    assert.ok(awards.length > 0);
+    const classNames = demoClasses.filter(({ key }) => badge.classes.includes(key)).map(({ name }) => name);
+    assert.ok(awards.every(({ membershipId }) => classNames.includes(learnerClass.get(membershipId)!)));
+    assert.ok(awards.every(({ awardedAt, approvedAt }) => (awardedAt as Date) < now && (approvedAt as Date) < now && awardedAt! <= approvedAt!));
+  }
+  const states = new Set(plan.classBadgeAwards.map(({ expiresAt }) => classBadgeValidity((expiresAt as Date | null) ?? null, now)));
+  assert.deepEqual([...states].sort(), ["expired", "permanent", "review", "valid"]);
+  // An expired badge that was approved again.
+  assert.ok(plan.classBadgeAwards.some(({ awardedAt, approvedAt, expiresAt }) => approvedAt! > awardedAt! && (expiresAt as Date) > now));
 });
