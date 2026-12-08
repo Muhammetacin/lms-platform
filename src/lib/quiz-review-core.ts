@@ -1,7 +1,7 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import { isCourseId } from "./course-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
-import { MAX_QUIZ_QUESTIONS } from "./quiz-core.ts";
+import { MAX_EXAM_QUESTIONS } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
 
 /** LMS-133: teachers check the open answers of quiz attempts. */
@@ -33,13 +33,13 @@ export function parseQuizReview(value: unknown): QuizReviewDecisions | null {
   const keys = Object.keys(value);
   if (keys.length !== 1 || keys[0] !== "decisions") return null;
   const decisions = (value as { decisions: unknown }).decisions;
-  if (!Array.isArray(decisions) || decisions.length < 1 || decisions.length > MAX_QUIZ_QUESTIONS) return null;
+  if (!Array.isArray(decisions) || decisions.length < 1 || decisions.length > MAX_EXAM_QUESTIONS) return null;
   const result: QuizReviewDecisions = {};
   for (const decision of decisions) {
     if (typeof decision !== "object" || decision === null || Array.isArray(decision)) return null;
     const { questionIndex, correct } = decision as Record<string, unknown>;
     if (Object.keys(decision).length !== 2 || typeof correct !== "boolean") return null;
-    if (typeof questionIndex !== "number" || !Number.isInteger(questionIndex) || questionIndex < 0 || questionIndex >= MAX_QUIZ_QUESTIONS) return null;
+    if (typeof questionIndex !== "number" || !Number.isInteger(questionIndex) || questionIndex < 0 || questionIndex >= MAX_EXAM_QUESTIONS) return null;
     if (questionIndex in result) return null;
     result[questionIndex] = correct;
   }

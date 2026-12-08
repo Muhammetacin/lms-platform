@@ -93,7 +93,7 @@ test("teachers send one decision per open answer", async () => {
   assert.equal(parseQuizReview({ decisions: [] }), null);
   assert.equal(parseQuizReview({ decisions: [{ questionIndex: 3, correct: "ja" }] }), null);
   assert.equal(parseQuizReview({ decisions: [{ questionIndex: 3, correct: true }, { questionIndex: 3, correct: false }] }), null);
-  assert.equal(parseQuizReview({ decisions: [{ questionIndex: 20, correct: true }] }), null);
+  assert.equal(parseQuizReview({ decisions: [{ questionIndex: 40, correct: true }] }), null);
 
   const calls: unknown[] = [];
   let result: Awaited<ReturnType<QuizReviewStore["review"]>> = "saved";
