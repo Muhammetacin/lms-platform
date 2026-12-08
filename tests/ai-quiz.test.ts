@@ -187,3 +187,26 @@ test("saving an AI draft marks it as applied for its own author only", async () 
   assert.equal((await apply.apply(new Request("https://lms.test", { method: "POST" }), "not-an-id")).status, 404);
   assert.equal((await handlers(store, null, "MEMBER").apply(new Request("https://lms.test", { method: "POST" }), "11111111-1111-4111-8111-111111111111")).status, 403);
 });
+
+test("a toets or examen may use more lessons and up to 40 questions", () => {
+  const ids = Array.from({ length: 30 }, () => crypto.randomUUID());
+  const exam = parseAiQuizRequest({ ...validRequest, sourceLessonIds: ids, questionCount: 40, kind: "EXAM" });
+  assert.equal(exam?.kind, "EXAM");
+  assert.equal(exam?.sourceLessonIds.length, 30);
+  assert.equal(parseAiQuizRequest({ ...validRequest, kind: "QUIZ" })?.kind, undefined);
+  assert.equal(parseAiQuizRequest({ ...validRequest, questionCount: 40, kind: "TEST" }), null);
+  assert.equal(parseAiQuizRequest({ ...validRequest, questionCount: 20, kind: "TEST" })?.kind, "TEST");
+  assert.equal(parseAiQuizRequest({ ...validRequest, sourceLessonIds: ids.slice(0, 6) }), null);
+  assert.equal(parseAiQuizRequest({ ...validRequest, sourceLessonIds: [...ids, crypto.randomUUID()], kind: "EXAM" }), null);
+  assert.equal(parseAiQuizRequest({ ...validRequest, kind: "FINAL" }), null);
+
+  const sources: AiQuizSourceContent[] = [{ id: textLessonId, title: "Cel", kind: "text", text: "Een cel heeft een kern." }];
+  const input = buildAiQuizInput(sources, exam!);
+  assert.match(input.prompt, /Dit is een examen over meerdere lessen/);
+  assert.equal(input.maxTokens, 32_000);
+  assert.equal(buildAiQuizInput(sources, { ...validRequest, difficulty: "medium", language: "nl" }).maxTokens, 16_000);
+  const many = { questions: Array.from({ length: 40 }, (_, index) => ({
+    type: "SINGLE", prompt: `Vraag ${index + 1}?`, options: ["Juist", "Fout"], correctIndexes: [0], modelAnswer: "",
+  })) };
+  assert.equal(validateAiQuiz(many, 40, fixedRandom)?.length, 40);
+});

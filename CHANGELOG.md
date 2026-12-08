@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.13 — 2026-12-08
+- Toets en examen maken met AI (LMS-134, #112, deel 2): in het AI-paneel van de quizbouwer kies je Quiz, Toets of Examen. Een toets of examen kan tot 30 lessen of de hele cursus als bron gebruiken; een examen telt tot 40 vragen. De AI verdeelt de vragen over alle gekozen lessen; de leraar controleert en slaat zelf op.
+
 ## v1.0.12 — 2026-12-08
 - Lichte en donkere modus (LMS-137, #124): leerlingen kiezen apart een kleur (Gece & Altın, Lacivert & Turkuaz, Mor & Nar) en met de zon/maan-knop licht of donker. Lacivert & Turkuaz en Mor & Nar hebben nu ook een lichte versie; eerdere keuzes blijven behouden.
 

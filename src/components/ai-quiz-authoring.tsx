@@ -5,8 +5,8 @@ import { useState, type FormEvent } from "react";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { QuizEditor } from "@/components/quiz-editor";
 import {
-  AI_QUIZ_MAX_SOURCES,
   AI_QUIZ_MIN_QUESTIONS,
+  aiQuizSourceLimit,
   parseAiQuizRequest,
   type AiQuizDifficulty,
   type AiQuizLanguage,
@@ -14,7 +14,8 @@ import {
 } from "@/lib/ai-quiz-core";
 import { interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import type { AuthorQuiz, QuizAddress } from "@/lib/quiz-author-core";
-import { MAX_QUIZ_QUESTIONS, quizQuestionTypes, type AuthorQuizQuestion, type QuizQuestionType } from "@/lib/quiz-core";
+import { quizKinds, quizQuestionLimit, quizQuestionTypes, type AuthorQuizQuestion, type QuizKind, type QuizQuestionType } from "@/lib/quiz-core";
+import { quizKindLabel } from "@/components/quiz-kind";
 import { tenantFetch } from "@/lib/tenant-fetch";
 
 export type AiQuizPanelProps = {
@@ -23,7 +24,7 @@ export type AiQuizPanelProps = {
   sources: AiQuizSourceSummary[];
 };
 
-type Draft = { generationId: string; questions: AuthorQuizQuestion[] };
+type Draft = { generationId: string; questions: AuthorQuizQuestion[]; kind: QuizKind };
 
 export function aiErrorText(code: string, t: ReturnType<typeof interfaceText>, subject: "quiz" | "task" | "course" = "quiz") {
   switch (code) {
@@ -46,16 +47,20 @@ export function aiErrorText(code: string, t: ReturnType<typeof interfaceText>, s
   }
 }
 
-function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
+function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }: {
   panel: AiQuizPanelProps;
   address: QuizAddress;
   onDraft(draft: Draft): void;
   interfaceLanguage: InterfaceLanguage;
+  initialKind: QuizKind;
 }) {
   const t = interfaceText(interfaceLanguage);
   const router = useRouter();
   const usable = panel.sources.filter((source) => source.kind !== "unsupported");
-  const [selected, setSelected] = useState<string[]>(() => usable.slice(0, AI_QUIZ_MAX_SOURCES).map(({ id }) => id));
+  const [kind, setKind] = useState<QuizKind>(initialKind);
+  const maxSources = aiQuizSourceLimit(kind);
+  const maxQuestions = quizQuestionLimit(kind);
+  const [selected, setSelected] = useState<string[]>(() => usable.slice(0, aiQuizSourceLimit(initialKind)).map(({ id }) => id));
   const [questionCount, setQuestionCount] = useState("10");
   const [difficulty, setDifficulty] = useState<AiQuizDifficulty>("medium");
   const [language, setLanguage] = useState<AiQuizLanguage>(interfaceLanguage);
@@ -110,11 +115,12 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
       difficulty,
       language,
       questionTypes,
+      ...(kind === "QUIZ" ? {} : { kind }),
     });
     if (!request) {
       setError(t(
-        `Kies 1 tot ${AI_QUIZ_MAX_SOURCES} lessen en ${AI_QUIZ_MIN_QUESTIONS} tot ${MAX_QUIZ_QUESTIONS} vragen.`,
-        `1 ile ${AI_QUIZ_MAX_SOURCES} arasında ders ve ${AI_QUIZ_MIN_QUESTIONS} ile ${MAX_QUIZ_QUESTIONS} arasında soru seçin.`,
+        `Kies 1 tot ${maxSources} lessen en ${AI_QUIZ_MIN_QUESTIONS} tot ${maxQuestions} vragen.`,
+        `1 ile ${maxSources} arasında ders ve ${AI_QUIZ_MIN_QUESTIONS} ile ${maxQuestions} arasında soru seçin.`,
       ));
       return;
     }
@@ -135,7 +141,7 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
         setError(aiErrorText(body.error ?? "", t));
         return;
       }
-      onDraft({ generationId: body.generationId, questions: body.questions });
+      onDraft({ generationId: body.generationId, questions: body.questions, kind });
     } catch {
       setError(aiErrorText("", t));
     } finally {
@@ -145,6 +151,23 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
 
   return (
     <form className="ai-quiz-form" onSubmit={generate} noValidate>
+      <div className="form-field">
+        <label htmlFor="ai-quiz-kind">{t("Wat wil je maken?", "Ne oluşturmak istiyorsun?")}</label>
+        <select id="ai-quiz-kind" value={kind} disabled={pending} onChange={(event) => {
+          const next = event.currentTarget.value as QuizKind;
+          setKind(next);
+          setError("");
+          if (next !== "QUIZ" && kind === "QUIZ") {
+            // A toets or examen usually covers more lessons: select every usable lesson up to the limit.
+            setSelected(usable.slice(0, aiQuizSourceLimit(next)).map(({ id }) => id));
+          } else if (next === "QUIZ") {
+            setSelected((current) => current.slice(0, aiQuizSourceLimit(next)));
+          }
+          setQuestionCount((current) => String(Math.min(Number(current) || 10, quizQuestionLimit(next))));
+        }}>
+          {quizKinds.map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
+        </select>
+      </div>
       <fieldset disabled={pending}>
         <legend>{t("Lessen als bron", "Kaynak dersler")}</legend>
         <ul className="ai-quiz-sources">
@@ -154,7 +177,7 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
             return (
               <li key={source.id}>
                 <label>
-                  <input type="checkbox" checked={checked} disabled={unsupported || (!checked && selected.length >= AI_QUIZ_MAX_SOURCES)}
+                  <input type="checkbox" checked={checked} disabled={unsupported || (!checked && selected.length >= maxSources)}
                     onChange={(event) => toggle(source.id, event.currentTarget.checked)} />
                   <span>{source.title}</span>
                   <small>
@@ -184,7 +207,7 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage }: {
       <div className="ai-quiz-options">
         <div className="form-field">
           <label htmlFor="ai-quiz-count">{t("Aantal vragen", "Soru sayısı")}</label>
-          <input id="ai-quiz-count" type="number" min={AI_QUIZ_MIN_QUESTIONS} max={MAX_QUIZ_QUESTIONS} step={1}
+          <input id="ai-quiz-count" type="number" min={AI_QUIZ_MIN_QUESTIONS} max={maxQuestions} step={1}
             value={questionCount} disabled={pending} onChange={(event) => setQuestionCount(event.currentTarget.value)} />
         </div>
         <div className="form-field">
@@ -233,14 +256,14 @@ export function AiQuizAuthoring({ address, quiz, panel }: { address: QuizAddress
     <>
       {quiz.editable ? (
         <details className="ai-quiz-panel" open={panel.available && quiz.questions.length === 0 ? true : undefined}>
-          <summary>{t("Quiz maken met AI", "Yapay zekâ ile test oluştur")}</summary>
-          <AiQuizPanel panel={panel} address={address} onDraft={setDraft} interfaceLanguage={language} />
+          <summary>{t("Quiz, toets of examen maken met AI", "Yapay zekâ ile test, yazılı veya sınav oluştur")}</summary>
+          <AiQuizPanel panel={panel} address={address} onDraft={setDraft} interfaceLanguage={language} initialKind={quiz.settings?.kind ?? "QUIZ"} />
         </details>
       ) : null}
       <QuizEditor
         key={draft?.generationId ?? "saved"}
         address={address}
-        quiz={draft ? { ...quiz, questions: draft.questions } : quiz}
+        quiz={draft ? { ...quiz, questions: draft.questions, settings: { kind: draft.kind, maxAttempts: quiz.settings?.maxAttempts ?? null } } : quiz}
         aiGenerationId={draft?.generationId ?? null}
       />
     </>

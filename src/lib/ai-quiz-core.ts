@@ -7,12 +7,14 @@ import {
   type AiGenerationInput,
 } from "./ai-generation-core.ts";
 import { isCourseId } from "./course-core.ts";
-import { MAX_QUIZ_QUESTIONS, parseQuizDefinition, quizQuestionTypes, type AuthorQuizQuestion, type QuizQuestionType } from "./quiz-core.ts";
+import { parseQuizDefinition, quizQuestionLimit, quizQuestionTypes, type AuthorQuizQuestion, type QuizKind, type QuizQuestionType } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
 
 /** LMS-130: generate a quiz draft from the teacher's own lesson content. */
 
 export const AI_QUIZ_MAX_SOURCES = 5;
+/** LMS-134: a toets or examen may cover many lessons or the whole course. */
+export const AI_EXAM_MAX_SOURCES = 30;
 export const AI_QUIZ_MIN_QUESTIONS = 3;
 export const AI_QUIZ_MAX_TEXT_CHARACTERS = 200_000;
 export const AI_QUIZ_MAX_PDF_BYTES = 20 * 1024 * 1024;
@@ -27,7 +29,13 @@ export type AiQuizRequest = {
   language: AiQuizLanguage;
   /** LMS-133: which question types the AI may use; only SINGLE when left out. */
   questionTypes?: QuizQuestionType[];
+  /** LMS-134: a toets or examen; left out for a quiz. */
+  kind?: Exclude<QuizKind, "QUIZ">;
 };
+
+export function aiQuizSourceLimit(kind: QuizKind = "QUIZ") {
+  return kind === "QUIZ" ? AI_QUIZ_MAX_SOURCES : AI_EXAM_MAX_SOURCES;
+}
 
 export type AiQuizSourceSummary = {
   id: string;
@@ -59,20 +67,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function parseAiQuizRequest(value: unknown): AiQuizRequest | null {
   if (!isRecord(value)) return null;
-  const keys = ["sourceLessonIds", "questionCount", "difficulty", "language", "questionTypes"];
+  const keys = ["sourceLessonIds", "questionCount", "difficulty", "language", "questionTypes", "kind"];
   if (Object.keys(value).some((key) => !keys.includes(key))) return null;
   const { sourceLessonIds, questionCount, difficulty, language, questionTypes } = value;
+  const kind = value.kind ?? "QUIZ";
+  if (kind !== "QUIZ" && kind !== "TEST" && kind !== "EXAM") return null;
   let types: QuizQuestionType[] | null = null;
   if (questionTypes !== undefined) {
     if (!Array.isArray(questionTypes) || questionTypes.length === 0 || new Set(questionTypes).size !== questionTypes.length) return null;
     if (!questionTypes.every((type) => quizQuestionTypes.includes(type as QuizQuestionType))) return null;
     types = quizQuestionTypes.filter((type) => questionTypes.includes(type));
   }
-  if (!Array.isArray(sourceLessonIds) || sourceLessonIds.length === 0 || sourceLessonIds.length > AI_QUIZ_MAX_SOURCES) return null;
+  if (!Array.isArray(sourceLessonIds) || sourceLessonIds.length === 0 || sourceLessonIds.length > aiQuizSourceLimit(kind)) return null;
   if (!sourceLessonIds.every((id) => typeof id === "string" && isCourseId(id))) return null;
   if (new Set(sourceLessonIds).size !== sourceLessonIds.length) return null;
   if (typeof questionCount !== "number" || !Number.isInteger(questionCount) ||
-    questionCount < AI_QUIZ_MIN_QUESTIONS || questionCount > MAX_QUIZ_QUESTIONS) return null;
+    questionCount < AI_QUIZ_MIN_QUESTIONS || questionCount > quizQuestionLimit(kind)) return null;
   if (typeof difficulty !== "string" || !difficulties.includes(difficulty as AiQuizDifficulty)) return null;
   if (language !== "nl" && language !== "tr") return null;
   return {
@@ -81,6 +91,7 @@ export function parseAiQuizRequest(value: unknown): AiQuizRequest | null {
     difficulty: difficulty as AiQuizDifficulty,
     language,
     ...(types && !(types.length === 1 && types[0] === "SINGLE") ? { questionTypes: types } : {}),
+    ...(kind === "QUIZ" ? {} : { kind }),
   };
 }
 
@@ -127,7 +138,7 @@ const languageText: Record<AiQuizLanguage, string> = {
 
 export function buildAiQuizInput(sources: AiQuizSourceContent[], request: AiQuizRequest): AiGenerationInput {
   const system = [
-    "Je bent een ervaren leraar die meerkeuzevragen maakt voor leerlingen op school.",
+    "Je bent een ervaren leraar die vragen maakt voor quizzen, toetsen en examens voor leerlingen op school.",
     "Gebruik uitsluitend informatie uit de meegegeven lesinhoud. Verzin geen feiten.",
     "Antwoordopties zijn uniek; foute opties zijn geloofwaardig maar duidelijk fout volgens de lesinhoud.",
     "Geen opties als 'alle bovenstaande' of 'geen van bovenstaande'.",
@@ -143,7 +154,9 @@ export function buildAiQuizInput(sources: AiQuizSourceContent[], request: AiQuiz
     `Maak ${request.questionCount} vragen in het ${languageText[request.language]}.`,
     `Toegestane vraagtypen (gebruik een mix als er meer dan één is):\n${(request.questionTypes ?? ["SINGLE"]).map((type) => `- ${typeText[type]}`).join("\n")}`,
     `Niveau: ${difficultyText[request.difficulty]}.`,
-    "Verdeel de vragen over alle meegegeven lessen.",
+    request.kind
+      ? `Dit is een ${request.kind === "EXAM" ? "examen" : "toets"} over meerdere lessen: verdeel de vragen evenwichtig over alle meegegeven lessen en vraag naar de belangrijkste leerstof, niet naar details in de marge. Elke vraag staat op zichzelf.`
+      : "Verdeel de vragen over alle meegegeven lessen.",
     pdfTitles.length ? `Bijgevoegde pdf-lessen: ${pdfTitles.join(", ")}.` : "",
     texts.length ? `Lesinhoud:\n${texts.join("\n\n")}` : "",
   ].filter(Boolean).join("\n\n");
@@ -154,7 +167,7 @@ export function buildAiQuizInput(sources: AiQuizSourceContent[], request: AiQuiz
     system,
     prompt,
     schema: aiQuizOutputSchema,
-    maxTokens: 16_000,
+    maxTokens: request.questionCount > 20 ? 32_000 : 16_000,
     ...(documents.length ? { documents } : {}),
   };
 }
