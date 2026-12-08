@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.12 — 2026-12-08
+- Lichte en donkere modus (LMS-137, #124): leerlingen kiezen apart een kleur (Gece & Altın, Lacivert & Turkuaz, Mor & Nar) en met de zon/maan-knop licht of donker. Lacivert & Turkuaz en Mor & Nar hebben nu ook een lichte versie; eerdere keuzes blijven behouden.
+
 ## v1.0.11 — 2026-12-08
 - Toets en examen, handmatig (LMS-134, #112, deel 1): in de quizbouwer kiest de leraar de soort Quiz, Toets (tot 20 vragen) of Examen (tot 40 vragen) en optioneel een maximum aantal pogingen (1 tot 10). Een toets of examen heeft altijd een slaaggrens. De leerling ziet de soort en welke poging het is; na de laatste poging verdwijnt Opnieuw proberen. Toets of examen maken met AI volgt in een volgende versie.
 

@@ -1,4 +1,34 @@
-/* LMS-136: kleurthema's voor de leeromgeving. "light" is de standaard huisstijl. */
+/* LMS-136/137: kleurthema's voor de leeromgeving, elk in een lichte en een donkere modus.
+   Gece & Altın licht is de standaard huisstijl. */
+
+.appearance-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mode-toggle {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--green-dark);
+  cursor: pointer;
+}
+
+.mode-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mode-toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
 
 .theme-swatch {
   display: block;
@@ -123,7 +153,8 @@ html:has(.learner-shell[data-theme="mor"]) { --theme-page-bg: #120b1f; }
   color: var(--theme-accent);
 }
 
-.learner-shell[data-theme-mode="dark"] :is(.language-picker, .theme-picker) :is(summary, button) {
+.learner-shell[data-theme-mode="dark"] :is(.language-picker, .theme-picker) :is(summary, button),
+.learner-shell[data-theme-mode="dark"] .mode-toggle {
   border-color: var(--theme-border);
   background: var(--theme-surface);
   color: var(--theme-ink);
@@ -358,4 +389,129 @@ html:has(.learner-shell[data-theme="mor"]) { --theme-page-bg: #120b1f; }
 
 .learner-shell[data-theme-mode="dark"] :is(.preview-module-list, .preview-lesson-list) {
   background: transparent;
+}
+
+/* Lichte modus voor Lacivert & Turkuaz en Mor & Nar (Gece & Altın licht = standaard huisstijl) */
+.learner-shell[data-theme-mode="light"][data-theme="lacivert"] {
+  --ink: #10223a;
+  --muted: #526276;
+  --green: #0f766e;
+  --green-dark: #115e59;
+  --canvas: #f0f5f8;
+  --control-border: #c9d8e2;
+  --focus-ring: 2px solid #115e59;
+  --theme-light-tint: #e1f1f2;
+  --theme-light-border: #d3e2ea;
+  --theme-light-gradient: linear-gradient(100deg, #0f766e, #1d4ed8);
+  --theme-light-glow-1: rgb(45 212 191 / 14%);
+  --theme-light-glow-2: rgb(59 130 246 / 12%);
+}
+
+.learner-shell[data-theme-mode="light"][data-theme="mor"] {
+  --ink: #1f1430;
+  --muted: #62567a;
+  --green: #6d28d9;
+  --green-dark: #5b21b6;
+  --canvas: #f6f3fa;
+  --control-border: #dcd2ea;
+  --focus-ring: 2px solid #5b21b6;
+  --theme-light-tint: #efe9fb;
+  --theme-light-border: #e3dbef;
+  --theme-light-gradient: linear-gradient(100deg, #6d28d9, #be123c);
+  --theme-light-glow-1: rgb(139 92 246 / 12%);
+  --theme-light-glow-2: rgb(244 63 94 / 9%);
+}
+
+html:has(.learner-shell[data-theme-mode="light"][data-theme="lacivert"]) body { background: #f0f5f8; }
+html:has(.learner-shell[data-theme-mode="light"][data-theme="mor"]) body { background: #f6f3fa; }
+
+.learner-shell[data-theme-mode="light"]:not([data-theme="gece"]) {
+  background:
+    radial-gradient(900px 520px at 85% -10%, var(--theme-light-glow-1), transparent 70%),
+    radial-gradient(800px 520px at 0% 100%, var(--theme-light-glow-2), transparent 70%),
+    var(--canvas);
+  color: var(--ink);
+}
+
+.learner-shell[data-theme-mode="light"]:not([data-theme="gece"]) :is(
+  .learner-header,
+  .learner-empty,
+  .learner-course-list li,
+  .learner-personal,
+  .learner-personal-value,
+  .learner-award,
+  .learner-level,
+  .learner-trophy,
+  .learner-ranking,
+  .learner-ranking tbody tr,
+  .quiz-card,
+  .course-description-panel,
+  .admin-unavailable-card,
+  .preview-header,
+  .preview-content,
+  .preview-unavailable,
+  .preview-module,
+  .preview-lesson,
+  .preview-type,
+  .secondary-action,
+  .ranking-periods a
+) {
+  border-color: var(--theme-light-border);
+}
+
+.learner-shell[data-theme-mode="light"]:not([data-theme="gece"]) :is(.admin-brand-mark, .primary-action, .admin-logout button) {
+  background: var(--theme-light-gradient);
+  color: #fff;
+}
+
+.learner-shell[data-theme-mode="light"]:not([data-theme="gece"]) :is(.primary-action, .admin-logout button):hover:not(:disabled) {
+  background: var(--theme-light-gradient);
+  filter: brightness(1.08);
+}
+
+.learner-shell[data-theme-mode="light"]:not([data-theme="gece"]) .ranking-periods a[aria-current="page"] {
+  border-color: transparent;
+  background: var(--theme-light-gradient);
+  color: #fff;
+}
+
+.learner-shell[data-theme-mode="light"]:not([data-theme="gece"]) :is(
+  .learner-course-card-next,
+  .learner-personal-value,
+  .learner-award-mark:not([data-kind="CERTIFICATE"]),
+  .learner-avatar,
+  .learner-ranking thead,
+  .learner-ranking tbody tr[data-own],
+  .learner-ranking tbody tr:hover,
+  .ranking-place [data-rank]:not([data-rank="1"]),
+  .ranking-combined,
+  .ranking-column-icon,
+  .secondary-action:hover:not(:disabled),
+  .preview-module,
+  .preview-type,
+  .learner-level-bar,
+  :is(.language-picker, .theme-picker) button:is(:hover, [aria-pressed="true"])
+) {
+  background: var(--theme-light-tint);
+}
+
+.learner-shell[data-theme-mode="light"]:not([data-theme="gece"]) :is(
+  .portal-access-notice p,
+  .learner-empty p,
+  .learner-course-list p,
+  .learner-course-heading p,
+  .preview-description,
+  .preview-module-description,
+  .preview-draft-notice,
+  .preview-published-at,
+  .preview-lesson-index,
+  .preview-placeholder,
+  .preview-resource-host,
+  .preview-type
+) {
+  color: var(--muted);
+}
+
+.learner-shell[data-theme-mode="light"]:not([data-theme="gece"]) .preview-resource-link {
+  color: var(--green-dark);
 }

@@ -78,7 +78,9 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Scorebord", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Thema: Licht")).toBeFocused();
+  await expect(page.getByLabel("Thema: Gece & Altın")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Donkere modus" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Taal: Nederlands")).toBeFocused();
   await page.keyboard.press("Tab");
