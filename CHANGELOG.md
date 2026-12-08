@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.15 — 2026-12-08
+- Kruiswoordraadsel maken met AI (LMS-135, #113, deel 2): in het AI-paneel kies je Kruiswoordraadsel. De AI levert alleen woorden en omschrijvingen uit de gekozen lessen; onbruikbare of dubbele woorden vallen weg en het rooster bouwt het platform zelf. Keuzelijsten in de quizbouwer hebben nu dezelfde stijl als de andere velden.
+
 ## v1.0.14 — 2026-12-08
 - Kruiswoordraadsel, handmatig (LMS-135, #113, deel 1): in de quizbouwer kies je de soort Kruiswoordraadsel en vul je 3 tot 30 woorden met een omschrijving in. Het platform bouwt zelf het rooster; de leerling vult het in de browser in (ook met de pijltjestoetsen). Elk goed woord is een punt en het telt mee zoals een quiz (slaaggrens, pogingen, badge en XP). Woorden maken met AI volgt in een volgende versie.
 

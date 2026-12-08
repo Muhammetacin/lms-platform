@@ -105,7 +105,7 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    if (questionTypes.length === 0) {
+    if (kind !== "CROSSWORD" && questionTypes.length === 0) {
       setError(t("Kies minstens één vraagtype.", "En az bir soru türü seçin."));
       return;
     }
@@ -114,13 +114,17 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
       questionCount: Number(questionCount),
       difficulty,
       language,
-      questionTypes,
+      ...(kind === "CROSSWORD" ? {} : { questionTypes }),
       ...(kind === "QUIZ" ? {} : { kind }),
     });
     if (!request) {
       setError(t(
-        `Kies 1 tot ${maxSources} lessen en ${AI_QUIZ_MIN_QUESTIONS} tot ${maxQuestions} vragen.`,
-        `1 ile ${maxSources} arasında ders ve ${AI_QUIZ_MIN_QUESTIONS} ile ${maxQuestions} arasında soru seçin.`,
+        kind === "CROSSWORD"
+          ? `Kies 1 tot ${maxSources} lessen en ${AI_QUIZ_MIN_QUESTIONS} tot ${maxQuestions} woorden.`
+          : `Kies 1 tot ${maxSources} lessen en ${AI_QUIZ_MIN_QUESTIONS} tot ${maxQuestions} vragen.`,
+        kind === "CROSSWORD"
+          ? `1 ile ${maxSources} arasında ders ve ${AI_QUIZ_MIN_QUESTIONS} ile ${maxQuestions} arasında kelime seçin.`
+          : `1 ile ${maxSources} arasında ders ve ${AI_QUIZ_MIN_QUESTIONS} ile ${maxQuestions} arasında soru seçin.`,
       ));
       return;
     }
@@ -157,15 +161,15 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
           const next = event.currentTarget.value as QuizKind;
           setKind(next);
           setError("");
-          if (next !== "QUIZ" && kind === "QUIZ") {
+          if ((next === "TEST" || next === "EXAM") && kind !== "TEST" && kind !== "EXAM") {
             // A toets or examen usually covers more lessons: select every usable lesson up to the limit.
             setSelected(usable.slice(0, aiQuizSourceLimit(next)).map(({ id }) => id));
-          } else if (next === "QUIZ") {
+          } else {
             setSelected((current) => current.slice(0, aiQuizSourceLimit(next)));
           }
           setQuestionCount((current) => String(Math.min(Number(current) || 10, quizQuestionLimit(next))));
         }}>
-          {quizKinds.filter((value) => value !== "CROSSWORD").map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
+          {quizKinds.map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
         </select>
       </div>
       <fieldset disabled={pending}>
@@ -190,7 +194,7 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
           })}
         </ul>
       </fieldset>
-      <fieldset disabled={pending}>
+      {kind === "CROSSWORD" ? null : <fieldset disabled={pending}>
         <legend>{t("Vraagtypen", "Soru türleri")}</legend>
         <ul className="ai-quiz-sources">
           {quizQuestionTypes.map((type) => (
@@ -203,10 +207,10 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
             </li>
           ))}
         </ul>
-      </fieldset>
+      </fieldset>}
       <div className="ai-quiz-options">
         <div className="form-field">
-          <label htmlFor="ai-quiz-count">{t("Aantal vragen", "Soru sayısı")}</label>
+          <label htmlFor="ai-quiz-count">{kind === "CROSSWORD" ? t("Aantal woorden", "Kelime sayısı") : t("Aantal vragen", "Soru sayısı")}</label>
           <input id="ai-quiz-count" type="number" min={AI_QUIZ_MIN_QUESTIONS} max={maxQuestions} step={1}
             value={questionCount} disabled={pending} onChange={(event) => setQuestionCount(event.currentTarget.value)} />
         </div>
@@ -254,9 +258,9 @@ export function AiQuizAuthoring({ address, quiz, panel }: { address: QuizAddress
 
   return (
     <>
-      {quiz.editable && quiz.settings?.kind !== "CROSSWORD" ? (
+      {quiz.editable ? (
         <details className="ai-quiz-panel" open={panel.available && quiz.questions.length === 0 ? true : undefined}>
-          <summary>{t("Quiz, toets of examen maken met AI", "Yapay zekâ ile test, yazılı veya sınav oluştur")}</summary>
+          <summary>{t("Quiz, toets, examen of kruiswoordraadsel maken met AI", "Yapay zekâ ile test, yazılı, sınav veya bulmaca oluştur")}</summary>
           <AiQuizPanel panel={panel} address={address} onDraft={setDraft} interfaceLanguage={language} initialKind={quiz.settings?.kind ?? "QUIZ"} />
         </details>
       ) : null}

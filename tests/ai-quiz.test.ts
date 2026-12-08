@@ -13,6 +13,7 @@ import {
   buildAiQuizInput,
   createAiQuizHandlers,
   parseAiQuizRequest,
+  validateAiCrossword,
   validateAiQuiz,
   type AiQuizSourceContent,
   type AiQuizStore,
@@ -209,4 +210,35 @@ test("a toets or examen may use more lessons and up to 40 questions", () => {
     type: "SINGLE", prompt: `Vraag ${index + 1}?`, options: ["Juist", "Fout"], correctIndexes: [0], modelAnswer: "",
   })) };
   assert.equal(validateAiQuiz(many, 40, fixedRandom)?.length, 40);
+});
+
+test("the AI supplies crossword words and clues; unusable words are dropped", () => {
+  const request = parseAiQuizRequest({ ...validRequest, questionCount: 12, kind: "CROSSWORD" })!;
+  assert.equal(request.kind, "CROSSWORD");
+  assert.equal(parseAiQuizRequest({ ...validRequest, kind: "CROSSWORD", questionTypes: ["OPEN"] }), null);
+  assert.equal(parseAiQuizRequest({ ...validRequest, questionCount: 31, kind: "CROSSWORD" }), null);
+  assert.equal(parseAiQuizRequest({ ...validRequest, sourceLessonIds: Array.from({ length: 6 }, () => crypto.randomUUID()), kind: "CROSSWORD" }), null);
+
+  const sources: AiQuizSourceContent[] = [{ id: textLessonId, title: "Cel", kind: "text", text: "Een cel heeft een kern." }];
+  const input = buildAiQuizInput(sources, request);
+  assert.match(input.prompt, /kruiswoordraadsel met 12 woorden/);
+  assert.match(input.system, /alleen letters/);
+  assert.deepEqual(Object.keys((input.schema as { properties: object }).properties), ["words"]);
+
+  const output = { words: [
+    { word: "kern", clue: "Midden van de cel" },
+    { word: "KERN", clue: "Dubbel" },
+    { word: "cel wand", clue: "Met spatie" },
+    { word: "membraan", clue: "Vlies rond de cel" },
+    { word: "x", clue: "Te kort" },
+    { word: "eiwit", clue: "Bouwstof" },
+    { word: "dna", clue: "Erfelijk materiaal" },
+  ] };
+  assert.deepEqual(validateAiCrossword(output, 3), [
+    { type: "WORD", prompt: "Midden van de cel", word: "kern" },
+    { type: "WORD", prompt: "Vlies rond de cel", word: "membraan" },
+    { type: "WORD", prompt: "Bouwstof", word: "eiwit" },
+  ]);
+  assert.equal(validateAiCrossword({ words: output.words.slice(0, 3) }, 10), null);
+  assert.equal(validateAiCrossword({ questions: [] }, 10), null);
 });
