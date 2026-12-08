@@ -1,0 +1,346 @@
+/**
+ * LMS-139: builds the demo school as plain rows, ready to insert. Pure and deterministic apart from the ids
+ * and the dates, which are placed on the weekends before `now` so the demo always looks recent.
+ * Progress follows the same rules as the app: quiz answers are graded with gradeQuizAnswers, open answers
+ * and tasks are checked by a teacher, and a badge or certificate is only issued once every lesson is done.
+ */
+import { randomUUID } from "node:crypto";
+import type { Prisma } from "../generated/prisma/client.ts";
+import {
+  DEMO_SCHOOL, demoClasses, demoCourses, demoLearners, demoOpenAnswers, demoStaff, demoTaskAnswers, demoTaskFeedback,
+  type DemoLesson, type DemoQuiz,
+} from "./demo-seed-content.ts";
+import { gradeQuizAnswers, quizQuestionRow, quizScore, validQuizSettings, type AuthorQuizQuestion, type GradedQuizAnswer, type QuizAnswer } from "./quiz-core.ts";
+
+export class DemoSeedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DemoSeedError";
+  }
+}
+
+export const DEMO_SEED_WEEKS = 10;
+const MIN_PASSWORD_LENGTH = 12;
+
+export type DemoSeedConfig = { password: string };
+
+/**
+ * The seed deletes and rebuilds one school, so it only runs when DEMO_SEED_CONFIRM names that school.
+ * A deployment marked as production (APP_ENV, DEPLOYMENT_ENV, ENVIRONMENT, VERCEL_ENV or RAILWAY_ENVIRONMENT_NAME) is always refused.
+ * NODE_ENV is not checked on purpose: a staging server runs with NODE_ENV=production.
+ */
+export function readDemoSeedConfig(environment: Readonly<Record<string, string | undefined>>): DemoSeedConfig {
+  const markers = [environment.APP_ENV, environment.DEPLOYMENT_ENV, environment.ENVIRONMENT, environment.VERCEL_ENV, environment.RAILWAY_ENVIRONMENT_NAME];
+  if (markers.some((value) => /^(prod|production)$/i.test(value?.trim() ?? ""))) {
+    throw new DemoSeedError("The demo seed never runs in a production environment.");
+  }
+  if (environment.DEMO_SEED_CONFIRM !== DEMO_SCHOOL.slug) {
+    throw new DemoSeedError(`Set DEMO_SEED_CONFIRM=${DEMO_SCHOOL.slug} to rebuild the demo school (its existing data is replaced).`);
+  }
+  const password = environment.DEMO_SEED_PASSWORD ?? "";
+  if ([...password].length < MIN_PASSWORD_LENGTH || /\s/.test(password)) {
+    throw new DemoSeedError(`Set DEMO_SEED_PASSWORD to at least ${MIN_PASSWORD_LENGTH} characters without spaces; every demo account uses it.`);
+  }
+  return { password };
+}
+
+/** Small seeded generator (mulberry32) so every run gives the same demo. */
+function random(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+
+export type DemoDay = { start: Date; weekend: boolean };
+
+/**
+ * Lesson days of the last `weeks` weeks before `now`, oldest first (UTC): the weekend school on Saturday and Sunday morning,
+ * and homework on weekday evenings.
+ */
+export function demoDays(now: Date, weeks = DEMO_SEED_WEEKS): DemoDay[] {
+  const days: DemoDay[] = [];
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  for (let offset = weeks * 7; offset >= 0; offset -= 1) {
+    const day = today - offset * DAY;
+    const weekday = new Date(day).getUTCDay();
+    const weekend = weekday === 0 || weekday === 6;
+    const start = new Date(day + (weekend ? 9 : 17) * 60 * 60 * 1000);
+    if (start.getTime() < now.getTime()) days.push({ start, weekend });
+  }
+  return days;
+}
+
+export type DemoUser = { id: string; email: string; name: string };
+
+export type DemoPlan = {
+  organization: Prisma.OrganizationCreateManyInput;
+  users: DemoUser[];
+  memberships: Prisma.OrganizationMembershipCreateManyInput[];
+  teams: Prisma.TeamCreateManyInput[];
+  teamMemberships: Prisma.TeamMembershipCreateManyInput[];
+  courses: Prisma.CourseCreateManyInput[];
+  modules: Prisma.CourseModuleCreateManyInput[];
+  lessons: Prisma.LessonCreateManyInput[];
+  quizzes: Prisma.QuizCreateManyInput[];
+  questions: Prisma.QuizQuestionCreateManyInput[];
+  teamAssignments: Prisma.CourseTeamAssignmentCreateManyInput[];
+  enrollments: Prisma.CourseEnrollmentCreateManyInput[];
+  completions: Prisma.LessonCompletionCreateManyInput[];
+  attempts: Prisma.QuizAttemptCreateManyInput[];
+  submissions: Prisma.TaskSubmissionCreateManyInput[];
+  awards: Prisma.CourseAwardCreateManyInput[];
+};
+
+type PlannedLesson = { id: string; courseIndex: number; lesson: DemoLesson; quizId?: string };
+type Learner = { membershipId: string; name: string; first: string; engagement: number; accuracy: number; random: () => number };
+
+/** Learners differ in how much they do: from very active (1) to just started (~0.2), mixed across classes. */
+function engagementFor(index: number) {
+  const pattern = [1, 0.85, 0.6, 0.95, 0.4, 0.75, 0.25, 0.9, 0.55, 0.7, 0.35, 0.8];
+  return pattern[index % pattern.length]!;
+}
+
+/** Answers a learner gives: right with chance `accuracy`, otherwise a plausible mistake. */
+function answerQuestion(question: AuthorQuizQuestion, right: boolean, openAnswer: string): QuizAnswer {
+  if (question.type === "OPEN") return openAnswer;
+  if (question.type === "WORD") return right ? question.word : [...question.word].slice(0, -1).join("");
+  if (question.type === "MULTIPLE") {
+    if (right) return question.correctIndexes;
+    return [question.correctIndexes[0]!];
+  }
+  return right ? question.correctIndex : (question.correctIndex + 1) % question.options.length;
+}
+
+export function buildDemoPlan(now: Date): DemoPlan {
+  const organizationId = randomUUID();
+  const scope = { organizationId };
+  const plan: DemoPlan = {
+    organization: { id: organizationId, name: DEMO_SCHOOL.name, slug: DEMO_SCHOOL.slug, createdAt: new Date(now.getTime() - (DEMO_SEED_WEEKS + 2) * 7 * DAY) },
+    users: [], memberships: [], teams: [], teamMemberships: [], courses: [], modules: [], lessons: [], quizzes: [], questions: [],
+    teamAssignments: [], enrollments: [], completions: [], attempts: [], submissions: [], awards: [],
+  };
+
+  const userIdByKey = new Map<string, string>();
+  const membershipByKey = new Map<string, string>();
+  for (const person of demoStaff) {
+    const userId = randomUUID();
+    const membershipId = randomUUID();
+    userIdByKey.set(person.key, userId);
+    membershipByKey.set(person.key, membershipId);
+    plan.users.push({ id: userId, email: person.email, name: person.name });
+    plan.memberships.push({
+      id: membershipId, ...scope, userId, role: person.role, employeeName: person.name, jobTitle: person.jobTitle, department: person.department ?? null,
+    });
+  }
+
+  const teamByKey = new Map<string, string>();
+  for (const demoClass of demoClasses) {
+    const teamId = randomUUID();
+    teamByKey.set(demoClass.key, teamId);
+    plan.teams.push({ id: teamId, ...scope, name: demoClass.name, description: demoClass.description });
+    for (const teacher of demoClass.teachers) {
+      plan.teamMemberships.push({ id: randomUUID(), ...scope, teamId, membershipId: membershipByKey.get(teacher)! });
+    }
+  }
+
+  const learners: Array<Learner & { classKey: string }> = [];
+  for (const [index, person] of demoLearners.entries()) {
+    const userId = randomUUID();
+    const membershipId = randomUUID();
+    plan.users.push({ id: userId, email: person.email, name: person.name });
+    plan.memberships.push({
+      id: membershipId, ...scope, userId, role: "MEMBER", employeeName: person.name, employeeNumber: person.number,
+      jobTitle: "Leerling · Öğrenci", department: demoClasses.find(({ key }) => key === person.classKey)!.name,
+    });
+    plan.teamMemberships.push({ id: randomUUID(), ...scope, teamId: teamByKey.get(person.classKey)!, membershipId });
+    const engagement = engagementFor(index);
+    learners.push({
+      membershipId, name: person.name, first: person.name.split(" ")[0]!, classKey: person.classKey, engagement,
+      accuracy: 0.55 + 0.4 * engagement, random: random(1000 + index),
+    });
+  }
+
+  // Courses, modules, lessons and quizzes.
+  const publishedAt = new Date(now.getTime() - (DEMO_SEED_WEEKS + 1) * 7 * DAY);
+  const lessonsByCourse: PlannedLesson[][] = [];
+  const quizById = new Map<string, DemoQuiz>();
+  for (const [courseIndex, course] of demoCourses.entries()) {
+    const courseId = randomUUID();
+    plan.courses.push({
+      id: courseId, ...scope, title: course.title, description: course.description,
+      status: course.published ? "PUBLISHED" : "DRAFT", publishedAt: course.published ? publishedAt : null,
+      awardKind: course.awardKind, catalogListed: course.catalogListed,
+    });
+    const planned: PlannedLesson[] = [];
+    for (const [moduleIndex, courseModule] of course.modules.entries()) {
+      const moduleId = randomUUID();
+      plan.modules.push({ id: moduleId, ...scope, courseId, title: courseModule.title, description: courseModule.description, position: moduleIndex + 1 });
+      for (const [lessonIndex, lesson] of courseModule.lessons.entries()) {
+        const lessonId = randomUUID();
+        plan.lessons.push({
+          id: lessonId, ...scope, moduleId, title: lesson.title, type: lesson.type, position: lessonIndex + 1,
+          textContent: lesson.type === "TEXT" || lesson.type === "TASK" ? lesson.text : null,
+          contentUrl: lesson.type === "LINK" ? lesson.url : null,
+          taskCriteria: lesson.type === "TASK" ? lesson.criteria : [],
+        });
+        const entry: PlannedLesson = { id: lessonId, courseIndex, lesson };
+        if (lesson.type === "QUIZ") {
+          const { quiz } = lesson;
+          if (!validQuizSettings({ kind: quiz.kind, maxAttempts: quiz.maxAttempts }, quiz.minimumScore, quiz.questions)) {
+            throw new DemoSeedError(`Demo quiz "${lesson.title}" does not meet the quiz rules.`);
+          }
+          const quizId = randomUUID();
+          entry.quizId = quizId;
+          quizById.set(quizId, quiz);
+          plan.quizzes.push({ id: quizId, ...scope, lessonId, kind: quiz.kind, minimumScore: quiz.minimumScore, maxAttempts: quiz.maxAttempts });
+          for (const [questionIndex, question] of quiz.questions.entries()) {
+            plan.questions.push({ id: randomUUID(), ...scope, quizId, position: questionIndex + 1, ...quizQuestionRow(question) });
+          }
+        }
+        planned.push(entry);
+      }
+    }
+    lessonsByCourse.push(planned);
+    for (const classKey of course.classes) {
+      plan.teamAssignments.push({ ...scope, courseId, teamId: teamByKey.get(classKey)!, createdAt: publishedAt });
+    }
+  }
+
+  simulateProgress(plan, now, learners, lessonsByCourse, quizById, userIdByKey);
+  return plan;
+}
+
+/** Walks every learner through their courses on the weekends before `now`. */
+function simulateProgress(
+  plan: DemoPlan,
+  now: Date,
+  learners: Array<Learner & { classKey: string }>,
+  lessonsByCourse: PlannedLesson[][],
+  quizById: Map<string, DemoQuiz>,
+  teacherUserIds: Map<string, string>,
+) {
+  const organizationId = plan.organization.id!;
+  const days = demoDays(now);
+  const catalogCourse = demoCourses.findIndex((course) => course.catalogListed);
+
+  for (const [learnerIndex, learner] of learners.entries()) {
+    const roll = learner.random;
+    const courseIndexes = demoCourses.flatMap((course, index) => course.published && course.classes.includes(learner.classKey) ? [index] : []);
+    // A few younger, very active learners also enrol themselves in the catalogue course.
+    if (catalogCourse >= 0 && !courseIndexes.includes(catalogCourse) && learner.engagement >= 0.9) {
+      courseIndexes.push(catalogCourse);
+      plan.enrollments.push({ organizationId, courseId: plan.courses[catalogCourse]!.id!, membershipId: learner.membershipId, createdAt: days[0]?.start });
+    }
+    const queues = courseIndexes.map((index) => [...lessonsByCourse[index]!]);
+    /** When each lesson counts as done for this learner (content read, quiz passed, task approved). */
+    const doneAt = new Map<string, Date>();
+    const attemptsUsed = new Map<string, number>();
+    // Less active learners start later in the term and get less far; the most active ones finish everything.
+    const firstDay = Math.floor((1 - learner.engagement) * days.length * 0.4);
+    const totalLessons = queues.reduce((sum, items) => sum + items.length, 0);
+    const target = Math.min(totalLessons, Math.round(totalLessons * (0.15 + 0.9 * learner.engagement)));
+    const weekendsLeft = days.slice(firstDay).filter(({ weekend }) => weekend).length;
+    // Lessons per weekend day, spread so that active learners are still busy in the most recent weeks.
+    const perSession = target / Math.max(1, weekendsLeft * (0.45 + 0.5 * learner.engagement));
+    let finished = 0;
+
+    for (let dayIndex = firstDay; dayIndex < days.length && finished < target; dayIndex += 1) {
+      const day = days[dayIndex]!;
+      const chance = day.weekend ? 0.45 + 0.5 * learner.engagement : 0.05 * learner.engagement;
+      if (roll() > chance) continue;
+      let at = new Date(day.start.getTime() + Math.floor(roll() * 90) * 60 * 1000);
+      const steps = day.weekend ? Math.floor(perSession) + (roll() < perSession % 1 ? 1 : 0) : 1;
+      for (let step = 0; step < steps && finished < target; step += 1) {
+        const queue = queues.filter((items) => items.length > 0);
+        if (queue.length === 0) break;
+        const items = queue[(dayIndex + step) % queue.length]!;
+        const item = items[0]!;
+        at = new Date(at.getTime() + (8 + Math.floor(roll() * 15)) * 60 * 1000);
+        if (at.getTime() >= now.getTime()) break;
+        const before = items.length;
+        // A teacher checks open answers and tasks one to five days later.
+        const reviewAt = new Date(at.getTime() + (1 + Math.floor(roll() * 5)) * DAY + 3 * 60 * 60 * 1000);
+        const reviewed = reviewAt.getTime() < now.getTime();
+        const teacher = item.lesson.type === "QUIZ" || item.lesson.type === "TASK" ? teacherUserIds.get(item.lesson.teacher)! : null;
+
+        if (item.lesson.type === "TEXT" || item.lesson.type === "LINK") {
+          plan.completions.push({ organizationId, lessonId: item.id, membershipId: learner.membershipId, completedAt: at });
+          doneAt.set(item.id, at);
+          items.shift();
+        } else if (item.lesson.type === "QUIZ") {
+          const quiz = quizById.get(item.quizId!)!;
+          const used = (attemptsUsed.get(item.quizId!) ?? 0) + 1;
+          attemptsUsed.set(item.quizId!, used);
+          // A retry goes better: the learner has looked at the lesson again.
+          const accuracy = Math.min(0.98, learner.accuracy + 0.15 * (used - 1));
+          const answers = quiz.questions.map((question) => answerQuestion(question, roll() < accuracy, demoOpenAnswers[(learnerIndex + used) % demoOpenAnswers.length]!));
+          const graded = gradeQuizAnswers(quiz.questions, answers);
+          if (!graded) throw new DemoSeedError(`Demo answers do not fit quiz "${item.lesson.title}".`);
+          const hasOpen = graded.some((answer) => answer.correct === null);
+          const checked: GradedQuizAnswer[] = hasOpen && reviewed
+            ? graded.map((answer) => answer.correct === null ? { ...answer, correct: roll() < accuracy } : answer)
+            : graded;
+          const score = quizScore(checked);
+          const pendingReview = hasOpen && !reviewed;
+          plan.attempts.push({
+            id: randomUUID(), organizationId, quizId: item.quizId!, membershipId: learner.membershipId, submissionId: randomUUID(),
+            selections: checked.map((answer) => typeof answer.answer === "number" ? answer.answer : -1),
+            answers: checked as unknown as Prisma.InputJsonValue,
+            pendingReview, reviewedAt: hasOpen && reviewed ? reviewAt : null, reviewedById: hasOpen && reviewed ? teacher : null,
+            score, totalQuestions: quiz.questions.length, createdAt: at,
+          });
+          const passed = !pendingReview && (quiz.minimumScore === null || score * 100 >= quiz.minimumScore * quiz.questions.length);
+          if (passed) doneAt.set(item.id, hasOpen ? reviewAt : at);
+          const outOfAttempts = quiz.maxAttempts !== null && used >= quiz.maxAttempts;
+          // Without a pass the learner tries again on a later weekend, unless the attempts are used up or the result waits for a teacher.
+          if (passed || pendingReview || outOfAttempts) items.shift();
+          else break;
+        } else {
+          const submitted = plan.submissions.filter((row) => row.lessonId === item.id && row.membershipId === learner.membershipId).length;
+          const text = demoTaskAnswers[item.courseIndex % demoTaskAnswers.length]!
+            .replace("{first}", learner.first).replace("{age}", String(8 + (learnerIndex % 8)));
+          // The first try of some learners is too short and is sent back.
+          const rejected = reviewed && submitted === 0 && roll() > 0.75;
+          const status = !reviewed ? "PENDING" : rejected ? "REJECTED" : "APPROVED";
+          plan.submissions.push({
+            id: randomUUID(), organizationId, lessonId: item.id, membershipId: learner.membershipId, requestId: randomUUID(),
+            text: rejected ? text.split(".")[0]! + "." : text, status,
+            feedback: status === "APPROVED" ? demoTaskFeedback.approved[learnerIndex % demoTaskFeedback.approved.length]! : status === "REJECTED" ? demoTaskFeedback.rejected : null,
+            reviewedAt: reviewed ? reviewAt : null, reviewerId: reviewed ? teacher : null, createdAt: at,
+          });
+          if (status === "APPROVED") doneAt.set(item.id, reviewAt);
+          if (status !== "REJECTED") items.shift();
+          else break;
+        }
+        if (items.length < before) finished += 1;
+      }
+    }
+
+    for (const courseIndex of courseIndexes) {
+      const course = demoCourses[courseIndex]!;
+      const lessons = lessonsByCourse[courseIndex]!;
+      if (!course.awardKind || !lessons.every(({ id }) => doneAt.has(id))) continue;
+      const issuedAt = new Date(Math.max(...lessons.map(({ id }) => doneAt.get(id)!.getTime())));
+      plan.awards.push({
+        id: randomUUID(), organizationId, courseId: plan.courses[courseIndex]!.id!, membershipId: learner.membershipId, kind: course.awardKind,
+        courseTitle: course.title, organizationName: DEMO_SCHOOL.name, recipientName: learner.name,
+        // Most learners show their award to classmates.
+        sharedWithColleagues: learnerIndex % 3 !== 2, issuedAt,
+      });
+    }
+  }
+}
+
+export function demoAccounts() {
+  return [
+    ...demoStaff.map(({ email, name, role }) => ({ email, name, role })),
+    ...demoLearners.map(({ email, name }) => ({ email, name, role: "MEMBER" as const })),
+  ];
+}

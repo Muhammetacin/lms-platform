@@ -251,6 +251,9 @@ jobs:
       - name: Development bootstrap tests
         run: pnpm test:dev-bootstrap
 
+      - name: Demo school seed tests
+        run: pnpm test:demo-seed
+
       - name: Team membership tests
         run: pnpm test:team-membership
 
@@ -283,6 +286,9 @@ jobs:
 
       - name: PostgreSQL learner XP tests
         run: pnpm test:learner-xp:db
+
+      - name: PostgreSQL demo school seed tests
+        run: pnpm test:demo-seed:db
 
       - name: PostgreSQL AI generation tests
         run: pnpm test:ai-generation:db

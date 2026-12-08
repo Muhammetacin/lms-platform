@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "1.0.16",
+  "version": "1.0.17",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -80,6 +80,9 @@
     "test:admin-portal:db": "node --conditions=react-server --experimental-strip-types --test tests/admin-portal-postgres.test.ts",
     "test:dev-bootstrap": "node --experimental-strip-types --test tests/dev-bootstrap.test.ts",
     "dev:bootstrap": "node --conditions=react-server --experimental-strip-types scripts/dev-bootstrap.ts",
+    "demo:seed": "node --conditions=react-server --experimental-strip-types scripts/demo-seed.ts",
+    "test:demo-seed": "node --experimental-strip-types --test tests/demo-seed.test.ts",
+    "test:demo-seed:db": "node --conditions=react-server --experimental-strip-types --test tests/demo-seed-postgres.test.ts",
     "test:lesson-model:db": "node --conditions=react-server --experimental-strip-types --test tests/lesson-model-postgres.test.ts",
     "test:team-membership": "node --experimental-strip-types --test tests/team-membership.test.ts",
     "test:team-membership:db": "node --conditions=react-server --experimental-strip-types --test tests/team-membership-postgres.test.ts",

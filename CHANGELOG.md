@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.17 — 2026-12-08
+- Demoschool (LMS-139, #132): `pnpm demo:seed` bouwt de fictieve Weekendschool Yıldız met directeur, schoolbeheerder, 3 leraren, 4 klassen, 24 leerlingen, 5 cursussen (quiz, toets, examen, kruiswoordraadsel, opdrachten) en tien weken voortgang met XP, trofeeën, badges en certificaten. Herhaalbaar, alleen met bevestiging, nooit in productie en zonder e-mails.
+
 ## v1.0.16 — 2026-12-08
 - Thema voor iedereen (LMS-138, #130): kleur en licht/donker gelden nu op alle pagina's, ook voor leraren, schoolbeheerders en de directeur, met de keuze ook in de beheerzijbalk. Light mode gebruikt geen kleurverlopen meer maar een effen groen, blauw of paars.
 
