@@ -27,8 +27,9 @@ test("learners pick a colour theme that persists across pages and reloads", asyn
   }
   await page.reload();
   await expect(shell).toHaveAttribute("data-theme", "lacivert");
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ width: 320, height: 640 });
   await expect(picker).toBeVisible();
+  await expect(page.locator(".theme-picker-label")).toBeHidden();
   await assertNoHorizontalOverflow(page);
 
   await picker.click();

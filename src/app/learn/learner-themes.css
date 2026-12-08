@@ -337,3 +337,15 @@ html:has(.learner-shell[data-theme="mor"]) { --theme-page-bg: #120b1f; }
 .learner-shell[data-theme-mode="dark"] :is(.preview-module-list, .preview-lesson-list) {
   background: transparent;
 }
+
+/* Smalle schermen: alleen het kleurstaaltje tonen; de naam blijft in het toegankelijke label. */
+.learner-header .portal-version-group {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .theme-picker-label {
+    display: none;
+  }
+}
