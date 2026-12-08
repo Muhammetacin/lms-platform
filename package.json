@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -43,6 +43,8 @@
     "test:ai-task:db": "node --conditions=react-server --experimental-strip-types --test tests/ai-task-postgres.test.ts",
     "test:ai-course": "node --experimental-strip-types --test tests/ai-course.test.ts",
     "test:ai-course:db": "node --conditions=react-server --experimental-strip-types --test tests/ai-course-postgres.test.ts",
+    "test:course-ai-approval": "node --experimental-strip-types --test tests/course-ai-approval.test.ts",
+    "test:course-ai-approval:db": "node --conditions=react-server --experimental-strip-types --test tests/course-ai-approval-postgres.test.ts",
     "test:release-gates:db": "node --conditions=react-server --experimental-strip-types --test tests/release-gates-postgres.test.ts",
     "test:reporting:db": "node --conditions=react-server --experimental-strip-types --test tests/reporting-postgres.test.ts",
     "test:learning-progress:db": "node --conditions=react-server --experimental-strip-types --test tests/learning-progress-postgres.test.ts tests/course-awards-postgres.test.ts",

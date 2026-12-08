@@ -9,7 +9,8 @@ export type CoursePublishingIssue =
   | { code: "module_requires_lesson"; moduleId: string }
   | { code: "lesson_order_invalid"; moduleId: string; lessonId: string }
   | { code: "lesson_content_missing"; moduleId: string; lessonId: string; type: "TEXT" | "VIDEO" | "PDF" | "IMAGE" | "LINK" | "TASK" }
-  | { code: "quiz_not_configured"; moduleId: string; lessonId: string };
+  | { code: "quiz_not_configured"; moduleId: string; lessonId: string }
+  | { code: "ai_approval_required" };
 
 export type CoursePublishResult =
   | { kind: "published"; course: Course }

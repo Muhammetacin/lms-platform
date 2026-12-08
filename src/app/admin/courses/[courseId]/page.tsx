@@ -11,6 +11,8 @@ import { CourseManagementDetailView } from "@/components/course-management-view"
 import { CourseAwardControl } from "@/components/course-award-control";
 import { CourseBuilder } from "@/components/course-builder";
 import { CourseCatalogControl } from "@/components/course-catalog-control";
+import { CourseAiApprovalControl } from "@/components/course-ai-approval-control";
+import { getCourseAiApproval } from "@/lib/course-ai-approval-server";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { getManagedCourseBuilder } from "@/lib/course-builder-server";
 
@@ -28,8 +30,10 @@ export default async function CourseManagementPage({ params }: CoursePageProps) 
   const language = await readInterfaceLanguage();
   const { courseId } = await params;
   let result: Awaited<ReturnType<typeof getManagedCourseBuilder>>;
+  let aiApproval: Awaited<ReturnType<typeof getCourseAiApproval>> = null;
   try {
     result = await getManagedCourseBuilder(courseId);
+    if (result.kind === "ok") aiApproval = await getCourseAiApproval(courseId);
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
@@ -52,7 +56,18 @@ export default async function CourseManagementPage({ params }: CoursePageProps) 
         />
       }
       awardControl={<CourseAwardControl courseId={course.id} initialKind={result.awardKind} editable={course.status === "DRAFT"} />}
-      builder={<CourseBuilder builder={result.builder} />}
+      builder={<>
+        {aiApproval?.aiContent ? (
+          <CourseAiApprovalControl
+            courseId={course.id}
+            published={course.status === "PUBLISHED"}
+            approvedAt={aiApproval.approvedAt?.toISOString() ?? null}
+            approvedByName={aiApproval.approvedByName}
+            canApprove={aiApproval.canApprove}
+          />
+        ) : null}
+        <CourseBuilder builder={result.builder} />
+      </>}
       catalogControl={course.status === "PUBLISHED" ? <CourseCatalogControl courseId={course.id} initialListing={result.catalogListed} /> : null}
       deleteControl={<CourseDeleteControl courseId={course.id} allowDelete={course.status === "DRAFT"} />}
     />

@@ -138,6 +138,14 @@ export function createPrismaCoursePublishingStore(db: PrismaClient): CoursePubli
               },
             });
         const completeness = publicationIssues(modules, lessons);
+        // Courses with AI-generated content need a school administrator's approval first.
+        const approval = await transaction.course.findFirst({
+          where: { id: courseId, organizationId },
+          select: { aiContent: true, aiApprovedAt: true },
+        });
+        if (approval?.aiContent && !approval.aiApprovedAt) {
+          completeness.issues.unshift({ code: "ai_approval_required" });
+        }
         if (completeness.issues.length > 0) {
           return { kind: "not_publishable", ...completeness } as const;
         }

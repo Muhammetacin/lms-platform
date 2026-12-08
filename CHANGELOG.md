@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.9 — 2026-12-08
+- Goedkeuring voor AI-cursussen: een cursus met AI-inhoud (AI-cursusopzet, toegepaste AI-quiz of AI-taak) kan pas gepubliceerd worden als een schoolbeheerder of de directeur de AI-inhoud heeft goedgekeurd. Nieuwe AI-inhoud trekt de goedkeuring weer in.
+
 ## v1.0.8 — 2026-12-08
 - Kleurthema's (LMS-136, #120): leerlingen kiezen in de kop van de leeromgeving tussen Licht en drie donkere thema's (Gece & Altın, Lacivert & Turkuaz, Mor & Nar). De kiezer toont alleen kleurbolletjes en de keuze wordt per toestel onthouden, net als de taal. Het platform heet nu Kademe, met een eigen logo (drie stijgende treden en een gouden ster).
 

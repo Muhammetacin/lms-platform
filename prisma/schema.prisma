@@ -173,6 +173,10 @@ model Course {
   publishedAt    DateTime?
   awardKind      CourseAwardKind?
   catalogListed  Boolean      @default(false)
+  /// Set when AI-generated content was taken into this course; publishing then needs a school administrator's approval.
+  aiContent      Boolean      @default(false)
+  aiApprovedAt   DateTime?
+  aiApprovedById String?      @db.Uuid
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   modules      CourseModule[]
