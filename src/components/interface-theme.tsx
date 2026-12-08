@@ -38,17 +38,17 @@ export function ThemePicker({ theme }: { theme: InterfaceTheme }) {
         }
       }}>
       <summary ref={trigger} aria-label={t("Thema", "Tema") + ": " + interfaceThemeName(theme, language)}>
-        <ThemeSwatch theme={theme} /><span className="theme-picker-label">{interfaceThemeName(theme, language)}</span>
-        <span className="picker-chevron" aria-hidden="true" />
+        <ThemeSwatch theme={theme} /><span className="picker-chevron" aria-hidden="true" />
       </summary>
       <div className="language-picker-options" role="group" aria-label={t("Thema's", "Temalar")}>
         {interfaceThemes.map((value) => (
           <button type="button" key={value} aria-pressed={theme === value} disabled={pending}
+            aria-label={interfaceThemeName(value, language)} title={interfaceThemeName(value, language)}
             onClick={() => {
               if (picker.current) picker.current.open = false;
               trigger.current?.focus();
               selectTheme(value);
-            }}><ThemeSwatch theme={value} />{interfaceThemeName(value, language)}</button>
+            }}><ThemeSwatch theme={value} /></button>
         ))}
       </div>
     </details>
@@ -63,9 +63,6 @@ function storeTheme(theme: InterfaceTheme) {
 function ThemeSwatch({ theme }: { theme: InterfaceTheme }) {
   const [from, to] = interfaceThemeSwatches[theme];
   return (
-    <svg viewBox="0 0 18 12" aria-hidden="true" focusable="false">
-      <path fill={from} d="M0 0h18L0 12z" />
-      <path fill={to} d="M18 0v12H0z" />
-    </svg>
+    <span className="theme-swatch" aria-hidden="true" style={{ background: `linear-gradient(135deg, ${from} 50%, ${to} 50%)` }} />
   );
 }

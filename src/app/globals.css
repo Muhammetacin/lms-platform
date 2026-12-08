@@ -465,6 +465,11 @@ h1 {
   box-shadow: 0 22px 64px rgb(38 67 48 / 9%);
 }
 
+.kademe-mark {
+  width: 68%;
+  height: 68%;
+}
+
 .auth-brand-mark,
 .admin-brand-mark {
   display: grid;

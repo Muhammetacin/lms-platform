@@ -9,6 +9,7 @@ import { interfaceThemeMode } from "@/lib/interface-theme";
 import { readInterfaceTheme } from "@/lib/interface-theme-server";
 import { RELEASE_VERSION } from "@/lib/release-version";
 import "@/app/learn/learner-themes.css";
+import { KademeMark } from "@/components/brand-logo";
 
 export async function LearnerShell({ children, home = false, catalog = false, profile = false, leaderboard = false }: {
   children: ReactNode;
@@ -26,8 +27,8 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
         <div className="learner-header-inner">
           <nav className="learner-navigation" aria-label={t("Leeromgeving", "Öğrenme alanı")}>
             <Link className="admin-brand learner-home-link" href="/learn"
-              aria-current={home ? "page" : undefined} aria-label={t("LMS Platform — Mijn cursussen", "LMS Platform — Kurslarım")}>
-              <span className="admin-brand-mark" aria-hidden="true">L</span>
+              aria-current={home ? "page" : undefined} aria-label={t("Kademe — Mijn cursussen", "Kademe — Kurslarım")}>
+              <span className="admin-brand-mark" aria-hidden="true"><KademeMark /></span>
               <span>{t("Mijn cursussen", "Kurslarım")}</span>
             </Link>
             <Link className="learner-text-link" href="/learn/catalog" aria-current={catalog ? "page" : undefined}>

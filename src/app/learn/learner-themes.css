@@ -1,7 +1,29 @@
 /* LMS-136: kleurthema's voor de leeromgeving. "light" is de standaard huisstijl. */
 
-.theme-picker svg {
-  border-radius: 3px;
+.theme-swatch {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 18%), inset 0 0 0 1px rgb(255 255 255 / 25%);
+}
+
+.learner-header-actions .theme-picker .language-picker-options {
+  display: flex;
+  gap: 4px;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}
+
+.theme-picker .language-picker-options button {
+  width: auto;
+  min-height: 36px;
+  padding: 6px;
+}
+
+.theme-picker button[aria-pressed="true"] .theme-swatch {
+  box-shadow: 0 0 0 2px var(--green-dark);
 }
 
 .learner-shell[data-theme="gece"] {
@@ -336,16 +358,4 @@ html:has(.learner-shell[data-theme="mor"]) { --theme-page-bg: #120b1f; }
 
 .learner-shell[data-theme-mode="dark"] :is(.preview-module-list, .preview-lesson-list) {
   background: transparent;
-}
-
-/* Smalle schermen: alleen het kleurstaaltje tonen; de naam blijft in het toegankelijke label. */
-.learner-header .portal-version-group {
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-@media (max-width: 480px) {
-  .theme-picker-label {
-    display: none;
-  }
 }

@@ -3,6 +3,8 @@ import { assertNoHorizontalOverflow, login } from "./support/flows.ts";
 
 test("learners pick a colour theme that persists across pages and reloads", async ({ page, e2e }) => {
   await login(page, e2e.users.memberA);
+  await expect(page).toHaveTitle("Mijn cursussen | Kademe");
+  await expect(page.getByRole("link", { name: "Kademe — Mijn cursussen" }).locator(".kademe-mark")).toBeVisible();
   const shell = page.locator(".learner-shell");
   const picker = page.locator(".theme-picker summary");
   await expect(shell).toHaveAttribute("data-theme", "light");
@@ -11,7 +13,10 @@ test("learners pick a colour theme that persists across pages and reloads", asyn
 
   await picker.press("Enter");
   const options = page.getByRole("group", { name: "Thema's" });
-  await expect(options.getByRole("button")).toHaveText(["Licht", "Gece & Altın", "Lacivert & Turkuaz", "Mor & Nar"]);
+  await expect(options.getByRole("button")).toHaveCount(4);
+  for (const name of ["Licht", "Gece & Altın", "Lacivert & Turkuaz", "Mor & Nar"]) {
+    await expect(options.getByRole("button", { name, exact: true })).toHaveAttribute("title", name);
+  }
   await expect(options.getByRole("button", { name: "Licht" })).toHaveAttribute("aria-pressed", "true");
   await options.getByRole("button", { name: "Lacivert & Turkuaz" }).press("Enter");
   await expect(shell).toHaveAttribute("data-theme", "lacivert");
@@ -29,7 +34,6 @@ test("learners pick a colour theme that persists across pages and reloads", asyn
   await expect(shell).toHaveAttribute("data-theme", "lacivert");
   await page.setViewportSize({ width: 320, height: 640 });
   await expect(picker).toBeVisible();
-  await expect(page.locator(".theme-picker-label")).toBeHidden();
   await assertNoHorizontalOverflow(page);
 
   await picker.click();

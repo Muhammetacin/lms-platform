@@ -67,7 +67,7 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   );
   expect(hasHorizontalOverflow).toBe(false);
 
-  const homeLink = page.getByRole("link", { name: "LMS Platform — Mijn cursussen" });
+  const homeLink = page.getByRole("link", { name: "Kademe — Mijn cursussen" });
   const logout = page.getByRole("button", { name: "Uitloggen" });
   await expect(homeLink).toHaveAttribute("aria-current", "page");
   await homeLink.focus();

@@ -3,7 +3,7 @@
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
 ## v1.0.8 — 2026-12-08
-- Kleurthema's (LMS-136, #120): leerlingen kiezen in de kop van de leeromgeving tussen Licht en drie donkere thema's (Gece & Altın, Lacivert & Turkuaz, Mor & Nar). De keuze wordt per toestel onthouden, net als de taal.
+- Kleurthema's (LMS-136, #120): leerlingen kiezen in de kop van de leeromgeving tussen Licht en drie donkere thema's (Gece & Altın, Lacivert & Turkuaz, Mor & Nar). De kiezer toont alleen kleurbolletjes en de keuze wordt per toestel onthouden, net als de taal. Het platform heet nu Kademe, met een eigen logo (drie stijgende treden en een gouden ster).
 
 ## v1.0.7 — 2026-12-08
 - Cursus maken met AI (LMS-132, #110): bij Cursus aanmaken geeft de leraar een onderwerp, leerjaar, leerdoelen en eventueel een pdf op. De AI maakt een voorbeeld met modules en tekstlessen; pas bij Cursus aanmaken wordt het een conceptcursus die de leraar verder aanpast. Het document wordt niet bewaard.

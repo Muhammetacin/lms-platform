@@ -17,7 +17,7 @@ import "./leaderboard.css";
 export async function generateMetadata() {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
-  return { title: t("Scorebord | LMS Platform", "Liderlik tablosu | LMS Platform") };
+  return { title: t("Scorebord | Kademe", "Liderlik tablosu | Kademe") };
 }
 export const dynamic = "force-dynamic";
 

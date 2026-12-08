@@ -9,7 +9,7 @@ import {
 import { getAdminDashboardCounts, getAdminPortalAccess } from "@/lib/admin-portal-server";
 
 export async function generateMetadata() {
-  return { title: interfaceText(await readInterfaceLanguage())("Dashboard | LMS Platform", "Kontrol paneli | LMS Platform") };
+  return { title: interfaceText(await readInterfaceLanguage())("Dashboard | Kademe", "Kontrol paneli | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

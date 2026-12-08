@@ -11,7 +11,7 @@ import "./assignments.css";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Toewijzingen | LMS Platform", "Atamalar | LMS Platform") };
+  return { title: t("Toewijzingen | Kademe", "Atamalar | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

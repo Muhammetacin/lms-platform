@@ -7,7 +7,7 @@ function brevoConfiguration() {
   return {
     apiKey: process.env.BREVO_API_KEY,
     senderEmail: process.env.EMAIL_FROM_ADDRESS,
-    senderName: process.env.EMAIL_FROM_NAME || "LMS Platform",
+    senderName: process.env.EMAIL_FROM_NAME || "Kademe",
   };
 }
 
