@@ -8,7 +8,7 @@ A multi-tenant learning platform (v1.0.4) with an Admin Portal and a Learner Por
 - **Roles:** organization owner, organization administrator, coach/teacher and member/learner, with server-side authorization.
 - **People:** employee management, invitations with single-use activation, CSV import, teams and team membership.
 - **Course authoring:** courses with ordered modules and lessons, lesson media (images, video, documents), preview, publishing and taking courses offline.
-- **Learning:** course catalog with self-enrolment, assignments to members and teams, progress tracking, quizzes, tests and exams (pass mark, optional attempt limit) and practical tasks with review.
+- **Learning:** course catalog with self-enrolment, assignments to members and teams, progress tracking, quizzes, tests and exams (pass mark, optional attempt limit), crosswords and practical tasks with review.
 - **Reporting:** course and learner progress reports for authorized administrators.
 - **Achievements:** badges and certificates, shareable learner profiles and a leaderboard within the organization.
 - **AI course assistant:** teachers generate a draft course outline (from a topic or PDF), a quiz, test or exam (single or multiple answers, true/false, open questions checked by the teacher), or a task with assessment criteria from text or PDF lessons (NL/TR) and review it before saving. Per-school on/off switch, monthly budget and daily limit per teacher, and a log of every AI draft with tokens and cost. Requires `ANTHROPIC_API_KEY` on the server; default model `claude-sonnet-5-5`.

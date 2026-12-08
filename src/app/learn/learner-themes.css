@@ -515,3 +515,10 @@ html:has(.learner-shell[data-theme-mode="light"][data-theme="mor"]) body { backg
 .learner-shell[data-theme-mode="light"]:not([data-theme="gece"]) .preview-resource-link {
   color: var(--green-dark);
 }
+
+/* LMS-135: kruiswoordraadsel in een donker thema */
+.learner-shell[data-theme-mode="dark"] .crossword-cell input {
+  border-color: var(--theme-border);
+  background: var(--theme-surface-strong);
+  color: var(--theme-ink);
+}

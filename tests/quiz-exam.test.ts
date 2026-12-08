@@ -19,12 +19,12 @@ test("a toets or examen needs a pass mark and an examen may hold 40 questions", 
   assert.equal(quizQuestionLimit("QUIZ"), 20);
   assert.equal(quizQuestionLimit("TEST"), 20);
   assert.equal(quizQuestionLimit("EXAM"), 40);
-  assert.equal(validQuizSettings({ kind: "QUIZ", maxAttempts: null }, null, 20), true);
-  assert.equal(validQuizSettings({ kind: "QUIZ", maxAttempts: null }, null, 21), false);
-  assert.equal(validQuizSettings({ kind: "TEST", maxAttempts: 1 }, null, 5), false);
-  assert.equal(validQuizSettings({ kind: "TEST", maxAttempts: 1 }, 60, 20), true);
-  assert.equal(validQuizSettings({ kind: "EXAM", maxAttempts: null }, 50, 40), true);
-  assert.equal(validQuizSettings({ kind: "EXAM", maxAttempts: null }, 50, 41), false);
+  assert.equal(validQuizSettings({ kind: "QUIZ", maxAttempts: null }, null, Array(20).fill(question)), true);
+  assert.equal(validQuizSettings({ kind: "QUIZ", maxAttempts: null }, null, Array(21).fill(question)), false);
+  assert.equal(validQuizSettings({ kind: "TEST", maxAttempts: 1 }, null, Array(5).fill(question)), false);
+  assert.equal(validQuizSettings({ kind: "TEST", maxAttempts: 1 }, 60, Array(20).fill(question)), true);
+  assert.equal(validQuizSettings({ kind: "EXAM", maxAttempts: null }, 50, Array(40).fill(question)), true);
+  assert.equal(validQuizSettings({ kind: "EXAM", maxAttempts: null }, 50, Array(41).fill(question)), false);
   assert.equal(parseQuizDefinition({ questions: Array(40).fill(question), minimumScore: 50, kind: "EXAM" })?.length, 40);
   assert.equal(parseQuizDefinition({ questions: [question], kind: "EXAM", maxAttempts: 0 }), null);
 });

@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { accessibleCourseWhere, activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
 import { submissionAnswers, validQuizAddress, type LearnerQuizStore } from "./learner-quiz-core.ts";
 import { authorQuizQuestion, gradeQuizAnswers, quizScore } from "./quiz-core.ts";
+import { layoutCrossword } from "./crossword-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
 
 import { issueCourseAward, lockAwardProgress } from "./course-award-prisma-store.ts";
@@ -45,7 +46,8 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
             kind: true,
             maxAttempts: true,
             lesson: { select: { title: true } },
-            questions: { orderBy: { position: "asc" }, select: { type: true, prompt: true, options: true } },
+            // modelAnswer holds a crossword word: only used for the grid, never sent to the learner.
+            questions: { orderBy: { position: "asc" }, select: { type: true, prompt: true, options: true, modelAnswer: true } },
             attempts: {
               where: { organizationId: identity.organizationId, membershipId: member.id },
               orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -66,9 +68,8 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
         };
         return {
           title: quiz.lesson.title,
-          questions: quiz.questions.map((question) => question.type === "SINGLE"
-            ? { prompt: question.prompt, options: question.options }
-            : question),
+          questions: quiz.questions.map(({ type, prompt, options }) => type === "SINGLE" ? { prompt, options } : { type, prompt, options }),
+          ...(quiz.kind === "CROSSWORD" ? { crossword: layoutCrossword(quiz.questions.map(({ modelAnswer }) => modelAnswer ?? "")) } : {}),
           ...(quiz.minimumScore === null ? {} : { minimumScore: quiz.minimumScore }),
           ...(quiz.kind === "QUIZ" ? {} : { kind: quiz.kind }),
           ...(quiz.maxAttempts === null ? {} : { attempts: { used, max: quiz.maxAttempts } }),

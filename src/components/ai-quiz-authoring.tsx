@@ -67,7 +67,7 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
   const [questionTypes, setQuestionTypes] = useState<QuizQuestionType[]>(["SINGLE"]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const typeLabels: Record<QuizQuestionType, string> = {
+  const typeLabels: Record<Exclude<QuizQuestionType, "WORD">, string> = {
     SINGLE: t("Eén juist antwoord", "Tek doğru cevap"),
     MULTIPLE: t("Meerdere juiste antwoorden", "Birden fazla doğru cevap"),
     TRUE_FALSE: t("Waar of onwaar", "Doğru veya yanlış"),
@@ -165,7 +165,7 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
           }
           setQuestionCount((current) => String(Math.min(Number(current) || 10, quizQuestionLimit(next))));
         }}>
-          {quizKinds.map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
+          {quizKinds.filter((value) => value !== "CROSSWORD").map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
         </select>
       </div>
       <fieldset disabled={pending}>
@@ -198,7 +198,7 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
               <label>
                 <input type="checkbox" checked={questionTypes.includes(type)}
                   onChange={(event) => toggleType(type, event.currentTarget.checked)} />
-                <span>{typeLabels[type]}</span>
+                <span>{typeLabels[type as Exclude<QuizQuestionType, "WORD">]}</span>
               </label>
             </li>
           ))}
@@ -254,7 +254,7 @@ export function AiQuizAuthoring({ address, quiz, panel }: { address: QuizAddress
 
   return (
     <>
-      {quiz.editable ? (
+      {quiz.editable && quiz.settings?.kind !== "CROSSWORD" ? (
         <details className="ai-quiz-panel" open={panel.available && quiz.questions.length === 0 ? true : undefined}>
           <summary>{t("Quiz, toets of examen maken met AI", "Yapay zekâ ile test, yazılı veya sınav oluştur")}</summary>
           <AiQuizPanel panel={panel} address={address} onDraft={setDraft} interfaceLanguage={language} initialKind={quiz.settings?.kind ?? "QUIZ"} />

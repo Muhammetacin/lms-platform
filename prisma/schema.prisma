@@ -345,6 +345,7 @@ enum QuizKind {
   QUIZ
   TEST
   EXAM
+  CROSSWORD
 }
 
 model Quiz {
@@ -370,6 +371,7 @@ enum QuizQuestionType {
   MULTIPLE
   TRUE_FALSE
   OPEN
+  WORD
 }
 
 model QuizQuestion {
