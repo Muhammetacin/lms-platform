@@ -459,6 +459,7 @@ model AuditEvent {
 enum AiGenerationKind {
   QUIZ
   TASK
+  COURSE
 }
 
 enum AiGenerationStatus {
