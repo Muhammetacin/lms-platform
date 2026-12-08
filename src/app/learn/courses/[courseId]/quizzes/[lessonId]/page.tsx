@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
 import { QuizPlayer } from "@/components/quiz-player";
+import { quizKindLabel } from "@/components/quiz-kind";
 import type { LearnerQuiz } from "@/lib/learner-quiz-core";
 import { getLearnerQuizStore } from "@/lib/learner-quiz-server";
 import { resolvePortalAccess } from "@/lib/portal-access";
@@ -36,7 +37,7 @@ export default async function LearnerQuizPage({ params }: { params: Promise<Quiz
     <LearnerShell>
       <div className="quiz-page">
         <Link className="back-link" href={`/learn/courses/${address.courseId}`} prefetch={false}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
-        <PageHeader title={quiz.title} eyebrow={t("Quiz", "Test")} />
+        <PageHeader title={quiz.title} eyebrow={quizKindLabel(quiz.kind ?? "QUIZ", t)} />
         <QuizPlayer address={address} quiz={quiz} />
       </div>
     </LearnerShell>

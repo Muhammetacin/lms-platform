@@ -20,7 +20,10 @@ test("quiz definitions normalize text and validate option and answer bounds", ()
     { questions, minimumScore: 50.5 },
     { questions, minimumScore: "75" },
     { questions: [] },
-    { questions: Array(21).fill(questions[0]) },
+    { questions: Array(41).fill(questions[0]) },
+    { questions, kind: "FINAL" },
+    { questions, maxAttempts: 0 },
+    { questions, maxAttempts: 11 },
     { questions: [{ ...questions[0], prompt: " " }] },
     { questions: [{ ...questions[0], prompt: "x".repeat(301) }] },
     { questions: [{ ...questions[0], options: ["One", "One "] }] },
@@ -34,7 +37,7 @@ test("quiz definitions normalize text and validate option and answer bounds", ()
 test("author operations use trusted tenant and course permission before reading or writing", async () => {
   const calls: unknown[][] = [];
   let allowed = true;
-  let result: "saved" | "missing" | "locked" = "saved";
+  let result: "saved" | "missing" | "locked" | "invalid" = "saved";
   const store: QuizAuthorStore = {
     async get(...args) { calls.push(["get", ...args]); return { title: "Quiz", editable: true, questions }; },
     async replace(...args) { calls.push(["replace", ...args]); return result; },
@@ -63,7 +66,11 @@ test("author operations use trusted tenant and course permission before reading 
   const saved = await handlers.PUT(request({ questions }), address);
   assert.equal(saved.headers.get("cache-control"), "no-store");
   assert.deepEqual(await saved.json(), { success: true });
-  assert.deepEqual(calls.at(-1), ["replace", organizationId, address, questions]);
+  assert.deepEqual(calls.at(-1), ["replace", organizationId, address, questions, undefined, undefined]);
+  await handlers.PUT(request({ questions, minimumScore: 80, kind: "EXAM", maxAttempts: 2 }), address);
+  assert.deepEqual(calls.at(-1), ["replace", organizationId, address, questions, 80, { kind: "EXAM", maxAttempts: 2 }]);
+  result = "invalid";
+  assert.equal((await handlers.PUT(request({ questions, kind: "TEST" }), address)).status, 400);
   result = "locked";
   assert.equal((await handlers.PUT(request({ questions }), address)).status, 409);
   result = "missing";

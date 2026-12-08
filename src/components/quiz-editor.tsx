@@ -7,12 +7,16 @@ import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import type { AuthorQuiz, QuizAddress } from "@/lib/quiz-author-core";
+import { quizKindLabel } from "./quiz-kind.ts";
 import {
+  MAX_QUIZ_ATTEMPTS,
   MAX_QUIZ_MODEL_ANSWER_LENGTH,
   MAX_QUIZ_OPTIONS,
-  MAX_QUIZ_QUESTIONS,
   parseQuizDefinition,
+  quizKinds,
+  quizQuestionLimit,
   quizQuestionType,
+  type QuizKind,
   type AuthorQuizQuestion,
   type QuizQuestionType,
 } from "@/lib/quiz-core";
@@ -52,6 +56,9 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
     quiz.questions.length ? quiz.questions.map(draftQuestion) : [blankQuestion(0)],
   );
   const [minimumScore, setMinimumScore] = useState(quiz.minimumScore?.toString() ?? "");
+  const [kind, setKind] = useState<QuizKind>(quiz.settings?.kind ?? "QUIZ");
+  const [maxAttempts, setMaxAttempts] = useState(quiz.settings?.maxAttempts?.toString() ?? "");
+  const questionLimit = quizQuestionLimit(kind);
   const nextKey = useRef(questions.length);
   const pendingRef = useRef(false);
   const [pending, setPending] = useState(false);
@@ -87,6 +94,19 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
       setError(t("Vul een slaaggrens tussen 1 en 100% in of laat het veld leeg.", "Geçme sınırını %1 ile %100 arasında girin veya boş bırakın."));
       return;
     }
+    if (kind !== "QUIZ" && threshold === null) {
+      setError(t("Een toets of examen heeft een slaaggrens nodig.", "Yazılı veya sınav için geçme puanı gereklidir."));
+      return;
+    }
+    const attempts = maxAttempts === "" ? null : Number(maxAttempts);
+    if (attempts !== null && (!Number.isInteger(attempts) || attempts < 1 || attempts > MAX_QUIZ_ATTEMPTS)) {
+      setError(t(`Vul 1 tot ${MAX_QUIZ_ATTEMPTS} pogingen in of laat het veld leeg.`, `1 ile ${MAX_QUIZ_ATTEMPTS} arasında deneme hakkı girin veya boş bırakın.`));
+      return;
+    }
+    if (questions.length > questionLimit) {
+      setError(t(`Een ${quizKindLabel(kind, t).toLowerCase()} heeft hoogstens ${questionLimit} vragen.`, `${quizKindLabel(kind, t)} en fazla ${questionLimit} soru içerebilir.`));
+      return;
+    }
     const definition = parseQuizDefinition({ questions: questions.map(definitionQuestion) });
     if (!definition) {
       setError(t(
@@ -102,7 +122,7 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
       const response = await tenantFetch(`/api/organizations/courses/${address.courseId}/quizzes/${address.lessonId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questions: definition, minimumScore: threshold }),
+        body: JSON.stringify({ questions: definition, minimumScore: threshold, kind, maxAttempts: attempts }),
       });
       if (response.status === 401) {
         router.replace("/login");
@@ -141,7 +161,9 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
   if (!quiz.editable) return (
     <section aria-label={t("Gepubliceerde quiz", "Yayımlanmış test")}>
       <p>{t("Gepubliceerde quiz · Alleen-lezen", "Yayımlanmış test · Salt okunur")}</p>
+      <p>{t("Soort", "Tür")}: {quizKindLabel(quiz.settings?.kind ?? "QUIZ", t)}</p>
       {quiz.minimumScore != null ? <p>{t("Slaaggrens", "Geçme puanı")} {percent.format(quiz.minimumScore / 100)}</p> : null}
+      <p>{t("Pogingen", "Deneme hakkı")}: {quiz.settings?.maxAttempts != null ? format(quiz.settings.maxAttempts) : t("onbeperkt", "sınırsız")}</p>
       <ol className="quiz-readonly">
         {quiz.questions.map((question, index) => (
           <li key={index} className="quiz-card">
@@ -174,6 +196,30 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
         </p>
       ) : null}
       <div className="form-field">
+        <label htmlFor="quiz-kind">{t("Soort", "Tür")}</label>
+        <select id="quiz-kind" value={kind} disabled={pending} aria-describedby="quiz-kind-help" onChange={(event) => {
+          setKind(event.currentTarget.value as QuizKind);
+          setNotice("");
+          setError("");
+        }}>
+          {quizKinds.map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
+        </select>
+        <small id="quiz-kind-help">{t(
+          "Een quiz oefent één les. Een toets (tot 20 vragen) of examen (tot 40 vragen) gaat over meerdere lessen of de hele cursus en heeft altijd een slaaggrens.",
+          "Test tek bir dersi pekiştirir. Yazılı (en fazla 20 soru) veya sınav (en fazla 40 soru) birden fazla dersi ya da tüm kursu kapsar ve her zaman geçme puanı vardır.",
+        )}</small>
+      </div>
+      <div className="form-field">
+        <label htmlFor="quiz-max-attempts">{t("Aantal pogingen", "Deneme hakkı")}</label>
+        <input id="quiz-max-attempts" type="number" step={1} min={1} max={MAX_QUIZ_ATTEMPTS} value={maxAttempts}
+          disabled={pending} aria-describedby="quiz-attempts-help" onChange={(event) => {
+            setMaxAttempts(event.currentTarget.value);
+            setNotice("");
+            setError("");
+          }} />
+        <small id="quiz-attempts-help">{t("Laat leeg voor onbeperkt aantal pogingen.", "Sınırsız deneme için boş bırakın.")}</small>
+      </div>
+      <div className="form-field">
         <label htmlFor="quiz-minimum-score">{t("Slaaggrens (%)", "Geçme puanı (%)")}</label>
         <input id="quiz-minimum-score" type="number" step={1} min={1} max={100} value={minimumScore}
           disabled={pending} aria-describedby="quiz-minimum-help" onChange={(event) => {
@@ -181,7 +227,9 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
             setNotice("");
             setError("");
           }} />
-        <small id="quiz-minimum-help">{t("Laat leeg als elke ingediende poging meetelt voor afronding.", "Her gönderimin tamamlanma olarak sayılması için boş bırakın.")}</small>
+        <small id="quiz-minimum-help">{kind === "QUIZ"
+          ? t("Laat leeg als elke ingediende poging meetelt voor afronding.", "Her gönderimin tamamlanma olarak sayılması için boş bırakın.")
+          : t("Verplicht voor een toets of examen.", "Yazılı veya sınav için zorunludur.")}</small>
       </div>
       {questions.map((question, index) => (
         <fieldset className="quiz-card" key={question.key} disabled={pending}>
@@ -273,7 +321,7 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
       {error ? <p className="error-message" role="alert">{error}</p> : null}
       <p className="quiz-notice" role="status">{notice}</p>
       <div className="quiz-actions">
-        <button type="button" className="secondary-action ui-action-with-icon" disabled={pending || questions.length >= MAX_QUIZ_QUESTIONS}
+        <button type="button" className="secondary-action ui-action-with-icon" disabled={pending || questions.length >= questionLimit}
           onClick={() => {
             const question = blankQuestion(nextKey.current++);
             setNotice("");

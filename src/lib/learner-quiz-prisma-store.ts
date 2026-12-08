@@ -42,6 +42,8 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
           select: {
             id: true,
             minimumScore: true,
+            kind: true,
+            maxAttempts: true,
             lesson: { select: { title: true } },
             questions: { orderBy: { position: "asc" }, select: { type: true, prompt: true, options: true } },
             attempts: {
@@ -54,6 +56,9 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
         });
         if (!quiz) return null;
         const attempt = quiz.attempts[0] ?? null;
+        const used = quiz.maxAttempts === null ? 0 : await transaction.quizAttempt.count({
+          where: { organizationId: identity.organizationId, quizId: quiz.id, membershipId: member.id },
+        });
         const latest = attempt && {
           score: attempt.score,
           totalQuestions: attempt.totalQuestions,
@@ -65,6 +70,8 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
             ? { prompt: question.prompt, options: question.options }
             : question),
           ...(quiz.minimumScore === null ? {} : { minimumScore: quiz.minimumScore }),
+          ...(quiz.kind === "QUIZ" ? {} : { kind: quiz.kind }),
+          ...(quiz.maxAttempts === null ? {} : { attempts: { used, max: quiz.maxAttempts } }),
           latestResult: latest && quiz.minimumScore !== null
             ? { ...latest, passed: await quizPassed(transaction, identity.organizationId, quiz.id, member.id) }
             : latest,
@@ -82,6 +89,7 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
           select: {
             id: true,
             minimumScore: true,
+            maxAttempts: true,
             questions: {
               orderBy: { position: "asc" },
               select: { type: true, prompt: true, options: true, correctIndex: true, correctIndexes: true, modelAnswer: true },
@@ -95,6 +103,21 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
         const result = { score: quizScore(graded), totalQuestions: quiz.questions.length };
 
         const identityKey = { quizId: quiz.id, membershipId: member.id, submissionId: submission.submissionId };
+        if (quiz.maxAttempts !== null) {
+          // LMS-134: serialise this learner's submissions so two tabs cannot both use the last attempt.
+          await transaction.$queryRaw`
+            SELECT id FROM "OrganizationMembership" WHERE id = ${member.id}::uuid AND "organizationId" = ${identity.organizationId}::uuid
+            FOR NO KEY UPDATE
+          `;
+          const repeat = await transaction.quizAttempt.findUnique({
+            where: { quizId_membershipId_submissionId: identityKey, organizationId: identity.organizationId },
+            select: { id: true },
+          });
+          const used = await transaction.quizAttempt.count({
+            where: { organizationId: identity.organizationId, quizId: quiz.id, membershipId: member.id },
+          });
+          if (!repeat && used >= quiz.maxAttempts) return { kind: "limit" };
+        }
         await transaction.quizAttempt.createMany({
           data: {
             ...identityKey,

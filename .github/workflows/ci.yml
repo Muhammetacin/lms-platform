@@ -212,6 +212,9 @@ jobs:
       - name: Quiz question type unit tests
         run: pnpm test:quiz-types
 
+      - name: Toets and examen unit tests
+        run: pnpm test:quiz-exam
+
       - name: Course Module unit tests
         run: pnpm test:course-module
 
@@ -292,6 +295,9 @@ jobs:
 
       - name: PostgreSQL quiz review tests
         run: pnpm test:quiz-review:db
+
+      - name: PostgreSQL toets and examen tests
+        run: pnpm test:quiz-exam:db
 
       - name: PostgreSQL MVP release gate tests
         run: pnpm test:release-gates:db
