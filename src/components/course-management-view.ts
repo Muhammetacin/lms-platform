@@ -83,17 +83,7 @@ export function CourseManagementDetailView({
           ),
           catalogControl,
           awardControl,
-        ) },
-        ...(published ? [{ id: "course-participants-heading", label: t("Deelnemers", "Katılımcılar"), content:
-          h("section", { className: "course-description-panel", "aria-labelledby": "course-participants-heading" },
-            h("h2", { id: "course-participants-heading", tabIndex: -1 }, t("Deelnemers", "Katılımcılar")),
-            h("div", { className: "course-participant-actions" },
-              h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}/assignments` }, t("Toewijzingen", "Atamalar")),
-              h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}/progress` }, t("Leervoortgang", "Öğrenme ilerlemesi")),
-            ),
-          ),
-        }] : []),
-        { id: "danger-zone-heading", label: t("Verwijderen", "Sil"), content:
+          // UI-audit 2026-12: verwijderen staat als rood gevaarblok onderaan Instellingen, niet als eigen tabblad.
           h("section", { className: "danger-zone", "aria-labelledby": "danger-zone-heading" },
             h("div", null,
               h("p", { className: "admin-eyebrow" }, t("Definitief", "Kalıcı işlem")),
@@ -109,7 +99,16 @@ export function CourseManagementDetailView({
               : null,
             deleteControl,
           ),
-        },
+        ) },
+        ...(published ? [{ id: "course-participants-heading", label: t("Deelnemers", "Katılımcılar"), content:
+          h("section", { className: "course-description-panel", "aria-labelledby": "course-participants-heading" },
+            h("h2", { id: "course-participants-heading", tabIndex: -1 }, t("Deelnemers", "Katılımcılar")),
+            h("div", { className: "course-participant-actions" },
+              h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}/assignments` }, t("Toewijzingen", "Atamalar")),
+              h("a", { className: "secondary-action", href: `/admin/courses/${encodeURIComponent(course.id)}/progress` }, t("Leervoortgang", "Öğrenme ilerlemesi")),
+            ),
+          ),
+        }] : []),
       ],
     }),
   );

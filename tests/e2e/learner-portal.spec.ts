@@ -72,6 +72,12 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   await expect(homeLink).toHaveAttribute("aria-current", "page");
   await homeLink.focus();
   await page.keyboard.press("Tab");
+  const menuButton = page.getByRole("button", { name: "Menu openen" });
+  await expect(menuButton).toBeFocused();
+  await expect(logout).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("link", { name: "Mijn cursussen", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Catalogus", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Profiel", exact: true })).toBeFocused();

@@ -309,12 +309,6 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .report-member-email {
 
 /* src/app/globals.css */
 
-html[data-theme-mode="dark"] body {
-  background: radial-gradient(ellipse at 18% 20%, rgb(var(--theme-accent-rgb) / 14%), transparent 42%),
-    radial-gradient(ellipse at 86% 86%, rgb(var(--theme-accent-rgb) / 15%), transparent 40%),
-    var(--canvas);
-}
-
 html[data-theme-mode="dark"] .welcome-card {
   border: 1px solid var(--theme-accent);
   background: rgb(255 255 255 / 3%);
@@ -429,13 +423,18 @@ html[data-theme-mode="dark"] .auth-form input {
   background: rgb(255 255 255 / 3%);
 }
 
+html[data-theme-mode="dark"] .auth-form button,
+html[data-theme-mode="dark"] .admin-logout button {
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .admin-logout button:hover:not(:disabled) {
+  background: var(--theme-tint);
+}
+
 html[data-theme-mode="dark"] .auth-error,
 html[data-theme-mode="dark"] .admin-logout-error {
   color: hsl(0 53% 80%);
-}
-
-html[data-theme-mode="dark"] .admin-shell {
-  background: var(--theme-tint);
 }
 
 html[data-theme-mode="dark"] .admin-header {
@@ -577,7 +576,7 @@ html[data-theme-mode="dark"] .form-field textarea {
 }
 
 html[data-theme-mode="dark"] .lesson-type-trigger {
-  background: linear-gradient(180deg, rgb(255 255 255 / 3%) 0%, var(--theme-tint) 100%);
+  background: rgb(255 255 255 / 3%);
   box-shadow: 0 2px 5px rgb(0 0 0 / 20%);
 }
 
@@ -873,7 +872,6 @@ html[data-theme-mode="dark"] .employee-filters {
 
 html[data-theme-mode="dark"] .employee-filters input:not([type="checkbox"]),
 html[data-theme-mode="dark"] .employee-filters select {
-  border: 1px solid rgb(255 255 255 / 14%);
   background: rgb(255 255 255 / 3%);
 }
 
@@ -925,10 +923,12 @@ html[data-theme-mode="dark"] .employee-empty-icon {
   color: var(--theme-accent);
 }
 
-html[data-theme-mode="dark"] .employee-form input[type="file"] {
-  border: 1px solid rgb(255 255 255 / 14%);
+html[data-theme-mode="dark"] .file-picker {
   background: rgb(255 255 255 / 3%);
-  color: var(--theme-ink);
+}
+
+html[data-theme-mode="dark"] .form-hint code {
+  background: var(--theme-tint);
 }
 
 html[data-theme-mode="dark"] .employee-import-errors {
@@ -1085,10 +1085,6 @@ html[data-theme-mode="dark"] .filter-picker-value {
   background: rgb(255 255 255 / 3%);
 }
 
-html[data-theme-mode="dark"] .employee-filters .filter-picker-value {
-  border-color: rgb(255 255 255 / 14%);
-}
-
 html[data-theme-mode="dark"] .filter-picker-options label:is(:hover, :focus-within) {
   background: var(--theme-tint);
 }
@@ -1145,10 +1141,37 @@ html[data-theme-mode="dark"] .course-ai-approval {
   background: rgb(255 255 255 / 5%);
 }
 
-html[data-theme-mode="light"]:not([data-theme="gece"]) body {
-  background: radial-gradient(ellipse at 18% 20%, var(--theme-light-tint), transparent 42%),
-    radial-gradient(ellipse at 86% 86%, var(--theme-light-tint), transparent 40%),
-    var(--canvas);
+html[data-theme-mode="dark"] .quiz-form .form-field textarea {
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .learner-nav-link:hover {
+  background: var(--theme-light-tint, var(--theme-tint));
+}
+
+html[data-theme-mode="dark"] .learner-nav-link[aria-current="page"] {
+  background: var(--theme-light-tint, var(--theme-tint));
+  box-shadow: inset 0 0 0 1px var(--theme-light-border, rgb(0 0 0 / 50%));
+}
+
+@media (max-width: 640px) {
+  html[data-theme-mode="dark"] .mobile-menu-button {
+    background: rgb(255 255 255 / 3%);
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-theme-mode="dark"] .mobile-menu-backdrop {
+    background: rgb(0 0 0 / 60%);
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-theme-mode="dark"] .admin-sidebar,
+  html[data-theme-mode="dark"] .learner-menu {
+    background: var(--canvas, rgb(255 255 255 / 3%));
+    box-shadow: 0 20px 50px rgb(0 0 0 / 50%);
+  }
 }
 
 html[data-theme-mode="light"]:not([data-theme="gece"]) .welcome-card {
@@ -1242,7 +1265,7 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .auth-card {
   border: 1px solid var(--control-border);
 }
 
-html[data-theme-mode="light"]:not([data-theme="gece"]) .admin-shell {
+html[data-theme-mode="light"]:not([data-theme="gece"]) .admin-logout button:hover:not(:disabled) {
   background: var(--theme-light-tint);
 }
 
@@ -1340,10 +1363,6 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .course-description-panel
 html[data-theme-mode="light"]:not([data-theme="gece"]) .course-settings,
 html[data-theme-mode="light"]:not([data-theme="gece"]) .course-date-meta {
   border: 1px solid var(--control-border);
-}
-
-html[data-theme-mode="light"]:not([data-theme="gece"]) .lesson-type-trigger {
-  background: linear-gradient(180deg, #fff 0%, var(--theme-light-tint) 100%);
 }
 
 html[data-theme-mode="light"]:not([data-theme="gece"]) .lesson-type-trigger:hover:not(:disabled),
@@ -1571,11 +1590,6 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .employee-filters {
   background: var(--theme-light-tint);
 }
 
-html[data-theme-mode="light"]:not([data-theme="gece"]) .employee-filters input:not([type="checkbox"]),
-html[data-theme-mode="light"]:not([data-theme="gece"]) .employee-filters select {
-  border: 1px solid var(--control-border);
-}
-
 html[data-theme-mode="light"]:not([data-theme="gece"]) .employee-card {
   border: 1px solid var(--control-border);
 }
@@ -1609,9 +1623,8 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .employee-empty-icon {
   color: var(--green-dark);
 }
 
-html[data-theme-mode="light"]:not([data-theme="gece"]) .employee-form input[type="file"] {
-  border: 1px solid var(--control-border);
-  color: var(--ink);
+html[data-theme-mode="light"]:not([data-theme="gece"]) .form-hint code {
+  background: var(--theme-light-tint);
 }
 
 html[data-theme-mode="light"]:not([data-theme="gece"]) .employee-profile-header {
@@ -1715,10 +1728,6 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) :is(.language-picker, .th
   background: var(--theme-light-tint);
 }
 
-html[data-theme-mode="light"]:not([data-theme="gece"]) .employee-filters .filter-picker-value {
-  border-color: var(--control-border);
-}
-
 html[data-theme-mode="light"]:not([data-theme="gece"]) .filter-picker-options label:is(:hover, :focus-within) {
   background: var(--theme-light-tint);
 }
@@ -1745,6 +1754,14 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .course-table thead {
 
 html[data-theme-mode="light"]:not([data-theme="gece"]) .course-table tbody tr + tr {
   border-top: 1px solid var(--control-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-nav-link:hover {
+  background: var(--theme-light-tint, var(--theme-light-tint));
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-nav-link[aria-current="page"] {
+  background: var(--theme-light-tint, var(--theme-light-tint));
 }
 
 /* src/app/learn/courses.css */
@@ -2032,6 +2049,39 @@ html[data-theme-mode="dark"] .quiz-form .form-field select {
   background: rgb(255 255 255 / 3%);
 }
 
+html[data-theme-mode="dark"] .quiz-form .quiz-radio {
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .quiz-form .quiz-radio:has(input:checked) {
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .quiz-radio input[type="radio"] {
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .quiz-radio input[type="radio"]:checked {
+  box-shadow: inset 0 0 0 4px rgb(0 0 0 / 50%);
+}
+
+html[data-theme-mode="dark"] .quiz-meta li {
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .quiz-readonly-options li {
+  border: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .quiz-readonly-options li[data-correct] {
+  border-color: rgb(255 255 255 / 14%);
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .quiz-readonly-mark {
+  border: 2px solid rgb(255 255 255 / 14%);
+}
+
 html[data-theme-mode="light"]:not([data-theme="gece"]) .quiz-card {
   border: 1px solid var(--control-border);
 }
@@ -2048,4 +2098,21 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .crossword-cell input:foc
 html[data-theme-mode="light"]:not([data-theme="gece"]) .crossword-clue:hover,
 html[data-theme-mode="light"]:not([data-theme="gece"]) .crossword-clue:focus-visible {
   background: color-mix(in srgb, var(--green) 12%, transparent);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .quiz-form .quiz-radio:has(input:checked) {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .quiz-readonly-options li {
+  border: 1px solid var(--control-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .quiz-readonly-options li[data-correct] {
+  border-color: var(--theme-light-border);
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .quiz-readonly-mark {
+  border: 2px solid var(--control-border);
 }

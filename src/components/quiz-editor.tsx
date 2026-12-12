@@ -188,9 +188,12 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
 
   if (!quiz.editable) return (
     <section aria-label={t("Gepubliceerde quiz", "Yayımlanmış test")}>
-      <p>{t("Gepubliceerde quiz · Alleen-lezen", "Yayımlanmış test · Salt okunur")}</p>
-      <p>{t("Soort", "Tür")}: {quizKindLabel(quiz.settings?.kind ?? "QUIZ", t)}</p>
-      {quiz.minimumScore != null ? <p>{t("Slaaggrens", "Geçme puanı")} {percent.format(quiz.minimumScore / 100)}</p> : null}
+      <ul className="quiz-meta">
+        <li>{t("Gepubliceerde quiz · Alleen-lezen", "Yayımlanmış test · Salt okunur")}</li>
+        <li>{t("Soort", "Tür")}: {quizKindLabel(quiz.settings?.kind ?? "QUIZ", t)}</li>
+        {quiz.minimumScore != null ? <li>{t("Slaaggrens", "Geçme puanı")} {percent.format(quiz.minimumScore / 100)}</li> : null}
+        <li>{t("Pogingen", "Deneme hakkı")}: {quiz.settings?.maxAttempts != null ? format(quiz.settings.maxAttempts) : t("onbeperkt", "sınırsız")}</li>
+      </ul>
       {quiz.settings?.kind === "CROSSWORD" ? (
         <ol className="quiz-readonly">
           {quiz.questions.map((question, index) => question.type === "WORD" ? (
@@ -198,7 +201,6 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
           ) : null)}
         </ol>
       ) : null}
-      <p>{t("Pogingen", "Deneme hakkı")}: {quiz.settings?.maxAttempts != null ? format(quiz.settings.maxAttempts) : t("onbeperkt", "sınırsız")}</p>
       <ol className="quiz-readonly">
         {quiz.questions.map((question, index) => question.type === "WORD" ? null : (
           <li key={index} className="quiz-card">
@@ -207,10 +209,13 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
             {question.type === "OPEN"
               ? (question.modelAnswer ? <p>{t("Voorbeeldantwoord: ", "Örnek cevap: ")}{question.modelAnswer}</p> : null)
               : (
-                <ol>
+                <ol className="quiz-readonly-options">
                   {question.options.map((option, optionIndex) => {
                     const correct = question.type === "MULTIPLE" ? question.correctIndexes.includes(optionIndex) : question.correctIndex === optionIndex;
-                    return <li key={optionIndex}>{option}{correct ? t(" (juist)", " (doğru)") : ""}</li>;
+                    return <li key={optionIndex} data-correct={correct ? "true" : undefined}>
+                      <span className="quiz-readonly-mark" aria-hidden="true">{correct ? "✓" : ""}</span>
+                      {option}{correct ? <span className="visually-hidden">{t(" (juist)", " (doğru)")}</span> : null}
+                    </li>;
                   })}
                 </ol>
               )}

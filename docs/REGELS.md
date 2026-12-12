@@ -86,7 +86,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Wachtwoord vergeten/herstellen bestaat nog niet.
 - **Deactiveren** van een lid: hij kan de school niet meer openen, maar alles blijft bewaard. Weer activeren herstelt de toegang met de hele leergeschiedenis.
 - **Verwijderen** kan alleen na deactiveren en wist alles van die persoon in deze school (profiel, klassen, voortgang, badges, certificaten). Het account en lidmaatschappen in andere scholen blijven bestaan.
-- Profielvelden per school: naam, functie, afdeling, telefoon, leerlingnummer (uniek binnen de school). Een leerling wijzigt zelf naam, functie, afdeling en telefoon; het leerlingnummer alleen het personeel. Profielfoto maximaal 2 MB.
+- Profielvelden per school: naam, functie, groep, telefoon, leerlingnummer (uniek binnen de school). Een leerling wijzigt zelf naam, functie, groep en telefoon; het leerlingnummer alleen het personeel. Profielfoto maximaal 2 MB.
 
 ## 4. Klassen
 
@@ -102,6 +102,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Een cursus met **AI-inhoud** kan pas gepubliceerd worden als een schoolbeheerder of de directeur die inhoud heeft goedgekeurd. Nieuwe AI-inhoud zet de goedkeuring terug.
 - Bij een gepubliceerde cursus liggen modules en lessen vast; alleen titel en beschrijving kunnen nog wijzigen. Om de inhoud te wijzigen zet je de cursus terug naar concept.
 - Een gepubliceerde cursus kan niet verwijderd worden; eerst terug naar concept.
+- Een cursus verwijder je onderaan het tabblad **Instellingen** (blok "Cursus verwijderen"); er is geen apart tabblad meer.
 
 ### 5.1a Verwijderen en leerhistoriek (#66)
 - **Leerhistoriek** = afgeronde lessen, ingeleverde opdrachten (met beoordeling), quizpogingen, inschrijvingen en uitgereikte badges of certificaten. XP wordt daaruit berekend.
@@ -245,7 +246,9 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 - Alle schermen zijn er in het **Nederlands en Turks**; iedereen kiest zelf de taal.
 - Kleurthema en licht/donker gelden voor iedereen, ook in het beheer.
-- Zichtbare teksten gebruiken schooltaal (leerling, klas, leraar, directeur), nooit "student", "medewerker" of "team".
+- Zichtbare teksten gebruiken schooltaal (leerling, klas, leraar, directeur), nooit "student", "medewerker" of "team". Ook "afdeling" heet "groep" en "werkruimte" heet "school".
+- In **lichte** modus zijn knoppen en vlakken effen (geen kleurverlopen); de donkere modus houdt verlopen. Het lettertype is Inter.
+- Op een smal scherm (tot 640 px) zitten het menu van het beheer en van de leeromgeving achter een **menuknop** die een lade opent; Escape, een klik ernaast of een andere pagina sluit de lade.
 
 ## 14. Demoschool
 

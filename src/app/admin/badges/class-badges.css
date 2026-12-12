@@ -270,3 +270,23 @@
 .class-badge-review {
   border-color: #e8c77a;
 }
+
+/* UI-audit 2026-12: vaste knoppen staan rechts op dezelfde plek; de knop die soms ontbreekt staat links ervan. */
+.class-badge-holders .class-badge-actions,
+.class-badge-holders li > .class-badge-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.class-badge-action-optional {
+  order: -1;
+}
+
+@media (max-width: 560px) {
+  .class-badge-holders .class-badge-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}

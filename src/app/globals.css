@@ -540,7 +540,11 @@ h1 {
 }
 
 .auth-form button {
+  min-height: 46px;
   margin-top: 12px;
+  border: 0;
+  background: var(--green);
+  color: #fff;
 }
 
 .auth-link {
@@ -1114,7 +1118,7 @@ h1 {
 .primary-action:disabled,
 .secondary-action:disabled,
 .destructive-action:disabled {
-  cursor: not-allowed;
+  cursor: wait;
   opacity: 0.5;
   box-shadow: none;
 }
@@ -2225,6 +2229,11 @@ h1 {
   min-height: 0;
   flex-direction: column;
   padding: 0;
+}
+
+/* UI-audit 2026-12: formulieren in de zijlade krijgen dezelfde marge als de kop. */
+.course-builder-dialog--drawer .course-builder-dialog__body > :is(.builder-add-form, .builder-edit-form) {
+  padding: 20px 24px 24px;
 }
 
 .lesson-content-form {
@@ -3663,11 +3672,11 @@ details[open] > summary .picker-chevron {
 }
 
 .employee-filters .filter-picker-value {
-  min-height: 42px;
-  padding-inline: 11px;
-  border-color: #cad6cd;
-  border-radius: 8px;
-  font-size: 13px;
+  min-height: 48px;
+  padding-inline: 14px;
+  border-color: var(--control-border);
+  border-radius: var(--control-radius);
+  font-size: 15px;
 }
 
 .filter-picker-options {
@@ -4067,4 +4076,314 @@ select:not([multiple]) {
     appearance: auto;
     background-image: none !important;
   }
+}
+
+/* UI-audit 2026-12: vaste witruimte tussen blokken. */
+.employee-profile-panel + .employee-profile-panel {
+  margin-top: 17px;
+}
+
+.course-builder-add-module {
+  margin-bottom: 16px;
+}
+
+.course-settings .course-date-meta {
+  margin-bottom: 20px;
+}
+
+/* Opdracht: label boven een tekstvak over de volle breedte, met ruimte boven het formulier. */
+.quiz-form .form-field > label:has(textarea) {
+  display: grid;
+  gap: 8px;
+}
+
+.quiz-form .form-field textarea {
+  width: 100%;
+  min-height: 132px;
+  padding: 12px 14px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.task-submission + .quiz-form,
+p + .quiz-form {
+  margin-top: 14px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* UI-audit 2026-12 (H10/M10): leerling-navigatie als pillen en mobiele menulade. */
+.learner-menu {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.learner-navigation {
+  gap: 4px;
+}
+
+.learner-nav-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.learner-nav-link:hover {
+  background: var(--theme-light-tint, #edf4ed);
+  color: var(--green-dark);
+}
+
+.learner-nav-link[aria-current="page"] {
+  background: var(--theme-light-tint, #edf4ed);
+  color: var(--green-dark);
+  box-shadow: inset 0 0 0 1px var(--theme-light-border, #cfe0d3);
+}
+
+.learner-nav-link:focus-visible,
+.mobile-menu-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.mobile-menu-button,
+.mobile-menu-backdrop,
+.admin-sidebar-identity {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .mobile-menu-button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    padding: 8px 14px;
+    border: 1px solid var(--control-border);
+    border-radius: var(--control-radius, 10px);
+    background: #fff;
+    color: var(--green-dark);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .mobile-menu-button svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mobile-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: block;
+    background: rgb(15 23 42 / 45%);
+  }
+
+  html[data-menu-open] body {
+    overflow: hidden;
+  }
+
+  .admin-header {
+    align-items: center;
+  }
+
+  .admin-header-details {
+    display: none;
+  }
+
+  .admin-layout {
+    padding-top: 16px;
+  }
+
+  .admin-sidebar,
+  .learner-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    display: flex;
+    width: min(320px, 86vw);
+    height: 100dvh;
+    max-height: none;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 20px 16px;
+    border: 0;
+    border-right: 1px solid var(--control-border);
+    border-radius: 0 18px 18px 0;
+    background: var(--canvas, #fffffd);
+    box-shadow: 0 20px 50px rgb(15 23 42 / 22%);
+    overflow-y: auto;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+
+  html[data-menu-open] :is(.admin-sidebar, .learner-menu) {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.22s ease;
+  }
+
+  .admin-sidebar-identity {
+    display: grid;
+    gap: 3px;
+    padding: 0 10px 12px;
+    border-bottom: 1px solid var(--control-border);
+  }
+
+  .admin-sidebar-identity strong {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-sidebar-identity span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .admin-sidebar-label {
+    display: block;
+  }
+
+  .admin-sidebar-scroll {
+    flex: 1 1 auto;
+    overflow: visible;
+  }
+
+  .admin-nav ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-nav li {
+    flex: none;
+  }
+
+  .admin-nav-link {
+    min-height: 44px;
+    justify-content: flex-start;
+    padding-inline: 12px;
+    font-size: 15px;
+    text-align: left;
+  }
+
+  .admin-nav-label {
+    display: inline;
+  }
+
+  .admin-sidebar-footer {
+    display: grid;
+    gap: 10px;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--control-border);
+  }
+
+  .admin-sidebar-footer .admin-logout button,
+  .learner-header .admin-logout button {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .learner-navigation {
+    display: grid;
+    gap: 4px;
+  }
+
+  .learner-nav-link {
+    min-height: 46px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+
+  .learner-header-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--control-border);
+  }
+
+  .learner-header-actions .portal-version-group {
+    flex-wrap: wrap;
+  }
+
+  .learner-header-actions .admin-logout button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .learner-menu,
+  html[data-menu-open] :is(.admin-sidebar, .learner-menu) {
+    transition: none;
+  }
+}
+
+/* UI-audit 2026-12 (L6): kop van aanmeldkaarten. */
+.auth-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.auth-card-brand {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-card-header .auth-brand-mark {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+
+.auth-card-header .auth-brand {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.auth-card-header > .language-picker {
+  margin: 0;
+}
+
+.activation-card .auth-card-header {
+  margin-bottom: 22px;
 }

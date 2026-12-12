@@ -100,12 +100,14 @@ export function AdminShellView({
   appearanceControl,
   supportEmail = null,
   language = "nl",
+  menuButton,
   children,
 }: {
   profile: AdminPortalProfile;
   role?: OrganizationRole;
   navigation: ReactNode;
   logoutControl: ReactNode;
+  menuButton?: ReactNode;
   languageControl?: ReactNode;
   appearanceControl?: ReactNode;
   supportEmail?: string | null;
@@ -132,10 +134,15 @@ export function AdminShellView({
           h("span", { className: "admin-role" }, role && !profile.platformAdmin ? organizationRoleLabel(role, language) : t("Platformbeheerder", "Platform yöneticisi")),
         ),
       ),
+      menuButton,
     ),
     h("div", { className: "admin-layout" },
-      h("aside", { className: "admin-sidebar", "aria-label": t("Beheeromgeving", "Yönetim alanı") },
-        h("p", { className: "admin-sidebar-label" }, t("Werkruimte", "Çalışma alanı")),
+      h("aside", { className: "admin-sidebar", id: "admin-sidebar", "aria-label": t("Beheeromgeving", "Yönetim alanı") },
+        h("div", { className: "admin-sidebar-identity" },
+          h("strong", null, profile.organizationName),
+          h("span", null, displayName, " · ", role && !profile.platformAdmin ? organizationRoleLabel(role, language) : t("Platformbeheerder", "Platform yöneticisi")),
+        ),
+        h("p", { className: "admin-sidebar-label" }, t("Menu", "Menü")),
         h("div", { className: "admin-sidebar-scroll" }, navigation),
         h("div", { className: "admin-sidebar-footer" },
           appearanceControl,
@@ -192,7 +199,7 @@ export function AdminDashboardView({
 export function AdminCourseListView({ courses, language = "nl" }: { courses: Course[]; language?: InterfaceLanguage }) {
   const t = interfaceText(language);
   return h("div", { className: "admin-page courses-page" },
-    h(PageHeader, { title: t("Cursussen", "Kurslar"), eyebrow: t("Opleidingen", "Eğitimler") }),
+    h(PageHeader, { title: t("Cursussen", "Kurslar"), eyebrow: t("Lesaanbod", "Ders programı") }),
     h("section", { "aria-labelledby": "courses-overview" },
       h("div", { className: "organization-table-heading" },
         h("h2", { id: "courses-overview" }, t("Cursusoverzicht", "Kurs özeti")),

@@ -528,3 +528,80 @@ html[data-theme-mode="dark"] select option {
   background: var(--theme-bg);
   color: var(--theme-ink);
 }
+
+/* Quizspeler in donker */
+html[data-theme-mode="dark"] .quiz-form .quiz-radio {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+}
+
+html[data-theme-mode="dark"] .quiz-form .quiz-radio:has(input:checked) {
+  border-color: var(--theme-accent);
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .quiz-radio input[type="radio"] {
+  border-color: var(--theme-muted);
+  background: transparent;
+}
+
+html[data-theme-mode="dark"] .quiz-radio input[type="radio"]:checked {
+  border-color: var(--theme-accent);
+  box-shadow: inset 0 0 0 4px var(--theme-bg);
+  background: var(--theme-accent);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .quiz-form .quiz-radio:has(input:checked) {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="dark"] .quiz-meta li {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+}
+
+html[data-theme-mode="dark"] .quiz-readonly-options li[data-correct] {
+  border-color: var(--theme-accent);
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] [data-correct] > .quiz-readonly-mark {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-on-accent);
+}
+
+/* UI-audit 2026-12 (H10): mobiele menulade in donkere modus. */
+@media (max-width: 640px) {
+  /* backdrop-filter zou de vaste lade binnen de kop vangen */
+  html[data-theme-mode="dark"] .learner-header {
+    background: color-mix(in srgb, var(--theme-bg) 96%, transparent);
+    backdrop-filter: none;
+  }
+
+  html[data-theme-mode="dark"] .mobile-menu-button {
+    border-color: var(--theme-border);
+    background: rgb(255 255 255 / 5%);
+    color: var(--theme-ink);
+  }
+
+  html[data-theme-mode="dark"] :is(.admin-sidebar, .learner-menu) {
+    border-color: var(--theme-border);
+    background: color-mix(in srgb, var(--theme-bg) 94%, white);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 55%);
+  }
+
+  html[data-theme-mode="dark"] .mobile-menu-backdrop {
+    background: rgb(0 0 0 / 62%);
+  }
+}
+
+html[data-theme-mode="dark"] .learner-nav-link {
+  color: var(--theme-muted, var(--muted));
+}
+
+html[data-theme-mode="dark"] :is(.learner-nav-link:hover, .learner-nav-link[aria-current="page"]) {
+  background: rgb(var(--theme-accent-rgb) / 14%);
+  color: var(--theme-ink);
+  box-shadow: inset 0 0 0 1px rgb(var(--theme-accent-rgb) / 35%);
+}

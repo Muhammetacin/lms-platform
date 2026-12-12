@@ -222,3 +222,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* UI-audit 2026-12: tekstvelden even hoog als de keuzelijst en knoppen. */
+.report-filters input:not([type="checkbox"], [type="radio"]) {
+  box-sizing: border-box;
+  height: 48px;
+}

@@ -578,9 +578,9 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       <section className="employee-profile-panel team-members-panel" aria-labelledby="team-members-heading">
         <div className="employee-panel-heading">
           <div>
-            <p className="admin-eyebrow">{t("Lidmaatschap", "Üyelik")}</p>
-            <h2 id="team-members-heading">{t("Huidige actieve leden", "Etkin üyeler")}</h2>
-            <p className="team-section-note">{t("Er worden maximaal 100 actieve leden getoond.", "En fazla 100 etkin üye gösterilir.")}</p>
+            <p className="admin-eyebrow">{t("Klas", "Sınıf")}</p>
+            <h2 id="team-members-heading">{t("Leerlingen en leraren", "Öğrenciler ve öğretmenler")}</h2>
+            <p className="team-section-note">{t("Er worden maximaal 100 leerlingen en leraren getoond.", "En fazla 100 öğrenci ve öğretmen gösterilir.")}</p>
           </div>
           <button className="primary-action ui-action-with-icon" type="button" onClick={openAdd} disabled={membersLoading || Boolean(membersError) || employeesLoading || Boolean(employeesError)}><UiIcon name="plus" />{t("Leerling toevoegen", "Öğrenci ekle")}</button>
         </div>
@@ -592,7 +592,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
             <button className="secondary-action" type="button" onClick={retryLoad}>{t("Probeer opnieuw", "Tekrar dene")}</button>
           </section>
         ) : null}
-        {!membersLoading && !membersError && members.length === 0 ? <p className="employee-state" role="status">{t("Deze klas heeft nog geen actieve leden.", "Bu sınıfın henüz etkin üyesi yok.")}</p> : null}
+        {!membersLoading && !membersError && members.length === 0 ? <p className="employee-state" role="status">{t("Deze klas heeft nog geen leerlingen of leraren.", "Bu sınıfta henüz öğrenci veya öğretmen yok.")}</p> : null}
         {!membersLoading && !membersError && members.length > 0 ? (
           <ul className="employee-list team-member-list" aria-label={t("Actieve leerlingen van de klas", "Sınıftaki etkin öğrenciler")}>
             {members.map((member) => (
@@ -606,8 +606,8 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                     </div>
                   </div>
                   <dl className="team-member-meta">
-                    <div><dt>{t("Functietitel", "Görev unvanı")}</dt><dd>{member.jobTitle || "—"}</dd></div>
-                    <div><dt>{t("Afdeling", "Departman")}</dt><dd>{member.department || "—"}</dd></div>
+                    <div><dt>{t("Functie", "Görev")}</dt><dd>{member.jobTitle || "—"}</dd></div>
+                    <div><dt>{t("Groep", "Grup")}</dt><dd>{member.department || "—"}</dd></div>
                   </dl>
                   <div className="team-member-actions">
                     <button className="employee-inline-danger" type="button" onClick={() => { setRemoveError(null); setRemoveTarget(member); }}>{t("Verwijderen", "Kaldır")}</button>
