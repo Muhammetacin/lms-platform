@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.23 — 2026-12-12
+- Monitoring en support (#46): `/api/health` meldt of de app en de database werken (200 of 503, zonder gevoelige details) voor de hostinghealthcheck en een uptime-monitor. Met `SUPPORT_EMAIL` staat onderaan de beheerzijbalk een link "Hulp nodig? Mail support".
+
 ## v1.0.22 — 2026-12-12
 - Auditlog (LMS-058, #44): de directeur en de platformbeheerder zien onder Auditlog wie wat wijzigde in de school (leerlingen, klassen, cursustoegang, klasbadges), met filter per actie. Regels worden 1 jaar bewaard; `pnpm db:audit-cleanup` verwijdert oudere regels.
 

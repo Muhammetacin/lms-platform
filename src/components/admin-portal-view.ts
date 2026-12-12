@@ -98,6 +98,7 @@ export function AdminShellView({
   logoutControl,
   languageControl,
   appearanceControl,
+  supportEmail = null,
   language = "nl",
   children,
 }: {
@@ -107,6 +108,7 @@ export function AdminShellView({
   logoutControl: ReactNode;
   languageControl?: ReactNode;
   appearanceControl?: ReactNode;
+  supportEmail?: string | null;
   language?: InterfaceLanguage;
   children?: ReactNode;
 }) {
@@ -141,6 +143,11 @@ export function AdminShellView({
             languageControl,
             h("small", { className: "portal-version-label" }, RELEASE_VERSION),
           ),
+          supportEmail ? h("a", {
+            className: "admin-support-link",
+            href: `mailto:${supportEmail}?subject=${encodeURIComponent(`Kademe ${RELEASE_VERSION}`)}`,
+            title: supportEmail,
+          }, t("Hulp nodig? Mail support", "Yardım mı lazım? Desteğe yazın")) : null,
           logoutControl,
         ),
       ),

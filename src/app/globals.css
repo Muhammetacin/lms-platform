@@ -3450,6 +3450,13 @@ h1 {
   gap: 8px;
 }
 
+.admin-support-link {
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .portal-version-label {
   color: var(--muted);
   font-size: 11px;
