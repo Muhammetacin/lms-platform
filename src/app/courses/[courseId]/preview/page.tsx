@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AuthorizationError } from "@/lib/authorization-core";
 import { requireOrganizationPermission } from "@/lib/authorization";
 import { CoursePreviewUnavailable, CoursePreviewView } from "@/components/course-preview";
+import { FeedbackReportButton } from "@/components/feedback-report";
 import { loadCoursePreview } from "@/lib/course-preview-core";
 import { coursePreviewStore } from "@/lib/course-preview-store";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
@@ -37,5 +38,10 @@ export default async function CoursePreviewPage({
   }
 
   if (result.kind === "not_found") notFound();
-  return <CoursePreviewView language={language} course={result.course} />;
+  return (
+    <>
+      <CoursePreviewView language={language} course={result.course} />
+      <FeedbackReportButton variant="floating" />
+    </>
+  );
 }

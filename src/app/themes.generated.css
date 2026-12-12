@@ -1549,6 +1549,290 @@ html[data-theme-mode="dark"] .ai-quiz-draft-notice {
   color: hsl(44 85% 80%);
 }
 
+/* src/components/feedback.css */
+
+html[data-theme-mode="dark"] .feedback-trigger {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .feedback-trigger:hover {
+  border-color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .feedback-trigger--floating {
+  box-shadow: 0 6px 18px rgb(0 0 0 / 50%);
+}
+
+html[data-theme-mode="dark"] .fb-dialog {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .fb-dialog::backdrop {
+  background: var(--theme-solid);
+}
+
+html[data-theme-mode="dark"] .fb-dialoghead p {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-close {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+  color: var(--theme-ink);
+}
+
+html[data-theme-mode="dark"] .fb-dialog button,
+html[data-theme-mode="dark"] .fb-dialog .fb-primary,
+html[data-theme-mode="dark"] .fb-page button,
+html[data-theme-mode="dark"] .fb-page .fb-primary {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+  color: var(--theme-ink);
+}
+
+html[data-theme-mode="dark"] .fb-dialog .fb-primary,
+html[data-theme-mode="dark"] .fb-page .fb-primary {
+  border-color: var(--theme-accent);
+  background: var(--theme-solid);
+}
+
+html[data-theme-mode="dark"] .fb-fields input,
+html[data-theme-mode="dark"] .fb-fields select,
+html[data-theme-mode="dark"] .fb-fields textarea,
+html[data-theme-mode="dark"] .fb-comment textarea {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .fb-drop {
+  border: 1.5px dashed rgb(255 255 255 / 14%);
+  background: var(--theme-tint);
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-drop--active {
+  border-color: var(--theme-accent);
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .fb-drop .ui-icon {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .fb-dialog .fb-link,
+html[data-theme-mode="dark"] .fb-page .fb-link {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .fb-shots li {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .fb-shots img {
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .fb-hint,
+html[data-theme-mode="dark"] .fb-context small {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-notice {
+  background: hsl(41 80% 60% / 16%);
+  color: hsl(36 85% 80%);
+}
+
+html[data-theme-mode="dark"] .fb-error {
+  background: hsl(6 68% 60% / 16%);
+  color: hsl(3 52% 80%);
+}
+
+html[data-theme-mode="dark"] .fb-context {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .fb-context dt {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-panel {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .fb-panelhead p {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-tabs a {
+  border: 1px solid rgb(255 255 255 / 14%);
+  color: var(--theme-ink);
+}
+
+html[data-theme-mode="dark"] .fb-tabs a[aria-current="page"] {
+  border-color: rgb(255 255 255 / 14%);
+  background: var(--theme-tint);
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .fb-table th,
+html[data-theme-mode="dark"] .fb-table td {
+  border-block-start: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .fb-table th {
+  background: var(--theme-tint);
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-table td small {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-table a {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .fb-code {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-badge {
+  background: rgb(255 255 255 / 7%);
+  color: var(--theme-ink);
+}
+
+html[data-theme-mode="dark"] .fb-empty {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-facts dt {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-gallery a {
+  border: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .fb-gallery img {
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .fb-gallery small {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-timeline li {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .fb-timeline li.fb-event {
+  background: rgb(255 255 255 / 3%);
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .fb-timeline li.fb-internal {
+  border-color: hsl(41 71% 65% / 40%);
+  background: hsl(42 80% 60% / 16%);
+}
+
+html[data-theme-mode="dark"] .fb-timeline header {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .feedback-trigger {
+  border: 1px solid var(--theme-light-border);
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .feedback-trigger:hover {
+  border-color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog::backdrop {
+  background: var(--green);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog .fb-primary,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-page .fb-primary {
+  border-color: var(--green-dark);
+  background: var(--green);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-fields input,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-fields select,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-fields textarea,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-comment textarea {
+  border: 1px solid var(--theme-light-border);
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-drop {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-drop--active {
+  border-color: var(--green-dark);
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-drop .ui-icon {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog .fb-link,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-page .fb-link {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-shots img {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-context {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-tabs a[aria-current="page"] {
+  border-color: var(--theme-light-border);
+  background: var(--theme-light-tint);
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-table th,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-table td {
+  border-block-start: 1px solid var(--theme-light-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-table th {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-table a {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-gallery img {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-timeline li {
+  border: 1px solid var(--theme-light-border);
+  background: var(--theme-light-tint);
+}
+
 /* src/components/quiz.css */
 
 html[data-theme-mode="dark"] .quiz-card {
