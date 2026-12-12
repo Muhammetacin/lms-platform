@@ -63,3 +63,165 @@ test("teachers and up submit feedback; only the directeur reads the whole school
   assert.deepEqual(await Promise.all((["MEMBER", "COACH", "ADMIN", "OWNER"] as const).map((role) => allowed(role, "SUBMIT_FEEDBACK"))), [false, true, true, true]);
   assert.deepEqual(await Promise.all((["MEMBER", "COACH", "ADMIN", "OWNER"] as const).map((role) => allowed(role, "VIEW_SCHOOL_FEEDBACK"))), [false, false, false, true]);
 });
+
+// --- LMS-143: indienen, reacties en screenshots -------------------------------------------
+
+import {
+  createFeedbackHandlers,
+  feedbackAttachmentHeaders,
+  feedbackAttachmentName,
+  feedbackPagePath,
+  parseFeedbackComment,
+  parseFeedbackInput,
+  type FeedbackDependencies,
+  type FeedbackStore,
+  type FeedbackViewer,
+} from "../src/lib/feedback-core.ts";
+
+const lessonId = "33333333-3333-4333-8333-333333333333";
+
+test("a new ticket is validated per category", () => {
+  const base = { category: "QUESTION", title: "  Hoe  werkt  dit? ", description: "Regel 1\r\nRegel 2" };
+  const question = parseFeedbackInput(base);
+  assert.equal(question?.title, "Hoe werkt dit?");
+  assert.equal(question?.description, "Regel 1\nRegel 2");
+  assert.equal(question?.stepsToReproduce, null);
+
+  // A bug needs steps, expected and actual result.
+  assert.equal(parseFeedbackInput({ ...base, category: "BUG" }), null);
+  assert.equal(parseFeedbackInput({ ...base, category: "BUG", stepsToReproduce: "1", expected: "a" }), null);
+  const bug = parseFeedbackInput({ ...base, category: "BUG", stepsToReproduce: "1. Klik", expected: "Opslaan", actual: "Niets" });
+  assert.equal(bug?.actual, "Niets");
+  // Bug fields are dropped on other categories.
+  assert.equal(parseFeedbackInput({ ...base, stepsToReproduce: "x", expected: "y", actual: "z" })?.actual, null);
+
+  // An error in lesson content needs a lesson.
+  assert.equal(parseFeedbackInput({ ...base, category: "LESSON_CONTENT" }), null);
+  assert.equal(parseFeedbackInput({ ...base, category: "LESSON_CONTENT", lessonId: "les-1" }), null);
+  assert.equal(parseFeedbackInput({ ...base, category: "LESSON_CONTENT", lessonId })?.lessonId, lessonId);
+
+  for (const broken of [
+    null, [], { ...base, extra: 1 }, { ...base, category: "OTHER" }, { ...base, title: "" },
+    { ...base, title: "x".repeat(121) }, { ...base, description: "x".repeat(5001) }, { ...base, description: "a\u0000b" },
+    { ...base, courseId: 12 },
+  ]) {
+    assert.equal(parseFeedbackInput(broken), null, JSON.stringify(broken));
+  }
+});
+
+test("context is best effort and keeps only the page path", () => {
+  const input = parseFeedbackInput({
+    category: "UX", title: "t", description: "d",
+    context: { pagePath: "/admin/courses/abc?token=geheim#x", userAgent: "Mozilla/5.0", viewport: "1440x900", appVersion: "v1.1.1", language: "tr", theme: "mor-dark" },
+  });
+  assert.deepEqual(input?.context, { pagePath: "/admin/courses/abc", userAgent: "Mozilla/5.0", viewport: "1440x900", appVersion: "v1.1.1", language: "tr", theme: "mor-dark" });
+  const junk = parseFeedbackInput({ category: "UX", title: "t", description: "d", context: { pagePath: "https://evil.test/x", viewport: "groot", language: "en", appVersion: 3 } });
+  assert.deepEqual(junk?.context, { pagePath: null, userAgent: null, viewport: null, appVersion: null, language: null, theme: null });
+  assert.equal(feedbackPagePath("//evil.test"), null);
+  assert.equal(feedbackPagePath("/learn/courses/<script>"), null);
+});
+
+test("comments, file names and private headers", () => {
+  assert.equal(parseFeedbackComment({ body: "  Ook op mijn tablet " }), "Ook op mijn tablet");
+  assert.equal(parseFeedbackComment({ body: "" }), null);
+  assert.equal(parseFeedbackComment({ body: "x".repeat(3001) }), null);
+  assert.equal(parseFeedbackComment({ body: "ok", extra: true }), null);
+  assert.equal(feedbackAttachmentName("C:\\fakepath\\scherm\"1\".png", "image/png"), "scherm1.png");
+  assert.equal(feedbackAttachmentName(null, "image/webp"), "screenshot.webp");
+  const headers = feedbackAttachmentHeaders({ name: "scherm ı.png", mediaType: "image/png" });
+  assert.equal(headers["Cache-Control"], "private, no-store");
+  assert.equal(headers["X-Content-Type-Options"], "nosniff");
+  assert.match(headers["Content-Security-Policy"], /default-src 'none'/);
+  assert.equal(headers["Content-Disposition"], "inline; filename*=UTF-8''scherm%20%C4%B1.png");
+});
+
+class Forbidden extends Error {}
+
+function harness(options: { role?: "MEMBER" | "COACH" | "OWNER"; trusted?: boolean; store?: Partial<FeedbackStore> } = {}) {
+  const calls: Array<{ method: string; viewer: FeedbackViewer; args: unknown[] }> = [];
+  const record = (method: string) => async (viewer: FeedbackViewer, ...args: unknown[]) => {
+    calls.push({ method, viewer, args });
+    return (options.store as Record<string, (...a: unknown[]) => unknown> | undefined)?.[method]?.(viewer, ...args);
+  };
+  const store = new Proxy({} as FeedbackStore, { get: (_target, method: string) => (method === "then" ? undefined : record(method)) });
+  const role = options.role ?? "COACH";
+  const dependencies: FeedbackDependencies = {
+    requireTenantContext: async () => ({ userId: "u1", organizationId: "o1", role }),
+    requirePermission: async () => { if (role === "MEMBER") throw new Forbidden(); },
+    hasPermission: async () => role === "OWNER",
+    getStore: async () => store,
+    isTrustedRequest: () => options.trusted ?? true,
+    readBody: async (request) => request.json(),
+    readUpload: async (request, limit) => {
+      const bytes = new Uint8Array(await request.arrayBuffer());
+      return bytes.byteLength > limit ? null : bytes;
+    },
+    detectImageType: (bytes) => (bytes[0] === 137 ? "image/png" : null),
+    accessErrorStatus: (error) => (error instanceof Forbidden ? { status: 403, code: "forbidden" } : null),
+  };
+  return { handlers: createFeedbackHandlers(dependencies), calls };
+}
+
+const ticketId = "44444444-4444-4444-8444-444444444444";
+const attachmentId = "55555555-5555-4555-8555-555555555555";
+const post = (body: unknown) => new Request("https://kademe.test/api/feedback", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } });
+const upload = (bytes: Uint8Array<ArrayBuffer>, type = "image/png") => new Request(`https://kademe.test/api/feedback/${ticketId}/attachments?name=a.png`, { method: "POST", body: bytes, headers: { "content-type": type } });
+
+test("learners cannot file or read tickets; teachers can", async () => {
+  const learner = harness({ role: "MEMBER" });
+  assert.equal((await learner.handlers.create(post({ category: "QUESTION", title: "t", description: "d" }))).status, 403);
+  assert.equal((await learner.handlers.list(new Request("https://kademe.test/api/feedback"))).status, 403);
+  assert.equal(learner.calls.length, 0);
+
+  const teacher = harness({ store: { create: async () => ({ kind: "created", ticket: { id: ticketId } }) as never } });
+  const created = await teacher.handlers.create(post({ category: "QUESTION", title: "t", description: "d" }));
+  assert.equal(created.status, 201);
+  assert.deepEqual(teacher.calls[0]?.viewer, { userId: "u1", organizationId: "o1", canViewSchool: false });
+  assert.equal((await teacher.handlers.create(post({ category: "BUG", title: "t", description: "d" }))).status, 400);
+  assert.equal((await harness({ trusted: false }).handlers.create(post({ category: "QUESTION", title: "t", description: "d" }))).status, 403);
+});
+
+test("only the directeur lists the whole school", async () => {
+  const teacher = harness({ store: { list: async () => [] } });
+  assert.equal((await teacher.handlers.list(new Request("https://kademe.test/api/feedback?scope=school"))).status, 403);
+  assert.equal((await teacher.handlers.list(new Request("https://kademe.test/api/feedback"))).status, 200);
+  assert.deepEqual(teacher.calls[0]?.args, ["mine"]);
+  const director = harness({ role: "OWNER", store: { list: async () => [] } });
+  assert.equal((await director.handlers.list(new Request("https://kademe.test/api/feedback?scope=school"))).status, 200);
+  assert.deepEqual(director.calls[0]?.args, ["school"]);
+  assert.equal(director.calls[0]?.viewer.canViewSchool, true);
+});
+
+test("screenshots are checked on type and size before they reach the store", async () => {
+  const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  const ok = harness({ store: { addAttachment: async () => ({ kind: "added", attachment: { id: attachmentId } }) as never } });
+  assert.equal((await ok.handlers.upload(upload(png), ticketId)).status, 201);
+  assert.equal((ok.calls[0]?.args[1] as { name: string }).name, "a.png");
+  assert.equal((await ok.handlers.upload(upload(png, "image/svg+xml"), ticketId)).status, 415);
+  assert.equal((await ok.handlers.upload(upload(new Uint8Array([1, 2, 3])), ticketId)).status, 415, "content must match the type");
+  assert.equal((await ok.handlers.upload(upload(new Uint8Array(5 * 1024 * 1024 + 1).fill(137)), ticketId)).status, 413);
+  assert.equal((await ok.handlers.upload(upload(png), "geen-id")).status, 404);
+  assert.equal(ok.calls.length, 1);
+
+  for (const [kind, status] of [["too_many", 409], ["closed", 409], ["forbidden", 403], ["not_found", 404]] as const) {
+    const refused = harness({ store: { addAttachment: async () => ({ kind }) } });
+    assert.equal((await refused.handlers.upload(upload(png), ticketId)).status, status, kind);
+  }
+});
+
+test("downloads are private and unknown files are 404", async () => {
+  const found = harness({ store: { readAttachment: async () => ({ name: "a.png", mediaType: "image/png", bytes: new Uint8Array([137]) }) } });
+  const response = await found.handlers.download(new Request("https://kademe.test/x"), ticketId, attachmentId);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.equal(response.headers.get("content-type"), "image/png");
+  const missing = harness({ store: { readAttachment: async () => null } });
+  assert.equal((await missing.handlers.download(new Request("https://kademe.test/x"), ticketId, attachmentId)).status, 404);
+});
+
+test("comments map store refusals", async () => {
+  const request = () => new Request("https://kademe.test/x", { method: "POST", body: JSON.stringify({ body: "Hallo" }), headers: { "content-type": "application/json" } });
+  assert.equal((await harness({ store: { addComment: async () => ({ kind: "forbidden" }) } }).handlers.comment(request(), ticketId)).status, 403);
+  assert.equal((await harness({ store: { addComment: async () => ({ kind: "not_found" }) } }).handlers.comment(request(), ticketId)).status, 404);
+  assert.equal((await harness({ store: { addComment: async () => ({ kind: "added", entry: {} }) as never } }).handlers.comment(request(), ticketId)).status, 201);
+});
