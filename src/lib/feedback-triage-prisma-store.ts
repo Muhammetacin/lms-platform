@@ -269,6 +269,12 @@ export function createPrismaFeedbackTriageStore(db: PrismaClient): FeedbackTriag
 
     epics: () => epicView(db, {}),
 
+    schools: () => db.organization.findMany({
+      where: { feedbackTickets: { some: {} } },
+      select: { id: true, name: true },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+    }),
+
     async createEpic(input) {
       const epic = await db.feedbackEpic.create({ data: input, select: { id: true } });
       return (await epicView(db, { id: epic.id }))[0]!;

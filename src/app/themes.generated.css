@@ -199,6 +199,340 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .report-table thead {
   background: var(--theme-light-tint);
 }
 
+/* src/app/feedback/triage.css */
+
+html[data-theme-mode="dark"] .tr-shell {
+  background: rgb(255 255 255 / 5%);
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-rail {
+  background: var(--theme-solid);
+}
+
+html[data-theme-mode="dark"] .tr-brand small {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-logo {
+  background: var(--theme-solid);
+}
+
+html[data-theme-mode="dark"] .tr-rail nav a {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-rail nav a:hover {
+  background: var(--theme-solid);
+}
+
+html[data-theme-mode="dark"] .tr-rail nav a[aria-current="page"] {
+  background: var(--theme-solid);
+}
+
+html[data-theme-mode="dark"] .tr-rail-foot {
+  border-top: 1px solid var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-rail-row small {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-top {
+  border-bottom: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-top b {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-eyebrow {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-hero p {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-metric {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .tr-metric:hover {
+  border-color: rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .tr-metric span {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-metric i {
+  background: hsl(219 71% 60% / 16%);
+  color: hsl(212 55% 80%);
+}
+
+html[data-theme-mode="dark"] .tr-metric:nth-child(2) i {
+  background: hsl(41 80% 60% / 16%);
+  color: hsl(36 85% 80%);
+}
+
+html[data-theme-mode="dark"] .tr-metric:nth-child(3) i {
+  background: var(--theme-tint);
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-metric:nth-child(4) i {
+  background: hsl(6 68% 60% / 16%);
+  color: hsl(3 52% 80%);
+}
+
+html[data-theme-mode="dark"] .tr-panel {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .tr-panelhead p {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-shell button,
+html[data-theme-mode="dark"] .tr-shell .tr-reset {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+  color: var(--theme-ink);
+}
+
+html[data-theme-mode="dark"] .tr-shell button:hover {
+  border-color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-shell .tr-primary {
+  border-color: var(--theme-accent);
+  background: var(--theme-solid);
+}
+
+html[data-theme-mode="dark"] .tr-shell input,
+html[data-theme-mode="dark"] .tr-shell select {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-epics li {
+  border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .tr-epics li.tr-selected {
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .tr-epic-name small {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-shell .tr-link,
+html[data-theme-mode="dark"] .tr-shell .tr-ticketlink,
+html[data-theme-mode="dark"] .tr-shell .tr-delete-link {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-gate {
+  background: var(--theme-solid);
+}
+
+html[data-theme-mode="dark"] .tr-gate .tr-eyebrow {
+  color: hsl(44 71% 80%);
+}
+
+html[data-theme-mode="dark"] .tr-gate p {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-gate .tr-primary {
+  border-color: hsl(44 71% 65% / 40%);
+  background: rgb(255 255 255 / 14%);
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-table th,
+html[data-theme-mode="dark"] .tr-table td {
+  border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .tr-table th {
+  background: var(--theme-tint);
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-table td small {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-row-selected td {
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .tr-muted {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-empty {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-pages a {
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .tr-footer {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .tr-toast:not(:empty) {
+  background: var(--theme-solid);
+}
+
+html[data-theme-mode="dark"] .tr-detail {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .tr-danger {
+  border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .tr-shell .tr-delete-link,
+html[data-theme-mode="dark"] .tr-dialog .tr-delete-link {
+  color: hsl(3 58% 80%);
+}
+
+html[data-theme-mode="dark"] .tr-dialog .tr-delete {
+  border-color: rgb(255 255 255 / 35%);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-shell {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-rail {
+  background: var(--green);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-brand small {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-logo {
+  background: var(--green);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-rail nav a {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-rail nav a:hover {
+  background: var(--green);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-rail nav a[aria-current="page"] {
+  background: var(--green);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-rail-foot {
+  border-top: 1px solid var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-rail-row small {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-eyebrow {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-metric:hover {
+  border-color: var(--theme-light-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-metric:nth-child(3) i {
+  background: var(--theme-light-tint);
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-shell button:hover {
+  border-color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-shell .tr-primary {
+  border-color: var(--green-dark);
+  background: var(--green);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-shell input,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-shell select {
+  border: 1px solid var(--theme-light-border);
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-epics li {
+  border-top: 1px solid var(--theme-light-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-epics li.tr-selected {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-shell .tr-link,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-shell .tr-ticketlink,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-shell .tr-delete-link {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-gate {
+  background: var(--green);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-gate p {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-gate .tr-primary {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-table th,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-table td {
+  border-top: 1px solid var(--theme-light-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-table th {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-row-selected td {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-pages a {
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-toast:not(:empty) {
+  background: var(--green);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-detail {
+  border: 1px solid var(--theme-light-border);
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .tr-danger {
+  border-top: 1px solid var(--theme-light-border);
+}
+
 /* src/app/globals.css */
 
 html[data-theme-mode="dark"] body {

@@ -263,7 +263,7 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Ka
 
 - **Wie meldt**: leraar, schoolbeheerder, directeur en platformbeheerder (recht `SUBMIT_FEEDBACK`, minimaal leraar). Leerlingen niet; ouders bestaan niet als rol.
 - **Wie ziet wat**: de indiener ziet zijn eigen meldingen met status, reacties en tijdlijn, maar **niet de prioriteit** en geen interne notities. De **directeur** mag alle meldingen van de eigen school **lezen** (recht `VIEW_SCHOOL_FEEDBACK`), niet wijzigen.
-- **Beoordelen (triage)**: alleen de **platformbeheerder**, in één wachtrij voor alle scholen: status, prioriteit en categorie wijzigen, meldingen (ook in bulk) aan een epic koppelen, als duplicaat markeren en interne notities schrijven.
+- **Beoordelen (triage)**: alleen de **platformbeheerder**, in één wachtrij voor alle scholen: status, prioriteit en categorie wijzigen, meldingen (ook in bulk) aan een epic koppelen, als duplicaat markeren en interne notities schrijven. Dat gebeurt op de pagina **Wachtrij meldingen** (`/feedback`, link in de zijbalk van het beheer, alleen voor de platformbeheerder): tellers, filters, sorteren, epics met voortgang, bulkacties voor maximaal 100 meldingen en een dialoog per melding. Een melding kan daar ook definitief verwijderd worden.
 - **Categorieën**: Bug, Nieuwe feature, Wijziging bestaande feature, UX/verbetering, Vraag, Fout in lesinhoud (gekoppeld aan een les van de eigen school). Bij een bug: stappen om te reproduceren, wat je verwachtte en wat er gebeurde.
 - **Statussen**: Nieuw → In beoordeling → Gepland → In uitvoering → Opgeleverd, plus Afgewezen en Duplicaat. Opgeleverd, Afgewezen en Duplicaat gelden als **afgesloten**. Een duplicaat verwijst naar het origineel; wordt het origineel later verwijderd, dan blijft de melding duplicaat.
 - **Prioriteit**: Laag, Normaal, Hoog, Dringend; alleen de platformbeheerder zet en ziet ze.
@@ -286,7 +286,6 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Ka
 Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbreekt:
 
 
-- Meldingen en tickets: triagescherm voor de platformbeheerder (epic #145, LMS-146).
 - Dagelijkse geplande opruimtaak voor screenshots van meldingen (`pnpm db:feedback-cleanup`) op de hosting.
 - Wachtwoord vergeten/herstellen.
 - Een hele school definitief wissen.
