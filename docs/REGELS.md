@@ -132,6 +132,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Geslaagd = score ≥ slaaggrens (zonder slaaggrens telt elke poging). Er wordt exact gerekend, zodat afronden nooit laat slagen.
 - Wijzigt de leraar de slaaggrens, dan geldt de **nieuwe grens voor alle pogingen**, ook eerdere (#66). Al uitgereikte badges en certificaten blijven.
 - Een poging met **open vragen** telt pas mee nadat een leraar die heeft nagekeken.
+- Elke poging bewaart een **kopie van de vragen** zoals de leerling ze zag (#66). Wijzigt de leraar de quiz later, dan kijkt de leraar nog na op de oorspronkelijke vraag. Pogingen van vóór v1.0.26 kregen de vragen zoals ze toen in de quiz stonden.
 - De leerling ziet nooit de juiste antwoorden vooraf.
 
 ### 5.5 Opdrachten
@@ -259,4 +260,3 @@ Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbre
 - Een hele school definitief wissen.
 - Dagelijkse geplande opruimtaak voor het auditlog op Railway.
 - Railway-healthcheck op `/api/health`, uptime-monitor en `SUPPORT_EMAIL` op de hosting.
-- Leerhistoriek deel 2 (#66): elke quizpoging bewaart een kopie van de vragen, zodat oude pogingen kloppen na een wijziging.

@@ -129,3 +129,18 @@ test("learner submission routes scope writes to the active member", async () => 
   assert.deepEqual(await response.json(), { result: { score: 1, totalQuestions: 1 } });
   assert.equal(saved, true);
 });
+
+test("issue #66: kopie van quizvragen per poging", async () => {
+  const { parseQuizQuestionSnapshot, quizQuestionSnapshot } = await import("../src/lib/quiz-core.ts");
+  const rows = [
+    { type: "SINGLE" as const, prompt: "Hoofdstad?", options: ["Brussel", "Gent"], correctIndex: 0, correctIndexes: [], modelAnswer: null },
+    { type: "OPEN" as const, prompt: "Leg uit.", options: [], correctIndex: 0, correctIndexes: [], modelAnswer: "Met licht." },
+  ];
+  const snapshot = quizQuestionSnapshot(rows);
+  assert.deepEqual(snapshot, rows);
+  assert.notEqual(snapshot[0]!.options, rows[0]!.options, "de kopie deelt geen lijsten met de quiz");
+  assert.deepEqual(parseQuizQuestionSnapshot(JSON.parse(JSON.stringify(snapshot))), rows);
+  for (const broken of [null, {}, [{ ...rows[0], type: "ESSAY" }], [{ ...rows[0], options: [1] }], [{ ...rows[1], modelAnswer: 3 }]]) {
+    assert.equal(parseQuizQuestionSnapshot(broken), null);
+  }
+});

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client.ts";
+import { Prisma, PrismaClient } from "../src/generated/prisma/client.ts";
 import { createPrismaCoursePublishingStore } from "../src/lib/course-publishing-prisma-store.ts";
 import { readMemberXp } from "../src/lib/learner-xp-prisma-store.ts";
 import { createPrismaLearnerQuizStore } from "../src/lib/learner-quiz-prisma-store.ts";
@@ -79,6 +79,21 @@ test("PostgreSQL stores question types and lets teachers check open answers", {
     assert.equal(attempt!.learnerName, "Ayşe");
     assert.deepEqual(attempt!.openAnswers, [{ questionIndex: 3, prompt: "Leg uit.", modelAnswer: "Met licht.", answer: "Planten gebruiken zonlicht." }]);
     assert.equal(await review.list(orgB, address), null);
+
+    // Issue #66: de poging bewaart een kopie van de vragen. Past de leraar de quiz daarna aan,
+    // dan kijkt de leraar nog steeds na op de vraag die de leerling zag.
+    const savedAttempt = await db.quizAttempt.findUniqueOrThrow({ where: { id: attempt!.id }, select: { questions: true } });
+    assert.deepEqual((savedAttempt.questions as Array<{ prompt: string }>).map(({ prompt }) => prompt),
+      ["Hoofdstad?", "Priemgetallen?", "Water kookt bij 100 °C.", "Leg uit."]);
+    await db.quizQuestion.updateMany({
+      where: { organizationId: orgA, prompt: "Leg uit." },
+      data: { prompt: "Nieuwe vraag na de poging", modelAnswer: "Ander antwoord" },
+    });
+    assert.deepEqual((await review.list(orgA, address))?.attempts[0]?.openAnswers,
+      [{ questionIndex: 3, prompt: "Leg uit.", modelAnswer: "Met licht.", answer: "Planten gebruiken zonlicht." }]);
+    // Een oude poging zonder kopie valt terug op de huidige vragen.
+    await db.quizAttempt.update({ where: { id: attempt!.id }, data: { questions: Prisma.DbNull } });
+    assert.equal((await review.list(orgA, address))?.attempts[0]?.openAnswers[0]?.prompt, "Nieuwe vraag na de poging");
 
     assert.equal(await review.review(orgB, teacherId, address, attempt!.id, { 3: true }), "missing");
     assert.equal(await review.review(orgA, teacherId, address, attempt!.id, { 2: true }), "invalid");

@@ -6,7 +6,7 @@ Wat gebeurt er met het werk van leerlingen als een leraar een cursus achteraf ve
 |---|---|---|
 | 1 | Les verwijderen waar leerlingen al aan werkten | Mag echt gewist worden, maar pas na een waarschuwing die toont wat er verloren gaat. |
 | 2 | Slaaggrens van een quiz wijzigen | De nieuwe grens geldt voor iedereen, ook voor eerdere pogingen. |
-| 3 | Quizvragen wijzigen na pogingen | Elke poging bewaart een kopie van de vragen en antwoorden zoals ze toen waren (deel 2). |
+| 3 | Quizvragen wijzigen na pogingen | Elke poging bewaart een kopie van de vragen en antwoorden zoals ze toen waren (`QuizAttempt.questions`). |
 | 4 | Uitgereikte badges en certificaten | Blijven altijd geldig, wat er ook aan de cursus verandert. |
 | 5 | Nieuwe les in een al afgeronde cursus | De cursus telt weer als onvolledig; het certificaat blijft. |
 | 6 | Cursus definitief verwijderen | Mag na een dubbele bevestiging (cursusnaam intypen); alles verdwijnt. |
@@ -31,3 +31,9 @@ XP wordt afgeleid uit dit werk en verdwijnt dus mee.
 - Elke verwijdering met historiek komt in het auditlog (`LESSON_/MODULE_/COURSE_DELETED_WITH_HISTORY`).
 
 Regels 2, 4 en 5 werkten al zo; de punten zijn hier vastgelegd zodat ze niet per ongeluk veranderen.
+
+## Kopie van de quizvragen (deel 2)
+
+- Bij elke ingeleverde poging slaat het platform de vragen op in `QuizAttempt.questions` (soort, vraag, opties, juiste antwoorden, voorbeeldantwoord).
+- Nakijken van open antwoorden gebruikt die kopie; ontbreekt ze, dan de huidige vragen.
+- De migratie gaf bestaande pogingen de vragen zoals ze op dat moment in de quiz stonden.

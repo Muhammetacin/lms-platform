@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { accessibleCourseWhere, activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
 import { submissionAnswers, validQuizAddress, type LearnerQuizStore } from "./learner-quiz-core.ts";
-import { authorQuizQuestion, gradeQuizAnswers, quizScore } from "./quiz-core.ts";
+import { authorQuizQuestion, gradeQuizAnswers, quizQuestionSnapshot, quizScore } from "./quiz-core.ts";
 import { layoutCrossword } from "./crossword-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
 
@@ -126,6 +126,8 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
             // Kept for reports and older readers: the option index, or -1 for multiple-choice and open answers.
             selections: graded.map((item) => typeof item.answer === "number" ? item.answer : -1),
             answers: graded as unknown as Prisma.InputJsonValue,
+            // Issue #66: de vragen zoals de leerling ze zag, zodat de poging blijft kloppen na een wijziging.
+            questions: quizQuestionSnapshot(quiz.questions) as unknown as Prisma.InputJsonValue,
             pendingReview,
             ...result,
           },
