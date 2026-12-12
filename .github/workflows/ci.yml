@@ -203,6 +203,9 @@ jobs:
       - name: Learner history unit tests
         run: pnpm test:learner-history
 
+      - name: Feedback unit tests
+        run: pnpm test:feedback
+
       - name: AI generation unit tests
         run: pnpm test:ai-generation
 
@@ -310,6 +313,9 @@ jobs:
 
       - name: Learner history PostgreSQL tests
         run: pnpm test:learner-history:db
+
+      - name: Feedback PostgreSQL tests
+        run: pnpm test:feedback:db
 
       - name: PostgreSQL demo school seed tests
         run: pnpm test:demo-seed:db

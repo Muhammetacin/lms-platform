@@ -38,6 +38,9 @@ model User {
   passwordCredential PasswordCredential?
   sessions     Session[]
   invitations  EmployeeInvitation[]
+  feedbackTickets FeedbackTicket[] @relation("FeedbackTicketAuthor")
+  feedbackComments FeedbackComment[]
+  feedbackAttachments FeedbackAttachment[]
   createdAt    DateTime                 @default(now())
   updatedAt    DateTime                 @updatedAt
 
@@ -84,6 +87,7 @@ model Organization {
   aiGenerations AiGeneration[]
   classBadges ClassBadge[]
   classBadgeAwards ClassBadgeAward[]
+  feedbackTickets FeedbackTicket[]
   archivedAt DateTime?
   inactiveAt DateTime?
   createdAt    DateTime                 @default(now())
@@ -187,6 +191,7 @@ model Course {
   teamAssignments CourseTeamAssignment[]
   enrollments CourseEnrollment[]
   awards CourseAward[]
+  feedbackTickets FeedbackTicket[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -232,6 +237,7 @@ model Lesson {
   quiz         Quiz?
   completions  LessonCompletion[]
   taskSubmissions TaskSubmission[]
+  feedbackTickets FeedbackTicket[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -613,4 +619,148 @@ model AiGeneration {
   @@unique([id, organizationId])
   @@index([organizationId, createdAt])
   @@index([organizationId, userId, createdAt])
+}
+
+// LMS-142 (#145): meldingen en tickets. Leraar en hoger meldt; alleen de platformbeheerder beoordeelt (triage).
+enum FeedbackCategory {
+  BUG
+  FEATURE
+  CHANGE
+  UX
+  QUESTION
+  LESSON_CONTENT
+}
+
+enum FeedbackStatus {
+  NEW
+  IN_REVIEW
+  PLANNED
+  IN_PROGRESS
+  DELIVERED
+  REJECTED
+  DUPLICATE
+}
+
+enum FeedbackPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum FeedbackEpicStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+}
+
+enum FeedbackCommentKind {
+  COMMENT
+  INTERNAL_NOTE
+  STATUS_CHANGE
+  PRIORITY_CHANGE
+  CATEGORY_CHANGE
+  EPIC_CHANGE
+  DUPLICATE
+}
+
+model FeedbackTicket {
+  id             String            @id @default(uuid()) @db.Uuid
+  /// Shown as KD-0001.
+  number         Int               @unique @default(autoincrement())
+  /// School of the submitter.
+  organizationId String            @db.Uuid
+  /// Null once the account is deleted; the ticket stays.
+  authorUserId   String?           @db.Uuid
+  /// Role at the time of submitting; null = platformbeheerder without a membership.
+  authorRole     OrganizationRole?
+  category       FeedbackCategory
+  status         FeedbackStatus    @default(NEW)
+  /// Only the platformbeheerder sets and sees it.
+  priority       FeedbackPriority?
+  title          String
+  description    String
+  stepsToReproduce String?
+  expected       String?
+  actual         String?
+  courseId       String?           @db.Uuid
+  lessonId       String?           @db.Uuid
+  courseTitleSnapshot String?
+  lessonTitleSnapshot String?
+  pagePath       String?
+  userAgent      String?
+  viewport       String?
+  appVersion     String?
+  language       String?
+  theme          String?
+  epicId         String?           @db.Uuid
+  duplicateOfId  String?           @db.Uuid
+  /// Set when the ticket reaches DELIVERED, REJECTED or DUPLICATE; screenshots are wiped 6 months later.
+  closedAt       DateTime?
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  author       User?           @relation("FeedbackTicketAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  course       Course?         @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lesson       Lesson?         @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  epic         FeedbackEpic?   @relation(fields: [epicId], references: [id], onDelete: SetNull)
+  duplicateOf  FeedbackTicket? @relation("FeedbackDuplicate", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  duplicates   FeedbackTicket[] @relation("FeedbackDuplicate")
+  attachments  FeedbackAttachment[]
+  comments     FeedbackComment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([organizationId, createdAt])
+  @@index([authorUserId, createdAt])
+  @@index([epicId])
+  @@index([category, createdAt])
+  @@index([duplicateOfId])
+  @@index([closedAt])
+}
+
+model FeedbackEpic {
+  id          String             @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  status      FeedbackEpicStatus @default(OPEN)
+  tickets     FeedbackTicket[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// Private screenshot, served only through an authenticated route.
+model FeedbackAttachment {
+  id               String   @id @default(uuid()) @db.Uuid
+  ticketId         String   @db.Uuid
+  name             String
+  mediaType        String
+  size             Int
+  bytes            Bytes
+  uploadedByUserId String?  @db.Uuid
+  ticket           FeedbackTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  uploadedBy       User?    @relation(fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+/// Reactions plus the automatic timeline (status, priority, category, epic, duplicate).
+model FeedbackComment {
+  id           String              @id @default(uuid()) @db.Uuid
+  ticketId     String              @db.Uuid
+  /// Null = system line or deleted account.
+  authorUserId String?             @db.Uuid
+  kind         FeedbackCommentKind
+  body         String?
+  fromValue    String?
+  toValue      String?
+  ticket       FeedbackTicket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author       User?               @relation(fields: [authorUserId], references: [id], onDelete: SetNull)
+  createdAt    DateTime            @default(now())
+
+  @@index([ticketId, createdAt])
 }
