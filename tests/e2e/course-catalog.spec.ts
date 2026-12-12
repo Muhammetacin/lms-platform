@@ -97,6 +97,13 @@ test("a learner starts an available course and their progress reaches the admin 
     await page.getByRole("button", { name: "Cursus verwijderen", exact: true }).click();
     await expect(page.getByText(/Ook toewijzingen, voortgang en cursusbewijzen worden verwijderd/)).toBeVisible();
     await page.getByRole("button", { name: "Definitief verwijderen", exact: true }).click();
+    // Issue #66: leerlingen hebben al gewerkt aan deze cursus, dus volgt een tweede bevestiging met de cursusnaam.
+    await expect(page.getByText("Leerlingen hebben al gewerkt aan deze cursus")).toBeVisible();
+    await expect(page.getByText("1 leerling", { exact: true })).toBeVisible();
+    const confirmDelete = page.getByRole("button", { name: "Definitief verwijderen", exact: true });
+    await expect(confirmDelete).toBeDisabled();
+    await page.getByLabel(/Typ de naam van de cursus om te bevestigen/).fill(title);
+    await confirmDelete.click();
     await expect(page).toHaveURL(/\/admin\/courses$/);
     expect((await page.goto(adminPath))?.status()).toBe(404);
   } finally {

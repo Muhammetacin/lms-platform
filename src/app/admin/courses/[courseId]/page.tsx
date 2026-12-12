@@ -69,7 +69,7 @@ export default async function CourseManagementPage({ params }: CoursePageProps) 
         <CourseBuilder builder={result.builder} />
       </>}
       catalogControl={course.status === "PUBLISHED" ? <CourseCatalogControl courseId={course.id} initialListing={result.catalogListed} /> : null}
-      deleteControl={<CourseDeleteControl courseId={course.id} allowDelete={course.status === "DRAFT"} />}
+      deleteControl={<CourseDeleteControl courseId={course.id} courseTitle={course.title} allowDelete={course.status === "DRAFT"} />}
     />
   );
 }

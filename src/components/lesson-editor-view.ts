@@ -1,6 +1,8 @@
 import { UiIcon } from "./ui-icon.ts";
 import { interfaceText } from "../lib/interface-language.ts";
 import { useInterfaceLanguage } from "./interface-language-context.ts";
+import { LearnerHistoryWarningView } from "./learner-history-warning-view.ts";
+import type { LearnerHistoryBlock } from "../lib/learner-history-core.ts";
 import { createElement as h, type FormEvent, type ReactNode } from "react";
 import type { CoursePreviewLesson } from "../lib/course-preview-core.ts";
 import { lessonTypes, type LessonTypeValue } from "../lib/lesson-core.ts";
@@ -16,6 +18,7 @@ export type LessonEditorViewProps = {
   editable: boolean;
   editing?: boolean;
   confirmingDelete?: boolean;
+  learnerHistory?: LearnerHistoryBlock | null;
   proposedType?: LessonTypeValue | null;
   pending?: boolean;
   title?: string;
@@ -49,6 +52,7 @@ export function LessonEditorView({
   editable,
   editing = false,
   confirmingDelete = false,
+  learnerHistory = null,
   proposedType = null,
   pending = false,
   title = lesson.title,
@@ -138,9 +142,15 @@ export function LessonEditorView({
       onClose: onCancelDelete ?? (() => {}),
       children: h("div", { className: "builder-confirmation" },
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
+        learnerHistory ? h(LearnerHistoryWarningView, { block: learnerHistory, language, subject: "lesson" }) : null,
         h("div", { className: "form-actions" },
           h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancelDelete }, t("Annuleren", "İptal")),
-          h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirmDelete }, pending ? t("Verwijderen…", "Siliniyor…") : t("Les verwijderen", "Dersi sil")),
+          learnerHistory?.code === "learner_history_delete_forbidden"
+            ? null
+            : h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirmDelete },
+                pending
+                  ? t("Verwijderen…", "Siliniyor…")
+                  : learnerHistory ? t("Toch definitief verwijderen", "Yine de kalıcı olarak sil") : t("Les verwijderen", "Dersi sil")),
         ),
       ),
     }),

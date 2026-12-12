@@ -13,6 +13,7 @@ import {
   knownBuilderError,
   type BuilderErrorAction,
 } from "@/lib/course-builder-ui-core";
+import { learnerHistoryFromBody } from "@/lib/learner-history-core";
 
 async function responseBody(response: Response): Promise<unknown> {
   try {
@@ -45,6 +46,10 @@ export function useCourseBuilderMutation(action: BuilderErrorAction) {
       if (response.status === 401) {
         router.replace("/login");
         router.refresh();
+        return { ok: false, status: response.status, body };
+      }
+      if (!response.ok && learnerHistoryFromBody(body)) {
+        // Issue #66: de aanroeper toont zelf de waarschuwing over leerlinghistoriek.
         return { ok: false, status: response.status, body };
       }
       if (!response.ok) {

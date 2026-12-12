@@ -1,6 +1,8 @@
 import { UiIcon } from "./ui-icon.ts";
 import { interfaceText } from "../lib/interface-language.ts";
 import { useInterfaceLanguage } from "./interface-language-context.ts";
+import { LearnerHistoryWarningView } from "./learner-history-warning-view.ts";
+import type { LearnerHistoryBlock } from "../lib/learner-history-core.ts";
 import { createElement as h, type FormEvent, type ReactNode } from "react";
 import type { CoursePreviewModule } from "../lib/course-preview-core.ts";
 import { CourseBuilderActionsMenu } from "./course-builder-actions-menu.ts";
@@ -13,6 +15,7 @@ export type CourseModuleViewProps = {
   editable: boolean;
   editing?: boolean;
   confirmingDelete?: boolean;
+  learnerHistory?: LearnerHistoryBlock | null;
   expanded?: boolean;
   pending?: boolean;
   title?: string;
@@ -41,6 +44,7 @@ export function CourseModuleView({
   editable,
   editing = false,
   confirmingDelete = false,
+  learnerHistory = null,
   expanded = true,
   pending = false,
   title = module.title,
@@ -61,7 +65,8 @@ export function CourseModuleView({
   onTitleChange,
   onDescriptionChange,
 }: CourseModuleViewProps) {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const titleErrorId = `module-${module.id}-title-error`;
   const lessonsId = `module-${module.id}-lessons`;
   const dirty = title !== module.title || description !== (module.description ?? "");
@@ -145,9 +150,15 @@ export function CourseModuleView({
       onClose: onCancelDelete ?? (() => {}),
       children: h("div", { className: "builder-confirmation" },
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
+        learnerHistory ? h(LearnerHistoryWarningView, { block: learnerHistory, language, subject: "module" }) : null,
         h("div", { className: "form-actions" },
           h("button", { className: "secondary-action", type: "button", disabled: pending, onClick: onCancelDelete }, t("Annuleren", "İptal")),
-          h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirmDelete }, pending ? t("Verwijderen…", "Siliniyor…") : t("Module verwijderen", "Modülü sil")),
+          learnerHistory?.code === "learner_history_delete_forbidden"
+            ? null
+            : h("button", { className: "destructive-action", type: "button", disabled: pending, onClick: onConfirmDelete },
+                pending
+                  ? t("Verwijderen…", "Siliniyor…")
+                  : learnerHistory ? t("Toch definitief verwijderen", "Yine de kalıcı olarak sil") : t("Module verwijderen", "Modülü sil")),
         ),
       ),
     }),

@@ -40,6 +40,7 @@ export type OrganizationPermission =
   | "MANAGE_MEMBERS"
   | "MANAGE_TEAMS"
   | "MANAGE_COURSES"
+  | "DELETE_LEARNER_HISTORY"
   | "ASSIGN_TRAINING"
   | "VIEW_ORGANIZATION_REPORTS"
   | "MANAGE_ORGANIZATION_OWNERSHIP"
@@ -54,6 +55,8 @@ export const ORGANIZATION_PERMISSION_ROLES = {
   MANAGE_MEMBERS: "COACH",
   MANAGE_TEAMS: "COACH",
   MANAGE_COURSES: "COACH",
+  /** Issue #66: inhoud met leerlinghistoriek definitief verwijderen (directeur, schoolbeheerder, platformbeheerder). */
+  DELETE_LEARNER_HISTORY: "ADMIN",
   ASSIGN_TRAINING: "COACH",
   VIEW_ORGANIZATION_REPORTS: "ADMIN",
   MANAGE_ORGANIZATION_OWNERSHIP: "OWNER",

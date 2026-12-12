@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.24 — 2026-12-12
+- Leerhistoriek bij verwijderen (#66, deel 1): een les, module of cursus waar leerlingen al aan werkten, kan alleen nog door de directeur, schoolbeheerder of platformbeheerder verwijderd worden, na een waarschuwing met wat er verloren gaat (bij een cursus ook de cursusnaam intypen). Leraren verwijderen lege conceptinhoud zoals voorheen; elke verwijdering met leerlingwerk staat in het auditlog.
+
 ## v1.0.22 — 2026-12-12
 - Auditlog (LMS-058, #44): de directeur en de platformbeheerder zien onder Auditlog wie wat wijzigde in de school (leerlingen, klassen, cursustoegang, klasbadges), met filter per actie. Regels worden 1 jaar bewaard; `pnpm db:audit-cleanup` verwijdert oudere regels.
 

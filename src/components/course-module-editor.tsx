@@ -13,6 +13,7 @@ import {
   validateLessonType,
   validateModuleDetails,
 } from "@/lib/course-builder-ui-core";
+import { learnerHistoryFromBody, type LearnerHistoryBlock } from "@/lib/learner-history-core";
 import { CourseModuleView } from "@/components/course-module-view";
 import { AddLessonFormView } from "@/components/lesson-editor-view";
 import { LessonEditor } from "@/components/lesson-editor";
@@ -37,6 +38,7 @@ export function CourseModuleEditor({
   const lessonMutation = useCourseBuilderMutation("lesson");
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [learnerHistory, setLearnerHistory] = useState<LearnerHistoryBlock | null>(null);
   const [title, setTitle] = useState(module.title);
   const [description, setDescription] = useState(module.description ?? "");
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -64,9 +66,14 @@ export function CourseModuleEditor({
   async function deleteModule() {
     const result = await moduleMutation.run(
       `/api/organizations/courses/${encodeURIComponent(courseId)}/modules/${encodeURIComponent(module.id)}`,
-      deleteModuleRequest(),
+      deleteModuleRequest(learnerHistory !== null),
     );
-    if (result?.ok) setConfirmingDelete(false);
+    if (result?.ok) {
+      setConfirmingDelete(false);
+      setLearnerHistory(null);
+    } else if (result) {
+      setLearnerHistory(learnerHistoryFromBody(result.body));
+    }
   }
 
   async function moveModule(position: number) {
@@ -110,6 +117,7 @@ export function CourseModuleEditor({
       onToggleExpanded={() => setExpanded((current) => !current)}
       editing={editing}
       confirmingDelete={confirmingDelete}
+      learnerHistory={learnerHistory}
       pending={moduleMutation.pending}
       title={title}
       description={description}
@@ -123,6 +131,7 @@ export function CourseModuleEditor({
       }}
       onDelete={() => {
         moduleMutation.setErrorMessage(null);
+        setLearnerHistory(null);
         setConfirmingDelete(true);
       }}
       onMoveUp={() => void moveModule(module.position - 1)}
@@ -133,7 +142,10 @@ export function CourseModuleEditor({
         setDescription(module.description ?? "");
         setFieldError(null);
       }}
-      onCancelDelete={() => setConfirmingDelete(false)}
+      onCancelDelete={() => {
+        setConfirmingDelete(false);
+        setLearnerHistory(null);
+      }}
       onConfirmDelete={() => void deleteModule()}
       onSubmit={saveModule}
       onTitleChange={setTitle}

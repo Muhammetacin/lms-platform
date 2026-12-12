@@ -200,6 +200,9 @@ jobs:
       - name: Class badge unit tests
         run: pnpm test:class-badge
 
+      - name: Learner history unit tests
+        run: pnpm test:learner-history
+
       - name: AI generation unit tests
         run: pnpm test:ai-generation
 
@@ -301,6 +304,9 @@ jobs:
 
       - name: Audit log PostgreSQL tests
         run: pnpm test:audit-log:db
+
+      - name: Learner history PostgreSQL tests
+        run: pnpm test:learner-history:db
 
       - name: PostgreSQL demo school seed tests
         run: pnpm test:demo-seed:db

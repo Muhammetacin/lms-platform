@@ -20,7 +20,7 @@ export const courseStore: CourseStore = {
   async update(organizationId, courseId, input) {
     return (await storeForRequest()).update(organizationId, courseId, input);
   },
-  async delete(organizationId, courseId) {
-    return (await storeForRequest()).delete(organizationId, courseId);
+  async delete(organizationId, courseId, options) {
+    return (await storeForRequest()).delete(organizationId, courseId, options);
   },
 };
