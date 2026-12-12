@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import { InterfaceLanguageProvider } from "@/components/interface-language";
 import { interfaceLocale, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
@@ -7,6 +8,9 @@ import { readInterfaceAppearance } from "@/lib/interface-theme-server";
 import "./globals.css";
 import "./themes.generated.css";
 import "./themes.css";
+
+// Huisstijl: Inter voor alle tekst; latin-ext voor de Turkse letters (ğ, ş, İ, ı).
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = interfaceText(await readInterfaceLanguage());
@@ -26,7 +30,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     }),
   ]);
   return (
-    <html lang={interfaceLocale(language)} data-theme={appearance.theme} data-theme-mode={appearance.mode}>
+    <html lang={interfaceLocale(language)} className={inter.variable} data-theme={appearance.theme} data-theme-mode={appearance.mode}>
       <body data-organization-id={tenant?.organizationId}><InterfaceLanguageProvider language={language} appearance={appearance}>{children}</InterfaceLanguageProvider></body>
     </html>
   );

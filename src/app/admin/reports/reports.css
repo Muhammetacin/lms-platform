@@ -202,3 +202,23 @@
     font-weight: 600;
   }
 }
+
+/* UI-audit 2026-12: vaste kolombreedtes, e-mail ingekort in plaats van midden in het woord gebroken. */
+@container (width >= 560px) {
+  .report-table:has(.report-detail-scores) table { min-width: 760px; table-layout: fixed; }
+  .report-table thead th { white-space: nowrap; }
+  .report-table:has(.report-detail-scores) thead th:nth-child(1) { width: 28%; }
+  .report-table:has(.report-detail-scores) thead th:nth-child(2) { width: 130px; }
+  .report-table:has(.report-detail-scores) thead th:nth-child(3) { width: 150px; }
+}
+
+.report-table th,
+.report-table td {
+  overflow-wrap: break-word;
+}
+
+.report-member-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

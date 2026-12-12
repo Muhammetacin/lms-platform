@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: var(--font-inter, "Inter"), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --heading-page: clamp(28px, 5vw, 42px);
   --heading-section: clamp(19px, 3vw, 23px);
   --control-radius: 10px;
@@ -11,6 +11,7 @@
   --green: #317653;
   --green-dark: #205b3d;
   --canvas: #f4f6f2;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%2352705a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 * {
@@ -24,10 +25,8 @@ body {
 }
 
 body {
-  background:
-    radial-gradient(ellipse at 18% 20%, rgb(222 237 222 / 70%), transparent 42%),
-    radial-gradient(ellipse at 86% 86%, rgb(230 237 224 / 75%), transparent 40%),
-    var(--canvas);
+  /* Lichte modus: effen achtergrond, geen kleurverlopen (huisstijl). */
+  background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-ui);
 }
@@ -529,13 +528,14 @@ h1 {
 
 .auth-form button,
 .admin-logout button {
-  min-height: 46px;
-  border: 0;
+  min-height: 44px;
+  border: 1px solid var(--control-border);
   border-radius: 10px;
-  background: var(--green);
-  color: #fff;
+  background: #fff;
+  color: var(--green-dark);
   cursor: pointer;
   font: inherit;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -557,9 +557,12 @@ h1 {
   color: var(--green);
 }
 
-.auth-form button:hover:not(:disabled),
-.admin-logout button:hover:not(:disabled) {
+.auth-form button:hover:not(:disabled) {
   background: var(--green-dark);
+}
+
+.admin-logout button:hover:not(:disabled) {
+  background: #edf4ed;
 }
 
 .auth-form button:disabled,
@@ -589,7 +592,7 @@ h1 {
 
 .admin-shell {
   min-height: 100svh;
-  background: #f4f6f2;
+  background: transparent;
 }
 
 .admin-header {
@@ -1111,8 +1114,9 @@ h1 {
 .primary-action:disabled,
 .secondary-action:disabled,
 .destructive-action:disabled {
-  cursor: wait;
-  opacity: 0.65;
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
 }
 
 .primary-action:focus-visible,
@@ -1168,7 +1172,7 @@ h1 {
 }
 
 .course-form-card {
-  width: min(100%, 760px);
+  width: 100%;
   margin-top: 22px;
   padding: clamp(20px, 4vw, 32px);
 }
@@ -1216,7 +1220,7 @@ h1 {
   padding: 11px 14px;
   border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
-  background: linear-gradient(180deg, #fff 0%, #fbfdfb 100%);
+  background: #fff;
   box-shadow: 0 2px 5px rgb(38 67 48 / 5%);
   color: var(--ink);
   font: inherit;
@@ -1475,7 +1479,7 @@ h1 {
 
 .course-settings .course-form,
 .course-award-form {
-  width: min(100%, 760px);
+  width: 100%;
 }
 
 .danger-zone {
@@ -2525,14 +2529,14 @@ h1 {
 .employee-filters select {
   width: 100%;
   min-width: 0;
-  min-height: 42px;
-  padding: 9px 11px;
-  border: 1px solid #cad6cd;
-  border-radius: 8px;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
   background: #fff;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .employee-list {
@@ -2721,16 +2725,59 @@ h1 {
   min-height: 43px;
 }
 
-.employee-form input[type="file"] {
-  width: 100%;
-  min-height: 44px;
+/* UI-audit 2026-12: eigen bestandskiezer in plaats van de Engelse browserknop. */
+.file-picker {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
   padding: 8px;
-  border: 1px solid #cad6cd;
-  border-radius: 9px;
+  border: 1px dashed var(--control-border);
+  border-radius: var(--control-radius);
   background: #fff;
-  color: #39483e;
-  font: inherit;
-  font-size: 13px;
+}
+
+.file-picker-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-picker-input:disabled {
+  cursor: not-allowed;
+}
+
+.file-picker:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.file-picker-button {
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+
+.file-picker-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form-hint code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #eef3ee;
+  font-size: 0.92em;
+}
+
+.employee-role-save {
+  justify-self: start;
 }
 
 .employee-import-errors {
@@ -3896,9 +3943,9 @@ input[type="checkbox"]:focus-visible {
   border-top: 1px solid #dce5dc;
 }
 
-.course-table thead th { overflow-wrap: normal; }
+.course-table thead th { overflow-wrap: normal; white-space: nowrap; }
 .course-table thead th:nth-child(2) { width: 132px; }
-.course-table thead th:nth-child(3), .course-table thead th:nth-child(4) { width: 128px; }
+.course-table thead th:nth-child(3), .course-table thead th:nth-child(4) { width: 150px; }
 .course-table thead th:last-child { width: 150px; text-align: right; }
 
 .course-table h3 {
@@ -3982,4 +4029,42 @@ input[type="checkbox"]:focus-visible {
 .course-ai-approval h3 {
   font-family: var(--font-ui);
   letter-spacing: -0.02em;
+}
+
+/* UI-audit 2026-12: pillen (status, graad, lestype) breken nooit midden in een woord. */
+.status-badge,
+.learner-award-tier,
+.preview-type,
+.class-badge-state,
+.learner-level-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.learner-award h3 {
+  min-width: 0;
+}
+
+/* UI-audit 2026-12: één veldstijl. Ingevulde tekst is nooit vet; keuzelijsten krijgen dezelfde pijl als de eigen dropdown. */
+:is(.form-field, .report-filters, .employee-filters, .team-filters, .ai-settings-form, .class-badge-page, .quiz-form, .task-review, .audit-page) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  font-weight: 400;
+  font-size: 16px;
+}
+
+select:not([multiple]) {
+  appearance: none;
+  padding-right: 42px !important;
+  background-image: var(--select-chevron) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 15px center !important;
+  background-size: 14px 14px !important;
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  select:not([multiple]) {
+    appearance: auto;
+    background-image: none !important;
+  }
 }

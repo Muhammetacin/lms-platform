@@ -1,6 +1,6 @@
 /* LMS-140: klasbadges maken en toekennen. */
 .class-badge-page {
-  max-width: 900px;
+  max-width: none;
 }
 
 .class-badge-intro {

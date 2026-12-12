@@ -403,8 +403,12 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             {importErrors.length > 0 ? <div className="employee-import-errors" role="alert" aria-label={t("Importmeldingen", "İçe aktarma bildirimleri")}><p>{t("Controleer de importstatus en de onderstaande meldingen voordat je opnieuw probeert.", "Tekrar denemeden önce içe aktarma durumunu ve aşağıdaki bildirimleri kontrol edin.")}</p><ul>{importErrors.map((message, index) => <li key={`${index}-${message}`}>{message}</li>)}</ul></div> : null}
             <div className="form-field">
               <label htmlFor="employee-csv-file">{t("CSV-bestand", "CSV dosyası")}</label>
-              <input ref={importFileInputRef} id="employee-csv-file" name="file" type="file" accept=".csv,text/csv" required disabled={importPending} onChange={(event) => { setImportFile(event.currentTarget.files?.[0] ?? null); setImportErrors([]); }} />
-              <p className="form-hint">{t(`Verplicht: email, name. Optioneel: jobTitle, department, phone, employeeNumber. Maximaal 1 MiB en ${interfaceNumber(language).format(maxImportRows)} leerlingen.`, `Zorunlu: email, name. İsteğe bağlı: jobTitle, department, phone, employeeNumber. En fazla 1 MiB ve ${interfaceNumber(language).format(maxImportRows)} öğrenci.`)}</p>
+              <div className="file-picker">
+                <input ref={importFileInputRef} id="employee-csv-file" className="file-picker-input" name="file" type="file" accept=".csv,text/csv" required disabled={importPending} onChange={(event) => { setImportFile(event.currentTarget.files?.[0] ?? null); setImportErrors([]); }} />
+                <span className="file-picker-button secondary-action" aria-hidden="true">{t("Bestand kiezen", "Dosya seç")}</span>
+                <span className="file-picker-name" aria-hidden="true">{importFile ? importFile.name : t("Nog geen bestand gekozen", "Henüz dosya seçilmedi")}</span>
+              </div>
+              <p className="form-hint">{t("Kolommen in het bestand: ", "Dosyadaki sütunlar: ")}<code>email</code>, <code>name</code> {t("(verplicht)", "(zorunlu)")}; <code>jobTitle</code>, <code>department</code>, <code>phone</code>, <code>employeeNumber</code> {t(`(optioneel). Maximaal 1 MiB en ${interfaceNumber(language).format(maxImportRows)} leerlingen.`, `(isteğe bağlı). En fazla 1 MiB ve ${interfaceNumber(language).format(maxImportRows)} öğrenci.`)}</p>
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={importPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
