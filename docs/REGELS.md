@@ -1,8 +1,10 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.0.24, 12 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.1.0, 12 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
+
+> **Versienummers** (vanaf 12 december 2026, besluit Muhammet): `MAJOR.MINOR.PATCH`. Elke **epic** verhoogt MINOR met 1 en zet PATCH op 0 (de eerste PR van de epic krijgt bv. 1.1.0). Elk volgend **ticket** binnen die epic verhoogt PATCH (1.1.1, 1.1.2 …). Een losse PR buiten een epic verhoogt PATCH van de huidige versie. Na **15 epics** volgt een echte major release: MAJOR +1, MINOR en PATCH op 0. Elke PR werkt `package.json`, `src/lib/release-version.ts` en `CHANGELOG.md` bij.
 
 Schooltaal: in de code en de database heten de begrippen anders. De vertaling:
 
@@ -254,11 +256,27 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 - `pnpm demo:seed` bouwt de fictieve Weekendschool Yıldız met testdata. Alleen na bevestiging, herhaalbaar, **nooit in productie** en zonder e-mails. Zie `docs/demo-school.md`.
 
+## 14a. Meldingen en tickets (in aanbouw, epic #145)
+
+Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen straks binnen Kademe een melding doen: een bug, een nieuwe feature, een wijziging aan een bestaande feature, een UX-verbetering, een vraag of een fout in lesinhoud. **Stand v1.1.0: alleen de database staat klaar; er is nog geen scherm of knop.** De regels hieronder zijn besloten op 12 december 2026.
+
+- **Wie meldt**: leraar, schoolbeheerder, directeur en platformbeheerder (recht `SUBMIT_FEEDBACK`, minimaal leraar). Leerlingen niet; ouders bestaan niet als rol.
+- **Wie ziet wat**: de indiener ziet zijn eigen meldingen met status, reacties en tijdlijn, maar **niet de prioriteit** en geen interne notities. De **directeur** mag alle meldingen van de eigen school **lezen** (recht `VIEW_SCHOOL_FEEDBACK`), niet wijzigen.
+- **Beoordelen (triage)**: alleen de **platformbeheerder**, in één wachtrij voor alle scholen: status, prioriteit en categorie wijzigen, meldingen (ook in bulk) aan een epic koppelen, als duplicaat markeren en interne notities schrijven.
+- **Categorieën**: Bug, Nieuwe feature, Wijziging bestaande feature, UX/verbetering, Vraag, Fout in lesinhoud (gekoppeld aan een les van de eigen school). Bij een bug: stappen om te reproduceren, wat je verwachtte en wat er gebeurde.
+- **Statussen**: Nieuw → In beoordeling → Gepland → In uitvoering → Opgeleverd, plus Afgewezen en Duplicaat. Opgeleverd, Afgewezen en Duplicaat gelden als **afgesloten**. Een duplicaat verwijst naar het origineel; wordt het origineel later verwijderd, dan blijft de melding duplicaat.
+- **Prioriteit**: Laag, Normaal, Hoog, Dringend; alleen de platformbeheerder zet en ziet ze.
+- **Nummer**: elke melding krijgt een volgnummer, getoond als KD-0001.
+- **Screenshots**: alleen PNG, JPEG of WEBP (gecontroleerd aan de inhoud), **max 5 MB per bestand en max 5 per melding**. Ze staan privé in de database en zijn alleen te zien voor de indiener, de directeur van die school en de platformbeheerder.
+- **Bewaren**: de tekst van een melding blijft bewaard. **Screenshots worden 6 maanden na het afsluiten gewist.** Wordt een cursus of les verwijderd, dan blijft de melding met de naam van de cursus en les. Wordt een account verwijderd, dan blijft de melding zonder naam. Wordt een school verwijderd, dan verdwijnen haar meldingen mee.
+- Automatische context bij een melding (pagina, cursus, les, rol, browser, schermformaat, versie, taal, thema) wordt meegestuurd en is vooraf zichtbaar.
+
 ## 15. Nog niet gebouwd
 
 Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbreekt:
 
 
+- Meldingen en tickets: API, meldknop en schermen (epic #145, LMS-143 t/m LMS-146).
 - Wachtwoord vergeten/herstellen.
 - Een hele school definitief wissen.
 - Dagelijkse geplande opruimtaak voor het auditlog op Railway.
