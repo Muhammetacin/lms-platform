@@ -2,8 +2,11 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
-## v1.1.5 — 2026-12-12
+## v1.1.6 — 2026-12-12
 - UI-audit opgelost: thema-kleuren kloppen in licht en donker (dialogen, keuzelijsten, achtergronden, rode knoppen), Inter wordt echt geladen, keuzelijsten, knoppen, bestandkiezers, tabellen, quizweergave en het scorebord zijn gelijkgetrokken, cursus verwijderen staat onder Instellingen, op een smal scherm opent een menuknop een lade, het logo heeft een ster en aanmeldkaarten hebben een vaste kop met taalkeuze.
+
+## v1.1.5 — 2026-12-12
+- Uitleg in docs/monitoring.md hoe je de dagelijkse opruimtaak voor screenshots van meldingen op Railway aanzet; de taak staat voorlopig bewust uit.
 
 ## v1.1.4 — 2026-12-12
 - Wachtrij meldingen (#150, LMS-146): de platformbeheerder beoordeelt op /feedback alle meldingen in de Regie-stijl: tellers, filters en sorteren, epics aanmaken en volgen, tot 100 meldingen tegelijk aan een epic koppelen of status en prioriteit geven, en per melding status, prioriteit, soort, epic en duplicaat zetten, reageren of een interne notitie schrijven. Rustige donkere modus voor de meldingsdialogen.
