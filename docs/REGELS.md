@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.1.1, 12 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.1.2, 12 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -255,7 +255,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 14a. Meldingen en tickets (in aanbouw, epic #145)
 
-Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen straks binnen Kademe een melding doen: een bug, een nieuwe feature, een wijziging aan een bestaande feature, een UX-verbetering, een vraag of een fout in lesinhoud. **Stand v1.1.1: database en server (API) voor indienen staan klaar; er is nog geen scherm of knop.** De regels hieronder zijn besloten op 12 december 2026.
+Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen straks binnen Kademe een melding doen: een bug, een nieuwe feature, een wijziging aan een bestaande feature, een UX-verbetering, een vraag of een fout in lesinhoud. **Stand v1.1.2: database en server (API) voor indienen en beoordelen staan klaar; er is nog geen scherm of knop.** De regels hieronder zijn besloten op 12 december 2026.
 
 - **Wie meldt**: leraar, schoolbeheerder, directeur en platformbeheerder (recht `SUBMIT_FEEDBACK`, minimaal leraar). Leerlingen niet; ouders bestaan niet als rol.
 - **Wie ziet wat**: de indiener ziet zijn eigen meldingen met status, reacties en tijdlijn, maar **niet de prioriteit** en geen interne notities. De **directeur** mag alle meldingen van de eigen school **lezen** (recht `VIEW_SCHOOL_FEEDBACK`), niet wijzigen.
@@ -267,8 +267,14 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen straks bi
 - **Screenshots**: alleen PNG, JPEG of WEBP (gecontroleerd aan de inhoud), **max 5 MB per bestand en max 5 per melding**. Ze staan privé in de database en zijn alleen te zien voor de indiener, de directeur van die school en de platformbeheerder.
 - **Bewaren**: de tekst van een melding blijft bewaard. **Screenshots worden 6 maanden na het afsluiten gewist.** Wordt een cursus of les verwijderd, dan blijft de melding met de naam van de cursus en les. Wordt een account verwijderd, dan blijft de melding zonder naam. Wordt een school verwijderd, dan verdwijnen haar meldingen mee.
 - Automatische context bij een melding (pagina, cursus, les, rol, browser, schermformaat, versie, taal, thema) wordt meegestuurd en is vooraf zichtbaar. Van de pagina wordt alleen het pad bewaard, nooit de rest van de link (die kan namen of codes bevatten). Een ongeldige contextwaarde wordt weggelaten, nooit een reden om de melding te weigeren.
-- **Reageren**: de indiener reageert op de eigen melding. De directeur leest de andere meldingen van de school, maar reageert er niet op. De platformbeheerder reageert via de wachtrij (volgt).
-- **Screenshots toevoegen of weghalen** kan alleen de indiener, zolang de melding niet afgesloten is.
+- **Reageren**: de indiener reageert op de eigen melding. De directeur leest de andere meldingen van de school, maar reageert er niet op. De platformbeheerder reageert via de wachtrij; die reactie ziet de indiener (en de directeur), een **interne notitie** niet.
+- **Screenshots toevoegen of weghalen** kan alleen de indiener, zolang de melding niet afgesloten is. De platformbeheerder kan een screenshot of een hele melding verwijderen.
+- **Tijdlijn**: elke wijziging van status, prioriteit, categorie, epic of duplicaat komt automatisch in de tijdlijn met wie en wanneer. De indiener ziet statuswijzigingen, categoriewijzigingen, duplicaatmeldingen en gewone reacties; prioriteit, epic en interne notities niet.
+- **Duplicaat**: een melding kan niet duplicaat van zichzelf zijn en verwijst altijd naar het oorspronkelijke ticket: wie naar een duplicaat verwijst, komt bij het origineel uit, en duplicaten van een melding die zelf duplicaat wordt, verhuizen mee. Rondjes zijn onmogelijk. Wordt de status iets anders dan Duplicaat, dan vervalt de verwijzing. Duplicaten markeren gaat per melding, niet in bulk.
+- **Bulk**: de platformbeheerder koppelt tot 100 meldingen tegelijk aan een epic (of los) en zet in één keer status of prioriteit.
+- **Afgesloten en heropenen**: bij Opgeleverd, Afgewezen of Duplicaat wordt het tijdstip van afsluiten bewaard; heropenen wist dat tijdstip, dus de bewaartermijn van de screenshots begint opnieuw bij het volgende afsluiten.
+- **Fout in lesinhoud** als categorie kiezen kan alleen bij een melding die aan een les gekoppeld is.
+- **Opruimen**: `pnpm db:feedback-cleanup` wist screenshots van meldingen die meer dan 6 maanden afgesloten zijn (met `--dry-run` telt hij alleen). Dagelijks inplannen op de hosting gebeurt alleen met toestemming van Muhammet; tot dan wordt er niets automatisch gewist.
 - Bij "Fout in lesinhoud" moet de les bij de eigen school horen; de cursus wordt van de les afgeleid. Een cursus of les van een andere school wordt geweigerd.
 
 ## 15. Nog niet gebouwd
@@ -276,7 +282,8 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen straks bi
 Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbreekt:
 
 
-- Meldingen en tickets: triage-API, meldknop en schermen (epic #145, LMS-144 t/m LMS-146).
+- Meldingen en tickets: meldknop en schermen (epic #145, LMS-145 en LMS-146).
+- Dagelijkse geplande opruimtaak voor screenshots van meldingen (`pnpm db:feedback-cleanup`) op de hosting.
 - Wachtwoord vergeten/herstellen.
 - Een hele school definitief wissen.
 - Dagelijkse geplande opruimtaak voor het auditlog op Railway.
