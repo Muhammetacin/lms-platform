@@ -16,7 +16,7 @@ export function AdminWorkspace({ children, profile, role, language }: {
 }) {
   return (
     <AdminShellView profile={profile} role={role} language={language}
-      navigation={<AdminNavigation showReports={role !== "COACH"} directoryOnly={role === undefined} />}
+      navigation={<AdminNavigation showReports={role !== "COACH"} showAuditLog={role === "OWNER"} directoryOnly={role === undefined} />}
       appearanceControl={<AppearanceControls />} languageControl={<LanguagePicker />} logoutControl={<LogoutButton />}>
       {children}
     </AdminShellView>

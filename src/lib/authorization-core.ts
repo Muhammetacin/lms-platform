@@ -42,7 +42,8 @@ export type OrganizationPermission =
   | "MANAGE_COURSES"
   | "ASSIGN_TRAINING"
   | "VIEW_ORGANIZATION_REPORTS"
-  | "MANAGE_ORGANIZATION_OWNERSHIP";
+  | "MANAGE_ORGANIZATION_OWNERSHIP"
+  | "VIEW_AUDIT_LOG";
 
 export const ORGANIZATION_PERMISSION_ROLES = {
   VIEW_ORGANIZATION: "MEMBER",
@@ -56,6 +57,8 @@ export const ORGANIZATION_PERMISSION_ROLES = {
   ASSIGN_TRAINING: "COACH",
   VIEW_ORGANIZATION_REPORTS: "ADMIN",
   MANAGE_ORGANIZATION_OWNERSHIP: "OWNER",
+  // Only the directeur, and the platformbeheerder who acts as directeur (LMS-058).
+  VIEW_AUDIT_LOG: "OWNER",
 } satisfies Record<OrganizationPermission, OrganizationRole>;
 
 const roleRank: Record<OrganizationRole, number> = {

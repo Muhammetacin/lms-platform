@@ -33,10 +33,11 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl", showReports = true, directoryOnly = false }: {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false }: {
   pathname: string;
   language?: InterfaceLanguage;
   showReports?: boolean;
+  showAuditLog?: boolean;
   directoryOnly?: boolean;
 }) {
   const t = interfaceText(language);
@@ -51,6 +52,9 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
   ];
   if (showReports && !directoryOnly) {
     links.push({ href: "/admin/reports", label: t("Rapportage", "Raporlar"), icon: "reports" });
+  }
+  if (showAuditLog && !directoryOnly) {
+    links.push({ href: "/admin/audit", label: t("Auditlog", "Denetim kaydı"), icon: "audit" });
   }
   const visible = directoryOnly ? links.filter(({ icon }) => icon === "organizations") : links;
 
