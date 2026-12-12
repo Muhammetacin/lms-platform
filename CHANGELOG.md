@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.22 — 2026-12-12
+- Auditlog (LMS-058, #44): de directeur en de platformbeheerder zien onder Auditlog wie wat wijzigde in de school (leerlingen, klassen, cursustoegang, klasbadges), met filter per actie. Regels worden 1 jaar bewaard; `pnpm db:audit-cleanup` verwijdert oudere regels.
+
 ## v1.0.21 — 2026-12-08
 - Platformbeheerder met volledige toegang (LMS-141, #138): de enige platformbeheerder opent elke school, ook een inactieve, met directeursrechten zonder lidmaatschap. Hij verschijnt niet in leerlingen- of lerarenlijsten, staat in de kop als "Platformbeheerder", kan ook directeuren aanstellen of wijzigen en zijn acties staan in het auditlog.
 

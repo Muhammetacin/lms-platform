@@ -10,7 +10,7 @@ The public release and pilot require CEO acceptance. A source merge authorizes i
 | Course Epic acceptance | Explicit CEO decision against the [Course Epic acceptance checklist](course-epic-local-acceptance.md). Run the same scenarios in isolated hosted staging if a local installation is unavailable. |
 | Invitation email | Account, verified sender domain, approved privacy settings, canonical HTTPS origin and staging-only test mailbox. Record receipt and successful one-time activation without copying an activation link. |
 | Login ingress | Shared rate limit secret and verified trusted ingress contract. On staging, verify that the gateway sets exactly one client address, replaces any user-supplied version of its header and that direct origin access is blocked. |
-| Audit | Confirm the proposed retention and who can access records. Verify a staging action produces an event with actor, organization, action, target and timestamp. |
+| Audit | Retention 365 days and access (directeur and platformbeheerder via `/admin/audit`) are confirmed, see ADR-058. Schedule `pnpm db:audit-cleanup` daily. Verify a staging action produces an event with actor, organization, action, target and timestamp. |
 | Recovery | Staging backup and successful restore rehearsal. Record measured recovery time and acceptable data loss with the operational owner. |
 | Monitoring and support | Named operational owner, notification route, support contact, incident response coverage and tested alerts. |
 | Pilot | Named test organization, approved participant list, one sample course, rollback owner and explicit CEO go decision. |
