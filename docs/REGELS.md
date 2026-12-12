@@ -278,7 +278,7 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Ka
 - **Bulk**: de platformbeheerder koppelt tot 100 meldingen tegelijk aan een epic (of los) en zet in één keer status of prioriteit.
 - **Afgesloten en heropenen**: bij Opgeleverd, Afgewezen of Duplicaat wordt het tijdstip van afsluiten bewaard; heropenen wist dat tijdstip, dus de bewaartermijn van de screenshots begint opnieuw bij het volgende afsluiten.
 - **Fout in lesinhoud** als categorie kiezen kan alleen bij een melding die aan een les gekoppeld is.
-- **Opruimen**: `pnpm db:feedback-cleanup` wist screenshots van meldingen die meer dan 6 maanden afgesloten zijn (met `--dry-run` telt hij alleen). Dagelijks inplannen op de hosting gebeurt alleen met toestemming van Muhammet; tot dan wordt er niets automatisch gewist.
+- **Opruimen**: `pnpm db:feedback-cleanup` wist screenshots van meldingen die meer dan 6 maanden afgesloten zijn (met `--dry-run` telt hij alleen). Dagelijks inplannen op de hosting gebeurt alleen met toestemming van Muhammet; op 12 december 2026 besloten: voorlopig uit (nog niet in productie), dus er wordt niets automatisch gewist. Hoe je het aanzet: `docs/monitoring.md`.
 - Bij "Fout in lesinhoud" moet de les bij de eigen school horen; de cursus wordt van de les afgeleid. Een cursus of les van een andere school wordt geweigerd.
 
 ## 15. Nog niet gebouwd
