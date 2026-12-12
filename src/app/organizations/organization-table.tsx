@@ -196,7 +196,7 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
 
   return (
     <>
-      <PageHeader title={t("Scholen", "Okullar")} eyebrow={t("Werkruimtes", "Çalışma alanları")} />
+      <PageHeader title={t("Scholen", "Okullar")} eyebrow={t("Platform", "Platform")} />
       {notice ? <p role="status">{notices[notice]}</p> : selectionForbidden && <p role="alert" className="field-error">{notices.forbidden}</p>}
       <section aria-labelledby="active-organizations">
         <div className="organization-table-heading">

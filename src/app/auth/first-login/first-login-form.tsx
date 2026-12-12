@@ -1,6 +1,7 @@
 "use client";
 
 import { LanguagePicker, useInterfaceLanguage } from "@/components/interface-language";
+import { AuthCardHeader } from "@/components/auth-card-header";
 import { interfaceText } from "@/lib/interface-language";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
@@ -39,7 +40,7 @@ export default function FirstLoginForm() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="first-login-title">
-        <LanguagePicker />
+        <AuthCardHeader languageControl={<LanguagePicker />} />
         <p className="admin-eyebrow">{t("Accounttoegang", "Hesap erişimi")}</p>
         <h1 id="first-login-title">{t("Eerste keer aanmelden", "İlk giriş")}</h1>
         {sent ? (

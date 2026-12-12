@@ -62,7 +62,7 @@ export function EmployeeRoleControl({ employee, canAssignAdmin, platformAdmin = 
           options={roles.map((value) => ({ value, label: organizationRoleLabel(value, language) }))}
           onValueChange={setRole} disabled={pending} />
       </div>
-      <button className="secondary-action" type="submit" disabled={pending || role === employee.role}>{t("Rol opslaan", "Rolü kaydet")}</button>
+      <button className="primary-action employee-role-save" type="submit" disabled={pending || role === employee.role}>{t("Rol opslaan", "Rolü kaydet")}</button>
       {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
     </form>
   );

@@ -125,3 +125,29 @@
   margin-top: 12px;
   color: var(--muted);
 }
+
+/* UI-audit 2026-12: kolomkoppen met icoon én tekst. */
+.ranking-column-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ranking-count .ranking-column-heading {
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .ranking-column-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

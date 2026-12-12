@@ -16,6 +16,7 @@ import {
 import type { AiQuizLanguage } from "@/lib/ai-quiz-core";
 import { interfaceText } from "@/lib/interface-language";
 import { tenantFetch } from "@/lib/tenant-fetch";
+import { FilePicker } from "@/components/file-picker";
 
 export type AiAvailability = { available: boolean; reason: "ready" | "not_configured" | "disabled" };
 
@@ -182,7 +183,7 @@ export function AiCourseCreator({ availability }: { availability: AiAvailability
           </div>
           <div className="form-field">
             <label htmlFor="ai-course-document">{t("Document als bron (optioneel, pdf tot 7 MB)", "Kaynak belge (isteğe bağlı, 7 MB'a kadar PDF)")}</label>
-            <input id="ai-course-document" type="file" accept=".pdf,application/pdf"
+            <FilePicker id="ai-course-document" accept=".pdf,application/pdf"
               onChange={(event) => { setError(""); setFile(event.currentTarget.files?.[0] ?? null); }} />
           </div>
         </fieldset>

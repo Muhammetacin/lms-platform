@@ -10,6 +10,7 @@ import { LessonContentEditorDrawerView } from "@/components/lesson-content-edito
 import { useCourseBuilderMutation } from "@/components/use-course-builder-mutation";
 import { LessonUploadView } from "@/components/lesson-upload-view";
 import { isUploadLesson, lessonFilePath, lessonFileRules } from "@/lib/lesson-upload-core";
+import { FilePicker } from "@/components/file-picker";
 
 function lessonText(lesson: CoursePreviewLesson): string {
   return lesson.content && "text" in lesson.content ? lesson.content.text ?? "" : "";
@@ -194,7 +195,7 @@ export function LessonContentEditor({
           {lesson.upload ? <p>{t("Huidig bestand:", "Mevcut dosya:")} {lesson.upload.name}</p> : null}
           <div className="form-field">
             <label htmlFor={`file-${lesson.id}`}>{t("Bestand", "Dosya")}</label>
-            <input id={`file-${lesson.id}`} name="file" type="file" accept={rules.extensions} disabled={mutation.pending} />
+            <FilePicker id={`file-${lesson.id}`} name="file" accept={rules.extensions} disabled={mutation.pending} />
             <p className="form-hint">{rules.extensions.replaceAll(".", "").replaceAll(",", ", ").toUpperCase()} · {t("maximaal", "en fazla")} {rules.limitMB} MB</p>
           </div>
           {lesson.type === "IMAGE" ? <div className="form-field">

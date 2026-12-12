@@ -65,7 +65,7 @@ export default async function CourseReportPage({ params, searchParams }: {
             <tbody role="rowgroup">
               {result.members.map(({ membershipId, name, email, completed, total, scores }) => (
                 <tr key={membershipId} role="row">
-                  <th scope="row" role="rowheader">{name}{name !== email ? <span className="report-member-email">{email}</span> : null}</th>
+                  <th scope="row" role="rowheader">{name}{name !== email ? <span className="report-member-email" title={email}>{email}</span> : null}</th>
                   <td role="cell"><span aria-hidden="true" data-report-label={t("Status", "Durum")} /><StatusBadge tone={completed === 0 ? "neutral" : completed === total ? "positive" : "info"}>{progressStatus({ completed, total }, language)}</StatusBadge></td>
                   <td role="cell"><span aria-hidden="true" data-report-label={t("Lessen", "Dersler")} />{progressCount({ completed, total }, language)}</td>
                   <td role="cell" className="report-detail-scores">

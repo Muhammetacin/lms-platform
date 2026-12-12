@@ -21,7 +21,7 @@ import {
 test("001 authentication, protected pages, and credential handling", async ({ page, e2e }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { name: "Meld je aan bij je werkruimte" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Meld je aan bij je school" })).toBeVisible();
   await page.getByLabel("E-mailadres").fill(e2e.users.ownerA.email);
   await page.getByLabel("Wachtwoord").fill("incorrect-e2e-password");
   await page.getByRole("button", { name: "Aanmelden" }).click();
@@ -429,7 +429,7 @@ test("009 draft course deletion is cancelable and updates list and dashboard", a
   await page.goto("/admin");
   const before = Number((await page.getByRole("region", { name: "Cursusoverzicht van de school" }).locator("article").nth(1).locator("p").textContent()) ?? 0);
   const course = await createCourse(page, `LMS-087 deletable ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
-  await page.getByRole("tab", { name: "Verwijderen" }).click();
+  await page.getByRole("tab", { name: "Instellingen" }).click();
   await page.getByRole("button", { name: "Cursus verwijderen" }).click();
   await expect(page.getByRole("heading", { name: "Cursus verwijderen?" })).toBeVisible();
   await page.getByRole("button", { name: "Annuleren" }).click();

@@ -308,6 +308,7 @@ test("the leaderboard ranks XP from badges and certificates within the organizat
 
     await login(page, viewer);
     await page.setViewportSize({ width: 375, height: 812 });
+    await page.getByRole("button", { name: "Menu openen" }).click();
     await page.getByRole("navigation", { name: "Leeromgeving" }).getByRole("link", { name: "Scorebord" }).click();
     const board = page.getByRole("table", { name: "Scorebord", exact: true });
     const periods = page.getByRole("navigation", { name: "Periode" });

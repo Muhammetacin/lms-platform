@@ -3,7 +3,7 @@
 import { LanguagePicker, useInterfaceLanguage } from "@/components/interface-language";
 import { interfaceText } from "@/lib/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { KademeMark } from "@/components/brand-logo";
+import { AuthCardHeader } from "@/components/auth-card-header";
 
 type ViewState =
   | "loading"
@@ -29,10 +29,10 @@ function stateFromError(error: unknown): ViewState {
 }
 
 const stateCopy: Record<Exclude<ViewState, "loading" | "ready" | "complete">, [string, string]> = {
-  invalid: ["Deze activatielink is ongeldig. Vraag je beheerder om een nieuwe uitnodiging.", "Bu etkinleştirme bağlantısı geçersiz. Yöneticinizden yeni bir davet isteyin."],
-  expired: ["Deze activatielink is verlopen. Vraag je beheerder om een nieuwe uitnodiging.", "Bu etkinleştirme bağlantısının süresi doldu. Yöneticinizden yeni bir davet isteyin."],
+  invalid: ["Deze activatielink is ongeldig. Vraag je schoolbeheerder om een nieuwe uitnodiging.", "Bu etkinleştirme bağlantısı geçersiz. Okul yöneticinizden yeni bir davet isteyin."],
+  expired: ["Deze activatielink is verlopen. Vraag je schoolbeheerder om een nieuwe uitnodiging.", "Bu etkinleştirme bağlantısının süresi doldu. Okul yöneticinizden yeni bir davet isteyin."],
   used: ["Deze activatielink is al gebruikt.", "Bu etkinleştirme bağlantısı daha önce kullanıldı."],
-  inactive: ["Dit account is inactief. Neem contact op met je beheerder.", "Bu hesap etkin değil. Yöneticinizle iletişime geçin."],
+  inactive: ["Dit account is inactief. Neem contact op met je schoolbeheerder.", "Bu hesap etkin değil. Okul yöneticinizle iletişime geçin."],
   "already-activated": ["Dit account heeft al een wachtwoord. Meld je aan met je bestaande gegevens.", "Bu hesabın zaten bir parolası var. Mevcut bilgilerinizle oturum açın."],
   error: ["Activeren is mislukt. Probeer het later opnieuw.", "Hesap etkinleştirilemedi. Daha sonra tekrar deneyin."],
 };
@@ -115,8 +115,7 @@ export default function ActivationForm() {
   return (
     <main className="page-shell">
       <section className="welcome-card activation-card" aria-labelledby="activation-title">
-        <LanguagePicker />
-        <div className="brand-mark" aria-hidden="true"><KademeMark /></div>
+        <AuthCardHeader languageControl={<LanguagePicker />} />
         <p className="admin-eyebrow">{t("Account activeren", "Hesabı etkinleştirme")}</p>
         <h1 id="activation-title">
           {state === "complete" ? t("Je bent klaar.", "Hazırsınız.") : t("Kies je wachtwoord.", "Parolanızı belirleyin.")}

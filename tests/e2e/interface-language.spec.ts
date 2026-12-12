@@ -36,7 +36,8 @@ test("the language choice persists across authentication and sidebar scrolling",
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeHidden();
+  await page.getByRole("button", { name: "Menüyü aç" }).click();
   await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
   await expect(sidebar.locator(".language-picker summary")).toBeInViewport();
   await expectVersionNextToLanguage(sidebar);
@@ -72,6 +73,7 @@ test("Turkish course validation and learner navigation use the selected language
   const header = page.locator(".learner-header-actions");
   await expectVersionNextToLanguage(header);
   await page.setViewportSize({ width: 375, height: 667 });
+  await page.getByRole("button", { name: "Menüyü aç" }).click();
   await expectVersionNextToLanguage(header);
   await page.getByRole("navigation", { name: "Öğrenme alanı" }).getByRole("link", { name: "Katalog", exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/catalog$/);

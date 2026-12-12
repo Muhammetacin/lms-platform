@@ -40,7 +40,7 @@ export default async function LearnerProfilePage() {
     [t("Naam", "Ad soyad"), profile.name],
     [t("E-mailadres", "E-posta"), profile.email],
     [t("Functie", "Görev"), profile.jobTitle],
-    [t("Afdeling", "Departman"), profile.department],
+    [t("Groep", "Grup"), profile.department],
     [t("Telefoon", "Telefon"), profile.phone],
     [t("Leerlingnummer", "Öğrenci numarası"), profile.employeeNumber],
   ] as const;
@@ -62,7 +62,7 @@ export default async function LearnerProfilePage() {
             </div>
           ))}
         </div>
-        <p>{t("Klopt er iets niet? Vraag je beheerder om het aan te passen.", "Bir bilgi yanlışsa düzeltilmesi için yöneticinize bildirin.")}</p>
+        <p>{t("Klopt er iets niet? Vraag je schoolbeheerder om het aan te passen.", "Bir bilgi yanlışsa düzeltilmesi için okul yöneticinize bildirin.")}</p>
       </section>
       <section className="learner-achievements" aria-labelledby="own-awards">
         <h2 id="own-awards">{t("Mijn prestaties", "Başarılarım")}</h2>

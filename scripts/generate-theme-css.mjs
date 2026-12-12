@@ -77,6 +77,11 @@ function darkColor(text, kind) {
   if (color.a === 0) return null;
   if (kind === "shadow") return `rgb(0 0 0 / ${pct(Math.min(0.5, Math.max(0.2, color.a * 3)))})`;
   if (kind === "background") {
+    // Doorschijnende donkere kleur: een waas achter een dialoog (scrim) of een lichte tint, nooit de volle themakleur.
+    if (l <= 0.45 && color.a < 1) {
+      if (color.a >= 0.3) return `rgb(0 0 0 / ${pct(Math.max(0.6, color.a))})`;
+      return green ? `rgb(var(--theme-accent-rgb) / ${pct(Math.max(0.08, color.a * 1.5))})` : null;
+    }
     if (l <= 0.45) return green ? "var(--theme-solid)" : null;
     if (l < 0.8) return white(0.14 * color.a);
     if (green) return color.a < 1 ? `rgb(var(--theme-accent-rgb) / ${pct(Math.max(0.06, color.a * 0.2))})` : "var(--theme-tint)";
@@ -100,8 +105,18 @@ function darkColor(text, kind) {
 /** Tegenhanger voor de lichte versies van Lacivert en Mor: alleen groene kleuren veranderen. */
 function lightPaletteColor(text, kind) {
   const color = parseColor(text);
-  if (!isGreen(color) || color.a === 0 || kind === "shadow") return null;
-  const { l } = hsl(color);
+  if (color.a === 0 || kind === "shadow") return null;
+  const { h, s, l } = hsl(color);
+  // Groengetinte grijzen (tekst, randen) volgen de grijzen van het palet, anders blijven ze groen.
+  if (!isGreen(color)) {
+    if (!(h >= 80 && h <= 175 && s > 0.04) || color.a < 1) return null;
+    if (kind === "text") return l < 0.3 ? "var(--ink)" : l < 0.75 ? "var(--muted)" : null;
+    if (kind === "border") return l < 0.75 ? "var(--muted)" : "var(--control-border)";
+    return null;
+  }
+  if (kind === "background" && l <= 0.45 && color.a < 1) {
+    return color.a >= 0.3 ? `rgb(15 23 42 / ${pct(color.a)})` : `color-mix(in srgb, var(--green) ${pct(color.a)}, transparent)`;
+  }
   if (kind === "background") return l <= 0.45 ? "var(--green)" : l < 0.8 ? "var(--theme-light-border)" : "var(--theme-light-tint)";
   if (kind === "border") return l < 0.6 ? "var(--green-dark)" : "var(--theme-light-border)";
   if (kind === "text") return l >= 0.85 ? null : "var(--green-dark)";

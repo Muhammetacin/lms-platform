@@ -45,6 +45,7 @@ test("learners pick a colour and a light or dark mode that persist across pages 
   await page.reload();
   await expect(shell).toHaveAttribute("data-theme-mode", "dark");
   await page.setViewportSize({ width: 320, height: 640 });
+  await page.getByRole("button", { name: "Menu openen" }).click();
   await expect(picker).toBeVisible();
   await expect(modeToggle).toBeVisible();
   await assertNoHorizontalOverflow(page);
