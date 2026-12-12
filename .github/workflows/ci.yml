@@ -206,6 +206,9 @@ jobs:
       - name: Feedback unit tests
         run: pnpm test:feedback
 
+      - name: Feedback triage unit tests
+        run: pnpm test:feedback-triage
+
       - name: AI generation unit tests
         run: pnpm test:ai-generation
 
@@ -316,6 +319,9 @@ jobs:
 
       - name: Feedback PostgreSQL tests
         run: pnpm test:feedback:db
+
+      - name: Feedback triage PostgreSQL tests
+        run: pnpm test:feedback-triage:db
 
       - name: PostgreSQL demo school seed tests
         run: pnpm test:demo-seed:db
