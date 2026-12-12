@@ -4215,7 +4215,19 @@ p + .quiz-form {
   }
 
   .admin-header-details {
+    margin-left: auto;
+  }
+
+  .admin-header-details > :is(.admin-organization, .admin-user) {
     display: none;
+  }
+
+  .admin-header-details:not(:has(> :not(.admin-organization, .admin-user))) {
+    display: none;
+  }
+
+  .admin-header .mobile-menu-button {
+    margin-left: 0;
   }
 
   .admin-layout {

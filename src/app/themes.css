@@ -525,6 +525,35 @@ html[data-theme-mode="light"][data-theme="mor"] {
 
 /* Keuzelijst-menu van de browser in donker leesbaar */
 html[data-theme-mode="dark"] select option {
+
+/* LMS-145/146: meldingen. De generator maakt donkere groene vlakken fel (--theme-solid); de zijbalk
+   en het bulkpaneel van de wachtrij en de dialogen blijven in de donkere modus rustig en effen. */
+html[data-theme-mode="dark"] .tr-rail,
+html[data-theme-mode="dark"] .tr-gate {
+  background: rgb(0 0 0 / 30%);
+}
+
+html[data-theme-mode="dark"] .tr-rail {
+  border-right: 1px solid rgb(255 255 255 / 8%);
+}
+
+html[data-theme-mode="dark"] .tr-gate {
+  border: 1px solid rgb(var(--theme-accent-rgb) / 30%);
+}
+
+html[data-theme-mode="dark"] .tr-rail nav a:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+html[data-theme-mode="dark"] .tr-rail nav a[aria-current="page"] {
+  background: rgb(var(--theme-accent-rgb) / 14%);
+}
+
+html[data-theme-mode="dark"] .tr-rail-foot {
+  border-top-color: rgb(255 255 255 / 10%);
+}
+
+html[data-theme-mode="dark"] .fb-dialog {
   background: var(--theme-bg);
   color: var(--theme-ink);
 }
@@ -604,4 +633,13 @@ html[data-theme-mode="dark"] :is(.learner-nav-link:hover, .learner-nav-link[aria
   background: rgb(var(--theme-accent-rgb) / 14%);
   color: var(--theme-ink);
   box-shadow: inset 0 0 0 1px rgb(var(--theme-accent-rgb) / 35%);
+
+html[data-theme-mode="dark"] .fb-dialog::backdrop {
+  background: rgb(0 0 0 / 62%);
+}
+
+html[data-theme-mode="dark"] .tr-ticketlink,
+html[data-theme-mode="dark"] .tr-link {
+  border: 0;
+  background: none;
 }

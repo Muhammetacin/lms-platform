@@ -33,8 +33,10 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false }: {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false }: {
   pathname: string;
+  /** LMS-146: link to the platform-wide triage queue (platformbeheerder). */
+  showFeedbackTriage?: boolean;
   language?: InterfaceLanguage;
   showReports?: boolean;
   showAuditLog?: boolean;
@@ -48,6 +50,7 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
     { href: "/admin/teams", label: t("Klassen", "Sınıflar"), icon: "teams" },
     { href: "/admin/badges", label: t("Klasbadges", "Sınıf rozetleri"), icon: "badge" },
     { href: "/admin/ai", label: t("AI-assistent", "Yapay zekâ asistanı"), icon: "sparkle" },
+    { href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" },
     { href: "/organizations", label: t("Scholen", "Okullar"), icon: "organizations" },
   ];
   if (showReports && !directoryOnly) {
@@ -56,7 +59,10 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
   if (showAuditLog && !directoryOnly) {
     links.push({ href: "/admin/audit", label: t("Auditlog", "Denetim kaydı"), icon: "audit" });
   }
-  const visible = directoryOnly ? links.filter(({ icon }) => icon === "organizations") : links;
+  if (showFeedbackTriage) {
+    links.push({ href: "/feedback", label: t("Wachtrij meldingen", "Bildirim kuyruğu"), icon: "flag" });
+  }
+  const visible = directoryOnly ? links.filter(({ href }) => href === "/organizations" || href === "/feedback") : links;
 
   return h("nav", { className: "admin-nav", "aria-label": t("Beheer", "Yönetim") },
     h("ul", null, visible.map(({ href, label, icon }) => {
@@ -98,6 +104,7 @@ export function AdminShellView({
   logoutControl,
   languageControl,
   appearanceControl,
+  feedbackControl,
   supportEmail = null,
   language = "nl",
   menuButton,
@@ -110,6 +117,8 @@ export function AdminShellView({
   menuButton?: ReactNode;
   languageControl?: ReactNode;
   appearanceControl?: ReactNode;
+  /** LMS-145: "Melden" button for teachers and up. */
+  feedbackControl?: ReactNode;
   supportEmail?: string | null;
   language?: InterfaceLanguage;
   children?: ReactNode;
@@ -125,6 +134,7 @@ export function AdminShellView({
         h("span", null, "Kademe"),
       ),
       h("div", { className: "admin-header-details" },
+        feedbackControl ?? null,
         h("div", { className: "admin-organization" },
           h("span", { className: "admin-header-label" }, t("School", "Okul")),
           h("strong", null, profile.organizationName),

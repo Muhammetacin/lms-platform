@@ -105,6 +105,23 @@ export function createPrismaFeedbackStore(db: PrismaClient): FeedbackStore {
   }
 
   return {
+    async lessonOptions(viewer) {
+      const courses = await db.course.findMany({
+        where: { organizationId: viewer.organizationId },
+        select: {
+          id: true, title: true,
+          modules: { select: { lessons: { select: { id: true, title: true }, orderBy: { position: "asc" } } }, orderBy: { position: "asc" } },
+        },
+        orderBy: [{ title: "asc" }, { id: "asc" }],
+        take: 200,
+      });
+      return courses.map((course) => ({
+        courseId: course.id,
+        courseTitle: course.title,
+        lessons: course.modules.flatMap((courseModule) => courseModule.lessons),
+      })).filter((course) => course.lessons.length > 0);
+    },
+
     async create(viewer, input) {
       return db.$transaction(async (transaction) => {
         let courseId = input.courseId;
