@@ -48,6 +48,7 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
     { href: "/admin/teams", label: t("Klassen", "Sınıflar"), icon: "teams" },
     { href: "/admin/badges", label: t("Klasbadges", "Sınıf rozetleri"), icon: "badge" },
     { href: "/admin/ai", label: t("AI-assistent", "Yapay zekâ asistanı"), icon: "sparkle" },
+    { href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" },
     { href: "/organizations", label: t("Scholen", "Okullar"), icon: "organizations" },
   ];
   if (showReports && !directoryOnly) {
@@ -98,6 +99,7 @@ export function AdminShellView({
   logoutControl,
   languageControl,
   appearanceControl,
+  feedbackControl,
   supportEmail = null,
   language = "nl",
   children,
@@ -108,6 +110,8 @@ export function AdminShellView({
   logoutControl: ReactNode;
   languageControl?: ReactNode;
   appearanceControl?: ReactNode;
+  /** LMS-145: "Melden" button for teachers and up. */
+  feedbackControl?: ReactNode;
   supportEmail?: string | null;
   language?: InterfaceLanguage;
   children?: ReactNode;
@@ -123,6 +127,7 @@ export function AdminShellView({
         h("span", null, "Kademe"),
       ),
       h("div", { className: "admin-header-details" },
+        feedbackControl ?? null,
         h("div", { className: "admin-organization" },
           h("span", { className: "admin-header-label" }, t("School", "Okul")),
           h("strong", null, profile.organizationName),

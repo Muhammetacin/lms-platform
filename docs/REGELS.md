@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.1.2, 12 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.1.3, 12 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -253,9 +253,13 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 - `pnpm demo:seed` bouwt de fictieve Weekendschool Yıldız met testdata. Alleen na bevestiging, herhaalbaar, **nooit in productie** en zonder e-mails. Zie `docs/demo-school.md`.
 
-## 14a. Meldingen en tickets (in aanbouw, epic #145)
+## 14a. Meldingen en tickets (epic #145)
 
-Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen straks binnen Kademe een melding doen: een bug, een nieuwe feature, een wijziging aan een bestaande feature, een UX-verbetering, een vraag of een fout in lesinhoud. **Stand v1.1.2: database en server (API) voor indienen en beoordelen staan klaar; er is nog geen scherm of knop.** De regels hieronder zijn besloten op 12 december 2026.
+Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Kademe een melding doen: een bug, een nieuwe feature, een wijziging aan een bestaande feature, een UX-verbetering, een vraag of een fout in lesinhoud. De regels hieronder zijn besloten op 12 december 2026. **Stand v1.1.3: melden en volgen werkt; het triagescherm voor de platformbeheerder volgt (de API bestaat al).**
+
+- **Waar**: de knop **Melden** staat bovenaan in het beheer en rechtsonder in de cursusvoorvertoning. Het menu **Meldingen** (`/admin/feedback`) toont je eigen meldingen met status; de directeur kiest daar ook **Hele school**. Een melding openen toont beschrijving, screenshots, tijdlijn en gegevens.
+- **Screenshots** sleep je in het meldvenster, kies je als bestand of plak je met Ctrl+V. Te grote of verkeerde bestanden en meer dan 5 worden meteen geweigerd met een melding.
+- De technische gegevens zijn in het meldvenster zichtbaar en kunnen uitgevinkt worden; dan gaat alleen de taal mee.
 
 - **Wie meldt**: leraar, schoolbeheerder, directeur en platformbeheerder (recht `SUBMIT_FEEDBACK`, minimaal leraar). Leerlingen niet; ouders bestaan niet als rol.
 - **Wie ziet wat**: de indiener ziet zijn eigen meldingen met status, reacties en tijdlijn, maar **niet de prioriteit** en geen interne notities. De **directeur** mag alle meldingen van de eigen school **lezen** (recht `VIEW_SCHOOL_FEEDBACK`), niet wijzigen.
@@ -282,7 +286,7 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen straks bi
 Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbreekt:
 
 
-- Meldingen en tickets: meldknop en schermen (epic #145, LMS-145 en LMS-146).
+- Meldingen en tickets: triagescherm voor de platformbeheerder (epic #145, LMS-146).
 - Dagelijkse geplande opruimtaak voor screenshots van meldingen (`pnpm db:feedback-cleanup`) op de hosting.
 - Wachtwoord vergeten/herstellen.
 - Een hele school definitief wissen.

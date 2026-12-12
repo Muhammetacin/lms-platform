@@ -180,7 +180,11 @@ export type FeedbackAttachmentAddResult =
 export type FeedbackAttachmentFile = { name: string; mediaType: string; bytes: Uint8Array };
 export type FeedbackAttachmentDeleteResult = "deleted" | "not_found" | "forbidden" | "closed";
 
+/** Courses and lessons of the school, to pick the lesson of a "Fout in lesinhoud" report. */
+export type FeedbackLessonOption = { courseId: string; courseTitle: string; lessons: Array<{ id: string; title: string }> };
+
 export interface FeedbackStore {
+  lessonOptions(viewer: FeedbackViewer): Promise<FeedbackLessonOption[]>;
   create(viewer: FeedbackViewer, input: FeedbackInput): Promise<FeedbackCreateResult>;
   /** Own tickets in this school, or every ticket of the school with `scope: "school"`; newest first. */
   list(viewer: FeedbackViewer, scope: "mine" | "school"): Promise<FeedbackTicketSummary[]>;
@@ -349,6 +353,7 @@ export function createFeedbackHandlers(dependencies: FeedbackDependencies) {
       if (scope === "school" && !viewer.canViewSchool) return json({ error: "forbidden" }, 403);
       return json({ tickets: await store.list(viewer, scope) });
     }),
+    lessonOptions: (request: Request) => run(request, null, async (viewer, store) => json({ courses: await store.lessonOptions(viewer) })),
     create: (request: Request) => run(request, "application/json", async (viewer, store) => {
       const input = parseFeedbackInput(await dependencies.readBody(request, FEEDBACK_MAX_BODY_BYTES));
       if (!input) return invalid();
