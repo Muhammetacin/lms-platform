@@ -3,7 +3,7 @@
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
 ## v1.0.23 — 2026-12-12
-- Regels vastgelegd: `docs/REGELS.md` beschrijft alle regels van het platform (rollen en rechten, scholen, uitnodigingen, cursussen, XP, trofeeën, klasbadges, certificaten, auditlog, e-mail en AI) in schooltaal en wordt bij elke wijziging bijgewerkt.
+- Regels vastgelegd: `docs/REGELS.md` beschrijft alle regels van het platform (rollen en rechten, scholen, uitnodigingen, cursussen, XP, trofeeën, klasbadges, certificaten, auditlog, e-mail en AI) in schooltaal en wordt bij elke wijziging bijgewerkt. `docs/IDEEEN.md` houdt ideeën voor later bij.
 
 ## v1.0.21 — 2026-12-08
 - Platformbeheerder met volledige toegang (LMS-141, #138): de enige platformbeheerder opent elke school, ook een inactieve, met directeursrechten zonder lidmaatschap. Hij verschijnt niet in leerlingen- of lerarenlijsten, staat in de kop als "Platformbeheerder", kan ook directeuren aanstellen of wijzigen en zijn acties staan in het auditlog.

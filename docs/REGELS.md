@@ -230,6 +230,9 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 15. Nog niet gebouwd
 
+Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbreekt:
+
+
 - Wachtwoord vergeten/herstellen.
 - Een hele school definitief wissen.
 - Auditlog bekijken en automatisch opruimen na 1 jaar (#44).
