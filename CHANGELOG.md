@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.26 — 2026-12-12
+- Leerhistoriek bij quizwijzigingen (#66, deel 2): elke quizpoging bewaart een kopie van de vragen zoals de leerling ze zag. Past de leraar de quiz later aan, dan kijkt de leraar open antwoorden nog na op de oorspronkelijke vraag en het oorspronkelijke voorbeeldantwoord. Bestaande pogingen kregen de huidige vragen als kopie.
+
 ## v1.0.25 — 2026-12-12
 - Leerhistoriek bij verwijderen (#66, deel 1): een les, module of cursus waar leerlingen al aan werkten, kan alleen nog door de directeur, schoolbeheerder of platformbeheerder verwijderd worden, na een waarschuwing met wat er verloren gaat (bij een cursus ook de cursusnaam intypen). Leraren verwijderen lege conceptinhoud zoals voorheen; elke verwijdering met leerlingwerk staat in het auditlog.
 

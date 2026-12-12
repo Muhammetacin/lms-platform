@@ -11,7 +11,7 @@ import {
   type DemoLesson, type DemoQuiz,
 } from "./demo-seed-content.ts";
 import { classBadgeExpiry } from "./class-badge-core.ts";
-import { gradeQuizAnswers, quizQuestionRow, quizScore, validQuizSettings, type AuthorQuizQuestion, type GradedQuizAnswer, type QuizAnswer } from "./quiz-core.ts";
+import { gradeQuizAnswers, quizQuestionRow, quizQuestionSnapshot, quizScore, validQuizSettings, type AuthorQuizQuestion, type GradedQuizAnswer, type QuizAnswer } from "./quiz-core.ts";
 
 export class DemoSeedError extends Error {
   constructor(message: string) {
@@ -335,6 +335,7 @@ function simulateProgress(
             id: randomUUID(), organizationId, quizId: item.quizId!, membershipId: learner.membershipId, submissionId: randomUUID(),
             selections: checked.map((answer) => typeof answer.answer === "number" ? answer.answer : -1),
             answers: checked as unknown as Prisma.InputJsonValue,
+            questions: quizQuestionSnapshot(quiz.questions.map(quizQuestionRow)) as unknown as Prisma.InputJsonValue,
             pendingReview, reviewedAt: hasOpen && reviewed ? reviewAt : null, reviewedById: hasOpen && reviewed ? teacher : null,
             score, totalQuestions: quiz.questions.length, createdAt: at,
           });

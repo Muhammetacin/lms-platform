@@ -222,3 +222,44 @@ export function gradeQuizAnswers(questions: AuthorQuizQuestion[], answers: QuizA
 export function quizScore(graded: GradedQuizAnswer[]) {
   return graded.filter((item) => item.correct === true).length;
 }
+
+/** Issue #66: een vraag zoals ze was toen de leerling de quiz maakte. */
+export type QuizQuestionSnapshot = {
+  type: QuizQuestionType;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  correctIndexes: number[];
+  modelAnswer: string | null;
+};
+
+const snapshotTypes: readonly QuizQuestionType[] = ["SINGLE", "MULTIPLE", "TRUE_FALSE", "OPEN", "WORD"];
+
+export function quizQuestionSnapshot(rows: readonly QuizQuestionSnapshot[]): QuizQuestionSnapshot[] {
+  return rows.map(({ type, prompt, options, correctIndex, correctIndexes, modelAnswer }) => ({
+    type, prompt, options: [...options], correctIndex, correctIndexes: [...correctIndexes], modelAnswer,
+  }));
+}
+
+/** Leest de opgeslagen kopie; null als ze ontbreekt of beschadigd is (dan geldt de huidige quiz). */
+export function parseQuizQuestionSnapshot(value: unknown): QuizQuestionSnapshot[] | null {
+  if (!Array.isArray(value)) return null;
+  const rows: QuizQuestionSnapshot[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) return null;
+    const { type, prompt, options, correctIndex, correctIndexes, modelAnswer } = item;
+    if (
+      typeof type !== "string" || !snapshotTypes.includes(type as QuizQuestionType) ||
+      typeof prompt !== "string" ||
+      !Array.isArray(options) || !options.every((option) => typeof option === "string") ||
+      !Number.isInteger(correctIndex) ||
+      !Array.isArray(correctIndexes) || !correctIndexes.every((index) => Number.isInteger(index)) ||
+      (modelAnswer !== null && typeof modelAnswer !== "string")
+    ) return null;
+    rows.push({
+      type: type as QuizQuestionType, prompt, options: options as string[], correctIndex: correctIndex as number,
+      correctIndexes: correctIndexes as number[], modelAnswer: modelAnswer as string | null,
+    });
+  }
+  return rows;
+}

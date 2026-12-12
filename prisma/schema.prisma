@@ -406,6 +406,9 @@ model QuizAttempt {
   answers        Json?
   /// true zolang open antwoorden nog niet door een leraar zijn nagekeken; telt dan niet als geslaagd.
   pendingReview  Boolean  @default(false)
+  /// Issue #66: kopie van de vragen bij het maken: [{ type, prompt, options, correctIndex, correctIndexes, modelAnswer }].
+  /// Zo blijft een oude poging kloppen als de leraar de quiz later aanpast.
+  questions      Json?
   reviewedAt     DateTime?
   reviewedById   String?  @db.Uuid
   score          Int
