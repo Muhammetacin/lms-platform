@@ -22,6 +22,16 @@ export const config = {
       missing: [{ type: "header", key: "x-lms-organization" }],
     },
     {
+      source: "/api/feedback/:path*",
+      has: [{ type: "cookie", key: "lms_organization" }],
+      missing: [{ type: "header", key: "x-lms-organization" }],
+    },
+    {
+      source: "/api/feedback",
+      has: [{ type: "cookie", key: "lms_organization" }],
+      missing: [{ type: "header", key: "x-lms-organization" }],
+    },
+    {
       source: "/api/courses/:path*",
       has: [{ type: "cookie", key: "lms_organization" }],
       missing: [{ type: "header", key: "x-lms-organization" }],
