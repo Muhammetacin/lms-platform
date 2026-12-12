@@ -15,6 +15,7 @@ import {
   validateLessonType,
 } from "@/lib/course-builder-ui-core";
 import type { LessonTypeValue } from "@/lib/lesson-core";
+import { learnerHistoryFromBody, type LearnerHistoryBlock } from "@/lib/learner-history-core";
 import { LessonEditorView } from "@/components/lesson-editor-view";
 import { LessonContentEditor } from "@/components/lesson-content-editor";
 import { useCourseBuilderMutation } from "@/components/use-course-builder-mutation";
@@ -38,6 +39,7 @@ export function LessonEditor({
   const mutation = useCourseBuilderMutation("lesson");
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [learnerHistory, setLearnerHistory] = useState<LearnerHistoryBlock | null>(null);
   const [title, setTitle] = useState(lesson.title);
   const [type, setType] = useState<LessonTypeValue>(lesson.type);
   const [proposedType, setProposedType] = useState<LessonTypeValue | null>(null);
@@ -76,8 +78,13 @@ export function LessonEditor({
   }
 
   async function deleteLesson() {
-    const result = await mutation.run(lessonPath, deleteLessonRequest());
-    if (result?.ok) setConfirmingDelete(false);
+    const result = await mutation.run(lessonPath, deleteLessonRequest(learnerHistory !== null));
+    if (result?.ok) {
+      setConfirmingDelete(false);
+      setLearnerHistory(null);
+    } else if (result) {
+      setLearnerHistory(learnerHistoryFromBody(result.body));
+    }
   }
 
   async function moveLesson(position: number) {
@@ -101,6 +108,7 @@ export function LessonEditor({
       editable={editable}
       editing={editing}
       confirmingDelete={confirmingDelete}
+      learnerHistory={learnerHistory}
       proposedType={proposedType}
       pending={mutation.pending}
       title={title}
@@ -110,6 +118,7 @@ export function LessonEditor({
       onEdit={beginEdit}
       onDelete={() => {
         mutation.setErrorMessage(null);
+        setLearnerHistory(null);
         setConfirmingDelete(true);
       }}
       onMoveUp={() => void moveLesson(lesson.position - 1)}
@@ -121,7 +130,10 @@ export function LessonEditor({
         setProposedType(null);
         setFieldError(null);
       }}
-      onCancelDelete={() => setConfirmingDelete(false)}
+      onCancelDelete={() => {
+        setConfirmingDelete(false);
+        setLearnerHistory(null);
+      }}
       onConfirmDelete={() => void deleteLesson()}
       onConfirmTypeChange={() => {
         if (proposedType) void saveLesson(undefined, proposedType);

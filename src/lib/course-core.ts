@@ -1,5 +1,11 @@
 import type { CourseStatus } from "../generated/prisma/enums.ts";
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
+import {
+  canDeleteLearnerHistory,
+  learnerHistoryResponse,
+  parseDeleteConfirmation,
+  type LearnerHistoryImpact,
+} from "./learner-history-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 
@@ -15,14 +21,20 @@ export type Course = {
 
 export type CourseCreate = { title: string; description: string | null };
 export type CourseUpdate = { title?: string; description?: string | null };
-export type CourseDeleteResult = "deleted" | "not_found" | "published";
+export type CourseDeleteResult =
+  | "deleted"
+  | "not_found"
+  | "published"
+  /** Issue #66: er is leerlinghistoriek; titleMismatch als een beheerder een verkeerde cursustitel intypte. */
+  | { kind: "learner_history"; impact: LearnerHistoryImpact; titleMismatch: boolean };
+export type CourseDeleteOptions = { allowLearnerHistory: boolean; confirmTitle: string | null; actorUserId?: string };
 
 export interface CourseStore {
   list(organizationId: string): Promise<Course[]>;
   get(organizationId: string, courseId: string): Promise<Course | null>;
   create(organizationId: string, input: CourseCreate): Promise<Course>;
   update(organizationId: string, courseId: string, input: CourseUpdate): Promise<Course | null>;
-  delete(organizationId: string, courseId: string): Promise<CourseDeleteResult>;
+  delete(organizationId: string, courseId: string, options?: CourseDeleteOptions): Promise<CourseDeleteResult>;
 }
 
 export type CourseDependencies = {
@@ -174,8 +186,25 @@ export function createCourseHandlers(dependencies: CourseDependencies) {
       try {
         const tenant = await requireCourseManagement();
         if (!isCourseId(courseId)) return courseNotFound();
-        const result = await dependencies.store.delete(tenant.organizationId, courseId);
+        const confirmation = parseDeleteConfirmation(await dependencies.readBody(request));
+        if (!confirmation) return invalidRequest();
+        const mayDeleteHistory = confirmation.confirmTitle !== null &&
+          await canDeleteLearnerHistory(dependencies.requirePermission, tenant.organizationId);
+        const result = await dependencies.store.delete(tenant.organizationId, courseId, {
+          allowLearnerHistory: mayDeleteHistory,
+          confirmTitle: confirmation.confirmTitle,
+          actorUserId: tenant.userId,
+        });
         if (result === "not_found") return courseNotFound();
+        if (typeof result === "object") {
+          const allowed = mayDeleteHistory ||
+            await canDeleteLearnerHistory(dependencies.requirePermission, tenant.organizationId);
+          if (!allowed) return learnerHistoryResponse("learner_history_delete_forbidden", result.impact);
+          return learnerHistoryResponse(
+            result.titleMismatch ? "course_title_mismatch" : "learner_history_confirmation_required",
+            result.impact,
+          );
+        }
         if (result === "published") {
           return json({ error: "published_course_delete_forbidden" }, 409);
         }

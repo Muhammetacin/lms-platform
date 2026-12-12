@@ -23,8 +23,8 @@ export const lessonStore: LessonStore = {
   async move(organizationId, courseId, moduleId, lessonId, position) {
     return (await storeForRequest()).move(organizationId, courseId, moduleId, lessonId, position);
   },
-  async delete(organizationId, courseId, moduleId, lessonId) {
-    return (await storeForRequest()).delete(organizationId, courseId, moduleId, lessonId);
+  async delete(organizationId, courseId, moduleId, lessonId, options) {
+    return (await storeForRequest()).delete(organizationId, courseId, moduleId, lessonId, options);
   },
   async updateContent(organizationId, courseId, moduleId, lessonId, body) {
     return (await storeForRequest()).updateContent(organizationId, courseId, moduleId, lessonId, body);

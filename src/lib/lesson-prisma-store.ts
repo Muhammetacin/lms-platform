@@ -10,6 +10,9 @@ import type {
   LessonUpdate,
 } from "./lesson-core.ts";
 import { isLessonBuilderId, parseLessonContent } from "./lesson-core.ts";
+import { hasLearnerHistory } from "./learner-history-core.ts";
+import { learnerHistoryImpact } from "./learner-history-prisma.ts";
+import { recordAuditEvent } from "./audit-event.ts";
 
 const lessonFields = {
   id: true,
@@ -260,7 +263,7 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
       });
     },
 
-    async delete(organizationId, courseId, moduleId, lessonId) {
+    async delete(organizationId, courseId, moduleId, lessonId, options) {
       return db.$transaction(async (transaction) => {
         const ready = await requireDraftModule(transaction, organizationId, courseId, moduleId);
         if (ready !== "ready") return result<true>(ready);
@@ -268,10 +271,15 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
         const rows = await positionRows(transaction, organizationId, moduleId);
         const deleting = rows.find((row) => row.id === lessonId);
         if (!deleting) return result<true>("lesson_not_found");
+        const impact = await learnerHistoryImpact(transaction, organizationId, { kind: "lessons", lessonIds: [lessonId] });
+        if (hasLearnerHistory(impact) && !options?.allowLearnerHistory) return { kind: "learner_history", impact };
         const deleted = await transaction.lesson.deleteMany({
           where: { id: lessonId, moduleId, organizationId },
         });
         if (deleted.count !== 1) return result<true>("lesson_not_found");
+        if (hasLearnerHistory(impact)) {
+          await recordAuditEvent(transaction, organizationId, options?.actorUserId, "LESSON_DELETED_WITH_HISTORY", lessonId);
+        }
         await compactPositions(transaction, organizationId, moduleId, rows.filter((row) => row.id !== lessonId));
         return { kind: "ok", value: true };
       });

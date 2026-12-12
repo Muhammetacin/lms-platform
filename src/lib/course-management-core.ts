@@ -63,12 +63,13 @@ export function updateCourseRequest(value: CourseDetailsInput): CourseRequestOpt
   };
 }
 
-export function deleteCourseRequest(): CourseRequestOptions {
+/** Issue #66: bij leerlinghistoriek is de ingetypte cursustitel de tweede bevestiging. */
+export function deleteCourseRequest(confirmTitle?: string): CourseRequestOptions {
   return {
     method: "DELETE",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
-    body: "{}",
+    body: confirmTitle === undefined ? "{}" : JSON.stringify({ confirmTitle }),
   };
 }
 

@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.25 — 2026-12-12
+- Leerhistoriek bij verwijderen (#66, deel 1): een les, module of cursus waar leerlingen al aan werkten, kan alleen nog door de directeur, schoolbeheerder of platformbeheerder verwijderd worden, na een waarschuwing met wat er verloren gaat (bij een cursus ook de cursusnaam intypen). Leraren verwijderen lege conceptinhoud zoals voorheen; elke verwijdering met leerlingwerk staat in het auditlog.
+
 ## v1.0.24 — 2026-12-12
 - Monitoring en support (#46): `/api/health` meldt of de app en de database werken (200 of 503, zonder gevoelige details) voor de hostinghealthcheck en een uptime-monitor. Met `SUPPORT_EMAIL` staat onderaan de beheerzijbalk een link "Hulp nodig? Mail support".
 

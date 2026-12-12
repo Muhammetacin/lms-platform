@@ -40,6 +40,7 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 | Leraren en schoolbeheerders beheren | ✅ | alleen leraren | ❌ | ❌ |
 | Klassen maken en indelen | ✅ | ✅ | ✅ | ❌ |
 | Cursussen maken, publiceren, quizzen/opdrachten nakijken | ✅ | ✅ | ✅ | ❌ |
+| Les, module of cursus verwijderen waar leerlingen al aan werkten | ✅ | ✅ | ❌ | ❌ |
 | Cursussen toewijzen aan leerling of klas | ✅ | ✅ | ✅ | ❌ |
 | Klasbadges maken en uitreiken | ✅ | ✅ | ✅ | ❌ |
 | AI-assistent gebruiken (als die aanstaat) | ✅ | ✅ | ✅ | ❌ |
@@ -102,6 +103,14 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Bij een gepubliceerde cursus liggen modules en lessen vast; alleen titel en beschrijving kunnen nog wijzigen. Om de inhoud te wijzigen zet je de cursus terug naar concept.
 - Een gepubliceerde cursus kan niet verwijderd worden; eerst terug naar concept.
 
+### 5.1a Verwijderen en leerhistoriek (#66)
+- **Leerhistoriek** = afgeronde lessen, ingeleverde opdrachten (met beoordeling), quizpogingen, inschrijvingen en uitgereikte badges of certificaten. XP wordt daaruit berekend.
+- Een les, module of cursus **zonder** leerhistoriek verwijdert een leraar gewoon.
+- **Met** leerhistoriek mogen alleen de directeur, de schoolbeheerder en de platformbeheerder verwijderen. Eerst verschijnt een waarschuwing met wat er verloren gaat (aantal leerlingen, afgeronde lessen, opdrachten, quizpogingen, inschrijvingen, bewijzen). Een leraar ziet alleen die uitleg.
+- Bij een **cursus** volgt een tweede bevestiging: de cursusnaam precies overtypen.
+- Na bevestigen verdwijnt alles echt, ook de XP die ermee verdiend is. Dit komt in het auditlog.
+- Een **nieuwe les** in een cursus die een leerling al had afgerond, maakt de cursus weer onvolledig; een behaald certificaat of badge blijft.
+
 ### 5.2 Wie ziet een cursus
 Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - aan hem persoonlijk zijn toegewezen, of
@@ -121,6 +130,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Vraagsoorten: één antwoord, meerdere antwoorden, juist/onwaar (2 tot 6 opties) en open vraag.
 - Het aantal pogingen kan beperkt worden (1 tot 10); zonder grens is het onbeperkt.
 - Geslaagd = score ≥ slaaggrens (zonder slaaggrens telt elke poging). Er wordt exact gerekend, zodat afronden nooit laat slagen.
+- Wijzigt de leraar de slaaggrens, dan geldt de **nieuwe grens voor alle pogingen**, ook eerdere (#66). Al uitgereikte badges en certificaten blijven.
 - Een poging met **open vragen** telt pas mee nadat een leraar die heeft nagekeken.
 - De leerling ziet nooit de juiste antwoorden vooraf.
 
@@ -182,6 +192,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Per cursus kiest het personeel: geen beloning, een **badge** of een **certificaat**.
 - De leerling krijgt de beloning automatisch zodra **alle lessen** van de gepubliceerde cursus zijn afgerond (quizzen geslaagd, opdrachten goedgekeurd). Eén keer per cursus.
 - Op het moment van uitreiken worden cursustitel, schoolnaam en naam van de leerling vastgelegd; latere naamswijzigingen veranderen een behaald certificaat niet.
+- Een uitgereikte badge of certificaat blijft **altijd geldig**, wat er later ook aan de cursus verandert. Alleen wie de hele cursus definitief verwijdert (zie 5.1a), wist ook de bewijzen.
 - **Niveau** (alleen als de cursus quizzen heeft): gemiddelde van de beste score per quiz in de cursus. Goud vanaf 90%, zilver vanaf 75%, anders brons. Er is geen platina voor een cursusbadge.
 - De leerling kiest zelf of een beloning zichtbaar is voor andere leerlingen (op zijn profiel via het scorebord).
 
@@ -208,7 +219,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 11. Auditlog
 
-- Belangrijke acties worden per school vastgelegd: wie, wat, wanneer en op welk item. Gelogd worden onder andere: leerlingen aanmaken, wijzigen, (de)activeren, verwijderen en importeren; rolwijzigingen; klassen en klasindeling; uitnodigingen versturen en activeren; cursustoewijzingen; school aanmaken, hernoemen, (de)activeren, archiveren en terugzetten; klasbadges maken, wijzigen, verwijderen, uitreiken, intrekken, verlengen en niet verlengen.
+- Belangrijke acties worden per school vastgelegd: wie, wat, wanneer en op welk item. Gelogd worden onder andere: leerlingen aanmaken, wijzigen, (de)activeren, verwijderen en importeren; rolwijzigingen; klassen en klasindeling; uitnodigingen versturen en activeren; cursustoewijzingen; school aanmaken, hernoemen, (de)activeren, archiveren en terugzetten; klasbadges maken, wijzigen, verwijderen, uitreiken, intrekken, verlengen en niet verlengen; een les, module of cursus met leerhistoriek definitief verwijderen.
 - Wachtwoorden, uitnodigingslinks en e-mailadressen komen nooit in het auditlog.
 - Ook acties van de platformbeheerder worden gelogd.
 - **Bekijken**: alleen de **directeur** en de platformbeheerder zien het log, onder Auditlog (`/admin/audit`), met een filter per actie. Schoolbeheerders en leraren zien het niet.
@@ -248,4 +259,4 @@ Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbre
 - Een hele school definitief wissen.
 - Dagelijkse geplande opruimtaak voor het auditlog op Railway.
 - Railway-healthcheck op `/api/health`, uptime-monitor en `SUPPORT_EMAIL` op de hosting.
-- Leerhistoriek (#66).
+- Leerhistoriek deel 2 (#66): elke quizpoging bewaart een kopie van de vragen, zodat oude pogingen kloppen na een wijziging.

@@ -26,7 +26,7 @@ export const courseModuleStore: CourseModuleStore = {
   async move(organizationId, courseId, moduleId, position) {
     return (await storeForRequest()).move(organizationId, courseId, moduleId, position);
   },
-  async delete(organizationId, courseId, moduleId) {
-    return (await storeForRequest()).delete(organizationId, courseId, moduleId);
+  async delete(organizationId, courseId, moduleId, options) {
+    return (await storeForRequest()).delete(organizationId, courseId, moduleId, options);
   },
 };

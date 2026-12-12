@@ -32,6 +32,7 @@ export const auditActions = [
   "COURSE_MEMBER_GRANTED", "COURSE_MEMBER_REVOKED", "COURSE_TEAM_GRANTED", "COURSE_TEAM_REVOKED",
   "CLASS_BADGE_CREATED", "CLASS_BADGE_UPDATED", "CLASS_BADGE_DELETED", "CLASS_BADGE_AWARDED",
   "CLASS_BADGE_REVOKED", "CLASS_BADGE_RENEWED", "CLASS_BADGE_RENEWAL_DECLINED",
+  "LESSON_DELETED_WITH_HISTORY", "MODULE_DELETED_WITH_HISTORY", "COURSE_DELETED_WITH_HISTORY",
   "ORGANIZATION_CREATED", "ORGANIZATION_RENAMED", "ORGANIZATION_ARCHIVED", "ORGANIZATION_RESTORED",
   "ORGANIZATION_DEACTIVATED", "ORGANIZATION_REACTIVATED",
 ] as const satisfies readonly AuditAction[];
@@ -69,6 +70,9 @@ export function auditActionLabel(action: AuditAction, language: InterfaceLanguag
     CLASS_BADGE_REVOKED: t("Klasbadge ingetrokken", "Sınıf rozeti geri alındı"),
     CLASS_BADGE_RENEWED: t("Klasbadge opnieuw goedgekeurd", "Sınıf rozeti yeniden onaylandı"),
     CLASS_BADGE_RENEWAL_DECLINED: t("Klasbadge niet verlengd", "Sınıf rozeti uzatılmadı"),
+    LESSON_DELETED_WITH_HISTORY: t("Les met werk van leerlingen verwijderd", "Öğrenci çalışmaları olan ders silindi"),
+    MODULE_DELETED_WITH_HISTORY: t("Module met werk van leerlingen verwijderd", "Öğrenci çalışmaları olan modül silindi"),
+    COURSE_DELETED_WITH_HISTORY: t("Cursus met werk van leerlingen verwijderd", "Öğrenci çalışmaları olan kurs silindi"),
     ORGANIZATION_CREATED: t("School aangemaakt", "Okul oluşturuldu"),
     ORGANIZATION_RENAMED: t("School hernoemd", "Okulun adı değiştirildi"),
     ORGANIZATION_ARCHIVED: t("School gearchiveerd", "Okul arşivlendi"),

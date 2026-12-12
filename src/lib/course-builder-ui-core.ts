@@ -132,8 +132,9 @@ export function moveModuleRequest(position: number): JsonRequestOptions {
   return jsonRequest("POST", { position });
 }
 
-export function deleteModuleRequest(): JsonRequestOptions {
-  return jsonRequest("DELETE", {});
+/** Issue #66: confirmLearnerHistory pas na de waarschuwing over werk van leerlingen. */
+export function deleteModuleRequest(confirmLearnerHistory = false): JsonRequestOptions {
+  return jsonRequest("DELETE", confirmLearnerHistory ? { confirmLearnerHistory: true } : {});
 }
 
 export function createLessonRequest(title: string, type: LessonTypeValue): JsonRequestOptions {
@@ -178,8 +179,8 @@ export function moveLessonRequest(position: number): JsonRequestOptions {
   return jsonRequest("POST", { position });
 }
 
-export function deleteLessonRequest(): JsonRequestOptions {
-  return jsonRequest("DELETE", {});
+export function deleteLessonRequest(confirmLearnerHistory = false): JsonRequestOptions {
+  return jsonRequest("DELETE", confirmLearnerHistory ? { confirmLearnerHistory: true } : {});
 }
 
 export function updateLessonContentRequest(

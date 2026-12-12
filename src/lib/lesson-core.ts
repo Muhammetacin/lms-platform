@@ -1,5 +1,11 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import type { LessonType } from "../generated/prisma/enums.ts";
+import {
+  canDeleteLearnerHistory,
+  learnerHistoryResponse,
+  parseDeleteConfirmation,
+  type LearnerHistoryImpact,
+} from "./learner-history-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 
@@ -35,7 +41,8 @@ export type LessonMutation<T> =
   | { kind: "published_course_structure_locked" }
   | { kind: "invalid_position" }
   | { kind: "invalid_content" }
-  | { kind: "quiz_content_not_available" };
+  | { kind: "quiz_content_not_available" }
+  | { kind: "learner_history"; impact: LearnerHistoryImpact };
 
 export type LessonRead<T> =
   | { kind: "ok"; value: T }
@@ -49,7 +56,14 @@ export interface LessonStore {
   create(organizationId: string, courseId: string, moduleId: string, input: LessonCreate): Promise<LessonMutation<LessonRecord>>;
   update(organizationId: string, courseId: string, moduleId: string, lessonId: string, input: LessonUpdate): Promise<LessonMutation<LessonRecord>>;
   move(organizationId: string, courseId: string, moduleId: string, lessonId: string, position: number): Promise<LessonMutation<LessonRecord>>;
-  delete(organizationId: string, courseId: string, moduleId: string, lessonId: string): Promise<LessonMutation<true>>;
+  /** Issue #66: zonder allowLearnerHistory weigert de store een les waar leerlingen al aan werkten. */
+  delete(
+    organizationId: string,
+    courseId: string,
+    moduleId: string,
+    lessonId: string,
+    options?: { allowLearnerHistory: boolean; actorUserId?: string },
+  ): Promise<LessonMutation<true>>;
   updateContent(organizationId: string, courseId: string, moduleId: string, lessonId: string, body: unknown): Promise<LessonMutation<LessonRecord>>;
 }
 
@@ -210,6 +224,7 @@ function mutationResponse<T>(result: LessonMutation<T>, wrap: (value: T) => unkn
     case "invalid_position": return invalidRequest();
     case "invalid_content": return invalidRequest();
     case "quiz_content_not_available": return quizContentUnavailable();
+    case "learner_history": return learnerHistoryResponse("learner_history_confirmation_required", result.impact);
   }
 }
 
@@ -300,8 +315,22 @@ export function createLessonHandlers(dependencies: LessonDependencies) {
       try {
         const tenant = await requireCourseManagement();
         if (!isLessonBuilderId(courseId)) return courseNotFound();
-        const result = await dependencies.store.delete(tenant.organizationId, courseId, moduleId, lessonId);
+        const confirmation = parseDeleteConfirmation(await dependencies.readBody(request));
+        if (!confirmation) return invalidRequest();
+        const mayDeleteHistory = confirmation.confirmLearnerHistory &&
+          await canDeleteLearnerHistory(dependencies.requirePermission, tenant.organizationId);
+        const result = await dependencies.store.delete(tenant.organizationId, courseId, moduleId, lessonId, {
+          allowLearnerHistory: mayDeleteHistory,
+          actorUserId: tenant.userId,
+        });
         if (result.kind === "ok") return json({ deleted: true });
+        if (result.kind === "learner_history") {
+          const allowed = await canDeleteLearnerHistory(dependencies.requirePermission, tenant.organizationId);
+          return learnerHistoryResponse(
+            allowed ? "learner_history_confirmation_required" : "learner_history_delete_forbidden",
+            result.impact,
+          );
+        }
         return mutationResponse<true>(result, () => ({ deleted: true }));
       } catch (error) {
         return errorResponse(error, "delete", dependencies.logError);

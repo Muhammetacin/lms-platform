@@ -6,6 +6,9 @@ import type {
   CourseModuleStore,
   CourseModuleUpdate,
 } from "./course-module-core.ts";
+import { hasLearnerHistory } from "./learner-history-core.ts";
+import { learnerHistoryImpact } from "./learner-history-prisma.ts";
+import { recordAuditEvent } from "./audit-event.ts";
 
 const moduleResponseFields = {
   id: true,
@@ -188,7 +191,7 @@ export function createPrismaCourseModuleStore(db: PrismaClient): CourseModuleSto
       });
     },
 
-    async delete(organizationId, courseId, moduleId) {
+    async delete(organizationId, courseId, moduleId, options) {
       return db.$transaction(async (transaction) => {
         const draft = await requireDraftCourse(transaction, organizationId, courseId);
         if (draft !== "ready") return result<true>(draft);
@@ -199,11 +202,20 @@ export function createPrismaCourseModuleStore(db: PrismaClient): CourseModuleSto
         });
         const deleting = modules.find((module) => module.id === moduleId);
         if (!deleting) return result<true>("module_not_found");
+        const lessons = await transaction.lesson.findMany({ where: { organizationId, moduleId }, select: { id: true } });
+        const impact = await learnerHistoryImpact(transaction, organizationId, {
+          kind: "lessons",
+          lessonIds: lessons.map(({ id }) => id),
+        });
+        if (hasLearnerHistory(impact) && !options?.allowLearnerHistory) return { kind: "learner_history", impact };
 
         const deleted = await transaction.courseModule.deleteMany({
           where: { id: moduleId, courseId, organizationId },
         });
         if (deleted.count !== 1) return result<true>("module_not_found");
+        if (hasLearnerHistory(impact)) {
+          await recordAuditEvent(transaction, organizationId, options?.actorUserId, "MODULE_DELETED_WITH_HISTORY", moduleId);
+        }
         for (let current = deleting.position + 1; current <= modules.length; current += 1) {
           await updateOnePosition(transaction, organizationId, courseId, current, current - 1);
         }

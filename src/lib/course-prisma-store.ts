@@ -1,5 +1,8 @@
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import type { CourseCreate, CourseDeleteResult, CourseStore, CourseUpdate } from "./course-core.ts";
+import { courseTitleConfirmed, hasLearnerHistory } from "./learner-history-core.ts";
+import { learnerHistoryImpact } from "./learner-history-prisma.ts";
+import { recordAuditEvent } from "./audit-event.ts";
 
 const courseResponseFields = {
   id: true,
@@ -60,20 +63,32 @@ export function createPrismaCourseStore(db: PrismaClient): CourseStore {
       });
     },
 
-    async delete(organizationId, courseId): Promise<CourseDeleteResult> {
+    async delete(organizationId, courseId, options): Promise<CourseDeleteResult> {
       return db.$transaction(async (transaction) => {
         const existing = await transaction.course.findFirst({
           where: { id: courseId, organizationId },
-          select: { status: true },
+          select: { status: true, title: true },
         });
         if (!existing) return "not_found";
         if (existing.status === "PUBLISHED") return "published";
+        const impact = await learnerHistoryImpact(transaction, organizationId, { kind: "course", courseId });
+        if (hasLearnerHistory(impact)) {
+          const titleOk = courseTitleConfirmed(existing.title, options?.confirmTitle ?? null);
+          if (!options?.allowLearnerHistory || !titleOk) {
+            return { kind: "learner_history", impact, titleMismatch: Boolean(options?.allowLearnerHistory) && !titleOk };
+          }
+        }
 
         // Status is part of the delete predicate so a concurrent publish wins safely.
         const deleted = await transaction.course.deleteMany({
           where: { id: courseId, organizationId, status: "DRAFT" },
         });
-        if (deleted.count === 1) return "deleted";
+        if (deleted.count === 1) {
+          if (hasLearnerHistory(impact)) {
+            await recordAuditEvent(transaction, organizationId, options?.actorUserId, "COURSE_DELETED_WITH_HISTORY", courseId);
+          }
+          return "deleted";
+        }
 
         const current = await transaction.course.findFirst({
           where: { id: courseId, organizationId },
