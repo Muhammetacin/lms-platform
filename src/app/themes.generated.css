@@ -27,6 +27,12 @@ html[data-theme-mode="dark"] .ai-settings-form {
   background: rgb(255 255 255 / 3%);
 }
 
+/* src/app/admin/audit/audit.css */
+
+html[data-theme-mode="dark"] .audit-page .form-field select {
+  background: rgb(255 255 255 / 3%);
+}
+
 /* src/app/admin/badges/class-badges.css */
 
 html[data-theme-mode="dark"] .class-badge-intro {
