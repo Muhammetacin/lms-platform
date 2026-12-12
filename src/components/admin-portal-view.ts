@@ -33,8 +33,10 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false }: {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false }: {
   pathname: string;
+  /** LMS-146: link to the platform-wide triage queue (platformbeheerder). */
+  showFeedbackTriage?: boolean;
   language?: InterfaceLanguage;
   showReports?: boolean;
   showAuditLog?: boolean;
@@ -57,7 +59,10 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
   if (showAuditLog && !directoryOnly) {
     links.push({ href: "/admin/audit", label: t("Auditlog", "Denetim kaydı"), icon: "audit" });
   }
-  const visible = directoryOnly ? links.filter(({ icon }) => icon === "organizations") : links;
+  if (showFeedbackTriage) {
+    links.push({ href: "/feedback", label: t("Wachtrij meldingen", "Bildirim kuyruğu"), icon: "flag" });
+  }
+  const visible = directoryOnly ? links.filter(({ href }) => href === "/organizations" || href === "/feedback") : links;
 
   return h("nav", { className: "admin-nav", "aria-label": t("Beheer", "Yönetim") },
     h("ul", null, visible.map(({ href, label, icon }) => {

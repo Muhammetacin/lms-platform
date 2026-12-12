@@ -141,6 +141,8 @@ export interface FeedbackTriageStore {
   readAttachment(ticketId: string, attachmentId: string): Promise<FeedbackAttachmentFile | null>;
   deleteAttachment(ticketId: string, attachmentId: string): Promise<boolean>;
   epics(): Promise<FeedbackEpic[]>;
+  /** Schools that have at least one ticket, for the school filter. */
+  schools(): Promise<Array<{ id: string; name: string }>>;
   createEpic(input: FeedbackEpicInput): Promise<FeedbackEpic>;
   updateEpic(epicId: string, input: FeedbackEpicInput): Promise<FeedbackEpic | null>;
   /** Removes screenshots of tickets closed before the cutoff; returns how many. */

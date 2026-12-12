@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.1.4 — 2026-12-12
+- Wachtrij meldingen (#150, LMS-146): de platformbeheerder beoordeelt op /feedback alle meldingen in de Regie-stijl: tellers, filters en sorteren, epics aanmaken en volgen, tot 100 meldingen tegelijk aan een epic koppelen of status en prioriteit geven, en per melding status, prioriteit, soort, epic en duplicaat zetten, reageren of een interne notitie schrijven. Rustige donkere modus voor de meldingsdialogen.
+
 ## v1.1.3 — 2026-12-12
 - Meldknop en Meldingen (#149, LMS-145): leraren, schoolbeheerders en de directeur doen via de knop Melden bovenaan (en in de cursusvoorvertoning) een melding met beschrijving, bugvelden en screenshots (slepen, kiezen of plakken met Ctrl+V); pagina, browser, schermformaat, versie, taal en thema gaan automatisch mee. Onder Meldingen volgen ze status en tijdlijn en reageren ze; de directeur leest ook alle meldingen van de school.
 
