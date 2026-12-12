@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.0.23, 12 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.0.24, 12 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -233,6 +233,13 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - De uitnodigingslink staat alleen in de mail en is nooit zichtbaar in het beheer.
 - Er gaat geen live e-mail of deploy de deur uit zonder uitdrukkelijke toestemming van Muhammet.
 
+## 12a. Monitoring en support
+
+- **Gezondheidscontrole**: `/api/health` zegt zonder inloggen of de app en de database werken (200 = in orde, 503 = database onbereikbaar of trager dan 3 seconden). Het antwoord bevat alleen status, versie en tijdstip, nooit foutdetails of instellingen. Zie `docs/monitoring.md`.
+- **Supportcontact**: staat `SUPPORT_EMAIL` ingesteld, dan zien leraren, schoolbeheerders en de directeur onderaan de beheerzijbalk "Hulp nodig? Mail support". Zonder geldige waarde is er geen link.
+- Verantwoordelijke voor technische meldingen: Muhammet (kanaal e-mail). Een losse cursusvraag is een supportmelding; bij herhaling voor meerdere gebruikers of een bevestigde fout wordt het een technisch incident.
+- De Railway-healthcheck op `/api/health`, het instellen van `SUPPORT_EMAIL` en een uptime-monitor met e-mail zijn nog niet gedaan; dat gebeurt alleen met toestemming van Muhammet.
+
 ## 13. Taal en weergave
 
 - Alle schermen zijn er in het **Nederlands en Turks**; iedereen kiest zelf de taal.
@@ -251,4 +258,5 @@ Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbre
 - Wachtwoord vergeten/herstellen.
 - Een hele school definitief wissen.
 - Dagelijkse geplande opruimtaak voor het auditlog op Railway.
+- Railway-healthcheck op `/api/health`, uptime-monitor en `SUPPORT_EMAIL` op de hosting.
 - Leerhistoriek deel 2 (#66): elke quizpoging bewaart een kopie van de vragen, zodat oude pogingen kloppen na een wijziging.
