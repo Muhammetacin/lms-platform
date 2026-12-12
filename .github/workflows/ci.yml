@@ -245,6 +245,9 @@ jobs:
       - name: Audit log unit tests
         run: pnpm test:audit-log
 
+      - name: Health and support unit tests
+        run: pnpm test:health
+
       - name: Employee Management UI tests
         run: pnpm test:employee-management-ui
 

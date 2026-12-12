@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -59,6 +59,7 @@
     "themes:check": "node scripts/generate-theme-css.mjs --check",
     "test:interface-theme": "node --experimental-strip-types --test tests/interface-theme.test.ts",
     "test:learner-xp": "node --experimental-strip-types --test tests/learner-xp.test.ts tests/learner-trophy.test.ts",
+    "test:health": "node --experimental-strip-types --test tests/health.test.ts",
     "test:audit-log": "node --experimental-strip-types --test tests/audit-log.test.ts",
     "test:audit-log:db": "node --conditions=react-server --experimental-strip-types --test tests/audit-log-postgres.test.ts",
     "test:platform-admin": "node --experimental-strip-types --test tests/platform-admin.test.ts",

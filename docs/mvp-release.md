@@ -12,7 +12,7 @@ The public release and pilot require CEO acceptance. A source merge authorizes i
 | Login ingress | Shared rate limit secret and verified trusted ingress contract. On staging, verify that the gateway sets exactly one client address, replaces any user-supplied version of its header and that direct origin access is blocked. |
 | Audit | Retention 365 days and access (directeur and platformbeheerder via `/admin/audit`) are confirmed, see ADR-058. Schedule `pnpm db:audit-cleanup` daily. Verify a staging action produces an event with actor, organization, action, target and timestamp. |
 | Recovery | Staging backup and successful restore rehearsal. Record measured recovery time and acceptable data loss with the operational owner. |
-| Monitoring and support | Named operational owner, notification route, support contact, incident response coverage and tested alerts. |
+| Monitoring and support | Named operational owner, notification route, support contact (`SUPPORT_EMAIL`), incident response coverage and tested alerts. Health endpoint `/api/health` (200/503), see [monitoring](monitoring.md). |
 | Pilot | Named test organization, approved participant list, one sample course, rollback owner and explicit CEO go decision. |
 
 ## Production verification in CI

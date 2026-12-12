@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe.
 
+## v1.0.24 — 2026-12-12
+- Monitoring en support (#46): `/api/health` meldt of de app en de database werken (200 of 503, zonder gevoelige details) voor de hostinghealthcheck en een uptime-monitor. Met `SUPPORT_EMAIL` staat onderaan de beheerzijbalk een link "Hulp nodig? Mail support".
+
 ## v1.0.23 — 2026-12-12
 - Regels vastgelegd: `docs/REGELS.md` beschrijft alle regels van het platform (rollen en rechten, scholen, uitnodigingen, cursussen, XP, trofeeën, klasbadges, certificaten, auditlog, e-mail en AI) in schooltaal en wordt bij elke wijziging bijgewerkt. `docs/IDEEEN.md` houdt ideeën voor later bij.
 
