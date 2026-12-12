@@ -1,0 +1,236 @@
+# Regels van het platform (Kademe)
+
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.0.23, 12 december 2026).
+
+> **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
+
+Schooltaal: in de code en de database heten de begrippen anders. De vertaling:
+
+| Schooltaal (NL) | Türkçe | In de code |
+| --- | --- | --- |
+| School | Okul | `Organization` |
+| Directeur | Müdür | rol `OWNER` |
+| Schoolbeheerder | Okul yöneticisi | rol `ADMIN` |
+| Leraar | Öğretmen | rol `COACH` |
+| Leerling | Öğrenci | rol `MEMBER` (lidmaatschap = `OrganizationMembership`) |
+| Klas | Sınıf | `Team` |
+| Platformbeheerder | Platform yöneticisi | `User.platformAdmin` |
+
+---
+
+## 1. Rollen en rechten
+
+### 1.1 Platformbeheerder
+- Er is **precies één** platformbeheerder op het hele platform (Muhammet). Een unieke index in de database (`User_single_platform_admin`) maakt een tweede onmogelijk. Instellen gebeurt met `pnpm db:configure-platform-admin`.
+- De platformbeheerder heeft in **elke school** die niet gearchiveerd is directeursrechten, ook als de school op inactief staat. Daarvoor is geen lidmaatschap nodig.
+- Hij staat daardoor nooit in lijsten van leerlingen, leraren, klassen of rapporten. In de kop ziet hij "Platformbeheerder" in plaats van een schoolrol.
+- Alleen de platformbeheerder kan scholen **aanmaken**, op inactief zetten, weer activeren, **archiveren** en terugzetten (pagina `/organizations`).
+- Alleen de platformbeheerder kan iemand tot **directeur** benoemen of een directeur een andere rol geven.
+- Al zijn acties komen in het auditlog van de betreffende school.
+- Een school definitief wissen kan niemand (nog niet gebouwd).
+
+### 1.2 Rollen binnen een school
+Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een andere rol hebben. De rollen staan in een rangorde: directeur > schoolbeheerder > leraar > leerling. Een hogere rol mag alles wat een lagere rol mag (behalve leren als leerling, zie 1.3).
+
+| Wat | Directeur | Schoolbeheerder | Leraar | Leerling |
+| --- | :-: | :-: | :-: | :-: |
+| School bekijken, eigen profiel beheren | ✅ | ✅ | ✅ | ✅ |
+| Schoolnaam wijzigen | ✅ | ✅ | ❌ | ❌ |
+| Leerlingen toevoegen, uitnodigen, (de)activeren, verwijderen | ✅ | ✅ | ✅ | ❌ |
+| Leraren en schoolbeheerders beheren | ✅ | alleen leraren | ❌ | ❌ |
+| Klassen maken en indelen | ✅ | ✅ | ✅ | ❌ |
+| Cursussen maken, publiceren, quizzen/opdrachten nakijken | ✅ | ✅ | ✅ | ❌ |
+| Cursussen toewijzen aan leerling of klas | ✅ | ✅ | ✅ | ❌ |
+| Klasbadges maken en uitreiken | ✅ | ✅ | ✅ | ❌ |
+| AI-assistent gebruiken (als die aanstaat) | ✅ | ✅ | ✅ | ❌ |
+| AI-instellingen en budget, AI-inhoud goedkeuren | ✅ | ✅ | ❌ | ❌ |
+| Rapporten bekijken | ✅ | ✅ | ❌ | ❌ |
+| Directeur aanstellen of wijzigen | alleen platformbeheerder | | | |
+
+Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de server het verzoek.
+
+### 1.3 Wie komt waar terecht
+- Een **leerling** komt na het aanmelden in de leeromgeving (`/learn`).
+- Een **leraar, schoolbeheerder of directeur** komt in het beheer (`/admin`). Een leraar ziet het menu Rapporten niet.
+- Alleen een actief lid met de rol leerling kan cursussen volgen, XP verdienen en op het scorebord staan. Personeel leert dus niet mee.
+
+### 1.4 Rollen wijzigen
+- De **directeur** kan een leerling, leraar of schoolbeheerder elke rol geven behalve directeur.
+- De **schoolbeheerder** kan alleen leerlingen en leraren wijzigen, en alleen naar leerling of leraar.
+- De **leraar** kan geen rollen wijzigen en beheert alleen leerlingen, niet ander personeel.
+- Niemand wijzigt zijn eigen rol.
+- Een rol hoger dan leerling kan alleen iemand krijgen die zijn account al heeft geactiveerd (een wachtwoord heeft) en actief is.
+- Een school houdt altijd minstens één actieve directeur: de laatste directeur kan niet gedeactiveerd of van rol veranderd worden.
+
+## 2. Scholen
+
+- Een school heeft een naam (2 tot 120 tekens). Directeur, schoolbeheerder en platformbeheerder kunnen de naam wijzigen.
+- Een school is **actief**, **inactief** of **gearchiveerd**:
+  - Inactief: leden kunnen de school niet meer openen; alleen de platformbeheerder nog wel. Weer activeren kan.
+  - Gearchiveerd: niemand kan de school openen, ook de platformbeheerder niet, tot hij haar terugzet. Archiveren vraagt de exacte schoolnaam als bevestiging.
+- Alle gegevens zijn strikt per school gescheiden. Een verzoek naar gegevens van een andere school krijgt hetzelfde antwoord als "bestaat niet".
+- Bron: `src/lib/organization-directory.ts`, `src/lib/platform-admin-access.ts`.
+
+## 3. Accounts, uitnodigingen en aanmelden
+
+- **Er is geen vrije registratie.** Een account ontstaat alleen doordat iemand van de school het aanmaakt (of via een CSV-import) en daarna een uitnodiging stuurt.
+- Nieuwe leden worden altijd als **leerling** aangemaakt. Personeel krijgt daarna een andere rol (zie 1.4).
+- CSV-import: maximaal 500 leerlingen per bestand van maximaal 1 MB; alles of niets.
+- Het e-mailadres is het inlogadres voor het hele platform en kan niet gewijzigd worden.
+- Een **uitnodiging** kan alleen voor een actieve leerling zonder wachtwoord. De link is **72 uur** geldig en werkt één keer. Een nieuwe uitnodiging maakt de vorige ongeldig. Deactiveren maakt openstaande uitnodigingen ongeldig.
+- Bij het activeren kiest de leerling een wachtwoord van **minstens 12 tekens**. Daarna meldt hij zich gewoon aan.
+- Een sessie blijft **7 dagen** geldig.
+- Te veel mislukte aanmeldpogingen worden afgeremd: meer dan 10 per account of 150 per netwerkadres binnen 5 minuten geeft een wachttijd van 5 minuten.
+- Wachtwoord vergeten/herstellen bestaat nog niet.
+- **Deactiveren** van een lid: hij kan de school niet meer openen, maar alles blijft bewaard. Weer activeren herstelt de toegang met de hele leergeschiedenis.
+- **Verwijderen** kan alleen na deactiveren en wist alles van die persoon in deze school (profiel, klassen, voortgang, badges, certificaten). Het account en lidmaatschappen in andere scholen blijven bestaan.
+- Profielvelden per school: naam, functie, afdeling, telefoon, leerlingnummer (uniek binnen de school). Een leerling wijzigt zelf naam, functie, afdeling en telefoon; het leerlingnummer alleen het personeel. Profielfoto maximaal 2 MB.
+
+## 4. Klassen
+
+- Een klas hoort bij één school. De naam (2 tot 120 tekens) is uniek binnen de school; een beschrijving mag tot 500 tekens.
+- Een leerling kan in nul, één of meer klassen zitten. Alleen actieve leerlingen kunnen worden toegevoegd.
+- Leraar, schoolbeheerder en directeur maken klassen en delen leerlingen in. Een klas verwijderen wist alleen de indeling, niet de leerlingen.
+
+## 5. Cursussen, lessen, quizzen en opdrachten
+
+### 5.1 Cursus en publiceren
+- Een cursus bestaat uit modules met lessen en is eerst een **concept**.
+- Publiceren kan alleen als: er minstens één module is, elke module minstens één les heeft, elke les inhoud heeft (tekst, of een geldige https-link/bestand) en elke quizles minstens één vraag heeft.
+- Een cursus met **AI-inhoud** kan pas gepubliceerd worden als een schoolbeheerder of de directeur die inhoud heeft goedgekeurd. Nieuwe AI-inhoud zet de goedkeuring terug.
+- Bij een gepubliceerde cursus liggen modules en lessen vast; alleen titel en beschrijving kunnen nog wijzigen. Om de inhoud te wijzigen zet je de cursus terug naar concept.
+- Een gepubliceerde cursus kan niet verwijderd worden; eerst terug naar concept.
+
+### 5.2 Wie ziet een cursus
+Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
+- aan hem persoonlijk zijn toegewezen, of
+- aan een klas waarin hij zit zijn toegewezen, of
+- waarvoor hij zich zelf heeft ingeschreven via het **cursusaanbod** (alleen cursussen die het personeel in het aanbod heeft gezet).
+
+### 5.3 Lessen
+- Soorten: tekst, video, PDF/document, afbeelding, link, quiz en opdracht.
+- Bestandsgrootte: afbeelding tot 5 MB (jpg, png, webp), video tot 20 MB (mp4, webm), document tot 10 MB (pdf, doc, docx). Bestanden staan in de database.
+- Een gewone les is afgerond als de leerling haar als afgerond markeert. Een **quizles** is afgerond als de leerling ervoor slaagt. Een **opdrachtles** is afgerond als de leraar de opdracht goedkeurt.
+
+### 5.4 Quiz, toets, examen en kruiswoordraadsel
+- **Quiz**: oefent één les, tot 20 vragen, slaaggrens optioneel.
+- **Toets**: meerdere lessen of de hele cursus, tot 20 vragen, slaaggrens verplicht.
+- **Examen**: zoals een toets maar tot 40 vragen, slaaggrens verplicht.
+- **Kruiswoordraadsel**: 3 tot 30 woorden (2 tot 20 letters) met omschrijving; het platform bouwt het rooster. Elk goed woord is een punt.
+- Vraagsoorten: één antwoord, meerdere antwoorden, juist/onwaar (2 tot 6 opties) en open vraag.
+- Het aantal pogingen kan beperkt worden (1 tot 10); zonder grens is het onbeperkt.
+- Geslaagd = score ≥ slaaggrens (zonder slaaggrens telt elke poging). Er wordt exact gerekend, zodat afronden nooit laat slagen.
+- Een poging met **open vragen** telt pas mee nadat een leraar die heeft nagekeken.
+- De leerling ziet nooit de juiste antwoorden vooraf.
+
+### 5.5 Opdrachten
+- De leerling levert een tekst in (tot 10.000 tekens).
+- De leraar keurt goed of stuurt terug. **Terugsturen vereist feedback**; feedback mag tot 2.000 tekens.
+
+## 6. XP en levels
+
+- XP wordt altijd opnieuw berekend uit de voortgang en nooit als saldo opgeslagen. Wijzigt een regel, dan geldt die meteen ook voor oude voortgang.
+- XP per activiteit:
+
+| Activiteit | XP |
+| --- | --: |
+| Les afgerond (tekst/media) | 10 |
+| Goed antwoord in een quiz (alleen de beste poging per quiz telt) | 2 per goed antwoord |
+| Opdracht goedgekeurd (één keer per les) | 20 |
+| Cursusbadge behaald | 50 |
+| Certificaat behaald | 100 |
+| Klasbadge brons / zilver / goud | 15 / 40 / 100 |
+| Trofee brons / zilver / goud / platina | 15 / 40 / 100 / 300 |
+
+- Er zijn **99 levels**. Level 2 kost 7 XP; elke volgende stap kost ongeveer 4,5% meer. Level 99 vraagt ongeveer 10.900 XP (circa drie schooljaren).
+- Elke 10 levels hoort een rangnaam: Starter (1–9), Verkenner, Doorzetter, Kenner, Vakkundige, Expert, Meester, Grootmeester, Kampioen, Legende (90–99).
+- **Scorebord**: per school, alleen actieve leerlingen met XP. Keuze tussen "deze week" en "altijd"; top 10 plus je eigen plaats als je buiten de top valt. Gelijke XP deelt een plaats.
+- Een week loopt van maandag tot en met zondag (Brusselse tijd). **Weekends tellen mee**, omdat de school ook in het weekend lesgeeft.
+- Bron: `src/lib/learner-xp-core.ts`.
+
+## 7. Trofeeën
+
+- Trofeeën werken zoals bij een spelconsole: brons, zilver, goud en één platina voor wie alle andere heeft. Ze worden afgeleid uit de voortgang (geen aparte tabel).
+- Lijst (aanpassen in `trophyCatalog` in `src/lib/learner-trophy-core.ts`):
+
+| Trofee | Graad | Voorwaarde |
+| --- | --- | --- |
+| Eerste stap | Brons | Eerste les afgerond |
+| Quizstarter | Brons | Eerste quiz ingediend |
+| Aan de slag | Brons | Eerste opdracht goedgekeurd |
+| Eerste badge | Brons | Eerste badge of certificaat |
+| Dat ben ik | Brons | Profielfoto ingesteld |
+| Op dreef | Brons | 3 weken op rij geleerd |
+| Leesrat | Zilver | 50 lessen afgerond |
+| Foutloos | Zilver | 100% op een quiz bij de eerste poging |
+| Herkansing | Zilver | Geslaagd na een eerdere mislukte poging |
+| Gediplomeerd | Zilver | Eerste certificaat |
+| Doorzetter | Zilver | 8 weken op rij geleerd |
+| Verzamelaar | Zilver | 5 badges of certificaten |
+| Boekenwurm | Goud | 200 lessen afgerond |
+| Perfectionist | Goud | 10 keer 100% bij de eerste poging |
+| Onstuitbaar | Goud | 20 weken op rij geleerd |
+| Gouden standaard | Goud | 5 cursusbadges of certificaten op niveau goud |
+| Halverwege de top | Goud | Level 50 bereikt (gerekend zonder trofee-XP) |
+| Meester van het platform | Platina | Alle andere trofeeën |
+
+- "Geleerd in een week" = een les afgerond, een quiz ingediend of een opdracht ingeleverd in die week.
+
+## 8. Cursusbadges en certificaten
+
+- Per cursus kiest het personeel: geen beloning, een **badge** of een **certificaat**.
+- De leerling krijgt de beloning automatisch zodra **alle lessen** van de gepubliceerde cursus zijn afgerond (quizzen geslaagd, opdrachten goedgekeurd). Eén keer per cursus.
+- Op het moment van uitreiken worden cursustitel, schoolnaam en naam van de leerling vastgelegd; latere naamswijzigingen veranderen een behaald certificaat niet.
+- **Niveau** (alleen als de cursus quizzen heeft): gemiddelde van de beste score per quiz in de cursus. Goud vanaf 90%, zilver vanaf 75%, anders brons. Er is geen platina voor een cursusbadge.
+- De leerling kiest zelf of een beloning zichtbaar is voor andere leerlingen (op zijn profiel via het scorebord).
+
+## 9. Klasbadges
+
+- Leraar, schoolbeheerder en directeur maken eigen badges voor prestaties in de klas (bijvoorbeeld een dua of surah uit het hoofd): naam in NL (verplicht, tot 60 tekens) en TR, beschrijving tot 300 tekens, een icoon en een graad brons/zilver/goud. Menu Klasbadges (`/admin/badges`).
+- Uitreiken gebeurt per klas aan één of meer leerlingen (tot 200 tegelijk), met een optionele notitie (tot 200 tekens). Dubbel uitreiken van een geldige badge gebeurt niet.
+- De leerling ziet de badge op zijn profiel en krijgt XP (15/40/100). **Intrekken** haalt de XP weer weg. Een badge verwijderen wist ook alle uitreikingen ervan (en dus die XP).
+- **Geldigheid**: een badge kan altijd gelden of een geldigheid hebben van 1 tot 60 maanden (standaard 12) na de laatste goedkeuring.
+  - Vanaf **30 dagen** voor het einde staat de leerling bij **Te controleren**. De leraar keurt opnieuw goed (de termijn begint opnieuw) of kiest **niet verlengen**.
+  - Zonder nieuwe goedkeuring **verloopt** de badge: de leerling ziet hem grijs als verlopen en **houdt de XP**.
+  - Opnieuw uitreiken of goedkeuren maakt een verlopen badge weer geldig.
+- Bron: `src/lib/class-badge-core.ts`.
+
+## 10. AI-cursusassistent
+
+- Vaste regel: alles wat de AI maakt, moet ook **handmatig** kunnen. De AI is een extra knop, nooit de enige weg.
+- De AI staat per school standaard **uit**. Schoolbeheerder of directeur zet hem aan en stelt een maandbudget in dollar (tot $ 10.000, standaard 0) en een daglimiet per persoon (tot 500, standaard 20) in.
+- Leraren, schoolbeheerders en de directeur kunnen met de AI een quiz, toets, examen, kruiswoordraadsel, opdracht of cursusopzet laten voorstellen. Bronnen zijn lessen van de cursus (quiz/opdracht tot 5 lessen, toets/examen tot 30 lessen of de hele cursus) of een PDF.
+- De AI maakt altijd een **concept**. De leraar controleert en past het zelf toe; niets gaat automatisch naar leerlingen.
+- Er gaan **nooit leerlinggegevens** (namen, antwoorden, scores) naar de AI.
+- Is het maandbudget op of de daglimiet bereikt, dan weigert het platform nieuwe aanvragen.
+- Een cursus met AI-inhoud moet worden goedgekeurd door een schoolbeheerder of de directeur voordat hij gepubliceerd kan worden (zie 5.1).
+
+## 11. Auditlog
+
+- Belangrijke acties worden per school vastgelegd: wie, wat, wanneer en op welk item. Gelogd worden onder andere: leerlingen aanmaken, wijzigen, (de)activeren, verwijderen en importeren; rolwijzigingen; klassen en klasindeling; uitnodigingen versturen en activeren; cursustoewijzingen; school aanmaken, hernoemen, (de)activeren, archiveren en terugzetten; klasbadges maken, wijzigen, verwijderen, uitreiken, intrekken, verlengen en niet verlengen.
+- Wachtwoorden, uitnodigingslinks en e-mailadressen komen nooit in het auditlog.
+- Ook acties van de platformbeheerder worden gelogd.
+- **Bewaartermijn: 1 jaar (één schooljaar)**, gekozen op 12 december 2026. Het automatisch opruimen en het scherm om het log te bekijken worden gebouwd in epic #35 (ticket #44).
+
+## 12. E-mail
+
+- Het platform verstuurt op dit moment alleen **uitnodigingsmails**, via Brevo met afzendernaam "Kademe". Zonder e-mailinstellingen weigert het uitnodigen, zonder dat er een link wordt gemaakt.
+- De uitnodigingslink staat alleen in de mail en is nooit zichtbaar in het beheer.
+- Er gaat geen live e-mail of deploy de deur uit zonder uitdrukkelijke toestemming van Muhammet.
+
+## 13. Taal en weergave
+
+- Alle schermen zijn er in het **Nederlands en Turks**; iedereen kiest zelf de taal.
+- Kleurthema en licht/donker gelden voor iedereen, ook in het beheer.
+- Zichtbare teksten gebruiken schooltaal (leerling, klas, leraar, directeur), nooit "student", "medewerker" of "team".
+
+## 14. Demoschool
+
+- `pnpm demo:seed` bouwt de fictieve Weekendschool Yıldız met testdata. Alleen na bevestiging, herhaalbaar, **nooit in productie** en zonder e-mails. Zie `docs/demo-school.md`.
+
+## 15. Nog niet gebouwd
+
+- Wachtwoord vergeten/herstellen.
+- Een hele school definitief wissen.
+- Auditlog bekijken en automatisch opruimen na 1 jaar (#44).
+- Leerhistoriek (#66).

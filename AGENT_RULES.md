@@ -21,3 +21,4 @@
 - Run the ticket's required lint, typecheck, and build checks before committing.
 - Keep commits focused on the active ticket and use the ticket ID in the commit subject.
 - Update documentation when a change alters setup, architecture, or project scope.
+- Keep `docs/REGELS.md` (business rules in Dutch school language) up to date in the same PR whenever a change adds, changes or removes a rule.
