@@ -45,6 +45,7 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 | AI-assistent gebruiken (als die aanstaat) | ✅ | ✅ | ✅ | ❌ |
 | AI-instellingen en budget, AI-inhoud goedkeuren | ✅ | ✅ | ❌ | ❌ |
 | Rapporten bekijken | ✅ | ✅ | ❌ | ❌ |
+| Auditlog bekijken | ✅ | ❌ | ❌ | ❌ |
 | Directeur aanstellen of wijzigen | alleen platformbeheerder | | | |
 
 Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de server het verzoek.
@@ -210,7 +211,10 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Belangrijke acties worden per school vastgelegd: wie, wat, wanneer en op welk item. Gelogd worden onder andere: leerlingen aanmaken, wijzigen, (de)activeren, verwijderen en importeren; rolwijzigingen; klassen en klasindeling; uitnodigingen versturen en activeren; cursustoewijzingen; school aanmaken, hernoemen, (de)activeren, archiveren en terugzetten; klasbadges maken, wijzigen, verwijderen, uitreiken, intrekken, verlengen en niet verlengen.
 - Wachtwoorden, uitnodigingslinks en e-mailadressen komen nooit in het auditlog.
 - Ook acties van de platformbeheerder worden gelogd.
-- **Bewaartermijn: 1 jaar (één schooljaar)**, gekozen op 12 december 2026. Het automatisch opruimen en het scherm om het log te bekijken worden gebouwd in epic #35 (ticket #44).
+- **Bekijken**: alleen de **directeur** en de platformbeheerder zien het log, onder Auditlog (`/admin/audit`), met een filter per actie. Schoolbeheerders en leraren zien het niet.
+- **Bewaartermijn: 1 jaar (365 dagen, één schooljaar)**, gekozen op 12 december 2026. De opdracht `pnpm db:audit-cleanup` **wist oudere regels definitief** voor alle scholen; er blijft geen archief of kopie over. Met `--dry-run` telt hij alleen. De termijn kan met `AUDIT_RETENTION_DAYS` tussen 30 en 3650 dagen worden ingesteld; een ongeldige waarde stopt het opruimen.
+- Het opruimen moet dagelijks automatisch draaien via een geplande taak op Railway. Die is nog niet ingesteld en gebeurt alleen met toestemming van Muhammet. Tot dan wordt er niets gewist.
+- Wordt een school verwijderd, dan verdwijnt haar log mee.
 
 ## 12. E-mail
 
@@ -235,5 +239,5 @@ Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbre
 
 - Wachtwoord vergeten/herstellen.
 - Een hele school definitief wissen.
-- Auditlog bekijken en automatisch opruimen na 1 jaar (#44).
+- Dagelijkse geplande opruimtaak voor het auditlog op Railway.
 - Leerhistoriek (#66).

@@ -6,6 +6,7 @@ const paths = {
   employees: "M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm6 4a4 4 0 0 1 4 4v2m-5-16a3 3 0 0 1 0 6",
   teams: "M4 10h16v10H4zm4 0V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4M4 14h16",
   organizations: "M3 21h18m-16 0V7l7-4 7 4v14m-9 0v-4h4v4M8 9h1m6 0h1m-8 4h1m6 0h1",
+  audit: "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8 10h8m-8 4h8m-8 4h5",
   reports: "M4 4v16h16M8 16v-4m4 4V8m4 8v-6m4 6V5",
   person: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0z",
   badge: "M17 9a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-9 4-2 7 6-3 6 3-2-7m-6-4 1.4 1.4L14 8",

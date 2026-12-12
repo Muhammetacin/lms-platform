@@ -242,6 +242,9 @@ jobs:
       - name: Platform administrator unit tests
         run: pnpm test:platform-admin
 
+      - name: Audit log unit tests
+        run: pnpm test:audit-log
+
       - name: Employee Management UI tests
         run: pnpm test:employee-management-ui
 
@@ -295,6 +298,9 @@ jobs:
 
       - name: Class badge PostgreSQL tests
         run: pnpm test:class-badge:db
+
+      - name: Audit log PostgreSQL tests
+        run: pnpm test:audit-log:db
 
       - name: PostgreSQL demo school seed tests
         run: pnpm test:demo-seed:db
