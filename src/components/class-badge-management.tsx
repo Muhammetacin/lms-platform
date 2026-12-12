@@ -528,7 +528,7 @@ export function ClassBadgeDetail({ badge, holders, learners, teams, now }: Class
                       </button>
                     ) : null}
                     {expiresAt && state !== "expired" && !holder.renewalDeclined ? (
-                      <button type="button" className="secondary-action" disabled={busy}
+                      <button type="button" className="secondary-action class-badge-action-optional" disabled={busy}
                         aria-label={t(`Niet verlengen voor ${holder.name}`, `${holder.name} için uzatma`)}
                         onClick={() => void renewal.change(badge.id, holder.awardId, false)}>
                         {t("Niet verlengen", "Uzatma")}

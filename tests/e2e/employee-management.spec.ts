@@ -60,8 +60,8 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await page.getByRole("button", { name: "Profiel bewerken" }).click();
   const editDialog = page.getByRole("dialog", { name: "Leerlingprofiel bewerken" });
   await editDialog.getByLabel("Naam leerling").fill(`${employeeName} Updated`);
-  await editDialog.getByLabel("Functietitel").fill("Learning specialist");
-  await editDialog.getByLabel("Afdeling").fill("Learning");
+  await editDialog.getByLabel("Functie").fill("Learning specialist");
+  await editDialog.getByLabel("Groep").fill("Learning");
   await editDialog.getByLabel("Telefoon").fill("+32 2 555 01 23");
   await editDialog.getByLabel("Leerlingnummer").fill(`EMP-${suffix}`);
   const profilePatch = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/profile"));
@@ -258,7 +258,7 @@ test("existing profile without an employee name can save other profile fields", 
   const nameInput = editDialog.getByLabel("Naam leerling");
   await expect(nameInput).toHaveValue("");
   await expect(nameInput).not.toHaveAttribute("required");
-  await editDialog.getByLabel("Functietitel").fill("Organization owner");
+  await editDialog.getByLabel("Functie").fill("Organization owner");
   const profilePatch = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/profile"));
   await editDialog.getByRole("button", { name: "Profiel opslaan", exact: true }).click();
   const saved = await profilePatch;

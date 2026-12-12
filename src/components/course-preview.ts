@@ -36,7 +36,7 @@ function lessonContent(lesson: CoursePreviewLesson, language: PreviewLanguage, q
         href: `/learn/courses/${encodeURIComponent(quizCourseId)}/quizzes/${encodeURIComponent(lesson.id)}`,
       }, t("Start quiz", "Quiz maken", "Testi yap"));
     }
-    if (lesson.quizConfigured) return h("p", { className: "preview-placeholder" }, t("Quiz configured.", "Toets ingesteld.", "Test yapılandırıldı."));
+    if (lesson.quizConfigured) return h("p", { className: "preview-placeholder" }, t("Quiz configured.", "Quiz ingesteld.", "Test yapılandırıldı."));
     return h("p", { className: "preview-placeholder" }, t("Quiz configuration is not available yet.", "Deze toets is nog niet beschikbaar.", "Bu test henüz kullanılamıyor."));
   }
 
@@ -88,7 +88,6 @@ export function CoursePreviewView({ course, language = "en" }: { course: CourseP
     h("header", { className: "preview-header" },
       h("div", { className: "preview-course-copy" },
         h("p", { className: "preview-eyebrow" }, t("Course preview", "Cursusvoorbeeld", "Kurs önizlemesi")),
-        h("p", { className: "admin-eyebrow" }, t("Course preview", "Cursusvoorbeeld", "Kurs önizlemesi")),
         h("h1", null, course.title),
         course.description === null ? null : h("p", { className: "preview-description" }, course.description),
       ),
@@ -117,7 +116,7 @@ const learnerLessonTypes: Record<CoursePreviewLesson["type"], string> = {
   PDF: "Document",
   IMAGE: "Afbeelding",
   LINK: "Link",
-  QUIZ: "Toets",
+  QUIZ: "Quiz",
   TASK: "Taak",
 };
 

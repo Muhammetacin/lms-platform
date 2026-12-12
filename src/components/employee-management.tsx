@@ -27,6 +27,7 @@ import {
 import { EmployeeRoleControl } from "@/components/employee-role-control";
 import { canChangeEmployeeRole } from "@/lib/employee-role-policy";
 import type { EmployeeProfile } from "@/lib/employee-profile-core";
+import { FilePicker } from "@/components/file-picker";
 
 const employeesEndpoint = "/api/organizations/employees";
 const maxImportBytes = 1024 * 1024;
@@ -293,7 +294,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
         <div className="employee-filters" aria-label={t("Leerlingen zoeken en filteren", "Öğrenci arama ve filtreler")}>
           <div className="form-field employee-search-field">
             <label htmlFor="employee-search">{t("Zoek leerlingen", "Öğrenci ara")}</label>
-            <input id="employee-search" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder={t("Naam, e-mail, functie of afdeling", "Ad, e-posta, unvan veya departman")} />
+            <input id="employee-search" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder={t("Naam, e-mail, functie of groep", "Ad, e-posta, görev veya grup")} />
           </div>
           <FilterPicker label={t("Status", "Durum")} allLabel={t("Alle statussen", "Tüm durumlar")}
             selected={statusFilter} onChange={setStatusFilter} options={[
@@ -340,8 +341,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
                   <dl className="employee-card__meta">
                     <div><dt>{t("Rol", "Rol")}</dt><dd>{organizationRoleLabel(employee.role, language)}</dd></div>
                     <div><dt>{t("Status", "Durum")}</dt><dd><StatusBadge tone={employee.active ? "positive" : "neutral"}>{employee.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></dd></div>
-                    <div><dt>{t("Functietitel", "Görev unvanı")}</dt><dd>{employee.jobTitle || "—"}</dd></div>
-                    <div><dt>{t("Afdeling", "Departman")}</dt><dd>{employee.department || "—"}</dd></div>
+                    <div><dt>{t("Functie", "Görev")}</dt><dd>{employee.jobTitle || "—"}</dd></div>
+                    <div><dt>{t("Groep", "Grup")}</dt><dd>{employee.department || "—"}</dd></div>
                   </dl>
                   <div className="employee-card__actions">
                     {(actorRole !== "COACH" || employee.role === "MEMBER") && <Link className="secondary-action ui-icon-action" href={`/admin/employees/${encodeURIComponent(employee.id)}`}
@@ -403,8 +404,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             {importErrors.length > 0 ? <div className="employee-import-errors" role="alert" aria-label={t("Importmeldingen", "İçe aktarma bildirimleri")}><p>{t("Controleer de importstatus en de onderstaande meldingen voordat je opnieuw probeert.", "Tekrar denemeden önce içe aktarma durumunu ve aşağıdaki bildirimleri kontrol edin.")}</p><ul>{importErrors.map((message, index) => <li key={`${index}-${message}`}>{message}</li>)}</ul></div> : null}
             <div className="form-field">
               <label htmlFor="employee-csv-file">{t("CSV-bestand", "CSV dosyası")}</label>
-              <input ref={importFileInputRef} id="employee-csv-file" name="file" type="file" accept=".csv,text/csv" required disabled={importPending} onChange={(event) => { setImportFile(event.currentTarget.files?.[0] ?? null); setImportErrors([]); }} />
-              <p className="form-hint">{t(`Verplicht: email, name. Optioneel: jobTitle, department, phone, employeeNumber. Maximaal 1 MiB en ${interfaceNumber(language).format(maxImportRows)} leerlingen.`, `Zorunlu: email, name. İsteğe bağlı: jobTitle, department, phone, employeeNumber. En fazla 1 MiB ve ${interfaceNumber(language).format(maxImportRows)} öğrenci.`)}</p>
+              <FilePicker ref={importFileInputRef} id="employee-csv-file" name="file" accept=".csv,text/csv" required disabled={importPending} onChange={(event) => { setImportFile(event.currentTarget.files?.[0] ?? null); setImportErrors([]); }} />
+              <p className="form-hint">{t("Kolommen in het bestand: ", "Dosyadaki sütunlar: ")}<code>email</code>, <code>name</code> {t("(verplicht)", "(zorunlu)")}; <code>jobTitle</code>, <code>department</code>, <code>phone</code>, <code>employeeNumber</code> {t(`(optioneel). Maximaal 1 MiB en ${interfaceNumber(language).format(maxImportRows)} leerlingen.`, `(isteğe bağlı). En fazla 1 MiB ve ${interfaceNumber(language).format(maxImportRows)} öğrenci.`)}</p>
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={importPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>
@@ -671,13 +672,12 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
         <div className="employee-panel-heading"><div><p className="admin-eyebrow">{t("Schoolgegevens", "Okul bilgileri")}</p><h2 id="employee-profile-details-heading">{t("Profielgegevens", "Profil bilgileri")}</h2></div><StatusBadge tone={profile.active ? "positive" : "neutral"}>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></div>
         <dl className="employee-profile-grid">
           <div><dt>{t("Naam leerling", "Öğrenci adı")}</dt><dd>{profile.employeeName || "—"}</dd></div>
-          <div><dt>{t("Functietitel", "Görev unvanı")}</dt><dd>{profile.jobTitle || "—"}</dd></div>
-          <div><dt>{t("Afdeling", "Departman")}</dt><dd>{profile.department || "—"}</dd></div>
+          <div><dt>{t("Functie", "Görev")}</dt><dd>{profile.jobTitle || "—"}</dd></div>
+          <div><dt>{t("Groep", "Grup")}</dt><dd>{profile.department || "—"}</dd></div>
           <div><dt>{t("Telefoon", "Telefon")}</dt><dd>{profile.phone || "—"}</dd></div>
           <div><dt>{t("Leerlingnummer", "Öğrenci numarası")}</dt><dd>{profile.employeeNumber || "—"}</dd></div>
           <div><dt>{t("E-mailadres", "E-posta")}</dt><dd>{profile.email}</dd></div>
           <div><dt>{t("Rol", "Rol")}</dt><dd>{organizationRoleLabel(profile.role, language)}</dd></div>
-          <div><dt>{t("Accountstatus", "Hesap durumu")}</dt><dd><StatusBadge tone={profile.active ? "positive" : "neutral"}>{profile.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></dd></div>
         </dl>
       </section>
 
@@ -725,7 +725,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
               {fieldErrors.employeeName ? <p className="field-error" id="profile-employee-name-error" role="alert">{fieldErrors.employeeName}</p> : null}
             </div>
             {(["jobTitle", "department", "phone", "employeeNumber"] as const).map((field) => {
-              const label = field === "jobTitle" ? t("Functietitel", "Görev unvanı") : field === "employeeNumber" ? t("Leerlingnummer", "Öğrenci numarası") : field === "phone" ? t("Telefoon", "Telefon") : t("Afdeling", "Departman");
+              const label = field === "jobTitle" ? t("Functie", "Görev") : field === "employeeNumber" ? t("Leerlingnummer", "Öğrenci numarası") : field === "phone" ? t("Telefoon", "Telefon") : t("Groep", "Grup");
               const errorId = `profile-${field}-error`;
               return (
                 <div className="form-field" key={field}>

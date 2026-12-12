@@ -1,6 +1,6 @@
 import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, type FormEvent, type ReactNode } from "react";
-import { KademeMark } from "./brand-logo.ts";
+import { AuthCardHeader } from "./auth-card-header.ts";
 
 export function LoginFormView({
   pending,
@@ -18,11 +18,9 @@ export function LoginFormView({
   const t = interfaceText(language);
   return h("main", { className: "auth-page" },
     h("section", { className: "auth-card", "aria-labelledby": "login-title" },
-      h("div", { className: "auth-brand-mark", "aria-hidden": true }, h(KademeMark)),
-      h("p", { className: "auth-brand" }, "Kademe"),
-      languageControl,
+      h(AuthCardHeader, { languageControl }),
       h("p", { className: "admin-eyebrow" }, t("Aanmelden", "Oturum açma")),
-      h("h1", { id: "login-title" }, t("Meld je aan bij je werkruimte", "Çalışma alanınızda oturum açın")),
+      h("h1", { id: "login-title" }, t("Meld je aan bij je school", "Okul hesabınla oturum aç")),
       h("form", {
         className: "auth-form",
         method: "post",

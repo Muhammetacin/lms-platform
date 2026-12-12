@@ -180,7 +180,7 @@ test("active employees can belong to multiple teams and team removal and deletio
   const primaryCard = page.locator(".team-card").filter({ hasText: primaryTeam });
   await primaryCard.getByRole("link", { name: "Klas beheren" }).click();
   await expect(page.getByRole("heading", { name: primaryTeam, exact: true })).toBeVisible();
-  await expect(page.getByText("Er worden maximaal 100 actieve leden getoond.")).toBeVisible();
+  await expect(page.getByText("Er worden maximaal 100 leerlingen en leraren getoond.")).toBeVisible();
 
   const primaryAdd = page.getByRole("button", { name: "Leerling toevoegen", exact: true });
   await primaryAdd.click();
@@ -315,7 +315,7 @@ test("inactive employees cannot be added and list and member API failures have r
   await expect(page.getByRole("button", { name: "Probeer opnieuw" })).toBeVisible();
   await page.unroute("**/api/organizations/teams/*/members");
   await page.getByRole("button", { name: "Probeer opnieuw" }).click();
-  await expect(page.getByText("Deze klas heeft nog geen actieve leden.")).toBeVisible();
+  await expect(page.getByText("Deze klas heeft nog geen leerlingen of leraren.")).toBeVisible();
   await page.route("**/api/organizations/employees", async (route) => {
     if (route.request().method() === "GET") {
       await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "employee_management_unavailable" }) });

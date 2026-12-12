@@ -22,9 +22,9 @@ export async function generateMetadata() {
 export const dynamic = "force-dynamic";
 
 function ColumnIcon({ name, label }: { name: UiIconName; label: string }) {
-  return <span className="ranking-column-icon" title={label}>
-    <UiIcon name={name} />
-    <span className="visually-hidden">{label}</span>
+  return <span className="ranking-column-heading">
+    <span className="ranking-column-icon" aria-hidden="true"><UiIcon name={name} /></span>
+    <span className="ranking-column-label">{label}</span>
   </span>;
 }
 

@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.1.1 — 2026-12-12
+- UI-audit opgelost: thema-kleuren kloppen in licht en donker (dialogen, keuzelijsten, achtergronden, rode knoppen), Inter wordt echt geladen, keuzelijsten, knoppen, bestandkiezers, tabellen, quizweergave en het scorebord zijn gelijkgetrokken, cursus verwijderen staat onder Instellingen, op een smal scherm opent een menuknop een lade, het logo heeft een ster en aanmeldkaarten hebben een vaste kop met taalkeuze.
+
 ## v1.1.0 — 2026-12-12
 - Start epic meldingen en tickets (#145, LMS-142): database voor meldingen (bug, feature, wijziging, UX, vraag, fout in lesinhoud) met status, prioriteit, epics, duplicaten, reacties en privé-screenshots, plus de rechten om te melden (leraar en hoger) en om alle meldingen van de school te lezen (directeur). Nieuw versieschema: MINOR per epic, PATCH per ticket.
 

@@ -9,6 +9,7 @@ import { LearnerCourseProgress } from "@/components/learner-course-progress";
 import { LearnerLessonProgress } from "@/components/learner-lesson-progress";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
+import { StatusBadge } from "@/components/status-badge";
 import { getLearnerCourseStore, type LearnerCourseStore } from "@/lib/learner-course-server";
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
@@ -61,7 +62,7 @@ export default async function AssignedCoursePage({ params }: { params: Promise<{
         renderLessonProgress={(lesson) => {
           const completed = course.completedLessons.has(lesson.id);
           if (lesson.type === "QUIZ" || lesson.type === "TASK") {
-            return completed ? <p className="learner-lesson-completed">{t("Les afgerond", "Ders tamamlandı")}</p> : null;
+            return completed ? <p className="learner-lesson-completed"><StatusBadge tone="positive">{t("Les afgerond", "Ders tamamlandı")}</StatusBadge></p> : null;
           }
           return <LearnerLessonProgress courseId={course.id} lessonId={lesson.id} completed={completed} />;
         }}

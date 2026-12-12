@@ -3,7 +3,11 @@
 import { createElement as h, Fragment, useEffect, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 
 type CourseSection = { id: string; label: string; content: ReactNode };
-const publicationHeading = "#course-publishing-heading";
+// Koppen die binnen een ander tabblad staan: de link opent dat tabblad en springt naar de kop.
+const nestedHeadings: Record<string, string> = {
+  "#course-publishing-heading": "course-content-heading",
+  "#danger-zone-heading": "course-settings-heading",
+};
 
 function subscribeToSection(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -16,12 +20,12 @@ function subscribeToSection(onChange: () => void) {
 
 export function CourseSectionTabs({ label, sections }: { label: string; sections: CourseSection[] }) {
   const hash = useSyncExternalStore(subscribeToSection, () => window.location.hash, () => "");
-  const requested = hash === publicationHeading ? "course-content-heading" : hash.slice(1);
+  const requested = nestedHeadings[hash] ?? hash.slice(1);
   const selected = sections.find(({ id }) => id === requested) ?? sections[0];
 
   useEffect(() => {
-    if (hash !== publicationHeading) return;
-    const heading = document.getElementById(publicationHeading.slice(1));
+    if (!(hash in nestedHeadings)) return;
+    const heading = document.getElementById(hash.slice(1));
     heading?.focus();
     heading?.scrollIntoView({ block: "start" });
   }, [hash]);
