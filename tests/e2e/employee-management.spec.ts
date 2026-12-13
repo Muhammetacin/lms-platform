@@ -4,6 +4,7 @@ import {
   assertControlReachable,
   assertNoHorizontalOverflow,
   login,
+  signOutThroughMenu,
 } from "./support/flows.ts";
 
 const employeesPath = "/api/organizations/employees";
@@ -333,7 +334,7 @@ test("invalid and foreign employee IDs return safe not-found behavior", async ({
   const tenantBList = await apiRequest(page, employeesPath, "GET");
   const ownerB = (tenantBList.body as { employees: Array<{ id: string; email: string }> }).employees.find((employee) => employee.email === e2e.users.ownerB.email);
   expect(ownerB).toBeTruthy();
-  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
+  await signOutThroughMenu(page);
   await login(page, e2e.users.ownerA);
   const invalidApi = await apiRequest(page, `${employeesPath}/not-a-uuid/profile`, "GET");
   const foreignApi = await apiRequest(page, `${employeesPath}/${ownerB!.id}/profile`, "GET");

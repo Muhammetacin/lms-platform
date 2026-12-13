@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.1.7 — 2026-12-13
+- Taal, kleur, licht/donker en Uitloggen staan voor alle rollen in één gebruikersmenu met een driehoekje rechts in de bovenbalk; versienummer en Melden blijven onderaan in de zijbalk. Het meldvenster heeft een thema-dropdown voor de soort melding, een vaste knoppenbalk met Versturen en is in de donkere modus weer dekkend (twee niet-afgesloten regels in themes.css braken sinds v1.1.6 alle donkere stijlen daarna).
+
 ## v1.1.6 — 2026-12-12
 - UI-audit opgelost: thema-kleuren kloppen in licht en donker (dialogen, keuzelijsten, achtergronden, rode knoppen), Inter wordt echt geladen, keuzelijsten, knoppen, bestandkiezers, tabellen, quizweergave en het scorebord zijn gelijkgetrokken, cursus verwijderen staat onder Instellingen, op een smal scherm opent een menuknop een lade, het logo heeft een ster en aanmeldkaarten hebben een vaste kop met taalkeuze.
 

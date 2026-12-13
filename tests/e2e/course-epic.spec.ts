@@ -16,6 +16,7 @@ import {
   moduleCard,
   saveLessonText,
   selectLessonType,
+  signOutThroughMenu,
 } from "./support/flows.ts";
 
 test("001 authentication, protected pages, and credential handling", async ({ page, e2e }) => {
@@ -445,7 +446,7 @@ test("009 draft course deletion is cancelable and updates list and dashboard", a
 
 test("010 logout invalidates access to admin and previously visited course pages", async ({ page, e2e }, testInfo) => {
   const course = await createCourseThroughUI(page, e2e.users.ownerA, testInfo);
-  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
+  await signOutThroughMenu(page);
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
@@ -457,14 +458,14 @@ test("010 logout invalidates access to admin and previously visited course pages
 test("011 role permissions and tenant isolation resist foreign IDs and organization overrides", async ({ page, e2e }, testInfo) => {
   await login(page, e2e.users.ownerA);
   const courseA = await createCourse(page, `Tenant A ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
-  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
+  await signOutThroughMenu(page);
   await login(page, e2e.users.ownerB);
   const courseB = await createCourse(page, `Tenant B ${testInfo.title} ${crypto.randomUUID().slice(0, 8)}`);
   await page.goto("/admin/courses");
   await expect(page.getByText(courseB.title)).toBeVisible();
   await expect(page.getByText(courseA.title)).toHaveCount(0);
 
-  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
+  await signOutThroughMenu(page);
   await login(page, e2e.users.ownerA);
   await page.goto("/admin/courses");
   await expect(page.getByText(courseA.title)).toBeVisible();
@@ -478,7 +479,7 @@ test("011 role permissions and tenant isolation resist foreign IDs and organizat
   expect(JSON.stringify(overridden.body)).not.toContain(courseB.title);
 
   await page.goto("/admin");
-  await page.getByRole("button", { name: /uitloggen|sign out|log out/i }).click();
+  await signOutThroughMenu(page);
   await login(page, e2e.users.memberA);
   await page.goto("/admin/courses");
   await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();

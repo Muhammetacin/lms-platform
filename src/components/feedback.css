@@ -21,6 +21,12 @@
 .feedback-trigger:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .feedback-trigger .ui-icon { width: 17px; height: 17px; }
 
+.feedback-trigger--sidebar {
+  width: 100%;
+  justify-content: center;
+  min-height: 40px;
+}
+
 .feedback-trigger--floating {
   position: fixed;
   inset-block-end: 18px;
@@ -31,17 +37,34 @@
 
 /* ---------- dialoog ---------- */
 .fb-dialog {
-  width: min(680px, 95vw);
-  max-height: 90vh;
+  width: min(680px, calc(100vw - 24px));
+  max-height: min(90dvh, 900px);
   padding: 0;
+  overflow: hidden;
   border: 1px solid #dfe7e2;
   border-radius: 15px;
   background: #ffffff;
   color: #17251d;
+  text-align: start;
 }
 
+.fb-dialog[open] { display: flex; flex-direction: column; }
 .fb-dialog::backdrop { background: rgb(10 20 16 / 62%); }
-.fb-dialog-body { padding: 18px; }
+
+/* Kop en knoppenbalk blijven staan; alleen de velden scrollen. */
+.fb-dialog-body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.fb-dialog-body > .fb-dialoghead { flex: 0 0 auto; padding: 18px 18px 12px; border-bottom: 1px solid #edf2ef; }
+.fb-dialog-body > .fb-fields { min-height: 0; flex: 1 1 auto; margin-top: 0; padding: 16px 18px; overflow-y: auto; overscroll-behavior: contain; }
+.fb-dialog-body > .fb-sent,
+.fb-dialog-body > .fb-notice,
+.fb-dialog-body > .fb-error { margin: 12px 18px 0; }
+.fb-dialog-body > .fb-dialogfoot { flex: 0 0 auto; margin-top: 0; padding: 12px 18px; border-top: 1px solid #edf2ef; background: #fbfdfc; }
 
 .fb-dialoghead,
 .fb-dialogfoot,
@@ -72,7 +95,7 @@
   cursor: pointer;
 }
 
-.fb-dialog button,
+.fb-dialog button:where(:not(.lesson-type-trigger)),
 .fb-dialog .fb-primary,
 .fb-page button,
 .fb-page .fb-primary {
@@ -88,7 +111,7 @@
   text-decoration: none;
 }
 
-.fb-dialog button:disabled,
+.fb-dialog button:where(:not(.lesson-type-trigger)):disabled,
 .fb-page button:disabled { opacity: 0.55; cursor: default; }
 
 .fb-dialog .fb-primary,
@@ -108,6 +131,7 @@
 }
 
 .fb-fields label,
+.fb-field,
 .fb-label {
   display: grid;
   gap: 5px;
@@ -116,6 +140,7 @@
 }
 
 .fb-wide { grid-column: 1 / -1; }
+.fb-field .lesson-type-trigger { font-weight: 400; }
 
 .fb-fields input,
 .fb-fields select,
@@ -396,6 +421,10 @@
 
 @media (max-width: 520px) {
   .fb-fields { grid-template-columns: 1fr; }
-  .fb-dialog-body { padding: 14px; }
+  .fb-dialog { max-height: calc(100dvh - 24px); }
+  .fb-dialog-body > .fb-dialoghead,
+  .fb-dialog-body > .fb-fields,
+  .fb-dialog-body > .fb-dialogfoot { padding-inline: 14px; }
+  .fb-dialog-body > .fb-dialogfoot > * { flex: 1 1 0; text-align: center; }
 }
 .fb-gallery .fb-link { justify-self: start; }

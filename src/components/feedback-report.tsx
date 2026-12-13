@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { UiIcon } from "@/components/ui-icon";
 import { useInterfaceLanguage } from "@/components/interface-language-context";
 import {
@@ -22,7 +23,7 @@ type Sent = { id: string; number: number; failedUploads: number };
 const megabytes = FEEDBACK_LIMITS.attachmentMaxBytes / 1024 / 1024;
 
 /** LMS-145: "Melden" button with the report dialog (Regie-style). For teachers and up. */
-export function FeedbackReportButton({ variant = "header" }: { variant?: "header" | "floating" }) {
+export function FeedbackReportButton({ variant = "header" }: { variant?: "header" | "sidebar" | "floating" }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const [open, setOpen] = useState(false);
@@ -208,29 +209,30 @@ export function FeedbackReportDialog({ onClose }: { onClose(): void }) {
           </div>
 
           <div className="fb-fields">
-            <label className="fb-wide">
-              {t("Soort melding", "Bildirim türü")}
-              <select value={category} onChange={(event) => setCategory(event.target.value as FeedbackCategory)}>
-                {feedbackCategories.map((value) => <option key={value} value={value}>{feedbackCategoryLabel(value, language)}</option>)}
-              </select>
-            </label>
+            <div className="fb-field fb-wide">
+              <span id={`${titleId}-category`}>{t("Soort melding", "Bildirim türü")}</span>
+              <CourseBuilderSelect<FeedbackCategory> id={`${titleId}-category-select`} labelId={`${titleId}-category`} name="category"
+                value={category} onValueChange={setCategory}
+                options={feedbackCategories.map((value) => ({ value, label: feedbackCategoryLabel(value, language) }))} />
+            </div>
 
             {category === "LESSON_CONTENT" ? (
               <>
-                <label>
-                  {t("Cursus", "Kurs")}
-                  <select value={courseId} onChange={(event) => { setCourseId(event.target.value); setLessonId(""); }} required disabled={courses === null}>
-                    <option value="">{courses === null ? t("Laden…", "Yükleniyor…") : t("Kies een cursus", "Bir kurs seçin")}</option>
-                    {(courses ?? []).map((course) => <option key={course.courseId} value={course.courseId}>{course.courseTitle}</option>)}
-                  </select>
-                </label>
-                <label>
-                  {t("Les", "Ders")}
-                  <select value={lessonId} onChange={(event) => setLessonId(event.target.value)} required disabled={!courseId}>
-                    <option value="">{t("Kies een les", "Bir ders seçin")}</option>
-                    {lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}
-                  </select>
-                </label>
+                <div className="fb-field">
+                  <span id={`${titleId}-course`}>{t("Cursus", "Kurs")}</span>
+                  <CourseBuilderSelect id={`${titleId}-course-select`} labelId={`${titleId}-course`} name="course"
+                    value={courseId} disabled={courses === null}
+                    onValueChange={(value) => { setCourseId(value); setLessonId(""); }}
+                    options={[{ value: "", label: courses === null ? t("Laden…", "Yükleniyor…") : t("Kies een cursus", "Bir kurs seçin") },
+                      ...(courses ?? []).map((course) => ({ value: course.courseId, label: course.courseTitle }))]} />
+                </div>
+                <div className="fb-field">
+                  <span id={`${titleId}-lesson`}>{t("Les", "Ders")}</span>
+                  <CourseBuilderSelect id={`${titleId}-lesson-select`} labelId={`${titleId}-lesson`} name="lesson"
+                    value={lessonId} disabled={!courseId} onValueChange={setLessonId}
+                    options={[{ value: "", label: t("Kies een les", "Bir ders seçin") },
+                      ...lessons.map((lesson) => ({ value: lesson.id, label: lesson.title }))]} />
+                </div>
               </>
             ) : null}
 

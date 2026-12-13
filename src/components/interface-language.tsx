@@ -64,6 +64,26 @@ export function LanguagePicker() {
   );
 }
 
+/** Taalknoppen zonder eigen dropdown, voor het gebruikersmenu in de kop. */
+export function LanguageOptions() {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  return (
+    <div className="user-menu-options user-menu-languages" role="group" aria-label={t("Talen", "Diller")}>
+      {(["nl", "tr"] as const).map((value) => (
+        <button type="button" lang={value} key={value} aria-pressed={language === value} aria-busy={pending}
+          onClick={() => {
+            if (value === language || pending) return;
+            storeLanguage(value);
+            startTransition(() => router.refresh());
+          }}><LanguageFlag language={value} />{names[value]}</button>
+      ))}
+    </div>
+  );
+}
+
 function storeLanguage(language: InterfaceLanguage) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `${interfaceLanguageCookie}=${language}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
