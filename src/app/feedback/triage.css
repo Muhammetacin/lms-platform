@@ -240,7 +240,15 @@
 }
 
 /* ticketdialoog */
-.tr-dialog { width: min(820px, 96vw); }
+.tr-dialog { width: min(820px, calc(100vw - 24px)); }
+/* #160: het meldvenster (v1.1.7) laat alleen .fb-fields scrollen. De wachtrijdialoog heeft veel meer
+   inhoud onder de velden, dus hier scrolt het hele lichaam en blijft alleen de kop staan. */
+.tr-dialog .fb-dialog-body { overflow-y: auto; overscroll-behavior: contain; }
+.tr-dialog .fb-dialog-body > .fb-dialoghead { position: sticky; top: 0; z-index: 1; background: #ffffff; }
+.tr-dialog .fb-dialog-body > .fb-fields { flex: none; overflow: visible; padding-bottom: 0; }
+.tr-dialog .fb-dialog-body > :not(.fb-dialoghead, .fb-fields, .fb-dialogfoot) { flex: none; margin-inline: 18px; }
+.tr-dialog .fb-dialog-body > .fb-dialogfoot { margin-top: 14px; }
+.tr-dialog .fb-dialog-body > .tr-muted { margin-block: 16px; }
 .tr-duplicate { margin-top: 12px; }
 .tr-duplicate label { display: grid; gap: 5px; font-size: 0.875rem; font-weight: 600; }
 .tr-duplicate label > span { display: flex; gap: 8px; }
@@ -253,10 +261,14 @@
 .tr-timeline { padding: 0; }
 .tr-comment { padding: 10px 0 0; }
 .tr-comment-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.tr-danger { justify-content: flex-start; gap: 10px; padding-top: 12px; border-top: 1px solid #edf2ef; font-size: 0.875rem; }
+.tr-danger { justify-content: flex-start; gap: 10px; border-top: 1px solid #edf2ef; font-size: 0.875rem; }
 .tr-shell .tr-delete-link,
 .tr-dialog .tr-delete-link { color: #a3312b; text-decoration: underline; }
 .tr-dialog .tr-delete { border-color: #a3312b; background: #a3312b; color: #ffffff; }
+
+@media (max-width: 520px) {
+  .tr-dialog .fb-dialog-body > :not(.fb-dialoghead, .fb-fields, .fb-dialogfoot) { margin-inline: 14px; }
+}
 
 @media (max-width: 1100px) {
   .tr-metrics { grid-template-columns: 1fr 1fr; }

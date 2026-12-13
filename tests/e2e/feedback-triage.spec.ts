@@ -56,6 +56,26 @@ test("the platform administrator triages tickets in the queue", async ({ page, b
     const original = `KD-${String(numbers[0]).padStart(4, "0")}`;
     await page.getByRole("button", { name: `Tablet knoppen opnieuw ${tag}` }).click();
     const ticketDialog = page.getByRole("dialog", { name: new RegExp(`Tablet knoppen opnieuw ${tag}`) });
+    // #160: the fields are really visible and the lower part is reachable by scrolling the dialog itself
+    // (Playwright scrolls elements into view on its own, so check sizes and the wheel explicitly).
+    const fields = ticketDialog.locator(".fb-fields select");
+    await expect(fields).toHaveCount(4);
+    for (let index = 0; index < 4; index += 1) {
+      const box = await fields.nth(index).boundingBox();
+      expect(box?.height ?? 0, `keuzelijst ${index + 1} heeft hoogte`).toBeGreaterThan(24);
+    }
+    await fields.nth(1).selectOption("HIGH");
+    await expect(ticketDialog.getByText("Prioriteit: geen → Hoog")).toBeVisible();
+    const scrolled = await ticketDialog.locator(".fb-dialog-body").evaluate((body) => {
+      body.scrollTop = body.scrollHeight;
+      const dialog = body.closest("dialog")!.getBoundingClientRect();
+      const button = body.querySelector(".tr-comment button[type=submit]")!.getBoundingClientRect();
+      return { inView: button.bottom <= dialog.bottom && button.top >= dialog.top };
+    });
+    expect(scrolled.inView).toBe(true);
+    await ticketDialog.getByLabel("Reactie aan de indiener").fill("We kijken ernaar.");
+    await ticketDialog.getByRole("button", { name: "Reageren" }).click();
+    await expect(ticketDialog.getByText("We kijken ernaar.")).toBeVisible();
     await ticketDialog.getByPlaceholder("KD-0042").fill(original);
     await ticketDialog.getByRole("button", { name: "Markeren" }).click();
     await expect(ticketDialog.getByLabel("Status")).toHaveValue("DUPLICATE");

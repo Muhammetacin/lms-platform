@@ -503,6 +503,10 @@ html[data-theme-mode="dark"] .tr-toast:not(:empty) {
   background: var(--theme-solid);
 }
 
+html[data-theme-mode="dark"] .tr-dialog .fb-dialog-body > .fb-dialoghead {
+  background: rgb(255 255 255 / 3%);
+}
+
 html[data-theme-mode="dark"] .tr-detail {
   border: 1px solid rgb(255 255 255 / 14%);
   background: var(--theme-tint);
