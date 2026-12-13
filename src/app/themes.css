@@ -704,3 +704,8 @@ html[data-theme-mode="dark"] .tr-link {
   border: 0;
   background: none;
 }
+
+/* #160: vaste kop van de wachtrijdialoog moet dekkend zijn boven de scrollende inhoud. */
+html[data-theme-mode="dark"] .tr-dialog .fb-dialog-body > .fb-dialoghead {
+  background: var(--theme-bg);
+}
