@@ -1,5 +1,5 @@
 import { expect, test } from "./support/fixtures.ts";
-import { apiRequest, login } from "./support/flows.ts";
+import { apiRequest, login, signOutThroughMenu } from "./support/flows.ts";
 
 test("guests visiting the root or learner portal are redirected to sign-in", async ({ page }) => {
   for (const path of ["/", "/learn"]) {
@@ -38,7 +38,7 @@ test("owner and admin keep their dashboard as the entry point", async ({ page, e
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole("navigation", { name: "Beheer" })).toBeVisible();
 
-    await page.getByRole("button", { name: /Uitloggen|Sign out/ }).click();
+    await signOutThroughMenu(page);
     await expect(page).toHaveURL(/\/login$/);
   }
 });
@@ -69,8 +69,11 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
 
   const homeLink = page.getByRole("link", { name: "Kademe — Mijn cursussen" });
   const logout = page.getByRole("button", { name: "Uitloggen" });
+  const userMenu = page.locator(".user-menu summary");
   await expect(homeLink).toHaveAttribute("aria-current", "page");
   await homeLink.focus();
+  await page.keyboard.press("Tab");
+  await expect(userMenu).toBeFocused();
   await page.keyboard.press("Tab");
   const menuButton = page.getByRole("button", { name: "Menu openen" });
   await expect(menuButton).toBeFocused();
@@ -83,12 +86,16 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   await expect(page.getByRole("link", { name: "Profiel", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Scorebord", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menuButton).toBeFocused();
+
+  await userMenu.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Nederlands" })).toBeInViewport();
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Thema: Gece & Altın")).toBeFocused();
-  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Nederlands" })).toBeFocused();
+  for (let step = 0; step < 6; step += 1) await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Donkere modus" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Taal: Nederlands")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(logout).toBeFocused();
   await expect(logout).toHaveCSS("outline-style", "solid");

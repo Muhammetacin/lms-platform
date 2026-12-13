@@ -1564,6 +1564,28 @@ html[data-theme-mode="dark"] .learner-nav-link[aria-current="page"] {
   }
 }
 
+html[data-theme-mode="dark"] .user-menu > summary:hover,
+html[data-theme-mode="dark"] .user-menu[open] > summary {
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .user-menu-panel {
+  background: rgb(255 255 255 / 3%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 48%);
+}
+
+html[data-theme-mode="dark"] .user-menu-options button {
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .user-menu-options button[aria-pressed="true"] {
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="dark"] .user-menu-languages svg {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+}
+
 html[data-theme-mode="light"]:not([data-theme="gece"]) .welcome-card {
   border: 1px solid var(--green-dark);
 }
@@ -2154,6 +2176,15 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-nav-link[aria-cu
   background: var(--theme-light-tint, var(--theme-light-tint));
 }
 
+html[data-theme-mode="light"]:not([data-theme="gece"]) .user-menu > summary:hover,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .user-menu[open] > summary {
+  background: var(--theme-light-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .user-menu-options button[aria-pressed="true"] {
+  background: var(--theme-light-tint);
+}
+
 /* src/app/learn/courses.css */
 
 html[data-theme-mode="dark"] .learner-course-list li {
@@ -2439,6 +2470,15 @@ html[data-theme-mode="dark"] .fb-dialog::backdrop {
   background: rgb(0 0 0 / 62%);
 }
 
+html[data-theme-mode="dark"] .fb-dialog-body > .fb-dialoghead {
+  border-bottom: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .fb-dialog-body > .fb-dialogfoot {
+  border-top: 1px solid rgb(255 255 255 / 14%);
+  background: var(--theme-tint);
+}
+
 html[data-theme-mode="dark"] .fb-dialoghead p {
   color: var(--theme-muted);
 }
@@ -2449,7 +2489,7 @@ html[data-theme-mode="dark"] .fb-close {
   color: var(--theme-ink);
 }
 
-html[data-theme-mode="dark"] .fb-dialog button,
+html[data-theme-mode="dark"] .fb-dialog button:where(:not(.lesson-type-trigger)),
 html[data-theme-mode="dark"] .fb-dialog .fb-primary,
 html[data-theme-mode="dark"] .fb-page button,
 html[data-theme-mode="dark"] .fb-page .fb-primary {
@@ -2630,6 +2670,15 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog::backdrop {
   background: rgb(15 23 42 / 62%);
 }
 
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog-body > .fb-dialoghead {
+  border-bottom: 1px solid var(--theme-light-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog-body > .fb-dialogfoot {
+  border-top: 1px solid var(--theme-light-border);
+  background: var(--theme-light-tint);
+}
+
 html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialoghead p {
   color: var(--muted);
 }
@@ -2639,7 +2688,7 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-close {
   color: var(--ink);
 }
 
-html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog button,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog button:where(:not(.lesson-type-trigger)),
 html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-dialog .fb-primary,
 html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-page button,
 html[data-theme-mode="light"]:not([data-theme="gece"]) .fb-page .fb-primary {

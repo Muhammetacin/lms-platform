@@ -1,15 +1,13 @@
-import type { Locator } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { RELEASE_VERSION } from "../../src/lib/release-version.ts";
 import { expect, test } from "./support/fixtures.ts";
 
-async function expectVersionNextToLanguage(controls: Locator) {
-  const version = controls.getByText(RELEASE_VERSION, { exact: true });
-  const language = controls.locator(".language-picker summary");
-  await expect(version).toBeInViewport();
-  const dropdown = (await language.boundingBox())!;
-  const label = (await version.boundingBox())!;
-  expect(label.x).toBeGreaterThanOrEqual(dropdown.x + dropdown.width);
-  expect(Math.abs(label.y + label.height / 2 - (dropdown.y + dropdown.height / 2))).toBeLessThan(2);
+/** Opens the user menu in the top bar (language, colour, mode, sign out). */
+async function openUserMenu(page: Page) {
+  const menu = page.locator(".user-menu");
+  if (!await menu.evaluate((element) => (element as HTMLDetailsElement).open)) await menu.locator("summary").click();
+  await expect(menu.locator(".user-menu-panel")).toBeInViewport();
+  return menu;
 }
 
 test("the language choice persists across authentication and sidebar scrolling", async ({ page, e2e }) => {
@@ -30,18 +28,19 @@ test("the language choice persists across authentication and sidebar scrolling",
   const menu = sidebar.locator(".admin-sidebar-scroll");
   await expect.poll(() => menu.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0);
   await menu.evaluate((element) => { element.scrollTop = element.scrollHeight; });
-  await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
-  await expect(sidebar.locator(".language-picker summary")).toBeInViewport();
-  await expectVersionNextToLanguage(sidebar);
+  await expect(sidebar.getByText(RELEASE_VERSION, { exact: true })).toBeInViewport();
+  await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toHaveCount(0);
+  await expect((await openUserMenu(page)).getByRole("button", { name: "Türkçe" })).toHaveAttribute("aria-pressed", "true");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
   await page.setViewportSize({ width: 375, height: 667 });
-  await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeHidden();
+  await expect(sidebar.getByText(RELEASE_VERSION, { exact: true })).toBeHidden();
   await page.getByRole("button", { name: "Menüyü aç" }).click();
-  await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
-  await expect(sidebar.locator(".language-picker summary")).toBeInViewport();
-  await expectVersionNextToLanguage(sidebar);
-  await sidebar.getByRole("button", { name: "Çıkış yap" }).click();
+  await expect(sidebar.getByText(RELEASE_VERSION, { exact: true })).toBeInViewport();
+  await page.keyboard.press("Escape");
+  const userMenu = await openUserMenu(page);
+  await expect(userMenu.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
+  await userMenu.getByRole("button", { name: "Çıkış yap" }).click();
   await expect(page.getByRole("button", { name: "Oturum aç", exact: true })).toBeVisible();
   await page.locator(".language-picker summary").click();
   await page.getByRole("button", { name: "Nederlands" }).click();
@@ -65,21 +64,24 @@ test("Turkish course validation and learner navigation use the selected language
   await page.goto("/admin/courses/new");
   await page.getByRole("button", { name: "Kurs oluştur", exact: true }).click();
   await expect(page.getByLabel("Başlık", { exact: true })).toHaveAccessibleDescription(/En az 2 karakterlik bir başlık girin/);
-  await page.getByRole("button", { name: "Çıkış yap" }).click();
+  await (await openUserMenu(page)).getByRole("button", { name: "Çıkış yap" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
   await signIn(e2e.users.memberA);
   await expect(page).toHaveURL(/\/learn$/);
-  const header = page.locator(".learner-header-actions");
-  await expectVersionNextToLanguage(header);
+  const header = page.locator(".learner-header");
+  await expect(header.getByText(RELEASE_VERSION, { exact: true })).toBeInViewport();
+  await expect((await openUserMenu(page)).getByRole("button", { name: "Türkçe" })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 375, height: 667 });
+  await expect(page.locator(".user-menu summary")).toBeInViewport();
   await page.getByRole("button", { name: "Menüyü aç" }).click();
-  await expectVersionNextToLanguage(header);
+  await expect(header.getByText(RELEASE_VERSION, { exact: true })).toBeInViewport();
   await page.getByRole("navigation", { name: "Öğrenme alanı" }).getByRole("link", { name: "Katalog", exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/catalog$/);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
-  await expect(page.locator(".language-picker summary")).toContainText("Türkçe");
+  await expect(page.locator(".user-menu summary")).toHaveAccessibleName(/^Ayarlar: /);
   await page.goto("/learn/profiles/not-found");
   await expect(page.getByRole("heading", { name: "Sayfa bulunamadı" })).toBeVisible();
 });

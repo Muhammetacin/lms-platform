@@ -40,7 +40,7 @@ test("support e-mail is only shown for a valid address", () => {
 
 test("the admin sidebar shows the support link only when configured", () => {
   const props = { profile: { name: "Directeur", email: "d@school.example", organizationName: "School" }, role: "OWNER" as const,
-    navigation: null, logoutControl: null };
+    navigation: null };
   assert.doesNotMatch(renderToStaticMarkup(createElement(AdminShellView, props)), /mailto:/);
   const nl = renderToStaticMarkup(createElement(AdminShellView, { ...props, supportEmail: "support@school.example" }));
   assert.match(nl, /href="mailto:support@school\.example\?subject=Kademe%20v/);

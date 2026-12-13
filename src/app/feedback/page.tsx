@@ -3,10 +3,9 @@ import { redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { KademeMark } from "@/components/brand-logo";
 import { FeedbackTriageBoard } from "@/components/feedback-triage-board";
-import { LanguagePicker } from "@/components/interface-language";
-import { AppearanceControls } from "@/components/interface-theme";
-import { LogoutButton } from "@/components/logout-button";
 import { UiIcon } from "@/components/ui-icon";
+import { UserMenu } from "@/components/user-menu";
+import { getAuthenticatedUser } from "@/lib/auth-server";
 import { AuthorizationError } from "@/lib/authorization-core";
 import {
   feedbackCategories,
@@ -115,6 +114,8 @@ export default async function FeedbackTriagePage({ searchParams }: { searchParam
     if (error instanceof AuthorizationError && error.code === "forbidden") return <AccessUnavailableView language={language} />;
     return <AdminDataUnavailableView language={language} />;
   }
+  const user = await getAuthenticatedUser().catch(() => null);
+  const adminName = user?.name?.trim() || user?.email;
   const open = queue.counts.NEW + queue.counts.IN_REVIEW + queue.counts.PLANNED + queue.counts.IN_PROGRESS;
   const pages = Math.max(1, Math.ceil(queue.total / queue.pageSize));
   const navigation = [
@@ -139,14 +140,12 @@ export default async function FeedbackTriagePage({ searchParams }: { searchParam
         <div className="tr-rail-foot">
           <Link href="/admin">{t("← Naar het beheer", "← Yönetime dön")}</Link>
           <Link href="/organizations">{t("Scholen", "Okullar")}</Link>
-          <AppearanceControls />
-          <div className="tr-rail-row"><LanguagePicker /><small>{RELEASE_VERSION}</small></div>
-          <LogoutButton />
+          <small className="portal-version-label">{RELEASE_VERSION}</small>
         </div>
       </aside>
 
       <main className="tr-main" id="admin-main">
-        <header className="tr-top"><span>{t("Platform", "Platform")} <b>/</b> {t("Meldingen", "Bildirimler")}</span><span>{t("Platformbeheerder", "Platform yöneticisi")}</span></header>
+        <header className="tr-top"><span>{t("Platform", "Platform")} <b>/</b> {t("Meldingen", "Bildirimler")}</span><UserMenu name={adminName} detail={t("Platformbeheerder", "Platform yöneticisi")} /></header>
         <div className="tr-content">
           <section className="tr-hero">
             <div>

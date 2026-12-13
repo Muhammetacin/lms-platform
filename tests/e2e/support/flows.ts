@@ -136,3 +136,9 @@ export async function assertControlReachable(page: Page, control: Locator) {
   expect(geometry.top).toBeGreaterThanOrEqual(0);
   expect(geometry.bottom).toBeLessThanOrEqual(geometry.height);
 }
+
+/** Signs out through the user menu in the top bar (every role). */
+export async function signOutThroughMenu(page: Page) {
+  await page.locator(".user-menu summary").click();
+  await page.locator(".user-menu").getByRole("button", { name: /Uitloggen|Çıkış yap|Sign out/ }).click();
+}

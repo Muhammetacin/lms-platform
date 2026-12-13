@@ -248,6 +248,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 - Alle schermen zijn er in het **Nederlands en Turks**; iedereen kiest zelf de taal.
 - Kleurthema en licht/donker gelden voor iedereen, ook in het beheer.
+- **Gebruikersmenu**: taal, kleur, licht/donker en **Uitloggen** zitten voor alle rollen in één menu rechts in de bovenbalk (naam met een klein driehoekje). Uitloggen staat onderaan, onder een scheidingslijn. Het versienummer en de knop **Melden** blijven onderaan in de zijbalk van het beheer; leerlingen zien het versienummer naast het menu (op een smal scherm onderaan in de menulade).
 - Zichtbare teksten gebruiken schooltaal (leerling, klas, leraar, directeur), nooit "student", "medewerker" of "team". Ook "afdeling" heet "groep" en "werkruimte" heet "school".
 - In **lichte** modus zijn knoppen en vlakken effen (geen kleurverlopen); de donkere modus houdt verlopen. Het lettertype is Inter.
 - Op een smal scherm (tot 640 px) zitten het menu van het beheer en van de leeromgeving achter een **menuknop** die een lade opent; Escape, een klik ernaast of een andere pagina sluit de lade.
@@ -260,7 +261,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Kademe een melding doen: een bug, een nieuwe feature, een wijziging aan een bestaande feature, een UX-verbetering, een vraag of een fout in lesinhoud. De regels hieronder zijn besloten op 12 december 2026. **Stand v1.1.3: melden en volgen werkt; het triagescherm voor de platformbeheerder volgt (de API bestaat al).**
 
-- **Waar**: de knop **Melden** staat bovenaan in het beheer en rechtsonder in de cursusvoorvertoning. Het menu **Meldingen** (`/admin/feedback`) toont je eigen meldingen met status; de directeur kiest daar ook **Hele school**. Een melding openen toont beschrijving, screenshots, tijdlijn en gegevens.
+- **Waar**: de knop **Melden** staat onderaan in de zijbalk van het beheer (op een smal scherm in de menulade) en rechtsonder in de cursusvoorvertoning. Het menu **Meldingen** (`/admin/feedback`) toont je eigen meldingen met status; de directeur kiest daar ook **Hele school**. Een melding openen toont beschrijving, screenshots, tijdlijn en gegevens.
 - **Screenshots** sleep je in het meldvenster, kies je als bestand of plak je met Ctrl+V. Te grote of verkeerde bestanden en meer dan 5 worden meteen geweigerd met een melding.
 - De technische gegevens zijn in het meldvenster zichtbaar en kunnen uitgevinkt worden; dan gaat alleen de taal mee.
 

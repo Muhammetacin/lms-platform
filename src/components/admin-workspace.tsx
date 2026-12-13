@@ -2,12 +2,10 @@ import type { ReactNode } from "react";
 import { AdminNavigation } from "@/components/admin-navigation";
 import { AdminShellView } from "@/components/admin-portal-view";
 import { FeedbackReportButton } from "@/components/feedback-report";
-import { LanguagePicker } from "@/components/interface-language";
-import { AppearanceControls } from "@/components/interface-theme";
-import { LogoutButton } from "@/components/logout-button";
 import { MobileMenuButton } from "@/components/mobile-menu";
+import { UserMenu } from "@/components/user-menu";
 import type { AdminPortalProfile } from "@/lib/admin-portal-core";
-import type { InterfaceLanguage } from "@/lib/interface-language";
+import { interfaceText, organizationRoleLabel, type InterfaceLanguage } from "@/lib/interface-language";
 import { readSupportEmail } from "@/lib/support-contact";
 import type { OrganizationRole } from "@/generated/prisma/enums";
 
@@ -20,8 +18,9 @@ export function AdminWorkspace({ children, profile, role, language }: {
   return (
     <AdminShellView profile={profile} role={role} language={language} supportEmail={readSupportEmail(process.env.SUPPORT_EMAIL)}
       navigation={<AdminNavigation showReports={role !== "COACH"} showAuditLog={role === "OWNER"} directoryOnly={role === undefined} showFeedbackTriage={profile.platformAdmin === true} />}
-      feedbackControl={role ? <FeedbackReportButton /> : undefined}
-      appearanceControl={<AppearanceControls />} languageControl={<LanguagePicker />} logoutControl={<LogoutButton />}
+      feedbackControl={role ? <FeedbackReportButton variant="sidebar" /> : undefined}
+      userMenu={<UserMenu name={profile.name?.trim() || profile.email}
+        detail={role && !profile.platformAdmin ? organizationRoleLabel(role, language) : interfaceText(language)("Platformbeheerder", "Platform yöneticisi")} />}
       menuButton={<MobileMenuButton controls="admin-sidebar" />}>
       {children}
     </AdminShellView>

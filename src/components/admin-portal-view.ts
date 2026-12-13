@@ -101,9 +101,7 @@ export function AdminShellView({
   profile,
   role,
   navigation,
-  logoutControl,
-  languageControl,
-  appearanceControl,
+  userMenu,
   feedbackControl,
   supportEmail = null,
   language = "nl",
@@ -113,11 +111,10 @@ export function AdminShellView({
   profile: AdminPortalProfile;
   role?: OrganizationRole;
   navigation: ReactNode;
-  logoutControl: ReactNode;
+  /** Gebruikersmenu in de kop: taal, kleur, modus en Uitloggen. */
+  userMenu?: ReactNode;
   menuButton?: ReactNode;
-  languageControl?: ReactNode;
-  appearanceControl?: ReactNode;
-  /** LMS-145: "Melden" button for teachers and up. */
+  /** LMS-145: "Melden" button for teachers and up; sits at the bottom of the sidebar. */
   feedbackControl?: ReactNode;
   supportEmail?: string | null;
   language?: InterfaceLanguage;
@@ -125,6 +122,7 @@ export function AdminShellView({
 }) {
   const displayName = profile.name?.trim() || profile.email;
   const t = interfaceText(language);
+  const roleLabel = role && !profile.platformAdmin ? organizationRoleLabel(role, language) : t("Platformbeheerder", "Platform yöneticisi");
   return h("div", { className: "admin-shell" },
     h("a", { className: "skip-link", href: "#admin-main" }, t("Naar hoofdinhoud", "Ana içeriğe git")),
     h("header", { className: "admin-header" },
@@ -134,14 +132,13 @@ export function AdminShellView({
         h("span", null, "Kademe"),
       ),
       h("div", { className: "admin-header-details" },
-        feedbackControl ?? null,
         h("div", { className: "admin-organization" },
           h("span", { className: "admin-header-label" }, t("School", "Okul")),
           h("strong", null, profile.organizationName),
         ),
-        h("div", { className: "admin-user" },
+        userMenu ?? h("div", { className: "admin-user" },
           h("span", { className: "admin-user-name" }, displayName),
-          h("span", { className: "admin-role" }, role && !profile.platformAdmin ? organizationRoleLabel(role, language) : t("Platformbeheerder", "Platform yöneticisi")),
+          h("span", { className: "admin-role" }, roleLabel),
         ),
       ),
       menuButton,
@@ -150,22 +147,18 @@ export function AdminShellView({
       h("aside", { className: "admin-sidebar", id: "admin-sidebar", "aria-label": t("Beheeromgeving", "Yönetim alanı") },
         h("div", { className: "admin-sidebar-identity" },
           h("strong", null, profile.organizationName),
-          h("span", null, displayName, " · ", role && !profile.platformAdmin ? organizationRoleLabel(role, language) : t("Platformbeheerder", "Platform yöneticisi")),
+          h("span", null, displayName, " · ", roleLabel),
         ),
         h("p", { className: "admin-sidebar-label" }, t("Menu", "Menü")),
         h("div", { className: "admin-sidebar-scroll" }, navigation),
         h("div", { className: "admin-sidebar-footer" },
-          appearanceControl,
-          h("div", { className: "portal-version-group" },
-            languageControl,
-            h("small", { className: "portal-version-label" }, RELEASE_VERSION),
-          ),
+          feedbackControl ?? null,
           supportEmail ? h("a", {
             className: "admin-support-link",
             href: `mailto:${supportEmail}?subject=${encodeURIComponent(`Kademe ${RELEASE_VERSION}`)}`,
             title: supportEmail,
           }, t("Hulp nodig? Mail support", "Yardım mı lazım? Desteğe yazın")) : null,
-          logoutControl,
+          h("small", { className: "portal-version-label" }, RELEASE_VERSION),
         ),
       ),
       h("main", { className: "admin-main", id: "admin-main", tabIndex: -1 }, children),

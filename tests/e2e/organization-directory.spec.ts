@@ -100,7 +100,7 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(page.getByRole("table", { name: "Actieve scholen" })).toBeVisible();
     const sidebar = page.getByRole("complementary", { name: "Beheeromgeving" });
     await expect(sidebar.getByRole("link", { name: "Scholen" })).toHaveAttribute("aria-current", "page");
-    await expect(sidebar.getByRole("button", { name: "Uitloggen" })).toBeVisible();
+    await expect(page.getByRole("banner").locator(".user-menu summary")).toBeVisible();
     const current = organizationRow(page, e2e.organizationA.name);
     for (const language of ["tr", "nl"]) {
       await page.context().addCookies([{ name: "lms-interface-language", value: language, url: page.url() }]);
@@ -198,9 +198,8 @@ test("only platform administrators can create, remove and restore organizations"
     ]);
 
     await page.goto("/organizations");
-    await page.getByRole("button", { name: "Menu openen" }).click();
-    await page.locator(".language-picker summary").click();
-    await page.getByRole("button", { name: "Türkçe" }).click();
+    await page.locator(".user-menu summary").click();
+    await page.locator(".user-menu").getByRole("button", { name: "Türkçe" }).click();
     await expect(page.getByRole("table", { name: "Etkin okullar" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Okul oluştur" })).toBeVisible();
     await assertNoHorizontalOverflow(page);
@@ -226,7 +225,7 @@ test("the platform administrator opens every school as directeur without a membe
     await organizationRow(page, e2e.organizationB.name).getByRole("button", { name: `Beheren: ${e2e.organizationB.name}` }).click();
     await expect(page).toHaveURL("/admin");
     await expect(page.locator("body")).toHaveAttribute("data-organization-id", e2e.organizationB.id);
-    await expect(page.locator(".admin-role")).toHaveText("Platformbeheerder");
+    await expect(page.locator(".user-menu-detail")).toHaveText("Platformbeheerder");
     const employees = await apiRequest(page, "/api/organizations/employees", "GET");
     expect(employees.status).toBe(200);
     expect(JSON.stringify(employees.body)).not.toContain(e2e.users.ownerA.email);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useTransition } from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { interfaceText } from "@/lib/interface-language";
 import {
@@ -14,55 +14,48 @@ import {
 } from "@/lib/interface-theme";
 import { useInterfaceAppearance, useInterfaceLanguage } from "./interface-language-context";
 
-/** Kleurkiezer (bolletjes) en zon/maan-knop voor lichte of donkere modus. */
-export function AppearanceControls() {
+function useAppearanceChange() {
   const { theme, mode } = useInterfaceAppearance();
-  const language = useInterfaceLanguage();
-  const t = interfaceText(language);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const picker = useRef<HTMLDetailsElement>(null);
-  const trigger = useRef<HTMLElement>(null);
-
   function apply(next: InterfaceAppearance) {
     if ((next.theme === theme && next.mode === mode) || pending) return;
     storeAppearance(next);
     startTransition(() => router.refresh());
   }
+  return { theme, mode, pending, apply };
+}
 
-  const dark = mode === "dark";
+/** Kleurbolletjes voor het gebruikersmenu (naam in aria-label en tooltip). */
+export function ThemeOptions() {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const { theme, mode, pending, apply } = useAppearanceChange();
   return (
-    <div className="appearance-controls">
-      <details className="theme-picker" ref={picker}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && event.currentTarget.open) {
-            event.currentTarget.open = false;
-            trigger.current?.focus();
-          }
-        }}>
-        <summary ref={trigger} aria-label={t("Thema", "Tema") + ": " + interfaceThemeName(theme, language)}>
-          <ThemeSwatch theme={theme} /><span className="picker-chevron" aria-hidden="true" />
-        </summary>
-        <div className="language-picker-options" role="group" aria-label={t("Thema's", "Temalar")}>
-          {interfaceThemes.map((value) => (
-            <button type="button" key={value} aria-pressed={theme === value} disabled={pending}
-              aria-label={interfaceThemeName(value, language)} title={interfaceThemeName(value, language)}
-              onClick={() => {
-                if (picker.current) picker.current.open = false;
-                trigger.current?.focus();
-                apply({ theme: value, mode });
-              }}><ThemeSwatch theme={value} /></button>
-          ))}
-        </div>
-      </details>
-      <button type="button" className="mode-toggle" aria-pressed={dark} aria-busy={pending}
-        aria-label={t("Donkere modus", "Karanlık mod")}
-        title={dark ? t("Lichte modus", "Aydınlık mod") : t("Donkere modus", "Karanlık mod")}
-        onClick={() => apply({ theme, mode: dark ? "light" : "dark" })}>
-        {dark ? <SunIcon /> : <MoonIcon />}
+    <div className="user-menu-options user-menu-themes" role="group" aria-label={t("Thema's", "Temalar")}>
+      {interfaceThemes.map((value) => (
+        <button type="button" key={value} aria-pressed={theme === value} aria-busy={pending}
+          aria-label={interfaceThemeName(value, language)} title={interfaceThemeName(value, language)}
+          onClick={() => apply({ theme: value, mode })}><ThemeSwatch theme={value} /></button>
+      ))}
+    </div>
+  );
+}
+
+/** Lichte of donkere modus als twee knoppen naast elkaar. */
+export function ModeOptions() {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const { theme, mode, pending, apply } = useAppearanceChange();
+  return (
+    <div className="user-menu-options user-menu-modes" role="group" aria-label={t("Weergave", "Görünüm")}>
+      <button type="button" aria-pressed={mode === "light"} aria-busy={pending}
+        aria-label={t("Lichte modus", "Aydınlık mod")} onClick={() => apply({ theme, mode: "light" })}>
+        <SunIcon />{t("Licht", "Aydınlık")}
+      </button>
+      <button type="button" aria-pressed={mode === "dark"} aria-busy={pending}
+        aria-label={t("Donkere modus", "Karanlık mod")} onClick={() => apply({ theme, mode: "dark" })}>
+        <MoonIcon />{t("Donker", "Karanlık")}
       </button>
     </div>
   );

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LogoutButton } from "@/components/logout-button";
-import { LanguagePicker } from "@/components/interface-language";
-import { AppearanceControls } from "@/components/interface-theme";
+import { UserMenu } from "@/components/user-menu";
+import { getAuthenticatedUser } from "@/lib/auth-server";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { KademeMark } from "@/components/brand-logo";
@@ -19,6 +18,7 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
 }) {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
+  const user = await getAuthenticatedUser().catch(() => null);
   return (
     <div className="learner-shell">
       <a className="skip-link" href="#learner-main">{t("Naar hoofdinhoud", "Ana içeriğe git")}</a>
@@ -29,7 +29,6 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
             <span className="admin-brand-mark" aria-hidden="true"><KademeMark /></span>
             <span>Kademe</span>
           </Link>
-          <MobileMenuButton controls="learner-menu" />
           <div className="learner-menu" id="learner-menu">
             <nav className="learner-navigation" aria-label={t("Leeromgeving", "Öğrenme alanı")}>
               <Link className="learner-nav-link" href="/learn" aria-current={home ? "page" : undefined}>
@@ -45,15 +44,10 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
                 <UiIcon name="trophy" />{t("Scorebord", "Liderlik tablosu")}
               </Link>
             </nav>
-            <div className="learner-header-actions">
-              <div className="portal-version-group">
-                <AppearanceControls />
-                <LanguagePicker />
-                <small className="portal-version-label">{RELEASE_VERSION}</small>
-              </div>
-              <LogoutButton />
-            </div>
+            <small className="portal-version-label learner-version">{RELEASE_VERSION}</small>
           </div>
+          <UserMenu name={user?.name?.trim() || user?.email} detail={t("Leerling", "Öğrenci")} />
+          <MobileMenuButton controls="learner-menu" />
         </div>
       </header>
       <main id="learner-main" className="learner-main" tabIndex={-1}>{children}</main>

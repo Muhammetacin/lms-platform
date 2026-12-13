@@ -9,6 +9,9 @@ test("staff report a bug with a screenshot and the directeur reads it", async ({
   await page.getByRole("button", { name: "Melden" }).first().click();
   const dialog = page.getByRole("dialog", { name: "Melding doen" });
   await expect(dialog).toBeVisible();
+  // The category uses the themed dropdown; the send button stays in view while the fields scroll.
+  await expect(dialog.getByRole("combobox", { name: "Soort melding" })).toHaveText("Bug");
+  await expect(dialog.getByRole("button", { name: "Melding versturen" })).toBeInViewport();
   await dialog.getByLabel("Titel").fill(title);
   await dialog.getByLabel("Beschrijving").fill("Na Opslaan gebeurt er niets.");
   // A bug needs the three bug fields.

@@ -151,7 +151,7 @@ test("admin shell shows the current user, organization, role, and accessible nav
     profile,
     role: "OWNER",
     navigation: createElement(AdminNavigationView, { pathname: "/admin/courses" }),
-    logoutControl: createElement(LogoutButtonView, { onClick: () => {} }),
+    userMenu: createElement(LogoutButtonView, { onClick: () => {} }),
   }, createElement("section", null, createElement("h1", null, "Courses"))));
 
   assert.match(markup, /Avery Owner/);
@@ -231,7 +231,7 @@ test("empty Course state is clear and the responsive views use one main landmark
     profile,
     role: "ADMIN",
     navigation: createElement(AdminNavigationView, { pathname: "/admin" }),
-    logoutControl: createElement(LogoutButtonView),
+    userMenu: createElement(LogoutButtonView),
   }, createElement("h1", null, "Welkom terug")));
   assert.equal((shell.match(/<main\b/g) ?? []).length, 1);
   assert.equal((shell.match(/<h1\b/g) ?? []).length, 1);
