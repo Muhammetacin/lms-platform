@@ -6,10 +6,11 @@ import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { KademeMark } from "@/components/brand-logo";
 import { MobileMenuButton } from "@/components/mobile-menu";
-import { UiIcon } from "@/components/ui-icon";
+import { LearnerNavigation } from "@/components/learner-navigation";
 import { RELEASE_VERSION } from "@/lib/release-version";
 
-export async function LearnerShell({ children, home = false, catalog = false, profile = false, leaderboard = false }: {
+/** The active menu item follows the URL (LearnerNavigation); `home` only marks the logo link on /learn. */
+export async function LearnerShell({ children, home = false }: {
   children: ReactNode;
   home?: boolean;
   catalog?: boolean;
@@ -30,20 +31,7 @@ export async function LearnerShell({ children, home = false, catalog = false, pr
             <span>Kademe</span>
           </Link>
           <div className="learner-menu" id="learner-menu">
-            <nav className="learner-navigation" aria-label={t("Leeromgeving", "Öğrenme alanı")}>
-              <Link className="learner-nav-link" href="/learn" aria-current={home ? "page" : undefined}>
-                <UiIcon name="courses" />{t("Mijn cursussen", "Kurslarım")}
-              </Link>
-              <Link className="learner-nav-link" href="/learn/catalog" aria-current={catalog ? "page" : undefined}>
-                <UiIcon name="book" />{t("Catalogus", "Katalog")}
-              </Link>
-              <Link className="learner-nav-link" href="/learn/profile" prefetch={false} aria-current={profile ? "page" : undefined}>
-                <UiIcon name="person" />{t("Profiel", "Profil")}
-              </Link>
-              <Link className="learner-nav-link" href="/learn/leaderboard" prefetch={false} aria-current={leaderboard ? "page" : undefined}>
-                <UiIcon name="trophy" />{t("Scorebord", "Liderlik tablosu")}
-              </Link>
-            </nav>
+            <LearnerNavigation />
             <small className="portal-version-label learner-version">{RELEASE_VERSION}</small>
           </div>
           <UserMenu name={user?.name?.trim() || user?.email} detail={t("Leerling", "Öğrenci")} />

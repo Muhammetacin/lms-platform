@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { AdminNavigationView } from "@/components/admin-portal-view";
 import { useInterfaceLanguage } from "@/components/interface-language";
 
-export function AdminNavigation({ showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false }: { showReports?: boolean; showAuditLog?: boolean; directoryOnly?: boolean; showFeedbackTriage?: boolean } = {}) {
+export function AdminNavigation({ showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showFeedback = true }: { showReports?: boolean; showAuditLog?: boolean; directoryOnly?: boolean; showFeedbackTriage?: boolean; showFeedback?: boolean } = {}) {
   const pathname = usePathname() ?? "";
-  return <AdminNavigationView pathname={pathname} showReports={showReports} showAuditLog={showAuditLog} directoryOnly={directoryOnly} showFeedbackTriage={showFeedbackTriage} language={useInterfaceLanguage()} />;
+  return <AdminNavigationView pathname={pathname} showReports={showReports} showAuditLog={showAuditLog} directoryOnly={directoryOnly} showFeedbackTriage={showFeedbackTriage} showFeedback={showFeedback} language={useInterfaceLanguage()} />;
 }

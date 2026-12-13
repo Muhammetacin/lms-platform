@@ -33,8 +33,10 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false }: {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showFeedback = true }: {
   pathname: string;
+  /** v1.1.8: Meldingen bekijken alleen voor de directeur en de platformbeheerder. */
+  showFeedback?: boolean;
   /** LMS-146: link to the platform-wide triage queue (platformbeheerder). */
   showFeedbackTriage?: boolean;
   language?: InterfaceLanguage;
@@ -50,7 +52,7 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
     { href: "/admin/teams", label: t("Klassen", "Sınıflar"), icon: "teams" },
     { href: "/admin/badges", label: t("Klasbadges", "Sınıf rozetleri"), icon: "badge" },
     { href: "/admin/ai", label: t("AI-assistent", "Yapay zekâ asistanı"), icon: "sparkle" },
-    { href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" },
+    ...(showFeedback ? [{ href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" as const }] : []),
     { href: "/organizations", label: t("Scholen", "Okullar"), icon: "organizations" },
   ];
   if (showReports && !directoryOnly) {

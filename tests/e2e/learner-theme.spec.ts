@@ -43,8 +43,13 @@ test("learners pick a colour and a light or dark mode that persist across pages 
   await expect(options).toBeHidden();
   await expect(trigger).toBeFocused();
 
-  for (const path of ["/learn/catalog", "/learn/profile", "/learn/leaderboard"]) {
-    await page.goto(path);
+  const navigation = page.getByRole("navigation", { name: "Leeromgeving" });
+  for (const [path, item] of [["/learn/catalog", "Catalogus"], ["/learn/profile", "Profiel"], ["/learn/leaderboard", "Scorebord"]]) {
+    await navigation.getByRole("link", { name: item, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    // v1.1.8: the menu item of the current page is the active one.
+    await expect(navigation.getByRole("link", { name: item, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(navigation.getByRole("link", { name: "Mijn cursussen", exact: true })).not.toHaveAttribute("aria-current", "page");
     await expect(shell).toHaveAttribute("data-theme", "lacivert");
     await expect(shell).toHaveAttribute("data-theme-mode", "dark");
   }

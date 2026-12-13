@@ -33,25 +33,24 @@ test("staff report a bug with a screenshot and the directeur reads it", async ({
   await dialog.getByRole("button", { name: "Melding versturen" }).click();
   const thanks = page.getByRole("dialog", { name: "Bedankt voor je melding" });
   await expect(thanks.getByText(/geregistreerd als KD-\d{4}/)).toBeVisible();
-  await thanks.getByRole("link", { name: "Melding bekijken" }).click();
-
-  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
-  await expect(page.getByText("Nieuw", { exact: true })).toBeVisible();
-  await expect(page.getByRole("img", { name: /^screenshot-.*\.png$/ })).toBeVisible();
-  await page.getByLabel("Reactie toevoegen").fill("Ook in Firefox.");
-  await page.getByRole("button", { name: "Reageren" }).click();
-  await expect(page.getByText("Ook in Firefox.")).toBeVisible();
-
+  // v1.1.8: a school administrator only submits; viewing is for the directeur and the platformbeheerder.
+  await expect(thanks.getByRole("link", { name: "Melding bekijken" })).toHaveCount(0);
+  await thanks.getByRole("button", { name: "Sluiten" }).last().click();
+  await expect(page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Meldingen" })).toHaveCount(0);
   await page.goto("/admin/feedback");
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
+  expect((await page.request.get("/api/feedback")).status()).toBe(403);
 
   const director = await browser.newContext();
   try {
     const directorPage = await director.newPage();
     await login(directorPage, e2e.users.ownerA);
-    await directorPage.goto("/admin/feedback?scope=school");
+    await directorPage.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Meldingen" }).click();
+    await directorPage.getByRole("link", { name: "Hele school" }).click();
     await directorPage.getByRole("link", { name: title }).click();
     await expect(directorPage.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+    await expect(directorPage.getByText("Nieuw", { exact: true })).toBeVisible();
+    await expect(directorPage.getByRole("img", { name: /^screenshot-.*\.png$/ })).toBeVisible();
     await expect(directorPage.getByText("Alleen de indiener kan reageren.")).toBeVisible();
     await expect(directorPage.getByRole("button", { name: "Screenshot toevoegen" })).toHaveCount(0);
   } finally {

@@ -4648,3 +4648,9 @@ p + .quiz-form {
     border-top: 1px solid var(--control-border);
   }
 }
+
+/* v1.1.8: supportlink en versienummer gecentreerd onderaan de zijbalk. */
+.admin-sidebar-footer > :is(.admin-support-link, .portal-version-label) {
+  justify-self: center;
+  text-align: center;
+}
