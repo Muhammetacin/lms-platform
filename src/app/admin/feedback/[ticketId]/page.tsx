@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthorizationError } from "@/lib/authorization-core";
 import { notFound, redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { FeedbackAttachmentControls, FeedbackCommentForm } from "@/components/feedback-ticket-actions";
@@ -55,6 +56,8 @@ export default async function FeedbackTicketPage({ params }: Props) {
   let ticket: FeedbackTicketView | null;
   try {
     const viewer = await requireFeedbackViewer();
+    // v1.1.8: alleen de directeur en de platformbeheerder bekijken meldingen.
+    if (!viewer.canViewSchool) throw new AuthorizationError("forbidden");
     ticket = await (await getFeedbackStore()).get(viewer, ticketId);
   } catch (error) {
     const access = builderPageAccessMessage(error);

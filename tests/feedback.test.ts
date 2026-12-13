@@ -45,7 +45,7 @@ test("ticket codes, closed statuses and the agreed limits", () => {
   assert.equal(feedbackAttachmentCutoff(new Date("2026-12-12T10:00:00.000Z")).toISOString(), "2026-06-12T10:00:00.000Z");
 });
 
-test("teachers and up submit feedback; only the directeur reads the whole school", async () => {
+test("teachers and up submit feedback; only the directeur reads reports", async () => {
   assert.equal(ORGANIZATION_PERMISSION_ROLES.SUBMIT_FEEDBACK, "COACH");
   assert.equal(ORGANIZATION_PERMISSION_ROLES.VIEW_SCHOOL_FEEDBACK, "OWNER");
   const organizationId = "11111111-1111-4111-8111-111111111111";
@@ -181,15 +181,24 @@ test("learners cannot file or read tickets; teachers can", async () => {
   assert.equal((await harness({ trusted: false }).handlers.create(post({ category: "QUESTION", title: "t", description: "d" }))).status, 403);
 });
 
-test("only the directeur lists the whole school", async () => {
-  const teacher = harness({ store: { list: async () => [] } });
+test("only the directeur and the platformbeheerder view reports; teachers only submit (v1.1.8)", async () => {
+  const teacher = harness({ store: { list: async () => [], get: async () => ({}) as never, readAttachment: async () => null } });
   assert.equal((await teacher.handlers.list(new Request("https://kademe.test/api/feedback?scope=school"))).status, 403);
-  assert.equal((await teacher.handlers.list(new Request("https://kademe.test/api/feedback"))).status, 200);
-  assert.deepEqual(teacher.calls[0]?.args, ["mine"]);
+  assert.equal((await teacher.handlers.list(new Request("https://kademe.test/api/feedback"))).status, 403);
+  assert.equal((await teacher.handlers.get(new Request("https://kademe.test/x"), ticketId)).status, 403);
+  assert.equal((await teacher.handlers.download(new Request("https://kademe.test/x"), ticketId, attachmentId)).status, 403);
+  const comment = new Request("https://kademe.test/x", { method: "POST", body: JSON.stringify({ body: "Hallo" }), headers: { "content-type": "application/json" } });
+  assert.equal((await teacher.handlers.comment(comment, ticketId)).status, 403);
+  assert.equal((await teacher.handlers.removeAttachment(new Request("https://kademe.test/x", { method: "DELETE", headers: { "content-type": "application/json" } }), ticketId, attachmentId)).status, 403);
+  assert.equal(teacher.calls.length, 0);
+  assert.equal((await teacher.handlers.lessonOptions(new Request("https://kademe.test/api/feedback/lessons"))).status, 200);
+
   const director = harness({ role: "OWNER", store: { list: async () => [] } });
+  assert.equal((await director.handlers.list(new Request("https://kademe.test/api/feedback"))).status, 200);
+  assert.deepEqual(director.calls[0]?.args, ["mine"]);
   assert.equal((await director.handlers.list(new Request("https://kademe.test/api/feedback?scope=school"))).status, 200);
-  assert.deepEqual(director.calls[0]?.args, ["school"]);
-  assert.equal(director.calls[0]?.viewer.canViewSchool, true);
+  assert.deepEqual(director.calls[1]?.args, ["school"]);
+  assert.equal(director.calls[1]?.viewer.canViewSchool, true);
 });
 
 test("screenshots are checked on type and size before they reach the store", async () => {
@@ -210,18 +219,18 @@ test("screenshots are checked on type and size before they reach the store", asy
 });
 
 test("downloads are private and unknown files are 404", async () => {
-  const found = harness({ store: { readAttachment: async () => ({ name: "a.png", mediaType: "image/png", bytes: new Uint8Array([137]) }) } });
+  const found = harness({ role: "OWNER", store: { readAttachment: async () => ({ name: "a.png", mediaType: "image/png", bytes: new Uint8Array([137]) }) } });
   const response = await found.handlers.download(new Request("https://kademe.test/x"), ticketId, attachmentId);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.equal(response.headers.get("content-type"), "image/png");
-  const missing = harness({ store: { readAttachment: async () => null } });
+  const missing = harness({ role: "OWNER", store: { readAttachment: async () => null } });
   assert.equal((await missing.handlers.download(new Request("https://kademe.test/x"), ticketId, attachmentId)).status, 404);
 });
 
 test("comments map store refusals", async () => {
   const request = () => new Request("https://kademe.test/x", { method: "POST", body: JSON.stringify({ body: "Hallo" }), headers: { "content-type": "application/json" } });
-  assert.equal((await harness({ store: { addComment: async () => ({ kind: "forbidden" }) } }).handlers.comment(request(), ticketId)).status, 403);
-  assert.equal((await harness({ store: { addComment: async () => ({ kind: "not_found" }) } }).handlers.comment(request(), ticketId)).status, 404);
-  assert.equal((await harness({ store: { addComment: async () => ({ kind: "added", entry: {} }) as never } }).handlers.comment(request(), ticketId)).status, 201);
+  assert.equal((await harness({ role: "OWNER", store: { addComment: async () => ({ kind: "forbidden" }) } }).handlers.comment(request(), ticketId)).status, 403);
+  assert.equal((await harness({ role: "OWNER", store: { addComment: async () => ({ kind: "not_found" }) } }).handlers.comment(request(), ticketId)).status, 404);
+  assert.equal((await harness({ role: "OWNER", store: { addComment: async () => ({ kind: "added", entry: {} }) as never } }).handlers.comment(request(), ticketId)).status, 201);
 });

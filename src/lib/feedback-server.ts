@@ -25,7 +25,10 @@ export const feedbackHandlers = createFeedbackHandlers({
     error instanceof AuthorizationError || error instanceof TenantContextError ? { status: error.status, code: error.code } : null,
 });
 
-/** For pages: the viewer of a teacher, school administrator, directeur or platformbeheerder. */
+/**
+ * For pages: the viewer of a teacher, school administrator, directeur or platformbeheerder.
+ * Pages that show tickets must also check `canViewSchool` (only directeur and platformbeheerder, v1.1.8).
+ */
 export async function requireFeedbackViewer(): Promise<FeedbackViewer> {
   const tenant = await requireTenantContext();
   await requireOrganizationPermission(tenant.organizationId, "SUBMIT_FEEDBACK");

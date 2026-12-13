@@ -23,7 +23,11 @@ type Sent = { id: string; number: number; failedUploads: number };
 const megabytes = FEEDBACK_LIMITS.attachmentMaxBytes / 1024 / 1024;
 
 /** LMS-145: "Melden" button with the report dialog (Regie-style). For teachers and up. */
-export function FeedbackReportButton({ variant = "header" }: { variant?: "header" | "sidebar" | "floating" }) {
+export function FeedbackReportButton({ variant = "header", canView = false }: {
+  variant?: "header" | "sidebar" | "floating";
+  /** v1.1.8: only the directeur and the platformbeheerder can open reports afterwards. */
+  canView?: boolean;
+}) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const [open, setOpen] = useState(false);
@@ -34,12 +38,12 @@ export function FeedbackReportButton({ variant = "header" }: { variant?: "header
         <UiIcon name="flag" />
         <span>{t("Melden", "Bildir")}</span>
       </button>
-      {open ? <FeedbackReportDialog onClose={() => setOpen(false)} /> : null}
+      {open ? <FeedbackReportDialog canView={canView} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
 
-export function FeedbackReportDialog({ onClose }: { onClose(): void }) {
+export function FeedbackReportDialog({ onClose, canView = false }: { onClose(): void; canView?: boolean }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -184,18 +188,24 @@ export function FeedbackReportDialog({ onClose }: { onClose(): void }) {
             <button type="button" className="fb-close" onClick={close} aria-label={t("Sluiten", "Kapat")}>×</button>
           </div>
           <p className="fb-sent">
-            {t(`Je melding staat geregistreerd als ${feedbackTicketCode(sent.number)}. Je volgt de status onder Meldingen.`,
-              `Bildiriminiz ${feedbackTicketCode(sent.number)} olarak kaydedildi. Durumunu Bildirimler bölümünden takip edebilirsiniz.`)}
+            {canView
+              ? t(`Je melding staat geregistreerd als ${feedbackTicketCode(sent.number)}. Je volgt de status onder Meldingen.`,
+                `Bildiriminiz ${feedbackTicketCode(sent.number)} olarak kaydedildi. Durumunu Bildirimler bölümünden takip edebilirsiniz.`)
+              : t(`Je melding staat geregistreerd als ${feedbackTicketCode(sent.number)}. De directeur en het Kademe-team bekijken ze.`,
+                `Bildiriminiz ${feedbackTicketCode(sent.number)} olarak kaydedildi. Müdür ve Kademe ekibi inceleyecek.`)}
           </p>
           {sent.failedUploads > 0 ? (
             <p className="fb-notice" role="alert">
-              {t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. Je kunt ze op de meldingspagina opnieuw toevoegen.`,
-                `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirim sayfasından tekrar ekleyebilirsiniz.`)}
+              {canView
+                ? t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. Je kunt ze op de meldingspagina opnieuw toevoegen.`,
+                  `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirim sayfasından tekrar ekleyebilirsiniz.`)
+                : t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. De melding zelf is wel verstuurd.`,
+                  `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirimin kendisi gönderildi.`)}
             </p>
           ) : null}
           <div className="fb-dialogfoot">
             <button type="button" onClick={close}>{t("Sluiten", "Kapat")}</button>
-            <a className="fb-primary" href={`/admin/feedback/${sent.id}`}>{t("Melding bekijken", "Bildirimi görüntüle")}</a>
+            {canView ? <a className="fb-primary" href={`/admin/feedback/${sent.id}`}>{t("Melding bekijken", "Bildirimi görüntüle")}</a> : null}
           </div>
         </div>
       ) : (

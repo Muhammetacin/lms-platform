@@ -23,7 +23,7 @@ test("the platform administrator triages tickets in the queue", async ({ page, b
   try {
     const staffPage = await staff.newPage();
     await login(staffPage, e2e.users.adminA);
-    await staffPage.goto("/admin/feedback");
+    await staffPage.goto("/admin");
     const organizationId = await staffPage.evaluate(() => document.body.dataset.organizationId ?? "");
     const numbers: number[] = [];
     for (const title of [`Tablet knoppen ${tag}`, `Tablet knoppen opnieuw ${tag}`]) {
@@ -65,9 +65,8 @@ test("the platform administrator triages tickets in the queue", async ({ page, b
     await expect(page.getByText("1 melding(en) met deze filters")).toBeVisible();
     await expect(page.getByText(`duplicaat van ${original}`)).toBeVisible();
 
-    // The submitter sees the new status, not the priority or the epic.
-    await staffPage.goto("/admin/feedback");
-    await expect(staffPage.getByRole("row").filter({ hasText: `Tablet knoppen opnieuw ${tag}` }).getByText("Duplicaat")).toBeVisible();
+    // v1.1.8: a school administrator submits but cannot open reports, not even their own.
+    expect((await apiRequest(staffPage, "/api/feedback", "GET")).status).toBe(403);
   } finally {
     await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
     await db.end();

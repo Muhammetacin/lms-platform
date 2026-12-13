@@ -1,7 +1,7 @@
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { notFound } from "next/navigation";
 import { AuthorizationError } from "@/lib/authorization-core";
-import { requireOrganizationPermission } from "@/lib/authorization";
+import { can, requireOrganizationPermission } from "@/lib/authorization";
 import { CoursePreviewUnavailable, CoursePreviewView } from "@/components/course-preview";
 import { FeedbackReportButton } from "@/components/feedback-report";
 import { loadCoursePreview } from "@/lib/course-preview-core";
@@ -17,11 +17,13 @@ export default async function CoursePreviewPage({
   const language = await readInterfaceLanguage();
   const { courseId } = await params;
   let organizationId: string;
+  let canViewFeedback = false;
 
   try {
     const tenant = await requireTenantContext();
     await requireOrganizationPermission(tenant.organizationId, "MANAGE_COURSES");
     organizationId = tenant.organizationId;
+    canViewFeedback = await can(tenant.organizationId, "VIEW_SCHOOL_FEEDBACK");
   } catch (error) {
     if (!(error instanceof AuthorizationError) && !(error instanceof TenantContextError)) {
       console.error("Course preview authorization could not be completed.");
@@ -41,7 +43,7 @@ export default async function CoursePreviewPage({
   return (
     <>
       <CoursePreviewView language={language} course={result.course} />
-      <FeedbackReportButton variant="floating" />
+      <FeedbackReportButton variant="floating" canView={canViewFeedback} />
     </>
   );
 }

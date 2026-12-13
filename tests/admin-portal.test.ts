@@ -254,3 +254,21 @@ test("authorization and tenant-context failures fail closed without loading prof
   assert.deepEqual(authFailure, { kind: "unavailable" });
   assert.equal(profileReads, 0);
 });
+
+test("the learner menu marks the section of the current address (v1.1.8)", async () => {
+  const { learnerSection } = await import("../src/lib/learner-navigation.ts");
+  assert.equal(learnerSection("/learn"), "home");
+  assert.equal(learnerSection("/learn/courses/abc/quizzes/def"), "home");
+  assert.equal(learnerSection("/learn/catalog"), "catalog");
+  assert.equal(learnerSection("/learn/profile"), "profile");
+  assert.equal(learnerSection("/learn/leaderboard"), "leaderboard");
+  assert.equal(learnerSection("/learn/profiles/xyz"), "leaderboard");
+  assert.equal(learnerSection("/learnx"), null);
+});
+
+test("Meldingen is hidden from the menu for staff who cannot view reports (v1.1.8)", () => {
+  const hidden = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin", showFeedback: false }));
+  assert.doesNotMatch(hidden, /href="\/admin\/feedback"/);
+  const shown = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin" }));
+  assert.match(shown, /href="\/admin\/feedback"/);
+});
