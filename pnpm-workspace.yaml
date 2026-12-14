@@ -2,3 +2,7 @@ allowBuilds:
   '@prisma/engines': true
   prisma: true
   unrs-resolver: true
+# LMS-154: patched transitive versions for known advisories (docs/security-audit-2026-12.md).
+overrides:
+  zod@<4.6.6: ^4.6.6
+  source-map-js@<1.2.2: ^1.2.2
