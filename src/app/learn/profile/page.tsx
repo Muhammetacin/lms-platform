@@ -63,6 +63,10 @@ export default async function LearnerProfilePage() {
           ))}
         </div>
         <p>{t("Klopt er iets niet? Vraag je schoolbeheerder om het aan te passen.", "Bir bilgi yanlışsa düzeltilmesi için okul yöneticinize bildirin.")}</p>
+        <p className="learner-data-export">
+          <a className="secondary-action" href="/api/learn/export" download>{t("Mijn gegevens downloaden", "Verilerimi indir")}</a>
+          {" "}<a className="learner-privacy-link" href="/privacy">{t("Privacy en cookies", "Gizlilik ve çerezler")}</a>
+        </p>
       </section>
       <section className="learner-achievements" aria-labelledby="own-awards">
         <h2 id="own-awards">{t("Mijn prestaties", "Başarılarım")}</h2>

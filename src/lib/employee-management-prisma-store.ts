@@ -259,12 +259,20 @@ export function createPrismaEmployeeManagementStore(
     async delete(organizationId, employeeId, actorUserId) {
       return db.$transaction(async (transaction) => {
         const where = await employeeWriteScope(transaction, organizationId, employeeId, actorUserId);
+        const target = await transaction.organizationMembership.findFirst({ where: { ...where, active: false }, select: { userId: true } });
         // Keep the inactive check in the delete predicate to guard concurrent reactivation.
         const deleted = await transaction.organizationMembership.deleteMany({
           where: { ...where, active: false },
         });
         if (deleted.count) {
           await recordAuditEvent(transaction, organizationId, actorUserId, "EMPLOYEE_DELETED", employeeId);
+          // LMS-159 (#169): right to be forgotten. Without a membership in any school the account itself
+          // (e-mail, password, sessions, invitations) goes too; the platformbeheerder's account always stays.
+          if (target) {
+            await transaction.user.deleteMany({
+              where: { id: target.userId, platformAdmin: false, memberships: { none: {} } },
+            });
+          }
           return "deleted";
         }
         const existing = await transaction.organizationMembership.findFirst({ where, select: { id: true } });
