@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.2.10 — 2026-12-15
+- ZAP-scan op staging verwerkt in het auditrapport; de header `X-Powered-By` is weg (SA-10).
+
 ## v1.2.9 — 2026-12-15
 - Beveiligingsscan: handmatige GitHub-workflow die OWASP ZAP (baseline of full) tegen staging draait, met rapport als artefact.
 
