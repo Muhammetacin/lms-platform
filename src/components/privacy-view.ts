@@ -1,0 +1,119 @@
+import { createElement as h, type ReactNode } from "react";
+import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
+import { AuthCardHeader } from "./auth-card-header.ts";
+
+/** LMS-157 (#167): every cookie Kademe sets. Keep in step with the code; tests/privacy.test.ts checks it. */
+export const privacyCookies = [
+  { name: "__Host-lms_session", nl: "Houdt je aangemeld (7 dagen). In de ontwikkelomgeving heet hij lms_session.", tr: "Oturumunu açık tutar (7 gün). Geliştirme ortamında adı lms_session.", lifetime: { nl: "7 dagen", tr: "7 gün" } },
+  { name: "lms_organization", nl: "Onthoudt welke school je hebt gekozen.", tr: "Seçtiğin okulu hatırlar.", lifetime: { nl: "Tot je de browser sluit", tr: "Tarayıcı kapanana kadar" } },
+  { name: "lms-interface-language", nl: "Onthoudt je taal (Nederlands of Turks).", tr: "Dil tercihini hatırlar (Felemenkçe veya Türkçe).", lifetime: { nl: "1 jaar", tr: "1 yıl" } },
+  { name: "lms-interface-theme", nl: "Onthoudt je kleurthema.", tr: "Renk temanı hatırlar.", lifetime: { nl: "1 jaar", tr: "1 yıl" } },
+  { name: "lms-interface-mode", nl: "Onthoudt licht of donker.", tr: "Açık veya koyu görünümü hatırlar.", lifetime: { nl: "1 jaar", tr: "1 yıl" } },
+] as const;
+
+export const PRIVACY_VERSION_DATE = "2026-12-15";
+
+export function PrivacyView({ language = "nl", languageControl, supportEmail }: {
+  language?: InterfaceLanguage;
+  languageControl?: ReactNode;
+  supportEmail?: string | null;
+}) {
+  const t = interfaceText(language);
+  const section = (id: string, title: string, ...body: ReactNode[]) =>
+    h("section", { className: "privacy-section", "aria-labelledby": id }, h("h2", { id }, title), ...body);
+  const list = (...items: string[]) => h("ul", null, ...items.map((item, index) => h("li", { key: index }, item)));
+  const contact = supportEmail
+    ? h("a", { href: `mailto:${supportEmail}` }, supportEmail)
+    : t("de directeur van je school", "okulunun müdürü");
+
+  return h("main", { className: "auth-page" },
+    h("article", { className: "auth-card privacy-card", "aria-labelledby": "privacy-title" },
+      h(AuthCardHeader, { languageControl }),
+      h("p", { className: "admin-eyebrow" }, t("Privacy en cookies", "Gizlilik ve çerezler")),
+      h("h1", { id: "privacy-title" }, t("Hoe Kademe met je gegevens omgaat", "Kademe verilerini nasıl kullanır")),
+      h("p", { className: "privacy-updated" }, t("Laatst bijgewerkt op 15 december 2026.", "Son güncelleme: 15 Aralık 2026.")),
+
+      section("privacy-who", t("Wie is verantwoordelijk?", "Kim sorumlu?"),
+        h("p", null, t(
+          "Je school beslist welke gegevens in Kademe komen en waarvoor. De school is daarom verantwoordelijk voor je gegevens (verwerkingsverantwoordelijke). Kademe bouwt en beheert het platform in opdracht van de school (verwerker) en gebruikt je gegevens nooit voor iets anders.",
+          "Hangi verilerin Kademe'ye girdiğine ve ne için kullanıldığına okulun karar verir. Bu yüzden verilerinden okul sorumludur (veri sorumlusu). Kademe platformu okul adına geliştirir ve yönetir (veri işleyen) ve verilerini asla başka bir amaçla kullanmaz.",
+        )),
+      ),
+
+      section("privacy-what", t("Welke gegevens?", "Hangi veriler?"),
+        list(
+          t("Je naam, e-mailadres, rol en klas.", "Adın, e-posta adresin, rolün ve sınıfın."),
+          t("Wat je leert: voltooide lessen, quizantwoorden en scores, opdrachten en de feedback van je leraar.", "Öğrendiklerin: tamamlanan dersler, sınav cevapları ve puanlar, ödevler ve öğretmeninin geri bildirimi."),
+          t("XP, levels, trofeeën, badges en certificaten.", "XP, seviyeler, kupalar, rozetler ve sertifikalar."),
+          t("Een profielfoto, alleen als je er zelf een kiest.", "Profil fotoğrafı, sadece kendin seçersen."),
+          t("Je wachtwoord bewaren we nooit leesbaar, alleen versleuteld.", "Parolan asla okunabilir şekilde saklanmaz, sadece şifrelenmiş olarak."),
+          t("Bij personeel: een logboek van wijzigingen in het beheer (auditlog).", "Personel için: yönetimdeki değişikliklerin kaydı (denetim kaydı)."),
+        ),
+      ),
+
+      section("privacy-why", t("Waarvoor?", "Ne için?"),
+        h("p", null, t(
+          "Alleen om lessen te geven, je voortgang te volgen, beloningen toe te kennen en het platform veilig te houden. Geen reclame, geen verkoop van gegevens en geen profilering.",
+          "Sadece ders vermek, ilerlemeni takip etmek, ödül vermek ve platformu güvende tutmak için. Reklam yok, veri satışı yok, profil oluşturma yok.",
+        )),
+      ),
+
+      section("privacy-who-sees", t("Wie ziet wat?", "Kim neyi görür?"),
+        list(
+          t("Je leraren, de schoolbeheerder en de directeur van je eigen school zien je voortgang.", "Kendi okulundaki öğretmenlerin, okul yöneticisi ve müdür ilerlemeni görür."),
+          t("Andere leerlingen van je school zien je naam, je profielfoto als je er een kiest, en op het scorebord je XP. Je kiest zelf of je beloningen zichtbaar zijn. Je e-mailadres zien ze niet.", "Okulundaki diğer öğrenciler adını, seçtiysen profil fotoğrafını ve skor tablosunda XP'ni görür. Ödüllerinin görünüp görünmeyeceğini sen seçersin. E-posta adresini göremezler."),
+          t("Andere scholen zien niets van jouw school.", "Diğer okullar senin okulundan hiçbir şey göremez."),
+        ),
+      ),
+
+      section("privacy-services", t("Welke diensten gebruiken we?", "Hangi hizmetleri kullanıyoruz?"),
+        list(
+          t("Railway: de server en de database waar Kademe op draait.", "Railway: Kademe'nin çalıştığı sunucu ve veritabanı."),
+          t("Een e-maildienst: voor uitnodigingen en het herstellen van je wachtwoord.", "Bir e-posta hizmeti: davetler ve parola sıfırlama için."),
+          t("Anthropic (AI): alleen als je school de AI-assistent gebruikt, en dan alleen met lesinhoud. Gegevens van leerlingen gaan nooit naar de AI.", "Anthropic (yapay zekâ): sadece okulun yapay zekâ asistanını kullanıyorsa ve sadece ders içeriğiyle. Öğrenci verileri asla yapay zekâya gönderilmez."),
+        ),
+      ),
+
+      section("privacy-retention", t("Hoe lang?", "Ne kadar süre?"),
+        list(
+          t("Je leergegevens blijven bewaard zolang je bij de school bent ingeschreven, tot de school je account verwijdert.", "Öğrenme verilerin okula kayıtlı olduğun sürece, okul hesabını silene kadar saklanır."),
+          t("Het auditlog: 1 jaar.", "Denetim kaydı: 1 yıl."),
+          t("Schermafbeeldingen bij meldingen: 6 maanden na het afsluiten.", "Bildirimlerdeki ekran görüntüleri: kapatıldıktan 6 ay sonra silinir."),
+        ),
+      ),
+
+      section("privacy-rights", t("Jouw rechten", "Hakların"),
+        h("p", null, t(
+          "Je mag je gegevens inzien, laten verbeteren of laten verwijderen, en een kopie vragen. Ben je jonger dan 13 jaar, dan doen je ouders dat voor jou. Vraag het aan ",
+          "Verilerini görme, düzelttirme, sildirme ve bir kopyasını isteme hakkın var. 13 yaşından küçüksen bunu ailen senin için yapar. Şuraya sor: ",
+        ), contact, t(
+          ". Ben je het niet eens met hoe je gegevens worden gebruikt, dan kun je klacht indienen bij de Gegevensbeschermingsautoriteit (gegevensbeschermingsautoriteit.be).",
+          ". Verilerinin kullanılma şeklini kabul etmiyorsan Belçika Veri Koruma Otoritesi'ne (gegevensbeschermingsautoriteit.be) şikâyette bulunabilirsin.",
+        )),
+      ),
+
+      section("privacy-cookies", t("Cookies", "Çerezler"),
+        h("p", null, t(
+          "Kademe gebruikt alleen cookies die nodig zijn om het platform te laten werken. Er zijn geen cookies voor statistieken, reclame of sociale media. Daarom vragen we geen toestemming.",
+          "Kademe sadece platformun çalışması için gerekli çerezleri kullanır. İstatistik, reklam veya sosyal medya çerezi yoktur. Bu yüzden izin istemiyoruz.",
+        )),
+        h("div", { className: "privacy-table-wrap" },
+          h("table", { className: "privacy-table" },
+            h("thead", null, h("tr", null,
+              h("th", { scope: "col" }, t("Naam", "Ad")),
+              h("th", { scope: "col" }, t("Waarvoor", "Ne için")),
+              h("th", { scope: "col" }, t("Hoe lang", "Ne kadar")),
+            )),
+            h("tbody", null, ...privacyCookies.map((cookie) => h("tr", { key: cookie.name },
+              h("th", { scope: "row" }, h("code", null, cookie.name)),
+              h("td", null, language === "tr" ? cookie.tr : cookie.nl),
+              h("td", null, cookie.lifetime[language]),
+            ))),
+          ),
+        ),
+      ),
+
+      h("a", { className: "auth-link", href: "/login" }, t("Terug naar aanmelden", "Oturum açmaya dön")),
+    ),
+  );
+}

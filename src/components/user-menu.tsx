@@ -51,6 +51,7 @@ export function UserMenu({ name, detail }: { name?: string | null; detail?: Reac
           <ModeOptions />
         </div>
         <hr className="user-menu-separator" />
+        <a className="user-menu-link" href="/privacy">{t("Privacy en cookies", "Gizlilik ve çerezler")}</a>
         <LogoutButton />
       </div>
     </details>

@@ -49,6 +49,7 @@ export function LoginFormView({
       h("button", { type: "submit", disabled: pending }, pending ? t("Bezig met aanmelden…", "Oturum açılıyor…") : t("Aanmelden", "Oturum aç")),
       ),
       h("a", { className: "auth-link", href: "/auth/first-login" }, t("Eerste keer aanmelden?", "İlk kez mi giriş yapıyorsunuz?")),
+      h("a", { className: "auth-link auth-privacy-link", href: "/privacy" }, t("Privacy en cookies", "Gizlilik ve çerezler")),
     ),
   );
 }

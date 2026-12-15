@@ -97,6 +97,8 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   for (let step = 0; step < 6; step += 1) await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Donkere modus" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Privacy en cookies" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(logout).toBeFocused();
   await expect(logout).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Enter");
