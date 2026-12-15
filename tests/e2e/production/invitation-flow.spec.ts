@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import type { BrowserContext } from "@playwright/test";
+import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "../support/fixtures.ts";
 import { addLesson, addModule, apiRequest, createCourse, login, saveLessonText } from "../support/flows.ts";
@@ -132,6 +133,79 @@ test("a newly invited employee activates once and completes a course visible in 
     await expect(row.getByText("2 van 2 lessen afgerond")).toBeVisible();
     await expect(row.getByText("Knowledge check · 1 van 1")).toBeVisible();
   } finally {
+    await learnerContext.close();
+  }
+});
+
+test("a learner resets a forgotten password once, and the school can send a reset link (LMS-152)", async ({ page, browser, baseURL, e2e }) => {
+  const id = crypto.randomUUID().replaceAll("-", "");
+  const email = `lms116-${id}@example.test`;
+  const firstPassword = `Ci-only-${crypto.randomUUID()}`;
+  const newPassword = `Ci-reset-${crypto.randomUUID()}`;
+  const directory = process.env.E2E_MAIL_DIRECTORY;
+  if (!directory) throw new Error("CI fixture mailbox is unavailable.");
+  const messagePath = join(directory, `${id}.json`);
+  const nextLink = async () => {
+    await expect.poll(() => readFile(messagePath, "utf8").then(() => true, () => false)).toBe(true);
+    const message = JSON.parse(await readFile(messagePath, "utf8")) as { to: string; textContent: string };
+    await rm(messagePath);
+    expect(message.to).toBe(email);
+    const link = message.textContent.split("\n").find((line) => line.startsWith("https://"));
+    if (!link) throw new Error("The captured email did not contain a link.");
+    return link;
+  };
+
+  await login(page, e2e.users.adminA);
+  const created = await apiRequest(page, "/api/organizations/employees", "POST", { name: "Reset learner", email });
+  expect(created.status).toBe(201);
+  const employeeId = (created.body as { employee: { id: string } }).employee.id;
+  expect((await apiRequest(page, `/api/organizations/employees/${employeeId}/invitation`, "POST", {})).status).toBe(201);
+
+  let guestContext: BrowserContext | undefined;
+  const learnerContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true, httpCredentials: gatewayCredentials });
+  try {
+    const learner = await learnerContext.newPage();
+    await learner.goto(await nextLink());
+    await learner.getByLabel("Wachtwoord", { exact: true }).fill(firstPassword);
+    await learner.getByLabel("Bevestig je wachtwoord", { exact: true }).fill(firstPassword);
+    await learner.getByRole("button", { name: "Account activeren" }).click();
+    await expect(learner.getByRole("status").filter({ hasText: "Je account is actief" })).toBeVisible();
+    await login(learner, { email, password: firstPassword, role: "MEMBER" });
+
+    // Self-service from the sign-in page; an unknown address gets the same answer.
+    // A fresh browser without a session, because /login redirects signed-in people.
+    guestContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true, httpCredentials: gatewayCredentials });
+    const other = await guestContext.newPage();
+    await other.goto("/login");
+    const unknown = await apiRequest(other, "/api/auth/password-reset/request", "POST", { email: "missing@example.test" });
+    expect(unknown).toEqual({ status: 202, body: { accepted: true } });
+    await other.getByRole("link", { name: "Wachtwoord vergeten?" }).click();
+    await other.getByLabel("E-mailadres", { exact: true }).fill(email);
+    await other.getByRole("button", { name: "Herstellink aanvragen" }).click();
+    await expect(other.getByRole("status")).toContainText("Als dit adres bij een account hoort");
+    const resetLink = await nextLink();
+    expect(new URL(resetLink).pathname).toBe("/auth/reset-password");
+    await other.goto(resetLink);
+    await other.getByLabel("Nieuw wachtwoord", { exact: true }).fill(newPassword);
+    await other.getByLabel("Bevestig je wachtwoord", { exact: true }).fill(newPassword);
+    await other.getByRole("button", { name: "Wachtwoord opslaan" }).click();
+    await expect(other.getByRole("status").filter({ hasText: "Je wachtwoord is gewijzigd" })).toBeVisible();
+
+    // The old session is gone, the link works once, and the new password signs in.
+    await learner.goto("/learn");
+    await expect(learner).toHaveURL(/\/login/);
+    const reuse = await guestContext.newPage();
+    await reuse.goto(resetLink);
+    await expect(reuse.getByRole("alert").filter({ hasText: "al gebruikt" })).toBeVisible();
+    await login(learner, { email, password: newPassword, role: "MEMBER" });
+
+    // Sent by the school.
+    await page.goto(`/admin/employees/${employeeId}`);
+    await page.getByRole("button", { name: "Herstellink sturen" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Herstellink verstuurd" })).toBeVisible();
+    expect(new URL(await nextLink()).pathname).toBe("/auth/reset-password");
+  } finally {
+    await guestContext?.close();
     await learnerContext.close();
   }
 });

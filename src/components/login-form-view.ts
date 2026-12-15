@@ -48,6 +48,7 @@ export function LoginFormView({
       errorMessage ? h("p", { className: "auth-error", role: "alert" }, errorMessage) : null,
       h("button", { type: "submit", disabled: pending }, pending ? t("Bezig met aanmelden…", "Oturum açılıyor…") : t("Aanmelden", "Oturum aç")),
       ),
+      h("a", { className: "auth-link auth-forgot-link", href: "/auth/forgot-password" }, t("Wachtwoord vergeten?", "Parolanı mı unuttun?")),
       h("a", { className: "auth-link", href: "/auth/first-login" }, t("Eerste keer aanmelden?", "İlk kez mi giriş yapıyorsunuz?")),
       h("a", { className: "auth-link auth-privacy-link", href: "/privacy" }, t("Privacy en cookies", "Gizlilik ve çerezler")),
     ),

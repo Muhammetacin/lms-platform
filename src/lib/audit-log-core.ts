@@ -27,7 +27,7 @@ export function auditRetentionCutoff(now: Date, retentionDays: number): Date {
 
 export const auditActions = [
   "EMPLOYEE_CREATED", "EMPLOYEE_UPDATED", "EMPLOYEE_DEACTIVATED", "EMPLOYEE_REACTIVATED", "EMPLOYEE_DELETED",
-  "EMPLOYEE_DATA_EXPORTED",
+  "EMPLOYEE_DATA_EXPORTED", "PASSWORD_RESET_SENT", "PASSWORD_RESET_COMPLETED",
   "EMPLOYEE_ROLE_UPDATED", "EMPLOYEES_IMPORTED", "INVITATION_CREATED", "INVITATION_ACTIVATED",
   "TEAM_CREATED", "TEAM_UPDATED", "TEAM_DELETED", "TEAM_MEMBER_ADDED", "TEAM_MEMBER_REMOVED",
   "COURSE_MEMBER_GRANTED", "COURSE_MEMBER_REVOKED", "COURSE_TEAM_GRANTED", "COURSE_TEAM_REVOKED",
@@ -52,6 +52,8 @@ export function auditActionLabel(action: AuditAction, language: InterfaceLanguag
     EMPLOYEE_REACTIVATED: t("Account opnieuw geactiveerd", "Hesap yeniden etkinleştirildi"),
     EMPLOYEE_DELETED: t("Account verwijderd", "Hesap silindi"),
     EMPLOYEE_DATA_EXPORTED: t("Gegevens gedownload (inzageverzoek)", "Veriler indirildi (erişim talebi)"),
+    PASSWORD_RESET_SENT: t("Herstellink voor wachtwoord verstuurd", "Parola sıfırlama bağlantısı gönderildi"),
+    PASSWORD_RESET_COMPLETED: t("Wachtwoord hersteld", "Parola sıfırlandı"),
     EMPLOYEE_ROLE_UPDATED: t("Rol gewijzigd", "Rol değiştirildi"),
     EMPLOYEES_IMPORTED: t("Leerlingen geïmporteerd", "Öğrenciler içe aktarıldı"),
     INVITATION_CREATED: t("Uitnodiging aangemaakt", "Davet oluşturuldu"),

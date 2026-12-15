@@ -462,6 +462,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
   const accessPendingRef = useRef(false);
   const [accessError, setAccessError] = useState<string | null>(null);
   const [invitationPending, setInvitationPending] = useState(false);
+  const [resetPending, setResetPending] = useState(false);
   const invitationPendingRef = useRef(false);
   const [invitationError, setInvitationError] = useState<string | null>(null);
 
@@ -533,6 +534,42 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
     } finally {
       invitationPendingRef.current = false;
       setInvitationPending(false);
+    }
+  }
+
+  /** LMS-152 (#162): the schoolbeheerder or directeur mails a one-time reset link to this member. */
+  async function sendPasswordReset() {
+    if (!profile || resetPending) return;
+    setResetPending(true);
+    setInvitationError(null);
+    try {
+      const response = await tenantFetch(`${employeesEndpoint}/${encodeURIComponent(profile.id)}/password-reset`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const body = await readResponseBody(response);
+      if (response.status === 401) {
+        redirectForSession(router);
+        return;
+      }
+      if (response.status === 409) {
+        setInvitationError(t("Deze persoon heeft nog geen wachtwoord of is inactief. Stuur eerst een activatie-uitnodiging.", "Bu kişinin henüz parolası yok veya etkin değil. Önce bir etkinleştirme daveti gönder."));
+        return;
+      }
+      if (!response.ok || !isRecord(body) || body.success !== true) {
+        setInvitationError(employeeApiErrorMessage(response.status, body, language));
+        return;
+      }
+      announceCourseBuilderToast({
+        title: t("Herstellink verstuurd", "Sıfırlama bağlantısı gönderildi"),
+        message: t("De link is 1 uur geldig en werkt één keer.", "Bağlantı 1 saat geçerlidir ve bir kez çalışır."),
+      });
+    } catch {
+      setInvitationError(t("De herstellink kon niet worden verstuurd. Probeer het later opnieuw.", "Sıfırlama bağlantısı gönderilemedi. Daha sonra tekrar dene."));
+    } finally {
+      setResetPending(false);
     }
   }
 
@@ -661,6 +698,8 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
         </div>
         <div className="employee-profile-actions">
           {profile.active && profile.role === "MEMBER" ? <button className="secondary-action" type="button" onClick={() => void sendInvitation()} disabled={invitationPending}>{invitationPending ? t("Uitnodiging versturen…", "Davet gönderiliyor…") : t("Activatie-uitnodiging versturen", "Etkinleştirme daveti gönder")}</button> : null}
+          {profile.active && (actorRole === "OWNER" ? profile.role !== "OWNER" : actorRole === "ADMIN" && (profile.role === "MEMBER" || profile.role === "COACH"))
+            ? <button className="secondary-action" type="button" onClick={() => void sendPasswordReset()} disabled={resetPending}>{resetPending ? t("Versturen…", "Gönderiliyor…") : t("Herstellink sturen", "Sıfırlama bağlantısı gönder")}</button> : null}
           {(actorRole !== "COACH" || profile.role === "MEMBER") && <button className="secondary-action ui-action-with-icon" type="button" onClick={() => { setDraft(profileDraftFrom(profile)); setFieldErrors({}); setSaveError(null); setEditing(true); }}><UiIcon name="pencil" />{t("Profiel bewerken", "Profili düzenle")}</button>}
         </div>
       </header>
