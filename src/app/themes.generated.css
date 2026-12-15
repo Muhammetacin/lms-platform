@@ -1590,6 +1590,10 @@ html[data-theme-mode="dark"] .user-menu-languages svg {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
 }
 
+html[data-theme-mode="dark"] .employee-retention-notice {
+  border-left: 4px solid rgb(255 255 255 / 35%);
+}
+
 html[data-theme-mode="light"]:not([data-theme="gece"]) .welcome-card {
   border: 1px solid var(--green-dark);
 }
