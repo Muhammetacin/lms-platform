@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.2.2 — 2026-12-15
+- Rolproef per rol als e2e-test (#166, LMS-156). Gevonden en gedicht: een leerling kon de namen en e-mailadressen van alle leden van de school opvragen; nu ziet een leerling alleen zichzelf en van klasgenoten alleen de naam.
+
 ## v1.2.1 — 2026-12-15
 - Beveiligingsheaders op elke pagina en API-route (#165, LMS-155): Content-Security-Policy, HSTS in productie, X-Frame-Options, Referrer-Policy, Permissions-Policy; geüploade afbeeldingen en video's worden in een sandbox geserveerd.
 

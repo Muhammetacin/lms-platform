@@ -228,7 +228,7 @@ test("OWNER and ADMIN add active employees; inactive employees and duplicate add
   }
 });
 
-test("MEMBER reads team member identity but not another employee's protected profile fields", async () => {
+test("MEMBER reads a classmate's name but not their e-mail address or protected profile fields", async () => {
   const { store, handlers } = setup("MEMBER");
   const otherEmployee = "7efc943b-32ac-4af9-8db7-8d5bfa9cc6aa";
   store.links.push({ organizationId: orgA, teamId: teamA, employeeId: employeeA });
@@ -241,7 +241,7 @@ test("MEMBER reads team member identity but not another employee's protected pro
   assert.equal(ownMembership.jobTitle, "Teacher");
   assert.equal(ownMembership.department, "Math");
   const otherMembership = members.find(({ id }) => id === otherEmployee)!;
-  assert.equal(otherMembership.email, "private-employee@example.test");
+  assert.equal(Object.hasOwn(otherMembership, "email"), false);
   assert.equal(otherMembership.employeeName, "Private Employee");
   assert.equal(Object.hasOwn(otherMembership, "jobTitle"), false);
   assert.equal(Object.hasOwn(otherMembership, "department"), false);

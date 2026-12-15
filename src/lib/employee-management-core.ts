@@ -177,7 +177,9 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
         if (canViewAllProfiles) {
           await dependencies.requirePermission(tenant.organizationId, "VIEW_EMPLOYEE_PROFILES");
         }
-        const records = await dependencies.store.list(tenant.organizationId);
+        // LMS-156 (#166): a learner sees only their own record, never the names and e-mail addresses of classmates or staff.
+        const records = (await dependencies.store.list(tenant.organizationId))
+          .filter((record) => canViewAllProfiles || record.userId === tenant.userId);
         const employees = records.map(({ userId, jobTitle, department, ...employee }) =>
           (canViewAllProfiles && (membership.role !== "COACH" || employee.role === "MEMBER")) || userId === tenant.userId
             ? { ...employee, jobTitle, department }
@@ -205,8 +207,13 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
     async GET_ONE(employeeId: string) {
       try {
         const tenant = await dependencies.requireTenantContext();
-        await dependencies.requirePermission(tenant.organizationId, "VIEW_ORGANIZATION");
+        const membership = await dependencies.requirePermission(tenant.organizationId, "VIEW_ORGANIZATION");
         if (!isEmployeeId(employeeId)) return json({ error: "employee_not_found" }, 404);
+        if (membership.role === "MEMBER") {
+          // LMS-156 (#166): a learner may open only their own record; others look like a missing one.
+          const own = (await dependencies.store.list(tenant.organizationId)).some((record) => record.id === employeeId && record.userId === tenant.userId);
+          if (!own) return json({ error: "employee_not_found" }, 404);
+        }
         const employee = await dependencies.store.get(tenant.organizationId, employeeId);
         if (!employee) return json({ error: "employee_not_found" }, 404);
         return json({ employee });
