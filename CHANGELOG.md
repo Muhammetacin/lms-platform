@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.2.8 — 2026-12-15
+- Dependabot aangezet (SA-08): wekelijks updates voor npm-pakketten (minstens 7 dagen oud, kleine updates gegroepeerd) en maandelijks voor GitHub Actions.
+
 ## v1.2.7 — 2026-12-15
 - Bewaartermijnen (#170, LMS-160): leden die 12 maanden gedeactiveerd zijn worden automatisch verwijderd (lijst 30 dagen vooraf in het ledenbeheer); afgesloten meldingen na 2 jaar, AI-logboek na 1 jaar en verlopen sessies, uitnodigingen en herstellinks via `pnpm db:retention-cleanup`.
 

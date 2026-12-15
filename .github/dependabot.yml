@@ -1,0 +1,25 @@
+# Dependabot (SA-08 uit docs/security-audit-2026-12.md): meldt kwetsbare pakketten en stelt updates voor.
+# Een Dependabot-PR wordt net als elke andere PR pas gemerged na groene CI.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Europe/Brussels"
+    # Zelfde idee als pnpm minimumReleaseAge: geen versies van minder dan een week oud.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      kleine-updates:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "deps"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "ci"
