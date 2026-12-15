@@ -1,3 +1,4 @@
+import type { BrowserContext } from "@playwright/test";
 import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "../support/fixtures.ts";
@@ -160,6 +161,7 @@ test("a learner resets a forgotten password once, and the school can send a rese
   const employeeId = (created.body as { employee: { id: string } }).employee.id;
   expect((await apiRequest(page, `/api/organizations/employees/${employeeId}/invitation`, "POST", {})).status).toBe(201);
 
+  let guestContext: BrowserContext | undefined;
   const learnerContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true, httpCredentials: gatewayCredentials });
   try {
     const learner = await learnerContext.newPage();
@@ -171,7 +173,9 @@ test("a learner resets a forgotten password once, and the school can send a rese
     await login(learner, { email, password: firstPassword, role: "MEMBER" });
 
     // Self-service from the sign-in page; an unknown address gets the same answer.
-    const other = await learnerContext.newPage();
+    // A fresh browser without a session, because /login redirects signed-in people.
+    guestContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true, httpCredentials: gatewayCredentials });
+    const other = await guestContext.newPage();
     await other.goto("/login");
     const unknown = await apiRequest(other, "/api/auth/password-reset/request", "POST", { email: "missing@example.test" });
     expect(unknown).toEqual({ status: 202, body: { accepted: true } });
@@ -190,7 +194,7 @@ test("a learner resets a forgotten password once, and the school can send a rese
     // The old session is gone, the link works once, and the new password signs in.
     await learner.goto("/learn");
     await expect(learner).toHaveURL(/\/login/);
-    const reuse = await learnerContext.newPage();
+    const reuse = await guestContext.newPage();
     await reuse.goto(resetLink);
     await expect(reuse.getByRole("alert").filter({ hasText: "al gebruikt" })).toBeVisible();
     await login(learner, { email, password: newPassword, role: "MEMBER" });
@@ -201,6 +205,7 @@ test("a learner resets a forgotten password once, and the school can send a rese
     await expect(page.getByRole("status").filter({ hasText: "Herstellink verstuurd" })).toBeVisible();
     expect(new URL(await nextLink()).pathname).toBe("/auth/reset-password");
   } finally {
+    await guestContext?.close();
     await learnerContext.close();
   }
 });
