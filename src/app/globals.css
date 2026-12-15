@@ -4695,3 +4695,34 @@ a.secondary-action {
 .auth-forgot-link {
   display: block;
 }
+
+/* LMS-160: leerlingen die binnenkort automatisch verwijderd worden (12 maanden inactief). */
+.employee-retention-notice {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--control-border);
+  border-left: 4px solid #b7791f;
+  border-radius: 11px;
+}
+
+.employee-retention-notice h3,
+.employee-retention-notice p,
+.employee-retention-notice ul {
+  margin: 0;
+}
+
+.employee-retention-notice p {
+  color: var(--muted);
+}
+
+.employee-retention-notice ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+}
+
+.employee-retention-date {
+  font-weight: 600;
+}

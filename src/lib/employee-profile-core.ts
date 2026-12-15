@@ -13,6 +13,8 @@ export type EmployeeProfile = {
   employeeNumber: string | null;
   role: "OWNER" | "ADMIN" | "COACH" | "MEMBER";
   active: boolean;
+  /** LMS-160 (#170): ISO date of the automatic deletion of a deactivated member; null while active. */
+  scheduledDeletionAt?: string | null;
 };
 
 export type EmployeeProfileRecord = EmployeeProfile & { userId: string };
@@ -130,6 +132,7 @@ function publicProfile(record: EmployeeProfileRecord): EmployeeProfile {
     employeeNumber: record.employeeNumber,
     role: record.role,
     active: record.active,
+    scheduledDeletionAt: record.scheduledDeletionAt ?? null,
   };
 }
 

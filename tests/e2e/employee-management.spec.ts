@@ -291,6 +291,10 @@ test("an employee can be deactivated, reactivated, and permanently deleted while
   expect((await deactivateResponse).status()).toBe(200);
   await expect(card.getByText("Inactief", { exact: true })).toBeVisible();
   await expect(card.getByRole("button", { name: "Deactiveren" })).toHaveCount(0);
+  // LMS-160 (#170): an inactive member shows the automatic deletion date, 12 months after deactivation.
+  const deletionYear = String(new Date().getUTCFullYear() + 1);
+  await expect(card.getByText("Verwijderd op", { exact: true })).toBeVisible();
+  await expect(card.locator("dd").filter({ hasText: deletionYear })).toBeVisible();
 
   const list = await apiRequest(page, employeesPath, "GET");
   const owner = (list.body as { employees: Array<{ id: string; email: string; role: string }> }).employees.find((employee) => employee.email === e2e.users.ownerA.email);
@@ -307,6 +311,7 @@ test("an employee can be deactivated, reactivated, and permanently deleted while
   await expect(deleteEmployee).toBeVisible();
   await reactivate.click();
   await expect(access.getByText("Deze leerling heeft toegang tot de school.")).toBeVisible();
+  await expect(access.getByText(/Wordt automatisch verwijderd op/)).toHaveCount(0);
   await expect(deleteEmployee).toHaveCount(0);
   await page.reload();
   await expect(access.getByRole("button", { name: "Leerling deactiveren" })).toBeVisible();
@@ -316,6 +321,7 @@ test("an employee can be deactivated, reactivated, and permanently deleted while
   expect(activeDelete).toEqual({ status: 409, body: { error: "employee_must_be_inactive" } });
   await access.getByRole("button", { name: "Leerling deactiveren" }).click();
   await confirmation.getByRole("button", { name: "Leerling deactiveren", exact: true }).click();
+  await expect(access.getByText(/Wordt automatisch verwijderd op .*\d{4}, tenzij je de leerling heractiveert\./)).toBeVisible();
   await deleteEmployee.click();
   const deleteDialog = page.getByRole("dialog", { name: "Leerling definitief verwijderen?" });
   await deleteDialog.getByRole("button", { name: "Annuleren" }).click();

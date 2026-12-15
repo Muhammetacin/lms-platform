@@ -11,6 +11,8 @@ export type Employee = {
   name: string | null;
   role: "OWNER" | "ADMIN" | "COACH" | "MEMBER";
   active: boolean;
+  /** LMS-160 (#170): ISO date on which a deactivated member is deleted automatically; null while active. */
+  scheduledDeletionAt?: string | null;
   /** Profile values are included in list responses only for authorized memberships. */
   jobTitle?: string | null;
   department?: string | null;

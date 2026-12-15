@@ -1,6 +1,7 @@
 import { recordAuditEvent } from "./audit-event.ts";
 import { AuthorizationError } from "./authorization-core.ts";
 import { hasPlatformAdminAccess } from "./platform-admin-access.ts";
+import { scheduledDeletionDate } from "./retention-core.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import {
@@ -52,11 +53,12 @@ export function createPrismaEmployeeManagementStore(
           jobTitle: true,
           department: true,
           active: true,
+          deactivatedAt: true,
           role: true,
           user: { select: { email: true } },
         },
       });
-      return rows.map(({ id, userId, employeeName, jobTitle, department, active, role, user }) => ({
+      return rows.map(({ id, userId, employeeName, jobTitle, department, active, deactivatedAt, role, user }) => ({
         id,
         userId,
         email: user.email,
@@ -64,6 +66,7 @@ export function createPrismaEmployeeManagementStore(
         jobTitle,
         department,
         active,
+        scheduledDeletionAt: deletionDate(active, deactivatedAt),
         role,
       }));
     },
@@ -93,6 +96,7 @@ export function createPrismaEmployeeManagementStore(
           phone: true,
           employeeNumber: true,
           active: true,
+          deactivatedAt: true,
           role: true,
           user: { select: { id: true, email: true } },
         },
@@ -189,6 +193,7 @@ export function createPrismaEmployeeManagementStore(
               phone: true,
               employeeNumber: true,
               active: true,
+              deactivatedAt: true,
               role: true,
               user: { select: { id: true, email: true } },
             },
@@ -217,7 +222,7 @@ export function createPrismaEmployeeManagementStore(
         }
         const deactivated = await transaction.organizationMembership.updateMany({
           where: { ...where, active: true },
-          data: { active: false },
+          data: { active: false, deactivatedAt: new Date() },
         });
         if (deactivated.count) await recordAuditEvent(transaction, organizationId, actorUserId, "EMPLOYEE_DEACTIVATED", employeeId);
         const row = await transaction.organizationMembership.findFirst({
@@ -239,7 +244,7 @@ export function createPrismaEmployeeManagementStore(
         const where = await employeeWriteScope(transaction, organizationId, employeeId, actorUserId);
         const updated = await transaction.organizationMembership.updateMany({
           where: { ...where, active: false },
-          data: { active: true },
+          data: { active: true, deactivatedAt: null },
         });
         if (updated.count) await recordAuditEvent(transaction, organizationId, actorUserId, "EMPLOYEE_REACTIVATED", employeeId);
         const row = await transaction.organizationMembership.findFirst({
@@ -315,6 +320,7 @@ function toEmployeeProfile(row: {
   phone: string | null;
   employeeNumber: string | null;
   active: boolean;
+  deactivatedAt: Date | null;
   role: Employee["role"];
   user: { id: string; email: string };
 }): EmployeeProfileRecord {
@@ -329,5 +335,10 @@ function toEmployeeProfile(row: {
     employeeNumber: row.employeeNumber,
     role: row.role,
     active: row.active,
+    scheduledDeletionAt: deletionDate(row.active, row.deactivatedAt),
   };
+}
+
+function deletionDate(active: boolean, deactivatedAt: Date | null): string | null {
+  return active ? null : scheduledDeletionDate(deactivatedAt)?.toISOString() ?? null;
 }
