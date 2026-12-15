@@ -24,10 +24,14 @@ export async function GET(_request: Request, { params }: Context) {
     const { db } = await import("@/lib/db");
     const target = await db.organizationMembership.findFirst({
       where: { id: employeeId, organizationId: tenant.organizationId },
-      select: { role: true },
+      select: { role: true, userId: true },
     });
     if (!target) return notFound();
     if (actor.role === "COACH" && target.role !== "MEMBER") return Response.json({ error: "forbidden" }, { status: 403, headers });
+    // SA-11: a schoolbeheerder exports only leerlingen, leraren and their own data.
+    if (actor.role === "ADMIN" && target.role !== "MEMBER" && target.role !== "COACH" && target.userId !== tenant.userId) {
+      return Response.json({ error: "forbidden" }, { status: 403, headers });
+    }
     const data = await db.$transaction(async (transaction) => {
       await recordAuditEvent(transaction, tenant.organizationId, tenant.userId, "EMPLOYEE_DATA_EXPORTED", employeeId);
       return collectPersonalData(transaction, tenant.organizationId, employeeId);

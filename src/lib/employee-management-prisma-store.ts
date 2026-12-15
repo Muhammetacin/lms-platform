@@ -30,7 +30,17 @@ async function employeeWriteScope(
     if (!allowMemberSelf) throw new AuthorizationError("forbidden");
     return { id, organizationId, userId: actorUserId, role: "MEMBER" };
   }
-  return actor?.role === "COACH" ? { id, organizationId, role: "MEMBER" } : { id, organizationId };
+  if (actor?.role === "COACH") return { id, organizationId, role: "MEMBER" };
+  // SA-11: a schoolbeheerder manages only leerlingen and leraren, never the directeur or another
+  // schoolbeheerder (REGELS 1.2). Their own profile stays editable where self-service is allowed.
+  if (actor?.role === "ADMIN") {
+    return {
+      id,
+      organizationId,
+      OR: [{ role: { in: ["MEMBER", "COACH"] } }, ...(allowMemberSelf ? [{ userId: actorUserId }] : [])],
+    };
+  }
+  return { id, organizationId };
 }
 
 /**
