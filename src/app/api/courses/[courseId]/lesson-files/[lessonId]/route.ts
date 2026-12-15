@@ -8,6 +8,7 @@ import { byteRange, isUploadLesson, lessonFileRules } from "@/lib/lesson-upload-
 import { uploadMediaType } from "@/lib/lesson-upload-validation";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { readUploadBody } from "@/lib/upload-body";
+import { uploadedMediaPolicy } from "@/lib/security-headers";
 
 type Context = { params: Promise<{ courseId: string; lessonId: string }> };
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -44,6 +45,8 @@ export function GET(request: Request, context: Context) {
       ...privateHeaders,
       "Accept-Ranges": "bytes",
       "Content-Type": file.mediaType,
+      // LMS-155: images and videos never run as a page. PDFs stay unsandboxed: browsers refuse to show them in a sandbox.
+      ...(file.mediaType.startsWith("image/") || file.mediaType.startsWith("video/") ? { "Content-Security-Policy": uploadedMediaPolicy } : {}),
       "Content-Disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(file.name).replace(/[!'()*]/g, (character) => "%" + character.charCodeAt(0).toString(16))}`,
     });
     const rangeHeader = request.headers.get("range");

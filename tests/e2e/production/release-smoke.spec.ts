@@ -10,6 +10,11 @@ test("production sessions and course activity survive a PostgreSQL restore", asy
   expect(await context.cookies()).toEqual(expect.arrayContaining([
     expect.objectContaining({ name: "__Host-lms_session", secure: true, httpOnly: true, path: "/", sameSite: "Lax" }),
   ]));
+  // LMS-155: production pages send HSTS and a CSP without eval, and the login above worked under it.
+  const pageHeaders = (await page.request.get("/admin")).headers();
+  expect(pageHeaders["strict-transport-security"]).toBe("max-age=31536000; includeSubDomains");
+  expect(pageHeaders["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(pageHeaders["content-security-policy"]).not.toContain("unsafe-eval");
 
   const { courseId } = await createCourse(page, title);
   const courseApi = `/api/organizations/courses/${courseId}`;

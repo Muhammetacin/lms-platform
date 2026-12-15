@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.2.1 — 2026-12-15
+- Beveiligingsheaders op elke pagina en API-route (#165, LMS-155): Content-Security-Policy, HSTS in productie, X-Frame-Options, Referrer-Policy, Permissions-Policy; geüploade afbeeldingen en video's worden in een sandbox geserveerd.
+
 ## v1.2.0 — 2026-12-15
 - Start epic beveiliging en AVG (#163): eigen beveiligingsaudit met rapport in docs/security-audit-2026-12.md (#164, LMS-154); Next.js bijgewerkt naar 16.4.6 tegen bekende kritieke lekken, en veilige versies van zod en source-map-js.
 
