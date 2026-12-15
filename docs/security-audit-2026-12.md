@@ -55,6 +55,6 @@ De basis is sterk. Inloggen, sessies, uitnodigingen, rechten per rol en de afsch
 
 ## Nog niet gedaan
 
-- Een geautomatiseerde scan (OWASP ZAP) tegen staging: alleen met akkoord, omdat het verkeer naar de gehoste omgeving stuurt.
+- Een geautomatiseerde scan (OWASP ZAP) tegen staging: akkoord van Muhammet op 15 december 2026. Workflow `.github/workflows/security-scan.yml` (v1.2.9), handmatig te starten onder Actions: `baseline` (passief) of `full` (ook actieve aanvallen). Alleen staging, nooit productie; de uitkomst komt in een aanvulling op dit rapport.
 - Rolproef per rol als e2e-tests: gedaan in #166 (`tests/e2e/role-matrix.spec.ts`), leverde SA-09 op.
 - Een externe pentest: voorlopig niet gewenst (besluit 14 december 2026).
