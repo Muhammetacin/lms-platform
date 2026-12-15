@@ -246,6 +246,12 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Verantwoordelijke voor technische meldingen: Muhammet (kanaal e-mail). Een losse cursusvraag is een supportmelding; bij herhaling voor meerdere gebruikers of een bevestigde fout wordt het een technisch incident.
 - De Railway-healthcheck op `/api/health`, het instellen van `SUPPORT_EMAIL` en een uptime-monitor met e-mail zijn nog niet gedaan; dat gebeurt alleen met toestemming van Muhammet.
 
+## 12b. Privacy en cookies (#167)
+
+- De **privacy- en cookieverklaring** staat openbaar op `/privacy` (NL en TR), zonder aanmelden. Er staat een link op het aanmeldscherm en in het gebruikersmenu van elke rol.
+- De **school** is verwerkingsverantwoordelijke, **Kademe** is verwerker. Vragen over inzage, verbeteren of verwijderen gaan naar de school (of naar `SUPPORT_EMAIL` als dat is ingesteld). Klachten: de Belgische Gegevensbeschermingsautoriteit.
+- Kademe gebruikt **alleen noodzakelijke cookies** (sessie, gekozen school, taal, kleur, licht/donker) en vraagt daarom geen toestemming. Komt er ooit een cookie voor statistieken of reclame bij, dan eerst een toestemmingsbanner en een update van de verklaring. De lijst in `src/components/privacy-view.ts` moet gelijk blijven met de code.
+
 ## 13. Taal en weergave
 
 - Alle schermen zijn er in het **Nederlands en Turks**; iedereen kiest zelf de taal.

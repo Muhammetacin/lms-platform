@@ -260,6 +260,9 @@ jobs:
       - name: Security headers unit tests
         run: pnpm test:security-headers
 
+      - name: Privacy and cookie statement unit tests
+        run: pnpm test:privacy
+
       - name: Employee Management UI tests
         run: pnpm test:employee-management-ui
 
