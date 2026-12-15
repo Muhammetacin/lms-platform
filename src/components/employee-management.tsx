@@ -2,7 +2,8 @@
 
 import { PageHeader } from "@/components/page-header";
 import { tenantFetch } from "@/lib/tenant-fetch";
-import { interfaceText, organizationRoleLabel, interfaceNumber } from "@/lib/interface-language";
+import { interfaceText, organizationRoleLabel, interfaceNumber, interfaceLocale, type InterfaceLanguage } from "@/lib/interface-language";
+import { INACTIVE_MEMBER_RETENTION_MONTHS, isDeletionSoon, scheduledDeletionDate } from "@/lib/retention-core";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -48,7 +49,8 @@ function employeeListFrom(value: unknown): Employee[] | null {
       && (typeof item.name === "string" || item.name === null)
       && typeof item.active === "boolean" && ["OWNER", "ADMIN", "COACH", "MEMBER"].includes(String(item.role))
       && (item.jobTitle === undefined || typeof item.jobTitle === "string" || item.jobTitle === null)
-      && (item.department === undefined || typeof item.department === "string" || item.department === null))) return null;
+      && (item.department === undefined || typeof item.department === "string" || item.department === null)
+      && (item.scheduledDeletionAt === undefined || typeof item.scheduledDeletionAt === "string" || item.scheduledDeletionAt === null))) return null;
   return value.employees as Employee[];
 }
 
@@ -60,6 +62,13 @@ function profileFrom(value: unknown): EmployeeProfile | null {
       || !["employeeName", "jobTitle", "department", "phone", "employeeNumber"].every((field) =>
         profile[field] === undefined || profile[field] === null || typeof profile[field] === "string")) return null;
   return profile as unknown as EmployeeProfile;
+}
+
+function deletionDateLabel(value: string | null | undefined, language: InterfaceLanguage): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(interfaceLocale(language), { day: "numeric", month: "long", year: "numeric" }).format(date);
 }
 
 function redirectForSession(router: ReturnType<typeof useRouter>) {
@@ -152,6 +161,12 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
     const roleMatches = roleFilter.length === 0 || roleFilter.includes(employee.role);
     return searchMatches && statusMatches && roleMatches;
   });
+
+  // LMS-160 (#170): members deactivated 12 months ago are deleted automatically; the school sees them 30 days ahead.
+  const now = new Date();
+  const deletionSoon = employees
+    .filter((employee) => !employee.active && isDeletionSoon(employee.scheduledDeletionAt ? new Date(employee.scheduledDeletionAt) : null, now))
+    .sort((left, right) => String(left.scheduledDeletionAt).localeCompare(String(right.scheduledDeletionAt)));
 
   async function submitCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -308,6 +323,22 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             }))} />
         </div>
 
+        {!loading && !loadError && deletionSoon.length > 0 ? (
+          <section className="employee-retention-notice" aria-labelledby="employee-retention-heading">
+            <h3 id="employee-retention-heading">{t("Binnenkort automatisch verwijderd", "Yakında otomatik olarak silinecek")}</h3>
+            <p>{t(`Wie ${INACTIVE_MEMBER_RETENTION_MONTHS} maanden inactief is, wordt met alle gegevens verwijderd. Heractiveer een leerling als die moet blijven, of laat de leerling eerst de eigen gegevens downloaden.`, `${INACTIVE_MEMBER_RETENTION_MONTHS} ay etkin olmayan kişi tüm verileriyle silinir. Kalması gereken öğrenciyi yeniden etkinleştirin veya önce kendi verilerini indirmesini sağlayın.`)}</p>
+            <ul>
+              {deletionSoon.map((employee) => (
+                <li key={employee.id}>
+                  {(actorRole !== "COACH" || employee.role === "MEMBER")
+                    ? <Link href={`/admin/employees/${encodeURIComponent(employee.id)}`}>{employeeDisplayName(employee)}</Link>
+                    : <span>{employeeDisplayName(employee)}</span>}
+                  {" "}<span>{t(`op ${deletionDateLabel(employee.scheduledDeletionAt, language)}`, `${deletionDateLabel(employee.scheduledDeletionAt, language)} tarihinde`)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         {loading ? <p className="employee-state" role="status">{t("Leerlingen laden…", "Öğrenciler yükleniyor…")}</p> : null}
         {loadError ? (
           <div className="employee-error-panel" role="alert">
@@ -341,6 +372,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
                   <dl className="employee-card__meta">
                     <div><dt>{t("Rol", "Rol")}</dt><dd>{organizationRoleLabel(employee.role, language)}</dd></div>
                     <div><dt>{t("Status", "Durum")}</dt><dd><StatusBadge tone={employee.active ? "positive" : "neutral"}>{employee.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</StatusBadge></dd></div>
+                    {!employee.active && employee.scheduledDeletionAt ? <div><dt>{t("Verwijderd op", "Silinme tarihi")}</dt><dd>{deletionDateLabel(employee.scheduledDeletionAt, language)}</dd></div> : null}
                     <div><dt>{t("Functie", "Görev")}</dt><dd>{employee.jobTitle || "—"}</dd></div>
                     <div><dt>{t("Groep", "Grup")}</dt><dd>{employee.department || "—"}</dd></div>
                   </dl>
@@ -419,7 +451,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
 
         open={deactivateTarget !== null}
         title={t("Leerling deactiveren?", "Öğrenci devre dışı bırakılsın mı?")}
-        description={deactivateTarget ? t(`${employeeDisplayName(deactivateTarget)} verliest de toegang tot deze school. Het account en andere lidmaatschappen blijven bestaan.`, `${employeeDisplayName(deactivateTarget)} bu okula erişimini kaybeder. Hesabı ve diğer üyelikleri korunur.`) : undefined}
+        description={deactivateTarget ? t(`${employeeDisplayName(deactivateTarget)} verliest de toegang tot deze school. Blijft de leerling ${INACTIVE_MEMBER_RETENTION_MONTHS} maanden inactief, dan worden de gegevens in deze school automatisch verwijderd.`, `${employeeDisplayName(deactivateTarget)} bu okula erişimini kaybeder. Öğrenci ${INACTIVE_MEMBER_RETENTION_MONTHS} ay etkin olmazsa bu okuldaki verileri otomatik olarak silinir.`) : undefined}
         size="confirmation"
         pending={deactivatePending}
         onClose={() => { setDeactivateTarget(null); setDeactivateError(null); }}
@@ -647,7 +679,9 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
         return;
       }
       const active = body.employee.active;
-      setProfile((current) => current?.id === profile.id ? { ...current, active } : current);
+      setProfile((current) => current?.id === profile.id
+        ? { ...current, active, scheduledDeletionAt: active ? null : scheduledDeletionDate(new Date())?.toISOString() ?? null }
+        : current);
       setConfirmingAccess(null);
       announceCourseBuilderToast({
         title: active ? t("Leerling opnieuw geactiveerd", "Öğrenci yeniden etkinleştirildi") : t("Leerling gedeactiveerd", "Öğrenci devre dışı bırakıldı"),
@@ -732,6 +766,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
           <p className="admin-eyebrow">{t("Toegang", "Erişim")}</p>
           <h2 id="employee-access-heading">{t("Toegang tot de school", "Okula erişim")}</h2>
           <p>{profile.active ? t("Deze leerling heeft toegang tot de school.", "Bu öğrenci şu anda okula erişebilir.") : t("Deze leerling is inactief en heeft geen toegang tot de school.", "Bu öğrenci etkin değil ve okula erişemez.")}</p>
+          {!profile.active && profile.scheduledDeletionAt ? <p className="employee-retention-date">{t(`Wordt automatisch verwijderd op ${deletionDateLabel(profile.scheduledDeletionAt, language)}, tenzij je de leerling heractiveert.`, `Yeniden etkinleştirmezseniz ${deletionDateLabel(profile.scheduledDeletionAt, language)} tarihinde otomatik olarak silinir.`)}</p> : null}
           {confirmingAccess === null && accessError ? <p className="error-message" role="alert">{accessError}</p> : null}
         </div>
         {profile.active ? (
@@ -803,7 +838,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
         title={confirmingDelete ? t("Leerling definitief verwijderen?", "Öğrenci kalıcı olarak silinsin mi?") : t("Leerling deactiveren?", "Öğrenci devre dışı bırakılsın mı?")}
         description={confirmingDelete
           ? t(`Hiermee verwijder je het profiel, de toewijzingen, de voortgang en de prestaties van ${displayName} definitief uit deze school. Het account en lidmaatschappen in andere scholen blijven bestaan.`, `Bu işlem ${displayName} adlı öğrencinin profilini, atamalarını, ilerlemesini ve başarılarını bu okuldan kalıcı olarak siler. Hesabı ve diğer okullardaki üyelikleri korunur.`)
-          : t(`${displayName} verliest toegang tot deze school. Je kunt de toegang herstellen door de leerling opnieuw te activeren.`, `${displayName} bu okula erişimini kaybeder. Öğrenciyi yeniden etkinleştirerek erişimini geri verebilirsiniz.`)}
+          : t(`${displayName} verliest toegang tot deze school. Je kunt de toegang herstellen door de leerling opnieuw te activeren. Na ${INACTIVE_MEMBER_RETENTION_MONTHS} maanden inactief worden de gegevens automatisch verwijderd.`, `${displayName} bu okula erişimini kaybeder. Öğrenciyi yeniden etkinleştirerek erişimini geri verebilirsiniz. ${INACTIVE_MEMBER_RETENTION_MONTHS} ay etkin olmazsa veriler otomatik olarak silinir.`)}
         size="confirmation"
         pending={accessPending !== null}
         onClose={closeAccessConfirmation}

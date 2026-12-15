@@ -180,7 +180,7 @@ test("OWNER and ADMIN can read and update any profile within their organization"
   assert.equal(ownerRead.status, 200);
   assert.equal(ownerRead.headers.get("cache-control"), "no-store");
   assert.deepEqual(Object.keys(await responseProfile(ownerRead)).sort(), [
-    "active", "department", "email", "employeeName", "employeeNumber", "id", "jobTitle", "phone", "role",
+    "active", "department", "email", "employeeName", "employeeNumber", "id", "jobTitle", "phone", "role", "scheduledDeletionAt",
   ]);
   assert.equal((await ownerHandlers.PATCH(request("PATCH", {
     employeeName: "Updated Member",

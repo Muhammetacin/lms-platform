@@ -266,6 +266,9 @@ jobs:
       - name: Password reset unit tests
         run: pnpm test:password-reset
 
+      - name: Retention unit tests
+        run: pnpm test:retention
+
       - name: Employee Management UI tests
         run: pnpm test:employee-management-ui
 
@@ -325,6 +328,9 @@ jobs:
 
       - name: Password reset PostgreSQL tests
         run: pnpm test:password-reset:db
+
+      - name: Retention PostgreSQL tests
+        run: pnpm test:retention:db
 
       - name: Learner history PostgreSQL tests
         run: pnpm test:learner-history:db

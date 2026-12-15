@@ -93,6 +93,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - **De school** (schoolbeheerder en directeur) kan bij een actief lid met wachtwoord op het profiel **Herstellink sturen**, handig voor jonge leerlingen. De schoolbeheerder voor leerlingen en leraren, de directeur ook voor schoolbeheerders. Naar een directeur stuurt niemand een herstellink; die gebruikt zelf "Wachtwoord vergeten?". De link gaat altijd naar het e-mailadres van het lid, nooit naar de school.
 - Auditlog: "Herstellink voor wachtwoord verstuurd" (door de school) en "Wachtwoord hersteld" (in elke school waar de persoon actief lid is), zonder link of e-mailadres.
 - **Deactiveren** van een lid: hij kan de school niet meer openen, maar alles blijft bewaard. Weer activeren herstelt de toegang met de hele leergeschiedenis.
+- **Bewaartermijn na deactiveren** (sinds v1.2.7, #170, besluit 15 december 2026): een actief lid houdt al zijn gegevens zolang hij actief is (ook de hele schoolperiode). Is een lid **12 maanden gedeactiveerd**, dan wordt hij automatisch verwijderd zoals bij Verwijderen hieronder (ook het account als het zijn laatste school was). Heractiveren zet de klok stil. Het ledenbeheer toont **30 dagen vooraf** de lijst "Binnenkort automatisch verwijderd" en bij elk inactief lid de datum. Het auditlog krijgt "Automatisch verwijderd (12 maanden inactief)". Leden die vóór v1.2.7 al inactief waren, tellen vanaf hun laatste wijziging.
 - **Verwijderen** kan alleen na deactiveren en wist alles van die persoon in deze school (profiel, klassen, voortgang, badges, certificaten). Lidmaatschappen in andere scholen blijven bestaan. Is de persoon daarna **in geen enkele school meer lid**, dan wordt ook het account zelf gewist (e-mailadres, wachtwoord, sessies, uitnodigingen): het recht op vergetelheid (sinds v1.2.5, #169). Het account van de platformbeheerder blijft altijd. In het auditlog en bij meldingen blijft alleen een anonieme verwijzing.
 - Profielvelden per school: naam, functie, groep, telefoon, leerlingnummer (uniek binnen de school). Een leerling wijzigt zelf naam, functie, groep en telefoon; het leerlingnummer alleen het personeel. Profielfoto maximaal 2 MB.
 
@@ -236,6 +237,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - **Bewaartermijn: 1 jaar (365 dagen, één schooljaar)**, gekozen op 12 december 2026. De opdracht `pnpm db:audit-cleanup` **wist oudere regels definitief** voor alle scholen; er blijft geen archief of kopie over. Met `--dry-run` telt hij alleen. De termijn kan met `AUDIT_RETENTION_DAYS` tussen 30 en 3650 dagen worden ingesteld; een ongeldige waarde stopt het opruimen.
 - Het opruimen moet dagelijks automatisch draaien via een geplande taak op Railway. Die is nog niet ingesteld en gebeurt alleen met toestemming van Muhammet. Tot dan wordt er niets gewist.
 - Wordt een school verwijderd, dan verdwijnt haar log mee.
+- Het AI-logboek (wie genereerde wat, tokens en kosten) wordt na **1 jaar** gewist door `pnpm db:retention-cleanup` (#170).
 
 ## 12. E-mail
 
@@ -255,6 +257,13 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - De **privacy- en cookieverklaring** staat openbaar op `/privacy` (NL en TR), zonder aanmelden. Er staat een link op het aanmeldscherm en in het gebruikersmenu van elke rol.
 - De **school** is verwerkingsverantwoordelijke, **Kademe** is verwerker. Vragen over inzage, verbeteren of verwijderen gaan naar de school (of naar `SUPPORT_EMAIL` als dat is ingesteld). Klachten: de Belgische Gegevensbeschermingsautoriteit.
 - Kademe gebruikt **alleen noodzakelijke cookies** (sessie, gekozen school, taal, kleur, licht/donker) en vraagt daarom geen toestemming. Komt er ooit een cookie voor statistieken of reclame bij, dan eerst een toestemmingsbanner en een update van de verklaring. De lijst in `src/components/privacy-view.ts` moet gelijk blijven met de code.
+
+- **Bewaartermijnen** (#170, besluit 15 december 2026), uitgevoerd door `pnpm db:retention-cleanup` (met `--dry-run` telt hij alleen; de uitvoer bevat alleen aantallen):
+  - gedeactiveerd lid: 12 maanden na deactiveren verwijderd (zie 3);
+  - afgesloten melding (tekst en reacties): 2 jaar na afsluiten verwijderd; screenshots al na 6 maanden (`db:feedback-cleanup`);
+  - AI-logboek: 1 jaar; auditlog: 1 jaar (`db:audit-cleanup`);
+  - verlopen sessies meteen, verlopen uitnodigingen na 30 dagen, verlopen herstellinks na 24 uur, oude aanmeldtellers meteen.
+  - Het dagelijks inplannen op Railway gebeurt pas met toestemming van Muhammet; tot dan wordt er niets automatisch gewist.
 
 - Het **AVG-dossier** voor scholen staat in `docs/avg/` (concepten, december 2026): verwerkersovereenkomst, register van verwerkingen, subverwerkers, datalekprocedure (school informeren binnen 48 uur, de school meldt binnen 72 uur aan de GBA), DPIA-afweging, minderjarigen en algemene voorwaarden. Een nieuwe subverwerker meldt Kademe 30 dagen vooraf aan de scholen.
 
@@ -290,7 +299,7 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Ka
 - **Prioriteit**: Laag, Normaal, Hoog, Dringend; alleen de platformbeheerder zet en ziet ze.
 - **Nummer**: elke melding krijgt een volgnummer, getoond als KD-0001.
 - **Screenshots**: alleen PNG, JPEG of WEBP (gecontroleerd aan de inhoud), **max 5 MB per bestand en max 5 per melding**. Ze staan privé in de database en zijn alleen te zien voor de directeur van die school en de platformbeheerder. Een leraar of schoolbeheerder voegt ze alleen toe bij het versturen.
-- **Bewaren**: de tekst van een melding blijft bewaard. **Screenshots worden 6 maanden na het afsluiten gewist.** Wordt een cursus of les verwijderd, dan blijft de melding met de naam van de cursus en les. Wordt een account verwijderd, dan blijft de melding zonder naam. Wordt een school verwijderd, dan verdwijnen haar meldingen mee.
+- **Bewaren**: **screenshots worden 6 maanden na het afsluiten gewist**, de melding zelf (tekst en reacties) **2 jaar na het afsluiten** (#170). Wordt een cursus of les verwijderd, dan blijft de melding met de naam van de cursus en les. Wordt een account verwijderd, dan blijft de melding zonder naam. Wordt een school verwijderd, dan verdwijnen haar meldingen mee.
 - Automatische context bij een melding (pagina, cursus, les, rol, browser, schermformaat, versie, taal, thema) wordt meegestuurd en is vooraf zichtbaar. Van de pagina wordt alleen het pad bewaard, nooit de rest van de link (die kan namen of codes bevatten). Een ongeldige contextwaarde wordt weggelaten, nooit een reden om de melding te weigeren.
 - **Reageren**: de directeur reageert op een eigen melding. De directeur leest de andere meldingen van de school, maar reageert er niet op. De platformbeheerder reageert via de wachtrij; die reactie ziet de indiener (en de directeur), een **interne notitie** niet.
 - **Screenshots toevoegen of weghalen** kan alleen de indiener, zolang de melding niet afgesloten is; een leraar of schoolbeheerder doet dat alleen bij het versturen. De platformbeheerder kan een screenshot of een hele melding verwijderen.
@@ -310,4 +319,5 @@ Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbre
 - Dagelijkse geplande opruimtaak voor screenshots van meldingen (`pnpm db:feedback-cleanup`) op de hosting.
 - Een hele school definitief wissen.
 - Dagelijkse geplande opruimtaak voor het auditlog op Railway.
+- Dagelijkse geplande opruimtaak voor de bewaartermijnen (`pnpm db:retention-cleanup`) op Railway.
 - Railway-healthcheck op `/api/health`, uptime-monitor en `SUPPORT_EMAIL` op de hosting.

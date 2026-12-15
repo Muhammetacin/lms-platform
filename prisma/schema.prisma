@@ -108,6 +108,8 @@ model OrganizationMembership {
   phone          String?
   employeeNumber String?
   active         Boolean          @default(true)
+  /// LMS-160 (#170): set on deactivation, cleared on reactivation; the membership is deleted 12 months later.
+  deactivatedAt  DateTime?
   user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invitations    EmployeeInvitation[]
@@ -124,6 +126,7 @@ model OrganizationMembership {
   @@unique([organizationId, employeeNumber])
   @@index([organizationId, role])
   @@index([organizationId, createdAt, id])
+  @@index([deactivatedAt])
   taskSubmissions TaskSubmission[]
   courseAwards CourseAward[]
   classBadgeAwards ClassBadgeAward[]
@@ -546,6 +549,7 @@ enum AuditAction {
   EMPLOYEE_DATA_EXPORTED
   PASSWORD_RESET_SENT
   PASSWORD_RESET_COMPLETED
+  EMPLOYEE_RETENTION_DELETED
   ORGANIZATION_CREATED
   ORGANIZATION_RENAMED
   ORGANIZATION_ARCHIVED
