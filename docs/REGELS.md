@@ -252,6 +252,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - De **school** is verwerkingsverantwoordelijke, **Kademe** is verwerker. Vragen over inzage, verbeteren of verwijderen gaan naar de school (of naar `SUPPORT_EMAIL` als dat is ingesteld). Klachten: de Belgische Gegevensbeschermingsautoriteit.
 - Kademe gebruikt **alleen noodzakelijke cookies** (sessie, gekozen school, taal, kleur, licht/donker) en vraagt daarom geen toestemming. Komt er ooit een cookie voor statistieken of reclame bij, dan eerst een toestemmingsbanner en een update van de verklaring. De lijst in `src/components/privacy-view.ts` moet gelijk blijven met de code.
 
+- Het **AVG-dossier** voor scholen staat in `docs/avg/` (concepten, december 2026): verwerkersovereenkomst, register van verwerkingen, subverwerkers, datalekprocedure (school informeren binnen 48 uur, de school meldt binnen 72 uur aan de GBA), DPIA-afweging, minderjarigen en algemene voorwaarden. Een nieuwe subverwerker meldt Kademe 30 dagen vooraf aan de scholen.
+
 ## 13. Taal en weergave
 
 - Alle schermen zijn er in het **Nederlands en Turks**; iedereen kiest zelf de taal.
