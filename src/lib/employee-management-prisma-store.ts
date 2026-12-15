@@ -33,12 +33,17 @@ async function employeeWriteScope(
   if (actor?.role === "COACH") return { id, organizationId, role: "MEMBER" };
   // SA-11: a schoolbeheerder manages only leerlingen and leraren, never the directeur or another
   // schoolbeheerder (REGELS 1.2). Their own profile stays editable where self-service is allowed.
+  // Look the target up by its key and pin its role, so the write stays a narrow equality match
+  // (a broad OR predicate makes Serializable transactions conflict with unrelated rows).
   if (actor?.role === "ADMIN") {
-    return {
-      id,
-      organizationId,
-      OR: [{ role: { in: ["MEMBER", "COACH"] } }, ...(allowMemberSelf ? [{ userId: actorUserId }] : [])],
-    };
+    const target = await transaction.organizationMembership.findUnique({
+      where: { id_organizationId: { id, organizationId } },
+      select: { role: true, userId: true },
+    });
+    if (!target) return { id, organizationId };
+    const allowed = target.role === "MEMBER" || target.role === "COACH" || (allowMemberSelf && target.userId === actorUserId);
+    // Not allowed: pin a role the target does not have, so the write matches nothing (same as not found).
+    return { id, organizationId, role: allowed ? target.role : target.role === "OWNER" ? "MEMBER" : "OWNER" };
   }
   return { id, organizationId };
 }
