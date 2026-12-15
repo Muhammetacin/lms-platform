@@ -1,0 +1,85 @@
+name: Beveiligingsscan staging (OWASP ZAP)
+
+# Alleen handmatig starten (Actions > Beveiligingsscan staging > Run workflow), nooit tegen productie.
+# De staging-poort vraagt Basic-auth: secrets STAGING_GATEWAY_USER en STAGING_GATEWAY_PASSWORD.
+# baseline = alleen kijken (passief, veilig); full = ook aanvallen proberen (XSS, SQL-injectie), duurt langer.
+on:
+  workflow_dispatch:
+    inputs:
+      scan:
+        description: "Soort scan"
+        type: choice
+        options: [baseline, full]
+        default: baseline
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-staging
+  cancel-in-progress: false
+
+env:
+  TARGET: https://staging-gateway-staging-39b6fd6e.up.railway.app
+
+jobs:
+  zap:
+    name: ZAP ${{ inputs.scan }} scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Poortinlog voorbereiden
+        env:
+          GATEWAY_USER: ${{ secrets.STAGING_GATEWAY_USER }}
+          GATEWAY_PASSWORD: ${{ secrets.STAGING_GATEWAY_PASSWORD }}
+        run: |
+          if [ -z "$GATEWAY_USER" ] || [ -z "$GATEWAY_PASSWORD" ]; then
+            echo "::error::Secrets STAGING_GATEWAY_USER en STAGING_GATEWAY_PASSWORD ontbreken."
+            exit 1
+          fi
+          value="Basic $(printf '%s:%s' "$GATEWAY_USER" "$GATEWAY_PASSWORD" | base64 -w0)"
+          echo "::add-mask::$value"
+          {
+            echo "ZAP_AUTH_HEADER=Authorization"
+            echo "ZAP_AUTH_HEADER_VALUE=$value"
+            echo "ZAP_AUTH_HEADER_SITE=${TARGET#https://}"
+          } >> "$GITHUB_ENV"
+
+      - name: Versie op staging
+        run: |
+          body=$(curl -s --max-time 30 -H "Authorization: $ZAP_AUTH_HEADER_VALUE" "$TARGET/api/health" || true)
+          version=$(printf '%s' "$body" | jq -r '.version // empty' 2>/dev/null || true)
+          echo "Versie op staging: ${version:-onbekend (ouder dan v1.0.24 of niet bereikbaar)}"
+          echo "**Versie op staging:** ${version:-onbekend (ouder dan v1.0.24 of niet bereikbaar)}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: ZAP-scan
+        run: |
+          mkdir -p zap && chmod 777 zap
+          script=zap-baseline.py
+          if [ "${{ inputs.scan }}" = "full" ]; then script=zap-full-scan.py; fi
+          docker run --rm -v "$PWD/zap:/zap/wrk:rw" \
+            -e ZAP_AUTH_HEADER -e ZAP_AUTH_HEADER_VALUE -e ZAP_AUTH_HEADER_SITE \
+            ghcr.io/zaproxy/zaproxy:stable "$script" \
+            -t "$TARGET" -r rapport.html -J rapport.json -I -m 5
+
+      - name: Samenvatting
+        if: always()
+        run: |
+          if [ ! -f zap/rapport.json ]; then echo "Geen rapport." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          {
+            echo "## ZAP ${{ inputs.scan }} scan"
+            echo
+            echo "| Risico | Melding | Aantal |"
+            echo "| --- | --- | --- |"
+            jq -r '[.site[].alerts[]] | sort_by(-(.riskcode|tonumber)) | .[] | "| \(.riskdesc) | \(.name) | \(.count) |"' zap/rapport.json
+            echo
+            echo "Volledig rapport: artefact **zap-rapport** (rapport.html)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapport bewaren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-rapport
+          path: zap/
+          retention-days: 30
