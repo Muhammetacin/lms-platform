@@ -361,6 +361,12 @@ test("MEMBER retains team reads without other employees' protected fields and ca
   expect(other).not.toHaveProperty("jobTitle");
   expect(other).not.toHaveProperty("department");
   expect(other).not.toHaveProperty("userId");
+  expect(other).not.toHaveProperty("email");
+  expect(other).toHaveProperty("employeeName", "Private Teammate");
+  // A learner sees only their own record in the member list, and cannot open someone else's (LMS-156).
+  const visibleEmployees = (await apiRequest(page, employeesPath, "GET")).body as { employees: Array<{ id: string }> };
+  expect(visibleEmployees.employees.map(({ id }) => id)).toEqual([memberEmployee!.id]);
+  expect((await apiRequest(page, employeesPath + "/" + otherEmployee.id, "GET")).status).toBe(404);
   expect((await apiRequest(page, teamsPath + "/" + team.id + "/members", "POST", { employeeId: otherEmployee.id })).status).toBe(403);
   expect((await apiRequest(page, teamsPath + "/" + team.id + "/members/" + otherEmployee.id, "DELETE")).status).toBe(403);
 

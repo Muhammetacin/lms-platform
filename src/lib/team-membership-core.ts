@@ -96,7 +96,8 @@ export function createTeamMembershipHandlers(dependencies: TeamMembershipDepende
         if (records === null) return teamNotFound();
         const members = records.map(({ userId, ...member }) => {
           if (tenant.role !== "MEMBER" || userId === tenant.userId) return member;
-          return { id: member.id, email: member.email, employeeName: member.employeeName };
+          // LMS-156 (#166): a learner sees a classmate's name, never their e-mail address.
+          return { id: member.id, employeeName: member.employeeName };
         });
         return json({ members });
       } catch (error) {

@@ -124,10 +124,9 @@ test("PostgreSQL enforces the employee tenant boundary through production handle
     const memberList = await memberHandlersB.GET();
     assert.equal(memberList.status, 200);
     const memberRows = (await memberList.json() as { employees: Array<Record<string, unknown>> }).employees;
-    const otherBEmployee = memberRows.find(({ id }) => id === multiB.id)!;
-    assert.equal(Object.hasOwn(otherBEmployee, "jobTitle"), false,
-      "A MEMBER cannot read another membership's profile fields.");
-    assert.equal(Object.hasOwn(otherBEmployee, "department"), false);
+    // LMS-156: a learner sees only their own membership, so no other row and no other profile fields.
+    assert.deepEqual(memberRows.map(({ id }) => id), [memberIn(users.memberB.id, orgB).id],
+      "A MEMBER cannot list other memberships.");
     assert.equal(memberRows.find(({ id }) => id === memberIn(users.memberB.id, orgB).id)?.jobTitle, "Tenant B member title");
     const foreignRead = await handlersA.GET_ONE(ownerBMembership.id);
     const unknownRead = await handlersA.GET_ONE(crypto.randomUUID());

@@ -53,6 +53,8 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 
 Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de server het verzoek.
 
+**Privacy tussen leerlingen** (sinds v1.2.2, #166): een leerling ziet in de ledenlijst van de school alleen zichzelf en kan het profiel van een ander lid niet openen. In de lijst van een klas ziet een leerling van klasgenoten alleen de naam, nooit het e-mailadres. Een vaste rolproef (`tests/e2e/role-matrix.spec.ts`) controleert de tabel hierboven per rol.
+
 ### 1.3 Wie komt waar terecht
 - Een **leerling** komt na het aanmelden in de leeromgeving (`/learn`).
 - Een **leraar, schoolbeheerder of directeur** komt in het beheer (`/admin`). Een leraar ziet het menu Rapporten niet.

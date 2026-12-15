@@ -162,15 +162,12 @@ test("PostgreSQL enforces employee profile tenant scope, membership ownership, a
     assert.ok(employeeRows.every((row) => !Object.hasOwn(row, "userId")));
 
     const memberList = await memberManagementHandlersA.GET();
-    assert.equal(memberList.status, 200, "MEMBER keeps previously authorized list access.");
+    assert.equal(memberList.status, 200, "MEMBER keeps list access to their own record.");
     const memberRows = (await memberList.json() as { employees: Array<Record<string, unknown>> }).employees;
-    assert.ok(memberRows.some(({ id }) => id === ownerA.id));
-    assert.ok(memberRows.some(({ id }) => id === otherMemberA.id));
-    assert.equal(memberRows.find(({ id }) => id === memberA.id)?.jobTitle, "Instructor",
+    // LMS-156: a learner sees only themselves, never the directeur or classmates.
+    assert.deepEqual(memberRows.map(({ id }) => id), [memberA.id]);
+    assert.equal(memberRows[0]?.jobTitle, "Instructor",
       "MEMBER can read profile fields on their own membership.");
-    const otherMemberRow = memberRows.find(({ id }) => id === otherMemberA.id)!;
-    assert.equal(Object.hasOwn(otherMemberRow, "jobTitle"), false);
-    assert.equal(Object.hasOwn(otherMemberRow, "department"), false);
     assert.ok(memberRows.every((row) => !Object.hasOwn(row, "userId")));
 
     const tenantBList = await makeManagementHandlers(asUser(users.ownerB)).GET();

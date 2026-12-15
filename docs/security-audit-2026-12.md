@@ -7,13 +7,13 @@
 
 ## Samenvatting
 
-De basis is sterk. Inloggen, sessies, uitnodigingen, rechten per rol en de afscherming tussen scholen zijn zorgvuldig gebouwd en worden in CI getest. De grootste bevinding was een **verouderde Next.js-versie met bekende kritieke lekken**; die is in deze PR bijgewerkt. Daarnaast ontbreken **beveiligingsheaders** (ticket #165). Er zijn geen lekken gevonden waarmee een leerling, leraar of school gegevens van een andere school kan zien.
+De basis is sterk. Inloggen, sessies, uitnodigingen, rechten per rol en de afscherming tussen scholen zijn zorgvuldig gebouwd en worden in CI getest. De grootste bevinding was een **verouderde Next.js-versie met bekende kritieke lekken**; die is in deze PR bijgewerkt. Daarnaast ontbreken **beveiligingsheaders** (ticket #165). Er zijn geen lekken gevonden waarmee iemand gegevens van een **andere school** kan zien. Binnen een school kon een leerling wel de namen en e-mailadressen van alle leden opvragen (SA-09, opgelost in v1.2.2).
 
 | Ernst | Aantal | Status |
 | --- | --- | --- |
 | Kritiek | 1 | Opgelost in deze PR |
 | Hoog | 1 | Opgelost in deze PR |
-| Middel | 2 | Ticket #165 en #162 |
+| Middel | 3 | SA-03 en SA-09 opgelost, SA-04 in #162 |
 | Laag | 4 | Zie hieronder, kleine vervolgacties |
 | Info / goed | 12 | Geen actie |
 
@@ -29,6 +29,7 @@ De basis is sterk. Inloggen, sessies, uitnodigingen, rechten per rol en de afsch
 | SA-06 | Laag | Lesbestanden (PDF, Word) worden `inline` vanaf hetzelfde domein getoond. Een kwaadaardige PDF met scripts kan in sommige PDF-lezers draaien. Alleen leraren kunnen lesbestanden uploaden. | **Opgelost** in v1.2.1 (#165) voor afbeeldingen, video's en profielfoto's (`sandbox`). PDF's blijven zonder sandbox, want browsers tonen een PDF niet in een sandbox. |
 | SA-07 | Laag | Een sessie blijft 7 dagen geldig, ook na deactiveren van een lid. De toegang tot de school wordt wel meteen geweigerd (lidmaatschap wordt bij elk verzoek gecontroleerd), maar de sessie zelf blijft bestaan. | Bij deactiveren en bij wachtwoordherstel alle sessies van de gebruiker wissen (meenemen in #162). |
 | SA-08 | Laag | Geen geautomatiseerde controle op afhankelijkheden in CI. Het kritieke Next.js-lek is pas nu opgemerkt. | `pnpm audit --prod --audit-level=critical` als CI-stap, of Dependabot-meldingen aanzetten op GitHub (instelling van de repo-eigenaar). |
+| SA-09 | **Middel** | Gevonden met de rolproef (#166): een **leerling** kon via `GET /api/organizations/employees` de naam en het e-mailadres van **alle leden van de school** opvragen (andere leerlingen, leraren, directeur), en via een klaslijst de e-mailadressen van klasgenoten. De leeromgeving gebruikt die gegevens niet. Bij minderjarigen is dat een onnodige verwerking (dataminimalisatie). | **Opgelost** in v1.2.2: een leerling ziet alleen zichzelf in de ledenlijst, krijgt 404 op het profiel van een ander, en ziet van klasgenoten alleen de naam. |
 
 ## Wat goed is (geen actie)
 
@@ -55,5 +56,5 @@ De basis is sterk. Inloggen, sessies, uitnodigingen, rechten per rol en de afsch
 ## Nog niet gedaan
 
 - Een geautomatiseerde scan (OWASP ZAP) tegen staging: alleen met akkoord, omdat het verkeer naar de gehoste omgeving stuurt.
-- Rolproef per rol als e2e-tests: ticket #166.
+- Rolproef per rol als e2e-tests: gedaan in #166 (`tests/e2e/role-matrix.spec.ts`), leverde SA-09 op.
 - Een externe pentest: voorlopig niet gewenst (besluit 14 december 2026).
