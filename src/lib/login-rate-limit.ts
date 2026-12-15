@@ -7,7 +7,7 @@ export const LOGIN_SOURCE_LIMIT = 150;
 export const LOGIN_RETRY_AFTER = 300;
 
 export function loginRateLimitKeys(headers: Headers, email: string, config: {
-  production: boolean; secret?: string; trustedHeader?: string; purpose?: "activation";
+  production: boolean; secret?: string; trustedHeader?: string; purpose?: "activation" | "reset";
 }) {
   const { production, secret, trustedHeader } = config;
   if (production && (!secret || Buffer.byteLength(secret) < 32 || !trustedHeader)) {

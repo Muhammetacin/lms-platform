@@ -38,6 +38,7 @@ model User {
   passwordCredential PasswordCredential?
   sessions     Session[]
   invitations  EmployeeInvitation[]
+  passwordResets PasswordResetToken[]
   feedbackTickets FeedbackTicket[] @relation("FeedbackTicketAuthor")
   feedbackComments FeedbackComment[]
   feedbackAttachments FeedbackAttachment[]
@@ -543,6 +544,8 @@ enum AuditAction {
   EMPLOYEE_REACTIVATED
   EMPLOYEE_DELETED
   EMPLOYEE_DATA_EXPORTED
+  PASSWORD_RESET_SENT
+  PASSWORD_RESET_COMPLETED
   ORGANIZATION_CREATED
   ORGANIZATION_RENAMED
   ORGANIZATION_ARCHIVED
@@ -764,4 +767,20 @@ model FeedbackComment {
   createdAt    DateTime            @default(now())
 
   @@index([ticketId, createdAt])
+}
+
+/// LMS-152 (#162): one-time password reset link. Only a SHA-256 hash of the token is stored; it is valid
+/// for one hour, works once, and a newer link for the same user invalidates the older ones.
+model PasswordResetToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }

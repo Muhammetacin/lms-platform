@@ -46,7 +46,8 @@ export type OrganizationPermission =
   | "MANAGE_ORGANIZATION_OWNERSHIP"
   | "VIEW_AUDIT_LOG"
   | "SUBMIT_FEEDBACK"
-  | "VIEW_SCHOOL_FEEDBACK";
+  | "VIEW_SCHOOL_FEEDBACK"
+  | "SEND_PASSWORD_RESET";
 
 export const ORGANIZATION_PERMISSION_ROLES = {
   VIEW_ORGANIZATION: "MEMBER",
@@ -68,6 +69,8 @@ export const ORGANIZATION_PERMISSION_ROLES = {
   SUBMIT_FEEDBACK: "COACH",
   /** Meldingen van de eigen school bekijken (directeur en platformbeheerder; sinds v1.1.8 ook voor eigen meldingen). Triage = alleen platformbeheerder. */
   VIEW_SCHOOL_FEEDBACK: "OWNER",
+  /** LMS-152 (#162): herstellink sturen (schoolbeheerder en directeur; nooit naar een directeur). */
+  SEND_PASSWORD_RESET: "ADMIN",
 } satisfies Record<OrganizationPermission, OrganizationRole>;
 
 const roleRank: Record<OrganizationRole, number> = {

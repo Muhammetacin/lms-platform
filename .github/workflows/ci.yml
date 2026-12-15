@@ -263,6 +263,9 @@ jobs:
       - name: Privacy and cookie statement unit tests
         run: pnpm test:privacy
 
+      - name: Password reset unit tests
+        run: pnpm test:password-reset
+
       - name: Employee Management UI tests
         run: pnpm test:employee-management-ui
 
@@ -319,6 +322,9 @@ jobs:
 
       - name: Audit log PostgreSQL tests
         run: pnpm test:audit-log:db
+
+      - name: Password reset PostgreSQL tests
+        run: pnpm test:password-reset:db
 
       - name: Learner history PostgreSQL tests
         run: pnpm test:learner-history:db

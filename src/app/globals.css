@@ -4690,3 +4690,8 @@ a.secondary-action {
   align-items: center;
   text-decoration: none;
 }
+
+/* LMS-152: "Wachtwoord vergeten?" staat boven "Eerste keer aanmelden?". */
+.auth-forgot-link {
+  display: block;
+}

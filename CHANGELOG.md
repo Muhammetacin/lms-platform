@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.2.6 — 2026-12-15
+- Wachtwoord vergeten (#162, LMS-152): herstellink via het aanmeldscherm of door de schoolbeheerder/directeur, eenmalig en 1 uur geldig, mail in NL en TR; na herstel is de persoon overal afgemeld.
+
 ## v1.2.5 — 2026-12-15
 - Recht op inzage en vergetelheid (#169, LMS-159): leden downloaden hun eigen gegevens, de school kan dat voor een lid (in het auditlog), en wie in geen enkele school meer lid is, wordt na verwijderen helemaal gewist.
 

@@ -49,6 +49,7 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 | AI-instellingen en budget, AI-inhoud goedkeuren | ✅ | ✅ | ❌ | ❌ |
 | Rapporten bekijken | ✅ | ✅ | ❌ | ❌ |
 | Auditlog bekijken | ✅ | ❌ | ❌ | ❌ |
+| Herstellink voor wachtwoord sturen | ✅ (niet naar directeur) | ✅ (leerling, leraar) | ❌ | ❌ |
 | Directeur aanstellen of wijzigen | alleen platformbeheerder | | | |
 
 Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de server het verzoek.
@@ -87,7 +88,10 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Bij het activeren kiest de leerling een wachtwoord van **minstens 12 tekens**. Daarna meldt hij zich gewoon aan.
 - Een sessie blijft **7 dagen** geldig.
 - Te veel mislukte aanmeldpogingen worden afgeremd: meer dan 10 per account of 150 per netwerkadres binnen 5 minuten geeft een wachttijd van 5 minuten.
-- Wachtwoord vergeten/herstellen bestaat nog niet.
+- **Wachtwoord vergeten** (sinds v1.2.6, #162): via "Wachtwoord vergeten?" op het aanmeldscherm vraagt iemand een herstellink aan. Het scherm zegt altijd hetzelfde, ook als het adres niet bestaat. Alleen wie al een wachtwoord heeft en actief lid is van een actieve school (of de platformbeheerder) krijgt een mail. Afremmen: hoogstens 3 aanvragen per e-mailadres en 10 per netwerkadres per 5 minuten.
+- De **herstellink** werkt één keer en is **1 uur** geldig; een nieuwe link maakt de vorige ongeldig. Het nieuwe wachtwoord heeft minstens 12 tekens. Na het wijzigen is de persoon **overal afgemeld** (alle sessies gewist).
+- **De school** (schoolbeheerder en directeur) kan bij een actief lid met wachtwoord op het profiel **Herstellink sturen**, handig voor jonge leerlingen. De schoolbeheerder voor leerlingen en leraren, de directeur ook voor schoolbeheerders. Naar een directeur stuurt niemand een herstellink; die gebruikt zelf "Wachtwoord vergeten?". De link gaat altijd naar het e-mailadres van het lid, nooit naar de school.
+- Auditlog: "Herstellink voor wachtwoord verstuurd" (door de school) en "Wachtwoord hersteld" (in elke school waar de persoon actief lid is), zonder link of e-mailadres.
 - **Deactiveren** van een lid: hij kan de school niet meer openen, maar alles blijft bewaard. Weer activeren herstelt de toegang met de hele leergeschiedenis.
 - **Verwijderen** kan alleen na deactiveren en wist alles van die persoon in deze school (profiel, klassen, voortgang, badges, certificaten). Lidmaatschappen in andere scholen blijven bestaan. Is de persoon daarna **in geen enkele school meer lid**, dan wordt ook het account zelf gewist (e-mailadres, wachtwoord, sessies, uitnodigingen): het recht op vergetelheid (sinds v1.2.5, #169). Het account van de platformbeheerder blijft altijd. In het auditlog en bij meldingen blijft alleen een anonieme verwijzing.
 - Profielvelden per school: naam, functie, groep, telefoon, leerlingnummer (uniek binnen de school). Een leerling wijzigt zelf naam, functie, groep en telefoon; het leerlingnummer alleen het personeel. Profielfoto maximaal 2 MB.
@@ -235,8 +239,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 12. E-mail
 
-- Het platform verstuurt op dit moment alleen **uitnodigingsmails**, via Brevo met afzendernaam "Kademe". Zonder e-mailinstellingen weigert het uitnodigen, zonder dat er een link wordt gemaakt.
-- De uitnodigingslink staat alleen in de mail en is nooit zichtbaar in het beheer.
+- Het platform verstuurt **uitnodigingsmails** en **herstelmails** (wachtwoord vergeten, in NL en TR), via Brevo met afzendernaam "Kademe". Zonder e-mailinstellingen weigert het uitnodigen of herstellen, zonder dat er een link wordt gemaakt.
+- De uitnodigings- en herstellink staan alleen in de mail en zijn nooit zichtbaar in het beheer.
 - Er gaat geen live e-mail of deploy de deur uit zonder uitdrukkelijke toestemming van Muhammet.
 
 ## 12a. Monitoring en support
@@ -304,7 +308,6 @@ Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbre
 
 
 - Dagelijkse geplande opruimtaak voor screenshots van meldingen (`pnpm db:feedback-cleanup`) op de hosting.
-- Wachtwoord vergeten/herstellen.
 - Een hele school definitief wissen.
 - Dagelijkse geplande opruimtaak voor het auditlog op Railway.
 - Railway-healthcheck op `/api/health`, uptime-monitor en `SUPPORT_EMAIL` op de hosting.
