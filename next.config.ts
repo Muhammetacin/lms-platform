@@ -1,5 +1,17 @@
 import type { NextConfig } from "next";
+import { pageSecurityHeaders, sharedSecurityHeaders } from "./src/lib/security-headers";
 
-const nextConfig: NextConfig = {};
+const production = process.env.NODE_ENV === "production";
+
+const nextConfig: NextConfig = {
+  // LMS-155: security headers on every response; the page policy (CSP) on pages only,
+  // because file and API routes set their own, stricter policy.
+  async headers() {
+    return [
+      { source: "/:path*", headers: sharedSecurityHeaders({ production }) },
+      { source: "/((?!api/).*)", headers: pageSecurityHeaders({ production }) },
+    ];
+  },
+};
 
 export default nextConfig;

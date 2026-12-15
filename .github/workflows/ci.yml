@@ -257,6 +257,9 @@ jobs:
       - name: Health and support unit tests
         run: pnpm test:health
 
+      - name: Security headers unit tests
+        run: pnpm test:security-headers
+
       - name: Employee Management UI tests
         run: pnpm test:employee-management-ui
 

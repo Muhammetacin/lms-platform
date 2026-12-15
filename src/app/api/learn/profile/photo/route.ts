@@ -2,6 +2,7 @@ import { isTrustedAuthRequest } from "@/lib/auth-core";
 import { isCourseId } from "@/lib/course-core";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { imageMediaType, readUploadBody } from "@/lib/upload-body";
+import { uploadedMediaPolicy } from "@/lib/security-headers";
 
 const photoLimit = 2 * 1024 * 1024;
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -37,7 +38,7 @@ export function GET(request: Request) {
       select: { mediaType: true, bytes: true },
     });
     if (!photo) return response(404);
-    return new Response(new Uint8Array(photo.bytes), { headers: { ...privateHeaders, "Content-Type": photo.mediaType } });
+    return new Response(new Uint8Array(photo.bytes), { headers: { ...privateHeaders, "Content-Type": photo.mediaType, "Content-Security-Policy": uploadedMediaPolicy } });
   });
 }
 
