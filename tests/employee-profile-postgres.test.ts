@@ -297,6 +297,8 @@ test("PostgreSQL enforces employee profile tenant scope, membership ownership, a
     } else {
       assert.equal(reactivated.status, 404);
       assert.equal(deleted.status, 204);
+      // LMS-159: with no school left, the account itself is erased (sessions and password too).
+      assert.equal(await db.user.count({ where: { id: users.memberA.id } }), 0);
     }
   } finally {
     await db.organization.deleteMany({ where: { id: { in: [orgA, orgB] } } });

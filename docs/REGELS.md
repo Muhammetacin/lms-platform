@@ -89,7 +89,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Te veel mislukte aanmeldpogingen worden afgeremd: meer dan 10 per account of 150 per netwerkadres binnen 5 minuten geeft een wachttijd van 5 minuten.
 - Wachtwoord vergeten/herstellen bestaat nog niet.
 - **Deactiveren** van een lid: hij kan de school niet meer openen, maar alles blijft bewaard. Weer activeren herstelt de toegang met de hele leergeschiedenis.
-- **Verwijderen** kan alleen na deactiveren en wist alles van die persoon in deze school (profiel, klassen, voortgang, badges, certificaten). Het account en lidmaatschappen in andere scholen blijven bestaan.
+- **Verwijderen** kan alleen na deactiveren en wist alles van die persoon in deze school (profiel, klassen, voortgang, badges, certificaten). Lidmaatschappen in andere scholen blijven bestaan. Is de persoon daarna **in geen enkele school meer lid**, dan wordt ook het account zelf gewist (e-mailadres, wachtwoord, sessies, uitnodigingen): het recht op vergetelheid (sinds v1.2.5, #169). Het account van de platformbeheerder blijft altijd. In het auditlog en bij meldingen blijft alleen een anonieme verwijzing.
 - Profielvelden per school: naam, functie, groep, telefoon, leerlingnummer (uniek binnen de school). Een leerling wijzigt zelf naam, functie, groep en telefoon; het leerlingnummer alleen het personeel. Profielfoto maximaal 2 MB.
 
 ## 4. Klassen
@@ -253,6 +253,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Kademe gebruikt **alleen noodzakelijke cookies** (sessie, gekozen school, taal, kleur, licht/donker) en vraagt daarom geen toestemming. Komt er ooit een cookie voor statistieken of reclame bij, dan eerst een toestemmingsbanner en een update van de verklaring. De lijst in `src/components/privacy-view.ts` moet gelijk blijven met de code.
 
 - Het **AVG-dossier** voor scholen staat in `docs/avg/` (concepten, december 2026): verwerkersovereenkomst, register van verwerkingen, subverwerkers, datalekprocedure (school informeren binnen 48 uur, de school meldt binnen 72 uur aan de GBA), DPIA-afweging, minderjarigen en algemene voorwaarden. Een nieuwe subverwerker meldt Kademe 30 dagen vooraf aan de scholen.
+
+- **Recht op inzage** (#169): elk lid downloadt op zijn profiel (leerling: Mijn profiel) al zijn gegevens van de huidige school als JSON-bestand (`/api/learn/export`). De school doet dat voor een lid, bijvoorbeeld op vraag van een ouder, met de knop **Gegevens downloaden** op het profiel in het beheer: dezelfde rechten als dat lid beheren (een leraar alleen voor leerlingen). Elke download door de school komt in het auditlog ("Gegevens gedownload"). Wachtwoord-hashes en tokens staan nooit in de download.
 
 ## 13. Taal en weergave
 

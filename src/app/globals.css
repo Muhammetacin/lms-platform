@@ -4675,3 +4675,18 @@ p + .quiz-form {
   justify-self: center;
   text-align: center;
 }
+
+/* LMS-159: download eigen gegevens op het leerlingprofiel. */
+.learner-data-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+a.secondary-action {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

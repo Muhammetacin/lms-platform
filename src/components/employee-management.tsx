@@ -707,6 +707,18 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
         )}
       </section>}
 
+      {(actorRole !== "COACH" || profile.role === "MEMBER") && <section className="employee-profile-panel employee-profile-notes" aria-labelledby="employee-privacy-heading">
+        <div>
+          <p className="admin-eyebrow">{t("Privacy", "Gizlilik")}</p>
+          <h2 id="employee-privacy-heading">{t("Gegevens opvragen", "Veri talebi")}</h2>
+          <p>{t(
+            "Vraagt deze persoon (of een ouder) welke gegevens Kademe bewaart? Download dan alles in één bestand. Dit komt in het auditlog.",
+            "Bu kişi (veya velisi) Kademe'nin hangi verileri sakladığını mı soruyor? Tümünü tek bir dosya olarak indir. Bu işlem denetim kaydına yazılır.",
+          )}</p>
+        </div>
+        <a className="secondary-action" href={`/api/organizations/employees/${profile.id}/export`} download>{t("Gegevens downloaden", "Verileri indir")}</a>
+      </section>}
+
       <CourseBuilderDialog
 
         open={editing && draft !== null}
