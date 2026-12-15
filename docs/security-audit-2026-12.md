@@ -30,6 +30,7 @@ De basis is sterk. Inloggen, sessies, uitnodigingen, rechten per rol en de afsch
 | SA-07 | Laag | Een sessie blijft 7 dagen geldig, ook na deactiveren van een lid. De toegang tot de school wordt wel meteen geweigerd (lidmaatschap wordt bij elk verzoek gecontroleerd), maar de sessie zelf blijft bestaan. | Bij wachtwoordherstel opgelost in v1.2.6 (alle sessies gewist). Bij deactiveren nog niet: dat zou de persoon ook in andere scholen afmelden; de toegang tot de school wordt wel meteen geweigerd. |
 | SA-08 | Laag | Geen geautomatiseerde controle op afhankelijkheden in CI. Het kritieke Next.js-lek is pas nu opgemerkt. | `pnpm audit --prod --audit-level=critical` als CI-stap, of Dependabot-meldingen aanzetten op GitHub (instelling van de repo-eigenaar). **Opgelost in v1.2.8**: `.github/dependabot.yml` (wekelijks npm, maandelijks Actions). |
 | SA-09 | **Middel** | Gevonden met de rolproef (#166): een **leerling** kon via `GET /api/organizations/employees` de naam en het e-mailadres van **alle leden van de school** opvragen (andere leerlingen, leraren, directeur), en via een klaslijst de e-mailadressen van klasgenoten. De leeromgeving gebruikt die gegevens niet. Bij minderjarigen is dat een onnodige verwerking (dataminimalisatie). | **Opgelost** in v1.2.2: een leerling ziet alleen zichzelf in de ledenlijst, krijgt 404 op het profiel van een ander, en ziet van klasgenoten alleen de naam. |
+| SA-10 | Laag | Gevonden met de ZAP-scan: de header `X-Powered-By: Next.js` verraadt welk framework draait. | **Opgelost** in v1.2.10: `poweredByHeader: false` in `next.config.ts`, gecontroleerd in de e2e-test. |
 
 ## Wat goed is (geen actie)
 
@@ -53,8 +54,25 @@ De basis is sterk. Inloggen, sessies, uitnodigingen, rechten per rol en de afsch
 - Zoeken naar gevaarlijke patronen (XSS, onveilige SQL, `eval`) en naar geheimen in de hele git-geschiedenis.
 - `pnpm audit --prod` voor en na de update.
 
+## ZAP-scan tegen staging (15 december 2026)
+
+Passieve scan (`baseline`) met OWASP ZAP via `.github/workflows/security-scan.yml`, ingelogd op de staging-poort, tegen **v1.2.8** op staging. 38 adressen bekeken: **0 fouten, 60 controles geslaagd, 8 waarschuwingen**.
+
+| Waarschuwing | Oordeel |
+| --- | --- |
+| `X-Powered-By`-header (5 adressen) | Echt, laag: SA-10, opgelost in v1.2.10. |
+| CSP: `script-src 'unsafe-inline'` (10) | Bekend uit SA-03: Next.js gebruikt inline scripts. Een CSP met nonce is een later ticket. |
+| Geen anti-CSRF-tokens in formulieren (4: aanmelden, eerste aanmelding, wachtwoord vergeten) | Vals alarm: formulieren posten via `fetch` met JSON; de server weigert verzoeken met een vreemde `Origin` of zonder JSON, en de sessiecookie is `SameSite`. |
+| Cross-Origin-Embedder-Policy ontbreekt (7) | Laag, bewust zo gelaten: `require-corp` kan geüploade media blokkeren en voegt voor Kademe weinig toe. |
+| Grote redirect (2: `/` naar `/login`) | Vals alarm: de inhoud van de redirect bevat alleen het doeladres. |
+| Niet-cachebare inhoud, moderne webapp, aanmeldverzoek herkend | Informatief, geen actie. |
+
+Geslaagd zijn onder meer: HSTS, X-Frame-Options, X-Content-Type-Options, Permissions-Policy, cookies met `HttpOnly`, `Secure` en `SameSite`, geen kwetsbare JavaScript-bibliotheken, geen lekkende foutmeldingen of broncode, geen persoonsgegevens in adressen.
+
+Nog te doen: een `full` scan (ook actieve aanvallen) en een scan als ingelogde gebruiker, want zonder aanmelden ziet ZAP alleen de openbare pagina's.
+
 ## Nog niet gedaan
 
-- Een geautomatiseerde scan (OWASP ZAP) tegen staging: akkoord van Muhammet op 15 december 2026. Workflow `.github/workflows/security-scan.yml` (v1.2.9), handmatig te starten onder Actions: `baseline` (passief) of `full` (ook actieve aanvallen). Alleen staging, nooit productie; de uitkomst komt in een aanvulling op dit rapport.
+- ZAP `full` scan en scan als ingelogde gebruiker (de passieve scan staat hierboven). Workflow `.github/workflows/security-scan.yml`, alleen tegen staging.
 - Rolproef per rol als e2e-tests: gedaan in #166 (`tests/e2e/role-matrix.spec.ts`), leverde SA-09 op.
 - Een externe pentest: voorlopig niet gewenst (besluit 14 december 2026).
