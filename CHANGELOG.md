@@ -3,7 +3,7 @@
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
 ## v1.2.15 — 2026-12-16
-- Afhankelijkheden bijgewerkt (Dependabot #180-#186: Next.js 16.5, Prisma 7.10, TypeScript 6, @types/node 26, GitHub Actions v6/v7); `docs/IDEEEN.md` opgeschoond.
+- Afhankelijkheden bijgewerkt (Dependabot #180-#186: Next.js 16.5, Prisma 7.10, TypeScript 6, @types/node 26, GitHub Actions v6/v7); `docs/IDEEEN.md` opgeschoond. De ontwikkelindicator van Next.js staat uit (`devIndicators: false`), omdat Next.js 16.5 daarin een extra statusmelding toont.
 
 ## v1.2.14 — 2026-12-16
 - Voorbereiding op een privé repo: de browsersuite draait alleen nog op PR's, een nieuwe push stopt de vorige run, rapporten alleen bij een fout; uitleg in `docs/github-prive.md`.
