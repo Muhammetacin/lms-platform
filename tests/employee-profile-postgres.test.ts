@@ -36,6 +36,7 @@ test("PostgreSQL enforces employee profile tenant scope, membership ownership, a
     ownerA: { id: crypto.randomUUID(), email: `${crypto.randomUUID()}@example.test` },
     ownerB: { id: crypto.randomUUID(), email: `${crypto.randomUUID()}@example.test` },
     adminA: { id: crypto.randomUUID(), email: `${crypto.randomUUID()}@example.test` },
+    otherAdminA: { id: crypto.randomUUID(), email: `${crypto.randomUUID()}@example.test` },
     memberA: { id: crypto.randomUUID(), email: `${crypto.randomUUID()}@example.test` },
     otherMemberA: { id: crypto.randomUUID(), email: `${crypto.randomUUID()}@example.test` },
     memberB: { id: crypto.randomUUID(), email: `${crypto.randomUUID()}@example.test` },
@@ -300,6 +301,26 @@ test("PostgreSQL enforces employee profile tenant scope, membership ownership, a
       // LMS-159: with no school left, the account itself is erased (sessions and password too).
       assert.equal(await db.user.count({ where: { id: users.memberA.id } }), 0);
     }
+
+    // SA-11 (pentest 16-12-2026): a schoolbeheerder must not touch the directeur or another schoolbeheerder.
+    const otherAdminA = await db.organizationMembership.create({
+      data: { userId: users.otherAdminA.id, organizationId: orgA, role: "ADMIN", employeeName: "Other Admin A" },
+    });
+    for (const target of [ownerA, otherAdminA]) {
+      assert.equal(await store.updateName(orgA, target.id, "Overgenomen", users.adminA.id), null);
+      assert.equal(await store.updateProfile(orgA, target.id, { jobTitle: "Overgenomen" }, users.adminA.id), null);
+      assert.equal(await store.deactivate(orgA, target.id, users.adminA.id), null);
+      const unchanged = await db.organizationMembership.findUniqueOrThrow({ where: { id: target.id } });
+      assert.notEqual(unchanged.employeeName, "Overgenomen");
+      assert.notEqual(unchanged.jobTitle, "Overgenomen");
+      assert.equal(unchanged.active, true);
+    }
+    await db.organizationMembership.update({ where: { id: otherAdminA.id }, data: { active: false } });
+    assert.equal((await store.reactivate(orgA, otherAdminA.id, users.adminA.id)), null);
+    assert.equal(await store.delete(orgA, otherAdminA.id, users.adminA.id), "not_found");
+    // Own profile stays editable, and the directeur still manages schoolbeheerders.
+    assert.equal((await store.updateProfile(orgA, adminA.id, { jobTitle: "Beheer" }, users.adminA.id))?.jobTitle, "Beheer");
+    assert.equal((await store.reactivate(orgA, otherAdminA.id, users.ownerA.id))?.active, true);
   } finally {
     await db.organization.deleteMany({ where: { id: { in: [orgA, orgB] } } });
     await db.user.deleteMany({ where: { id: { in: Object.values(users).map(({ id }) => id) } } });

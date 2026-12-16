@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.2.11 — 2026-12-16
+- Pentest: een schoolbeheerder kan de directeur en andere schoolbeheerders niet meer wijzigen, (de)activeren, verwijderen of exporteren (SA-11); nieuwe e2e-pentestmatrix.
+
 ## v1.2.10 — 2026-12-15
 - ZAP-scan op staging verwerkt in het auditrapport; de header `X-Powered-By` is weg (SA-10).
 
