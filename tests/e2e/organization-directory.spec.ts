@@ -20,67 +20,66 @@ async function testDatabase() {
   }
 }
 
-test("organization selection respects active memberships and rejects changes from an old tab", async ({ page, context, e2e }) => {
+test("only the directeur renames the school, on the dashboard; staff never see the schools page", async ({ page, browser, baseURL, e2e }) => {
   const db = await testDatabase();
-  const membershipId = crypto.randomUUID();
   const renamed = `${e2e.organizationA.name} gewijzigd`;
+  const adminContext = await browser.newContext({ baseURL });
+  try {
+    await login(page, e2e.users.ownerA, "/admin");
+    await expect(page.getByRole("link", { name: "Scholen", exact: true })).toHaveCount(0);
+    await page.getByRole("textbox", { name: "Schoolnaam" }).fill(renamed);
+    await page.getByRole("button", { name: "Naam opslaan" }).click();
+    await expect(page.getByRole("status")).toHaveText("Schoolnaam opgeslagen.");
+    await expect(page.locator(".admin-organization strong")).toHaveText(renamed);
+    const events = await db.query(
+      'SELECT count(*)::int AS count FROM "AuditEvent" WHERE action = \'ORGANIZATION_RENAMED\' AND "organizationId" = $1',
+      [e2e.organizationA.id],
+    );
+    expect(events.rows[0].count).toBeGreaterThan(0);
+    await page.goto("/organizations");
+    await expect(page).toHaveURL("/admin");
+
+    const admin = await adminContext.newPage();
+    await login(admin, e2e.users.adminA, "/admin");
+    await expect(admin.getByRole("link", { name: "Scholen", exact: true })).toHaveCount(0);
+    await expect(admin.getByRole("textbox", { name: "Schoolnaam" })).toHaveCount(0);
+    expect((await apiRequest(admin, "/api/organizations/settings", "PATCH", { name: "Verboden wijziging" })).status).toBe(403);
+    await admin.goto("/organizations");
+    await expect(admin).toHaveURL("/admin");
+  } finally {
+    await adminContext.close();
+    await db.query('UPDATE "Organization" SET name = $1 WHERE id = $2', [e2e.organizationA.name, e2e.organizationA.id]);
+    await db.end();
+  }
+});
+
+test("switching schools rejects changes from an old tab", async ({ page, context, e2e }) => {
+  const db = await testDatabase();
   const courseTitle = `Schoolproef ${crypto.randomUUID().slice(0, 8)}`;
   const staleTitle = `${courseTitle} oud tabblad`;
   const staleTab = await context.newPage();
   try {
-    await login(page, e2e.users.adminA);
-    await page.getByRole("link", { name: "Scholen", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Scholen", exact: true })).toBeVisible();
-    await expect(organizationRow(page, e2e.organizationB.name)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "School aanmaken" })).toHaveCount(0);
-    const original = organizationRow(page, e2e.organizationA.name);
-    await original.getByRole("button", { name: `Naam wijzigen: ${e2e.organizationA.name}` }).click();
-    const rename = page.getByRole("dialog", { name: "Naam wijzigen" });
-    await rename.getByRole("textbox", { name: "Schoolnaam" }).fill(renamed);
-    await rename.getByRole("button", { name: "Naam opslaan" }).click();
-    await expect(page.getByRole("status")).toHaveText("Schoolnaam opgeslagen.");
-
-    await db.query(`
-      INSERT INTO "OrganizationMembership" (id, "userId", "organizationId", role, active, "updatedAt")
-      SELECT $1, id, $2, 'ADMIN', false, NOW() FROM "User" WHERE email = $3
-    `, [membershipId, e2e.organizationB.id, e2e.users.adminA.email]);
-    await page.reload();
-    await expect(organizationRow(page, e2e.organizationB.name)).toHaveCount(0);
-    await db.query('UPDATE "OrganizationMembership" SET active = true WHERE id = $1', [membershipId]);
-
+    await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
+    await login(page, e2e.users.ownerA);
     await staleTab.goto("/admin/courses/new");
     await staleTab.getByLabel("Titel").fill(staleTitle);
     await staleTab.getByLabel("Beschrijving").fill("Mag niet in de nieuwe school worden opgeslagen.");
-    await page.reload();
-    await page.getByRole("button", { name: `Beheren: ${e2e.organizationB.name}` }).click();
+    await page.goto("/organizations");
+    await organizationRow(page, e2e.organizationB.name).getByRole("button", { name: `Beheren: ${e2e.organizationB.name}` }).click();
     await expect(page).toHaveURL("/admin");
-    await expect(page.locator("body")).toHaveAttribute("data-organization-id", e2e.organizationB.id);
-    await page.reload();
     await expect(page.locator("body")).toHaveAttribute("data-organization-id", e2e.organizationB.id);
 
     const blocked = staleTab.waitForResponse((response) =>
       response.url().endsWith("/api/organizations/courses") && response.request().method() === "POST");
     await staleTab.getByRole("button", { name: "Cursus aanmaken" }).click();
     expect((await blocked).status()).toBe(403);
-    expect((await apiRequest(page, "/api/organizations/courses", "POST", { title: staleTitle, description: staleTitle })).status).toBe(403);
 
     await createCourse(page, courseTitle);
     const { rows } = await db.query('SELECT title, "organizationId" FROM "Course" WHERE title IN ($1, $2)', [courseTitle, staleTitle]);
     expect(rows).toEqual([{ title: courseTitle, organizationId: e2e.organizationB.id }]);
-
-    await db.query('UPDATE "OrganizationMembership" SET active = false WHERE id = $1', [membershipId]);
-    await page.goto("/organizations");
-    await expect(organizationRow(page, e2e.organizationB.name)).toHaveCount(0);
-    await expect(organizationRow(page, renamed).getByText("Huidige school").filter({ visible: true })).toBeVisible();
-
-    await db.query('UPDATE "OrganizationMembership" SET active = true, role = \'MEMBER\' WHERE id = $1', [membershipId]);
-    await page.goto("/");
-    await expect(page).toHaveURL("/learn");
-    await expect(page.locator("body")).toHaveAttribute("data-organization-id", e2e.organizationB.id);
   } finally {
     await db.query('DELETE FROM "Course" WHERE title IN ($1, $2)', [courseTitle, staleTitle]);
-    await db.query('UPDATE "Organization" SET name = $1 WHERE id = $2', [e2e.organizationA.name, e2e.organizationA.id]);
-    await db.query('DELETE FROM "OrganizationMembership" WHERE id = $1', [membershipId]);
+    await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
     await db.end();
   }
 });

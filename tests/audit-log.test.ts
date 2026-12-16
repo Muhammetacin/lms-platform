@@ -80,3 +80,10 @@ test("the menu shows Auditlog only when asked", () => {
   const directory = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/organizations", showAuditLog: true, directoryOnly: true }));
   assert.doesNotMatch(directory, /\/admin\/audit/);
 });
+
+test("v1.2.13: the menu shows Scholen only for the platformbeheerder", () => {
+  const school = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin", showAuditLog: true }));
+  assert.doesNotMatch(school, /href="\/organizations"/);
+  const platform = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/organizations", showSchools: true, directoryOnly: true }));
+  assert.match(platform, /href="\/organizations"[^>]*aria-current="page"/);
+});

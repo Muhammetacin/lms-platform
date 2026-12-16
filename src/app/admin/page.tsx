@@ -6,6 +6,7 @@ import {
   AdminDashboardView,
   AdminDataUnavailableView,
 } from "@/components/admin-portal-view";
+import { SchoolNameForm } from "@/components/school-name-form";
 import { getAdminDashboardCounts, getAdminPortalAccess } from "@/lib/admin-portal-server";
 
 export async function generateMetadata() {
@@ -27,5 +28,9 @@ export default async function AdminDashboardPage() {
   } catch {
     return <AdminDataUnavailableView language={language} />;
   }
-  return <AdminDashboardView language={language} profile={access.profile} counts={counts} />;
+  // v1.2.13: alleen de directeur (en de platformbeheerder als directeur) wijzigt de schoolnaam.
+  const schoolSettings = access.tenant.role === "OWNER"
+    ? <SchoolNameForm organizationId={access.tenant.organizationId} name={access.profile.organizationName} />
+    : undefined;
+  return <AdminDashboardView language={language} profile={access.profile} counts={counts} schoolSettings={schoolSettings} />;
 }

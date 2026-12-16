@@ -27,6 +27,7 @@ Schooltaal: in de code en de database heten de begrippen anders. De vertaling:
 - De platformbeheerder heeft in **elke school** die niet gearchiveerd is directeursrechten, ook als de school op inactief staat. Daarvoor is geen lidmaatschap nodig.
 - Hij staat daardoor nooit in lijsten van leerlingen, leraren, klassen of rapporten. In de kop ziet hij "Platformbeheerder" in plaats van een schoolrol.
 - Alleen de platformbeheerder kan scholen **aanmaken**, op inactief zetten, weer activeren, **archiveren** en terugzetten (pagina `/organizations`).
+- **De scholenpagina (`/organizations`, menu Scholen) is alleen voor de platformbeheerder** (sinds v1.2.13). Een directeur, schoolbeheerder, leraar of leerling ziet het menu niet; wie de pagina toch opent, gaat naar het beheer (personeel) of naar `/learn` (leerling). Wie in meer scholen lid is, kan daardoor zelf niet meer wisselen en komt in zijn standaardschool.
 - Alleen de platformbeheerder kan iemand tot **directeur** benoemen of een directeur een andere rol geven.
 - Al zijn acties komen in het auditlog van de betreffende school.
 - Een school definitief wissen kan niemand (nog niet gebouwd).
@@ -37,7 +38,7 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 | Wat | Directeur | Schoolbeheerder | Leraar | Leerling |
 | --- | :-: | :-: | :-: | :-: |
 | School bekijken, eigen profiel beheren | ✅ | ✅ | ✅ | ✅ |
-| Schoolnaam wijzigen | ✅ | ✅ | ❌ | ❌ |
+| Schoolnaam wijzigen (op het dashboard) | ✅ | ❌ | ❌ | ❌ |
 | Leerlingen toevoegen, uitnodigen, (de)activeren, verwijderen | ✅ | ✅ | ✅ | ❌ |
 | Leraren en schoolbeheerders beheren | ✅ | alleen leraren | ❌ | ❌ |
 | Klassen maken en indelen | ✅ | ✅ | ✅ | ❌ |
@@ -73,7 +74,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 
 ## 2. Scholen
 
-- Een school heeft een naam (2 tot 120 tekens). Directeur, schoolbeheerder en platformbeheerder kunnen de naam wijzigen.
+- Een school heeft een naam (2 tot 120 tekens). Alleen de directeur en de platformbeheerder kunnen de naam wijzigen (sinds v1.2.13; de schoolbeheerder niet meer). De directeur doet dat onder **Schoolgegevens** op het dashboard (`/admin`); de wijziging komt in het auditlog.
 - Een school is **actief**, **inactief** of **gearchiveerd**:
   - Inactief: leden kunnen de school niet meer openen; alleen de platformbeheerder nog wel. Weer activeren kan.
   - Gearchiveerd: niemand kan de school openen, ook de platformbeheerder niet, tot hij haar terugzet. Archiveren vraagt de exacte schoolnaam als bevestiging.

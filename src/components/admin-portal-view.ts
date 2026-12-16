@@ -20,7 +20,7 @@ export function AccessUnavailableView({ language = "nl" }: { language?: Interfac
       h("p", { className: "admin-eyebrow" }, "Kademe"),
       h("h1", { id: "access-unavailable-title" }, t("Geen toegang", "Erişim yok")),
       h("p", null, t("Je account heeft geen toegang tot deze beheeromgeving.", "Hesabınızın bu yönetim alanına erişimi yok.")),
-      h("a", { className: "back-link", href: "/organizations" }, t("Scholen", "Okullar")),
+      h("a", { className: "back-link", href: "/" }, t("Naar de startpagina", "Ana sayfaya git")),
     ),
   );
 }
@@ -33,8 +33,10 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showFeedback = true }: {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showFeedback = true, showSchools = false }: {
   pathname: string;
+  /** v1.2.13: menu Scholen alleen voor de platformbeheerder. */
+  showSchools?: boolean;
   /** v1.1.8: Meldingen bekijken alleen voor de directeur en de platformbeheerder. */
   showFeedback?: boolean;
   /** LMS-146: link to the platform-wide triage queue (platformbeheerder). */
@@ -53,7 +55,7 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
     { href: "/admin/badges", label: t("Klasbadges", "Sınıf rozetleri"), icon: "badge" },
     { href: "/admin/ai", label: t("AI-assistent", "Yapay zekâ asistanı"), icon: "sparkle" },
     ...(showFeedback ? [{ href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" as const }] : []),
-    { href: "/organizations", label: t("Scholen", "Okullar"), icon: "organizations" },
+    ...(showSchools ? [{ href: "/organizations", label: t("Scholen", "Okullar"), icon: "organizations" as const }] : []),
   ];
   if (showReports && !directoryOnly) {
     links.push({ href: "/admin/reports", label: t("Rapportage", "Raporlar"), icon: "reports" });
@@ -172,10 +174,13 @@ export function AdminDashboardView({
   profile,
   counts,
   language = "nl",
+  schoolSettings,
 }: {
   profile: AdminPortalProfile;
   counts: AdminDashboardCounts;
   language?: InterfaceLanguage;
+  /** v1.2.13: schoolnaam wijzigen, alleen voor de directeur. */
+  schoolSettings?: ReactNode;
 }) {
   const t = interfaceText(language);
   const displayName = profile.name?.trim() || profile.email;
@@ -198,6 +203,7 @@ export function AdminDashboardView({
       h("p", null, typeof value === "number" ? interfaceNumber(language).format(value) : value),
       )),
     ),
+    schoolSettings ?? null,
   );
 }
 

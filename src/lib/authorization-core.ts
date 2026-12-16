@@ -37,6 +37,7 @@ export type OrganizationPermission =
   | "VIEW_EMPLOYEE_PROFILES"
   | "MANAGE_OWN_PROFILE"
   | "MANAGE_ORGANIZATION_SETTINGS"
+  | "RENAME_ORGANIZATION"
   | "MANAGE_MEMBERS"
   | "MANAGE_TEAMS"
   | "MANAGE_COURSES"
@@ -55,6 +56,8 @@ export const ORGANIZATION_PERMISSION_ROLES = {
   VIEW_EMPLOYEE_PROFILES: "COACH",
   MANAGE_OWN_PROFILE: "MEMBER",
   MANAGE_ORGANIZATION_SETTINGS: "ADMIN",
+  /** v1.2.13: schoolnaam wijzigen alleen door de directeur (en de platformbeheerder die als directeur werkt). */
+  RENAME_ORGANIZATION: "OWNER",
   MANAGE_MEMBERS: "COACH",
   MANAGE_TEAMS: "COACH",
   MANAGE_COURSES: "COACH",
