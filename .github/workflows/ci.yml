@@ -9,9 +9,18 @@ on:
 permissions:
   contents: read
 
+# Zuinig met Actions-minuten (privé repo: 2000 gratis minuten per maand op GitHub Free).
+# Een nieuwe push op dezelfde PR stopt de vorige run; op main loopt elke run door.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   e2e:
     name: Course Epic browser acceptance
+    # De browsersuite (~10 min) draait alleen op PR's: die testen al de samengevoegde stand met main.
+    # Na de merge draait op main alleen de snelle validate-job.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
@@ -86,7 +95,7 @@ jobs:
           pnpm exec playwright test
 
       - name: Upload Playwright report and diagnostics
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: lms-087-playwright-${{ github.run_id }}
@@ -96,7 +105,7 @@ jobs:
             playwright-production-report/
             production-test-results/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
 
   validate:
     name: Lint, database checks, typecheck, and build
