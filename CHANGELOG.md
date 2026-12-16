@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.2.14 — 2026-12-16
+- Voorbereiding op een privé repo: de browsersuite draait alleen nog op PR's, een nieuwe push stopt de vorige run, rapporten alleen bij een fout; uitleg in `docs/github-prive.md`.
+
 ## v1.2.13 — 2026-12-16
 - De scholenpagina is alleen nog voor de platformbeheerder; de schoolnaam wijzigt alleen de directeur (op het dashboard), niet meer de schoolbeheerder.
 
