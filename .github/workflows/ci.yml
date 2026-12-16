@@ -96,7 +96,7 @@ jobs:
 
       - name: Upload Playwright report and diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lms-087-playwright-${{ github.run_id }}
           path: |
