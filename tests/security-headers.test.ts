@@ -16,6 +16,7 @@ test("every response forbids framing, sniffing and leaking the full referrer", (
   assert.equal(headers["Referrer-Policy"], "strict-origin-when-cross-origin");
   assert.match(headers["Permissions-Policy"], /camera=\(\)/);
   assert.equal(headers["Cross-Origin-Opener-Policy"], "same-origin");
+  assert.equal(headers["Cross-Origin-Resource-Policy"], "same-origin");
 });
 
 test("HSTS is sent in production only", () => {

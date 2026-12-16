@@ -10,6 +10,7 @@ test("pages carry the security headers and a content security policy", async ({ 
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["content-security-policy"]).toContain("object-src 'none'");
   expect(headers["x-powered-by"]).toBeUndefined();
+  expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
 });
 
 test("API routes carry the shared headers but no page policy", async ({ request }) => {
