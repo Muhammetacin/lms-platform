@@ -18,7 +18,7 @@ export function AdminWorkspace({ children, profile, role, language }: {
   const canViewFeedback = role === "OWNER" || profile.platformAdmin === true;
   return (
     <AdminShellView profile={profile} role={role} language={language} supportEmail={readSupportEmail(process.env.SUPPORT_EMAIL)}
-      navigation={<AdminNavigation showReports={role !== "COACH"} showAuditLog={role === "OWNER"} directoryOnly={role === undefined} showFeedbackTriage={profile.platformAdmin === true} showFeedback={canViewFeedback} />}
+      navigation={<AdminNavigation showReports={role !== "COACH"} showAuditLog={role === "OWNER"} directoryOnly={role === undefined} showFeedbackTriage={profile.platformAdmin === true} showFeedback={canViewFeedback} showSchools={profile.platformAdmin === true} />}
       feedbackControl={role ? <FeedbackReportButton variant="sidebar" canView={canViewFeedback} /> : undefined}
       userMenu={<UserMenu name={profile.name?.trim() || profile.email}
         detail={role && !profile.platformAdmin ? organizationRoleLabel(role, language) : interfaceText(language)("Platformbeheerder", "Platform yöneticisi")} />}

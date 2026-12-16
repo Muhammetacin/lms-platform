@@ -46,8 +46,8 @@ test("an owner assigns organization roles while a coach manages training and reg
     expect((await apiRequest(coach, `${ownerPath}/profile`, "PATCH", { employeeName: "Verboden wijziging" })).status).toBe(403);
     expect((await apiRequest(coach, `${ownerPath}/deactivate`, "POST", {})).status).toBe(403);
     await coach.goto("/organizations");
-    await expect(coach.getByRole("rowheader", { name: e2e.organizationB.name })).toHaveCount(0);
-    await expect(coach.getByRole("button", { name: /Naam wijzigen/ })).toHaveCount(0);
+    await expect(coach).toHaveURL("/admin");
+    await expect(coach.getByRole("textbox", { name: "Schoolnaam" })).toHaveCount(0);
 
     const events = await db.query('SELECT COUNT(*)::int AS count FROM "AuditEvent" WHERE action = \'EMPLOYEE_ROLE_UPDATED\' AND "targetId" = $1', [memberId]);
     expect(events.rows[0].count).toBe(2);

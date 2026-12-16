@@ -103,7 +103,7 @@ export function createOrganizationSettingsHandlers(
         const tenant = await dependencies.requireTenantContext();
         await dependencies.requirePermission(
           tenant.organizationId,
-          "MANAGE_ORGANIZATION_SETTINGS",
+          "RENAME_ORGANIZATION",
         );
 
         const update = parseOrganizationSettingsUpdate(

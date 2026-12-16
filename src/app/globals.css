@@ -4726,3 +4726,12 @@ a.secondary-action {
 .employee-retention-date {
   font-weight: 600;
 }
+
+/* v1.2.13: schoolnaam op het dashboard (directeur). */
+.school-name-settings {
+  margin-top: 32px;
+  max-width: 560px;
+}
+.school-name-settings h2 {
+  margin: 0 0 12px;
+}

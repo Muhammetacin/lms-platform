@@ -1,6 +1,6 @@
 import type { OrganizationRole } from "@/generated/prisma/enums";
-import { isAdminRole } from "@/lib/admin-portal-core";
 
+/** v1.2.13: alleen de directeur en de platformbeheerder wijzigen de schoolnaam. */
 export function canManageOrganizationSettings(platformAdmin: boolean, role?: OrganizationRole) {
-  return platformAdmin || (role !== undefined && isAdminRole(role));
+  return platformAdmin || role === "OWNER";
 }

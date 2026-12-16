@@ -113,8 +113,8 @@ test("OWNER, ADMIN, and MEMBER can read settings through trusted default context
   }
 });
 
-test("OWNER and ADMIN can update the name; MEMBER is denied", async () => {
-  for (const role of ["OWNER", "ADMIN"] as const) {
+test("only the OWNER (directeur) can update the name; ADMIN, COACH and MEMBER are denied", async () => {
+  for (const role of ["OWNER"] as const) {
     const store = new MemoryStore();
     store.addOrganization(organizationA, role, "Acme Learning", "acme");
     const response = await makeHandlers(store).PATCH(patch('{"name":"  North Campus  "}'));
@@ -126,11 +126,13 @@ test("OWNER and ADMIN can update the name; MEMBER is denied", async () => {
     assert.deepEqual(store.accesses, [{ operation: "update", organizationId: organizationA }]);
   }
 
-  const store = new MemoryStore();
-  store.addOrganization(organizationA, "MEMBER", "Acme Learning", "acme");
-  const response = await makeHandlers(store).PATCH(patch('{"name":"North Campus"}'));
-  assert.equal(response.status, 403);
-  assert.deepEqual(store.accesses, []);
+  for (const role of ["ADMIN", "COACH", "MEMBER"] as const) {
+    const store = new MemoryStore();
+    store.addOrganization(organizationA, role, "Acme Learning", "acme");
+    const response = await makeHandlers(store).PATCH(patch('{"name":"North Campus"}'));
+    assert.equal(response.status, 403);
+    assert.deepEqual(store.accesses, []);
+  }
 });
 
 test("unauthenticated reads and updates return 401", async () => {
@@ -143,7 +145,7 @@ test("unauthenticated reads and updates return 401", async () => {
 
 test("queries and client-supplied organization IDs cannot switch tenant", async () => {
   const store = new MemoryStore();
-  store.addOrganization(organizationA, "ADMIN", "Alpha", "alpha");
+  store.addOrganization(organizationA, "OWNER", "Alpha", "alpha");
   store.addOrganization(organizationB, "OWNER", "Beta", "beta");
 
   const response = await makeHandlers(store).PATCH(
@@ -176,7 +178,7 @@ test("strict payload validation rejects missing, malformed, empty, oversized, an
   });
 
   const store = new MemoryStore();
-  store.addOrganization(organizationA, "ADMIN", "Alpha", "alpha");
+  store.addOrganization(organizationA, "OWNER", "Alpha", "alpha");
   const malformed = await makeHandlers(store).PATCH(patch("{"));
   const oversized = await makeHandlers(store).PATCH(
     patch(JSON.stringify({ name: "x".repeat(9000) })),
@@ -238,4 +240,14 @@ test("unavailable authorization fails closed", async () => {
 
   assert.equal((await handlers.GET()).status, 503);
   assert.deepEqual(store.accesses, []);
+});
+
+test("v1.2.13: only the directeur and the platformbeheerder may rename a school", async () => {
+  const { canManageOrganizationSettings } = await import("../src/lib/organization-directory-policy.ts");
+  assert.equal(canManageOrganizationSettings(true), true);
+  assert.equal(canManageOrganizationSettings(false, "OWNER"), true);
+  for (const role of ["ADMIN", "COACH", "MEMBER"] as const) {
+    assert.equal(canManageOrganizationSettings(false, role), false);
+  }
+  assert.equal(canManageOrganizationSettings(false), false);
 });

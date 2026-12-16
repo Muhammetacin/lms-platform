@@ -46,8 +46,8 @@ test("each school role gets exactly the rights of the rules document", async ({ 
         // Cursussen beheren en klasbadges: leraar en hoger.
         expect(await status(page, "/api/organizations/courses"), "courses").toBe(allowed("COACH"));
         expect(await status(page, "/api/organizations/class-badges"), "class badges").toBe(allowed("COACH"));
-        // Schoolnaam wijzigen: schoolbeheerder en hoger. Same name, so nothing changes.
-        expect(await status(page, "/api/organizations/settings", "PATCH", { name: e2e.organizationA.name }), "settings").toBe(allowed("ADMIN"));
+        // Schoolnaam wijzigen: alleen de directeur (v1.2.13). Same name, so nothing changes.
+        expect(await status(page, "/api/organizations/settings", "PATCH", { name: e2e.organizationA.name }), "settings").toBe(allowed("OWNER"));
         // AI-instellingen: een leraar mag zien of de assistent aanstaat, alleen schoolbeheerder+ mag ze wijzigen.
         const ai = await apiRequest(page, "/api/organizations/ai-settings", "GET");
         expect(ai.status, "ai settings").toBe(allowed("COACH"));
@@ -65,6 +65,14 @@ test("each school role gets exactly the rights of the rules document", async ({ 
         await expect(page.getByRole("heading", { name: "Geen toegang" }), `reports ${role}`).toHaveCount(atLeast(role, "ADMIN") ? 0 : 1);
         await page.goto("/admin/audit");
         await expect(page.getByRole("heading", { name: "Geen toegang" }), `audit ${role}`).toHaveCount(atLeast(role, "OWNER") ? 0 : 1);
+        // De scholenpagina is alleen voor de platformbeheerder (v1.2.13); de directeur wijzigt de naam op het dashboard.
+        await page.goto("/organizations");
+        await expect(page, `schools ${role}`).toHaveURL("/admin");
+        await expect(page.getByRole("link", { name: "Scholen", exact: true }), `schools link ${role}`).toHaveCount(0);
+        await expect(page.getByRole("textbox", { name: "Schoolnaam" }), `school name ${role}`).toHaveCount(role === "OWNER" ? 1 : 0);
+      } else {
+        await page.goto("/organizations");
+        await expect(page, "schools MEMBER").toHaveURL("/learn");
       }
     }
   } finally {

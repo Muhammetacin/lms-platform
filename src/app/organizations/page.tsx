@@ -26,6 +26,8 @@ export default async function OrganizationsPage({ searchParams }: {
     getAdminPortalAccess(),
     searchParams,
   ]);
+  // v1.2.13: de scholenpagina is alleen voor de platformbeheerder.
+  if (!directory.platformAdmin) redirect(access.kind === "allowed" && access.tenant.role !== "MEMBER" ? "/admin" : "/learn");
   const t = interfaceText(language);
   const organizations = directory.organizations.map(({ id, name, memberships, archivedAt, inactiveAt }) => {
     const role = directory.platformAdmin && archivedAt === null ? "OWNER" as const : memberships[0]?.role;
@@ -50,12 +52,9 @@ export default async function OrganizationsPage({ searchParams }: {
     return <AdminWorkspace profile={access.profile} role={access.tenant.role} language={language}>{content}</AdminWorkspace>;
   }
   if (access.kind === "unavailable") return <AdminDataUnavailableView language={language} />;
-  if (directory.platformAdmin) {
-    return (
-      <AdminWorkspace profile={{ name: user.name, email: user.email, organizationName: t("Alle scholen", "Tüm okullar") }} language={language}>
-        {content}
-      </AdminWorkspace>
-    );
-  }
-  redirect("/learn");
+  return (
+    <AdminWorkspace profile={{ name: user.name, email: user.email, organizationName: t("Alle scholen", "Tüm okullar"), platformAdmin: true }} language={language}>
+      {content}
+    </AdminWorkspace>
+  );
 }
