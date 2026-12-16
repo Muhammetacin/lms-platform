@@ -70,10 +70,27 @@ Passieve scan (`baseline`) met OWASP ZAP via `.github/workflows/security-scan.ym
 
 Geslaagd zijn onder meer: HSTS, X-Frame-Options, X-Content-Type-Options, Permissions-Policy, cookies met `HttpOnly`, `Secure` en `SameSite`, geen kwetsbare JavaScript-bibliotheken, geen lekkende foutmeldingen of broncode, geen persoonsgegevens in adressen.
 
-Nog te doen: een `full` scan (ook actieve aanvallen) en een scan als ingelogde gebruiker, want zonder aanmelden ziet ZAP alleen de openbare pagina's.
+### Volledige scan (16 december 2026)
+
+Actieve scan (`full`, ook aanvalspogingen zoals SQL-injectie, XSS, padtraversal en commando-injectie) tegen **v1.2.10** op staging: **0 fouten, 137 controles geslaagd, 6 waarschuwingen**.
+
+| Waarschuwing | Oordeel |
+| --- | --- |
+| Cross-Origin-Resource-Policy ontbreekt (10) | Echt, laag: andere sites konden onze antwoorden insluiten. **Opgelost** in v1.2.12 (`same-origin`). |
+| CSP: `script-src 'unsafe-inline'` (10) | Bekend uit SA-03. |
+| Geen anti-CSRF-tokens (3) | Vals alarm, zie hierboven; de pentestmatrix bevestigt dat verzoeken vanaf een vreemde site geweigerd worden. |
+| Proxy Disclosure (38) | Informatief: ZAP ziet dat er een proxy (Railway en de staging-poort) voor de app staat. Geen gegevens van Kademe. |
+| Bypassing 403 (3, op `/`) | Vals alarm: ZAP kreeg 200 op de startpagina met omleidingstrucs (zoals `X-Original-URL`), maar Next.js en Kademe gebruiken die headers niet; de 403-routes blijven 403. |
+| Grote redirect (2) | Vals alarm, zie hierboven. |
+
+## Pentest en rolproef per route (16 december 2026)
+
+`tests/e2e/pentest-matrix.spec.ts` probeert ongeveer 100 API-verzoeken (alle 74 routes, ook wijzigen en verwijderen) als: niemand ingelogd, directeur van een andere school (met de eigen en met een vervalste schoolheader), leerling, leraar en schoolbeheerder zonder het recht, en de directeur via een vreemde site (CSRF). Elke 2xx waar de regels nee zeggen en elke serverfout telt als bevinding. Eerste ronde: **SA-11** (opgelost in v1.2.11); daarna 0 bevindingen. De test draait bij elke PR in CI.
+
+Daarnaast handmatig nagekeken, zonder nieuwe lekken: uploads (grootte begrensd tijdens het lezen, type uit de inhoud), herstel- en uitnodigingslinks (256 bits, in het `#`-deel, adres uit de configuratie en niet uit de `Host`-header), quizpogingen (limiet ook bij gelijktijdige pogingen), zelf inschrijven (alleen gepubliceerde catalogus), AI-budget (reservering per school), meldingen en screenshots (alleen zichtbare meldingen), klasbadges en klassen (alleen leden van de eigen school), en invoer (alleen toegestane velden).
 
 ## Nog niet gedaan
 
-- ZAP `full` scan en scan als ingelogde gebruiker (de passieve scan staat hierboven). Workflow `.github/workflows/security-scan.yml`, alleen tegen staging.
+- ZAP-scan als ingelogde gebruiker van Kademe (de huidige scans loggen alleen in op de staging-poort, dus ZAP ziet alleen de openbare pagina's; de ingelogde kant dekt de pentestmatrix).
 - Rolproef per rol als e2e-tests: gedaan in #166 (`tests/e2e/role-matrix.spec.ts`), leverde SA-09 op.
 - Een externe pentest: voorlopig niet gewenst (besluit 14 december 2026).

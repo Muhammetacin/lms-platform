@@ -16,6 +16,8 @@ export function sharedSecurityHeaders({ production }: Options): Header[] {
       value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
     },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    // ZAP 16-12: other sites may not embed our responses (private files, screenshots, API data).
+    { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
     { key: "X-DNS-Prefetch-Control", value: "off" },
     // HSTS only in production: a local http server must stay reachable.
     ...(production ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
