@@ -81,7 +81,10 @@
   margin: 0;
   color: #4e6055;
   font-size: 14px;
-  text-transform: capitalize;
+}
+
+.classbook-session__day::first-letter {
+  text-transform: uppercase;
 }
 
 .classbook-session h3 {
@@ -126,6 +129,17 @@
 
 .classbook-form textarea {
   resize: vertical;
+}
+
+.course-builder-dialog--drawer .course-builder-dialog__body > .classbook-attendance {
+  padding: 20px 24px 24px;
+}
+
+.classbook-attendance .form-actions {
+  position: sticky;
+  bottom: 0;
+  padding-top: 12px;
+  background: #fffffd;
 }
 
 .classbook-attendance__bar {

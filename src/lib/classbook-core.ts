@@ -27,8 +27,8 @@ export function classAttendanceStatusLabel(status: ClassAttendanceStatus, langua
   return {
     PRESENT: t("Aanwezig", "Var"),
     LATE: t("Te laat", "Geç kaldı"),
-    EXCUSED: t("Gewettigd afwezig", "İzinli yok"),
-    ABSENT: t("Ongewettigd afwezig", "İzinsiz yok"),
+    EXCUSED: t("Gewettigd afwezig", "İzinli devamsız"),
+    ABSENT: t("Ongewettigd afwezig", "İzinsiz devamsız"),
   }[status];
 }
 

@@ -256,6 +256,10 @@ html[data-theme-mode="dark"] .classbook-session__day {
   color: var(--theme-muted);
 }
 
+html[data-theme-mode="dark"] .classbook-attendance .form-actions {
+  background: rgb(255 255 255 / 3%);
+}
+
 html[data-theme-mode="dark"] .classbook-attendance__row fieldset {
   border: 1px solid rgb(255 255 255 / 14%);
 }

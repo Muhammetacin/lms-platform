@@ -259,11 +259,19 @@ function SessionDialog({ teamId, session, initial, onClose, onSaved }: {
       );
       if (response.status === 401) return router.replace("/login");
       if (!response.ok) {
-        const code = await errorCode(response);
+        const body = await response.json().catch(() => null) as { error?: string; field?: string } | null;
+        const code = body?.error ?? "";
+        const fieldErrors: Record<string, string> = {
+          date: t("Kies een geldige datum.", "Geçerli bir tarih seçin."),
+          startTime: t("Gebruik een beginuur zoals 10:00.", "10:00 gibi bir başlangıç saati kullanın."),
+          topic: t("Vul een onderwerp in van hoogstens 120 tekens, op één regel en zonder speciale tekens.", "En fazla 120 karakterlik, tek satırlık ve özel karakter içermeyen bir konu girin."),
+          summary: t("De lesnotitie is te lang of bevat ongeldige tekens.", "Ders notu çok uzun veya geçersiz karakterler içeriyor."),
+          homework: t("Het huiswerk is te lang of bevat ongeldige tekens.", "Ödev çok uzun veya geçersiz karakterler içeriyor."),
+        };
         setError(code === "future_attendance"
           ? t("Deze les heeft al aanwezigheid en kan niet naar een dag in de toekomst.", "Bu dersin yoklaması var; gelecekteki bir güne taşınamaz.")
           : response.status === 400
-            ? t("Controleer de velden: een datum en een onderwerp zijn verplicht.", "Alanları kontrol edin: tarih ve konu zorunludur.")
+            ? fieldErrors[body?.field ?? ""] ?? t("Controleer de velden: een datum en een onderwerp zijn verplicht.", "Alanları kontrol edin: tarih ve konu zorunludur.")
             : t("De les kon niet worden opgeslagen. Probeer het opnieuw.", "Ders kaydedilemedi. Tekrar deneyin."));
         return;
       }
@@ -342,8 +350,9 @@ function DeleteDialog({ session, canDeleteRecorded, onClose, onDeleted }: {
     try {
       const response = await send(`/api/organizations/classbook/sessions/${session.id}`, "DELETE");
       if (response.status === 401) return router.replace("/login");
-      if (response.ok || response.status === 404) return onDeleted();
-      setError(await errorCode(response) === "recorded_session"
+      const code = response.ok ? "" : await errorCode(response);
+      if (response.ok || code === "class_session_not_found") return onDeleted();
+      setError(code === "recorded_session"
         ? t("Alleen een schoolbeheerder of de directeur kan een les met aanwezigheid verwijderen.", "Yoklaması olan bir dersi yalnızca okul yöneticisi veya müdür silebilir.")
         : t("De les kon niet worden verwijderd. Probeer het opnieuw.", "Ders silinemedi. Tekrar deneyin."));
     } catch {

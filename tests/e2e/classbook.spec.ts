@@ -102,7 +102,7 @@ test("staff add a lesson with a note and homework and take attendance", async ({
     );
     expect(saved.rows).toEqual([{ status: "LATE", note: "10 minuten te laat" }]);
 
-    // A teacher cannot delete a lesson with attendance; the school administrator can (adminA is ADMIN).
+    // A school administrator (adminA) may delete a lesson with attendance, after a warning.
     await lesson.getByRole("button", { name: `Verwijderen: ${topic}` }).click();
     await expect(page.getByRole("dialog").getByText(/Verwijderen wist ook de aanwezigheid/)).toBeVisible();
     await page.getByRole("dialog").getByRole("button", { name: "Verwijderen", exact: true }).click();
