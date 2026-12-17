@@ -1,0 +1,116 @@
+import { Pool } from "pg";
+import type { Page } from "@playwright/test";
+import { validateE2EDatabaseUrl } from "./support/database-url.ts";
+import { expect, test } from "./support/fixtures.ts";
+import { apiRequest, login } from "./support/flows.ts";
+
+// LMS-164 (#194): the platform administrator turns the Klasboek on; staff keep a lesson with attendance.
+
+function testDatabase() {
+  return new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
+}
+
+function organizationRow(page: Page, name: string) {
+  return page.getByRole("row").filter({ has: page.getByText(name, { exact: true }) });
+}
+
+test("the platform administrator switches the Klasboek on and off per school", async ({ page, e2e }) => {
+  const db = testDatabase();
+  try {
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = false WHERE id = $1', [e2e.organizationA.id]);
+    // Staff do not see the menu while the module is off, and the API answers "not found".
+    await login(page, e2e.users.adminA);
+    await expect(page.getByRole("link", { name: "Klasboek" })).toHaveCount(0);
+    expect((await apiRequest(page, "/api/organizations/classbook/teams", "GET")).status).toBe(404);
+    await page.goto("/admin/klasboek");
+    await expect(page.getByRole("heading", { name: "Het klasboek staat niet aan" })).toBeVisible();
+    await page.context().clearCookies();
+
+    await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
+    await login(page, e2e.users.ownerA);
+    await page.goto("/organizations");
+    const row = organizationRow(page, e2e.organizationA.name);
+    await row.getByRole("button", { name: `Klasboek aanzetten: ${e2e.organizationA.name}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Aanzetten", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Klasboek aangezet." })).toBeVisible();
+    await expect(row.getByText("Klasboek", { exact: true }).first()).toBeVisible();
+    const { rows } = await db.query('SELECT "classbookEnabled" FROM "Organization" WHERE id = $1', [e2e.organizationA.id]);
+    expect(rows[0].classbookEnabled).toBe(true);
+
+    await row.getByRole("button", { name: `Klasboek uitzetten: ${e2e.organizationA.name}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Uitzetten", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Klasboek uitgezet." })).toBeVisible();
+    const audit = await db.query(
+      `SELECT action FROM "AuditEvent" WHERE "organizationId" = $1 AND action IN ('CLASSBOOK_ENABLED', 'CLASSBOOK_DISABLED') ORDER BY "createdAt"`,
+      [e2e.organizationA.id],
+    );
+    expect(audit.rows.map((r) => r.action).slice(-2)).toEqual(["CLASSBOOK_ENABLED", "CLASSBOOK_DISABLED"]);
+  } finally {
+    await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = false WHERE id = $1', [e2e.organizationA.id]);
+    await db.end();
+  }
+});
+
+test("staff add a lesson with a note and homework and take attendance", async ({ page, e2e }) => {
+  const db = testDatabase();
+  const teamName = `Klas klasboek ${crypto.randomUUID().slice(0, 6)}`;
+  const topic = `Sura Al-Fatiha ${crypto.randomUUID().slice(0, 6)}`;
+  try {
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = true WHERE id = $1', [e2e.organizationA.id]);
+    const team = await db.query(
+      `INSERT INTO "Team" (id, "organizationId", name, "createdAt", "updatedAt") VALUES (gen_random_uuid(), $1, $2, now(), now()) RETURNING id`,
+      [e2e.organizationA.id, teamName],
+    );
+    const teamId = team.rows[0].id as string;
+    await db.query(
+      `INSERT INTO "TeamMembership" (id, "organizationId", "teamId", "membershipId", "createdAt")
+       SELECT gen_random_uuid(), m."organizationId", $2, m.id, now() FROM "OrganizationMembership" m JOIN "User" u ON u.id = m."userId"
+       WHERE m."organizationId" = $1 AND u.email = $3`,
+      [e2e.organizationA.id, teamId, e2e.users.memberA.email],
+    );
+
+    await login(page, e2e.users.adminA);
+    await expect(page.getByRole("link", { name: "Klasboek" })).toBeVisible();
+    await page.goto(`/admin/klasboek?klas=${teamId}`);
+    await expect(page.getByRole("heading", { name: "Klasboek", level: 1 })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Klas", exact: true })).toHaveValue(teamId);
+    await expect(page.getByText("1 leerling in deze klas")).toBeVisible();
+
+    await page.getByRole("button", { name: "Les toevoegen" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Beginuur (optioneel)").fill("10:00");
+    await dialog.getByLabel("Onderwerp").fill(topic);
+    await dialog.getByLabel("Wat hebben jullie gedaan? (optioneel)").fill("Samen gereciteerd en de betekenis besproken.");
+    await dialog.getByLabel("Huiswerk (optioneel)").fill("Vers 1 tot 3 herhalen.");
+    await dialog.getByRole("button", { name: "Opslaan", exact: true }).click();
+    const lesson = page.getByRole("article", { name: topic });
+    await expect(lesson).toBeVisible();
+    await expect(lesson.getByText("Vers 1 tot 3 herhalen.")).toBeVisible();
+    await expect(lesson.getByText("Aanwezigheid nog niet opgenomen.")).toBeVisible();
+
+    await lesson.getByRole("button", { name: `Aanwezigheid: ${topic}` }).click();
+    const drawer = page.getByRole("dialog");
+    const learner = drawer.getByRole("group", { name: "MEMBER" });
+    await learner.getByText("Te laat", { exact: true }).click();
+    await learner.getByLabel("Opmerking voor MEMBER").fill("10 minuten te laat");
+    await drawer.getByRole("button", { name: "Aanwezigheid opslaan", exact: true }).click();
+    await expect(lesson.getByText("1 × Te laat")).toBeVisible();
+    const saved = await db.query(
+      `SELECT a.status, a.note FROM "ClassAttendance" a JOIN "ClassSession" s ON s.id = a."sessionId" WHERE s."teamId" = $1`,
+      [teamId],
+    );
+    expect(saved.rows).toEqual([{ status: "LATE", note: "10 minuten te laat" }]);
+
+    // A teacher cannot delete a lesson with attendance; the school administrator can (adminA is ADMIN).
+    await lesson.getByRole("button", { name: `Verwijderen: ${topic}` }).click();
+    await expect(page.getByRole("dialog").getByText(/Verwijderen wist ook de aanwezigheid/)).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Verwijderen", exact: true }).click();
+    await expect(page.getByRole("article", { name: topic })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Geen lessen deze week" })).toBeVisible();
+  } finally {
+    await db.query('DELETE FROM "Team" WHERE "organizationId" = $1 AND name = $2', [e2e.organizationA.id, teamName]);
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = false WHERE id = $1', [e2e.organizationA.id]);
+    await db.end();
+  }
+});

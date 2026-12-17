@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.3.2 — 2026-12-17
+- Klasboek voor de leraar (#197, LMS-164): menu Klasboek met lessen per klas en per week, lesnotitie, huiswerk en aanwezigheid; de platformbeheerder zet het klasboek per school aan op de pagina Scholen.
+
 ## v1.3.1 — 2026-12-17
 - Klasboek backend (#196, LMS-163): API voor lessen, aanwezigheid en het weekoverzicht van de leerling; de platformbeheerder schakelt de module per school; een klas met aanwezigheid verwijdert alleen schoolbeheerder of directeur; aanwezigheid in de gegevensexport.
 

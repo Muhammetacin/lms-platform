@@ -108,7 +108,8 @@ test("only platform administrators can create, remove and restore organizations"
         await page.setViewportSize({ width, height: 812 });
         await assertNoHorizontalOverflow(page);
         const actions = current.locator(".organization-action");
-        await expect(actions).toHaveCount(4);
+        // Beheren, naam, inactief, klasboek (LMS-164) en verwijderen.
+        await expect(actions).toHaveCount(5);
         await expect(current).toHaveCSS("display", width === 320 ? "grid" : "table-row");
         const actionTops = await actions.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
         expect(Math.max(...actionTops) - Math.min(...actionTops)).toBeLessThan(1);

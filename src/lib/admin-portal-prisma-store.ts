@@ -10,7 +10,7 @@ export function createPrismaAdminPortalStore(db: PrismaClient): AdminPortalStore
     async getProfile(userId, organizationId): Promise<AdminPortalProfile | null> {
       const [user, organization] = await Promise.all([
         db.user.findUnique({ where: { id: userId }, select: { email: true, name: true, platformAdmin: true } }),
-        db.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
+        db.organization.findUnique({ where: { id: organizationId }, select: { name: true, classbookEnabled: true } }),
       ]);
       if (!user || !organization) return null;
       return {
@@ -18,6 +18,7 @@ export function createPrismaAdminPortalStore(db: PrismaClient): AdminPortalStore
         name: user.name,
         organizationName: organization.name,
         ...(user.platformAdmin ? { platformAdmin: true } : {}),
+        ...(organization.classbookEnabled ? { classbookEnabled: true } : {}),
       };
     },
 
