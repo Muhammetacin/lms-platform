@@ -17,10 +17,11 @@ export async function readMemberStats(
     where: { organizationId, active: true, role: "MEMBER", ...(options.membershipId ? { id: options.membershipId } : {}) },
     select: { id: true, profilePhoto: { select: { membershipId: true } } },
   });
+  const organization = await transaction.organization.findUnique({ where: { id: organizationId }, select: { classbookEnabled: true } });
   if (members.length === 0) return [];
   const memberScope = { organizationId, membershipId: { in: members.map(({ id }) => id) } };
 
-  const [completions, attempts, submissions, awards, quizzes, classBadges] = await Promise.all([
+  const [completions, attempts, submissions, awards, quizzes, classBadges, attendance] = await Promise.all([
     transaction.lessonCompletion.findMany({
       where: { ...memberScope, lesson: { organizationId, type: { notIn: ["QUIZ", "TASK"] } } },
       select: { membershipId: true, completedAt: true },
@@ -49,6 +50,11 @@ export async function readMemberStats(
       where: { ...memberScope, revokedAt: null },
       select: { membershipId: true, awardedAt: true, badge: { select: { grade: true } } },
     }),
+    // LMS-166: attendance from the Klasboek counts for XP and trophies, also after the module is switched off.
+    transaction.classAttendance.findMany({
+      where: memberScope,
+      select: { membershipId: true, status: true, session: { select: { date: true, startTime: true } } },
+    }),
   ]);
 
   const courseQuizzes = new Map<string, string[]>();
@@ -59,6 +65,7 @@ export async function readMemberStats(
 
   const events = new Map<string, LearnerEvents>(members.map((member) => [member.id, {
     lessons: [], quizAttempts: [], taskSubmissions: [], awards: [], hasPhoto: Boolean(member.profilePhoto), classBadges: [],
+    attendance: [], classbookEnabled: Boolean(organization?.classbookEnabled),
   }]));
   for (const row of completions) events.get(row.membershipId)!.lessons.push(row.completedAt);
   for (const row of attempts) {
@@ -84,6 +91,10 @@ export async function readMemberStats(
 
   for (const row of classBadges) {
     events.get(row.membershipId)!.classBadges!.push({ grade: row.badge.grade, at: row.awardedAt });
+  }
+
+  for (const row of attendance) {
+    events.get(row.membershipId)!.attendance!.push({ status: row.status, at: row.session.date, startTime: row.session.startTime });
   }
 
   return [...events].map(([membershipId, memberEvents]) => ({

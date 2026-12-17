@@ -7,7 +7,7 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "../generated/prisma/client.ts";
 import {
-  DEMO_SCHOOL, demoClassBadges, demoClasses, demoCourses, demoLearners, demoOpenAnswers, demoStaff, demoTaskAnswers, demoTaskFeedback,
+  DEMO_SCHOOL, demoClassBadges, demoClassbookLessons, demoClasses, demoCourses, demoLearners, demoOpenAnswers, demoStaff, demoTaskAnswers, demoTaskFeedback,
   type DemoLesson, type DemoQuiz,
 } from "./demo-seed-content.ts";
 import { classBadgeExpiry } from "./class-badge-core.ts";
@@ -99,6 +99,9 @@ export type DemoPlan = {
   awards: Prisma.CourseAwardCreateManyInput[];
   classBadges: Prisma.ClassBadgeCreateManyInput[];
   classBadgeAwards: Prisma.ClassBadgeAwardCreateManyInput[];
+  /** LMS-166: Klasboek lessons and attendance. */
+  classSessions: Prisma.ClassSessionCreateManyInput[];
+  classAttendance: Prisma.ClassAttendanceCreateManyInput[];
 };
 
 type PlannedLesson = { id: string; courseIndex: number; lesson: DemoLesson; quizId?: string };
@@ -125,9 +128,10 @@ export function buildDemoPlan(now: Date): DemoPlan {
   const organizationId = randomUUID();
   const scope = { organizationId };
   const plan: DemoPlan = {
-    organization: { id: organizationId, name: DEMO_SCHOOL.name, slug: DEMO_SCHOOL.slug, createdAt: new Date(now.getTime() - (DEMO_SEED_WEEKS + 2) * 7 * DAY) },
+    organization: { id: organizationId, name: DEMO_SCHOOL.name, slug: DEMO_SCHOOL.slug, classbookEnabled: true, createdAt: new Date(now.getTime() - (DEMO_SEED_WEEKS + 2) * 7 * DAY) },
     users: [], memberships: [], teams: [], teamMemberships: [], courses: [], modules: [], lessons: [], quizzes: [], questions: [],
     teamAssignments: [], enrollments: [], completions: [], attempts: [], submissions: [], awards: [], classBadges: [], classBadgeAwards: [],
+    classSessions: [], classAttendance: [],
   };
 
   const userIdByKey = new Map<string, string>();
@@ -218,7 +222,51 @@ export function buildDemoPlan(now: Date): DemoPlan {
 
   simulateProgress(plan, now, learners, lessonsByCourse, quizById, userIdByKey);
   planClassBadges(plan, now, learners, userIdByKey);
+  planClassbook(plan, now, learners, userIdByKey);
   return plan;
+}
+
+/**
+ * LMS-166: one Klasboek lesson per class per week on its own weekday, from `DEMO_SEED_WEEKS` weeks ago up to next week.
+ * Past lessons have a note and attendance (active learners are nearly always there); lessons from today on are planned.
+ */
+function planClassbook(plan: DemoPlan, now: Date, learners: Array<Learner & { classKey: string }>, teacherUserIds: Map<string, string>) {
+  const organizationId = plan.organization.id!;
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const monday = today - ((new Date(today).getUTCDay() + 6) % 7) * DAY;
+  const firstWeek = -DEMO_SEED_WEEKS;
+  for (const [classIndex, demoClass] of demoClasses.entries()) {
+    const teamId = plan.teams[classIndex]!.id!;
+    const teacher = teacherUserIds.get(demoClass.teachers[0]!)!;
+    const roll = random(5000 + classIndex);
+    const classLearners = learners.filter(({ classKey }) => classKey === demoClass.key);
+    for (const [index, lesson] of demoClassbookLessons.entries()) {
+      const day = monday + (firstWeek + index) * 7 * DAY + ((demoClass.weekday + 6) % 7) * DAY;
+      const date = new Date(day);
+      const recorded = day < today;
+      const [hours, minutes] = demoClass.startTime.split(":").map(Number) as [number, number];
+      const lessonEnd = new Date(day + (hours + 3) * 3_600_000 + minutes * 60_000);
+      const sessionId = randomUUID();
+      plan.classSessions.push({
+        id: sessionId, organizationId, teamId, date, startTime: demoClass.startTime, topic: lesson.topic,
+        summary: recorded && lesson.summary ? lesson.summary : null, homework: lesson.homework,
+        createdById: teacher, attendanceTakenAt: recorded ? lessonEnd : null,
+        createdAt: new Date(Math.min(day - 7 * DAY, now.getTime())),
+      });
+      if (!recorded) continue;
+      for (const learner of classLearners) {
+        // The most active learners are always there (so the demo shows the attendance trophies); others miss now and then.
+        const chance = learner.engagement >= 0.95 ? 1 : 0.6 + 0.4 * learner.engagement;
+        const there = roll() < chance;
+        const status = there ? (roll() < 0.12 && learner.engagement < 0.95 ? "LATE" : "PRESENT") : (roll() < 0.5 ? "EXCUSED" : "ABSENT");
+        plan.classAttendance.push({
+          sessionId, organizationId, membershipId: learner.membershipId, status,
+          note: status === "LATE" ? "Kwam 10 minuten te laat · 10 dakika geç geldi" : status === "EXCUSED" ? "Ziek gemeld door ouders · Veli hasta olduğunu bildirdi" : null,
+          recordedById: teacher, recordedAt: lessonEnd, updatedAt: lessonEnd,
+        });
+      }
+    }
+  }
 }
 
 /** Saturday 11:00 UTC on or before `weeksAgo` weeks before `now`: badges are handed out in class. */

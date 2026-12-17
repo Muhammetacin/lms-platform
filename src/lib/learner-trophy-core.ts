@@ -29,7 +29,13 @@ export type LearnerEvents = {
   hasPhoto: boolean;
   /** LMS-140: class badges a teacher handed out (revoked ones are left out). */
   classBadges?: Array<{ grade: ClassBadgeGrade; at: Date }>;
+  /** LMS-166: attendance from the Klasboek, one entry per recorded lesson: `at` = lesson date (midnight UTC), `startTime` HH:MM orders a day. */
+  attendance?: Array<{ status: AttendanceStatus; at: Date; startTime?: string | null }>;
+  /** LMS-166: the school has the Klasboek module; then its trophies count (also when a learner has attendance). */
+  classbookEnabled?: boolean;
 };
+
+export type AttendanceStatus = "PRESENT" | "LATE" | "EXCUSED" | "ABSENT";
 
 /** Quiz ids per course, for course badge tiers. */
 export type CourseQuizzes = ReadonlyMap<string, readonly string[]>;
@@ -49,6 +55,8 @@ type Derived = {
   certificates: Date[];
   goldAwards: Date[];
   activity: Date[];
+  /** LMS-166: recorded attendance in lesson order. */
+  attendance: Array<{ status: AttendanceStatus; at: Date; startTime?: string | null }>;
   baseXpEvents: Array<{ xp: number; at: Date }>;
 };
 
@@ -58,7 +66,43 @@ type TrophyDefinition = {
   title: readonly [dutch: string, turkish: string];
   description: readonly [dutch: string, turkish: string];
   earned: (context: TrophyContext) => Earned;
+  /** LMS-166: only counts (and only shows) when the school has the Klasboek or the learner has attendance. */
+  classbook?: true;
 };
+
+const attended = (status: AttendanceStatus) => status === "PRESENT" || status === "LATE";
+
+/**
+ * LMS-166: first moment `length` lessons in a row were attended (present or late).
+ * An unexcused absence breaks the run; an excused absence is skipped and neither counts nor breaks.
+ */
+export function attendanceStreak(attendance: Derived["attendance"], length: number): Earned {
+  let run = 0;
+  for (const entry of attendance) {
+    if (attended(entry.status)) run += 1;
+    else if (entry.status === "ABSENT") run = 0;
+    if (run >= length) return { at: entry.at };
+  }
+  return null;
+}
+
+const YEAR_DAYS = 365;
+const dayOf = (date: Date) => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+
+/**
+ * LMS-166: "Een jaar lang present": every lesson attended (late counts) for at least a year,
+ * from the first lesson of the run to a lesson 365 days or more later. Any absence, also excused, breaks the run.
+ */
+export function yearOfAttendance(attendance: Derived["attendance"]): Earned {
+  let runStart: Date | null = null;
+  for (const entry of attendance) {
+    if (!attended(entry.status)) { runStart = null; continue; }
+    runStart ??= entry.at;
+    // Calendar days between the lesson dates, without the start time.
+    if (Math.round((dayOf(entry.at) - dayOf(runStart)) / DAY) >= YEAR_DAYS) return { at: entry.at };
+  }
+  return null;
+}
 
 const nth = (dates: Date[], count: number): Earned => {
   const sorted = [...dates].sort((a, b) => a.getTime() - b.getTime());
@@ -169,13 +213,42 @@ export const trophyCatalog: readonly TrophyDefinition[] = [
     description: ["Bereik level 50.", "50. seviyeye ulaş."],
     earned: ({ derived }) => xpReached(derived.baseXpEvents, xpForLevel(HALFWAY_LEVEL)),
   },
+  {
+    id: "present", grade: "BRONZE", classbook: true,
+    title: ["Present", "Buradayım"],
+    description: ["Wees 10 lessen aanwezig in het klasboek (te laat telt mee).", "Sınıf defterinde 10 derste bulun (geç kalmak da sayılır)."],
+    earned: ({ derived }) => nth(derived.attendance.filter((entry) => attended(entry.status)).map((entry) => entry.at), 10),
+  },
+  {
+    id: "trouwe-leerling", grade: "SILVER", classbook: true,
+    title: ["Trouwe leerling", "Sadık öğrenci"],
+    description: ["Wees 10 lessen op rij aanwezig.", "Art arda 10 derste bulun."],
+    earned: ({ derived }) => attendanceStreak(derived.attendance, 10),
+  },
+  {
+    id: "altijd-paraat", grade: "GOLD", classbook: true,
+    title: ["Altijd paraat", "Her zaman hazır"],
+    description: ["Wees 30 lessen op rij aanwezig.", "Art arda 30 derste bulun."],
+    earned: ({ derived }) => attendanceStreak(derived.attendance, 30),
+  },
 ];
+
+/** LMS-166: second platinum trophy, separate from "Meester van het platform" (which does not require it). */
+export const yearPresentTrophy = {
+  id: "een-jaar-lang-present",
+  grade: "PLATINUM",
+  title: ["Een jaar lang present", "Bir yıl boyunca derste"],
+  description: [
+    "Wees een jaar lang in elke les aanwezig (te laat telt mee, elke afwezigheid onderbreekt).",
+    "Bir yıl boyunca her derste bulun (geç kalmak sayılır, her devamsızlık seriyi bozar).",
+  ],
+} as const;
 
 export const platinumTrophy = {
   id: "meester-van-het-platform",
   grade: "PLATINUM",
   title: ["Meester van het platform", "Platformun ustası"],
-  description: ["Behaal alle andere trofeeën.", "Diğer tüm kupaları kazan."],
+  description: ["Behaal alle trofeeën van brons, zilver en goud.", "Tüm bronz, gümüş ve altın kupaları kazan."],
 } as const;
 
 export type TrophyStatus = {
@@ -288,12 +361,21 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
     if (tier === "GOLD") goldAwards.push(latest);
   }
 
-  const baseXpEvents = [
+  // Lessons in the future never count, even if attendance was somehow recorded for them.
+  // `at` is the lesson date (midnight UTC); compare it with today's calendar date in Brussels.
+  const today = brusselsDate.format(now);
+  const attendance = [...(events.attendance ?? [])].filter((entry) => entry.at.toISOString().slice(0, 10) <= today)
+    .sort((a, b) => a.at.getTime() - b.at.getTime() || (a.startTime ?? "").localeCompare(b.startTime ?? ""));
+  const classbookTrophies = Boolean(events.classbookEnabled) || attendance.length > 0;
+
+  const baseXpEvents: Array<{ xp: number; at: Date }> = [
     ...events.lessons.map((at) => ({ xp: xpRewards.lesson, at })),
     ...[...best.values()].map((attempt) => ({ xp: attempt.score * xpRewards.quizCorrectAnswer, at: attempt.at })),
     ...[...approvedByLesson.values()].map((at) => ({ xp: xpRewards.approvedTask, at })),
     ...events.awards.map((award) => ({ xp: award.kind === "CERTIFICATE" ? xpRewards.certificate : xpRewards.badge, at: award.at })),
     ...(events.classBadges ?? []).map((badge) => ({ xp: classBadgeXp[badge.grade], at: badge.at })),
+    ...attendance.flatMap((entry): Array<{ xp: number; at: Date }> => (entry.status === "PRESENT" ? [{ xp: xpRewards.attendedPresent, at: entry.at }]
+      : entry.status === "LATE" ? [{ xp: xpRewards.attendedLate, at: entry.at }] : [])),
   ];
 
   const derived: Derived = {
@@ -308,12 +390,15 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
     awards: events.awards.map((award) => award.at),
     certificates: events.awards.filter((award) => award.kind === "CERTIFICATE").map((award) => award.at),
     goldAwards,
+    attendance,
     activity: [...events.lessons, ...events.quizAttempts.map((attempt) => attempt.at), ...events.taskSubmissions.map((task) => task.submittedAt)],
     baseXpEvents,
   };
 
   const context = { events, derived };
-  const regular: TrophyStatus[] = trophyCatalog.map((trophy) => {
+  const gradeOrder = { BRONZE: 0, SILVER: 1, GOLD: 2 } as const;
+  const regular: TrophyStatus[] = trophyCatalog.filter((trophy) => !trophy.classbook || classbookTrophies)
+    .sort((a, b) => gradeOrder[a.grade] - gradeOrder[b.grade]).map((trophy) => {
     const earned = trophy.earned(context);
     return { id: trophy.id, grade: trophy.grade, title: trophy.title, description: trophy.description, earned: Boolean(earned), earnedAt: earned?.at ?? null };
   });
@@ -324,7 +409,10 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
   const platinum: TrophyStatus = {
     ...platinumTrophy, earned: allEarned, earnedAt: allEarned ? lastDate : null,
   };
-  const trophies = [...regular, platinum];
+  const year = classbookTrophies ? yearOfAttendance(attendance) : null;
+  const trophies = classbookTrophies
+    ? [...regular, platinum, { ...yearPresentTrophy, earned: Boolean(year), earnedAt: year?.at ?? null }]
+    : [...regular, platinum];
 
   const thisWeek = brusselsWeek(now);
   const inThisWeek = (at: Date | null) => at !== null && at <= now && brusselsWeek(at) === thisWeek;

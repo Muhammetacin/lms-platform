@@ -61,6 +61,11 @@ test("the demo seed builds a lively school, can run again and never touches anot
     assert.ok(badgeAwards.every(({ awardedById }) => teacherIds.has(awardedById)));
     assert.ok((await createPrismaClassBadgeStore(db).reviewQueue(organizationId, now)).length > 0);
 
+    // LMS-166: Klasboek lessons and attendance are stored, and attendance shows up as classbook trophies.
+    assert.equal(await db.classSession.count({ where: { organizationId } }), second.classSessions);
+    assert.ok(await db.classAttendance.count({ where: { organizationId } }) > 0);
+    assert.ok(stats.some(({ trophies }) => trophies.some(({ id, earned }) => id === "trouwe-leerling" && earned)));
+
     // An account that also belongs to another school is never taken over.
     const demoUser = await db.user.findFirstOrThrow({ where: { email: `elif.kaya@${DEMO_SCHOOL.emailDomain}` }, select: { id: true } });
     await db.organization.create({ data: { id: otherOrg, slug: otherOrg, name: "Other school" } });
