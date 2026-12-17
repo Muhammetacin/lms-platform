@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.3.0 — 2026-12-17
+- Start epic Klasboek (#194, LMS-162): database voor lesmomenten per klas (lesnotitie, huiswerk) en aanwezigheid per leerling, schakelaar per school (standaard uit), rechten en auditacties. Nog niets zichtbaar.
+
 ## v1.2.15 — 2026-12-16
 - Afhankelijkheden bijgewerkt (Dependabot #180-#186: Next.js 16.5, Prisma 7.10, TypeScript 6, @types/node 26, GitHub Actions v6/v7); `docs/IDEEEN.md` opgeschoond. De ontwikkelindicator van Next.js staat uit (`devIndicators: false`), omdat Next.js 16.5 daarin een extra statusmelding toont.
 

@@ -212,6 +212,9 @@ jobs:
       - name: Learner history unit tests
         run: pnpm test:learner-history
 
+      - name: Classbook unit tests
+        run: pnpm test:classbook
+
       - name: Feedback unit tests
         run: pnpm test:feedback
 
@@ -343,6 +346,9 @@ jobs:
 
       - name: Learner history PostgreSQL tests
         run: pnpm test:learner-history:db
+
+      - name: Classbook PostgreSQL tests
+        run: pnpm test:classbook:db
 
       - name: Feedback PostgreSQL tests
         run: pnpm test:feedback:db
