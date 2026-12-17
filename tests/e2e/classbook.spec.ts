@@ -154,7 +154,7 @@ test("the learner sees the week of the classbook with homework and only their ow
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(new Date());
     const lesson = await db.query(
       `INSERT INTO "ClassSession" (id, "organizationId", "teamId", date, "startTime", topic, summary, homework, "createdById", "attendanceTakenAt", "createdAt", "updatedAt")
-       SELECT gen_random_uuid(), $1, $2, $3::date, '10:00', 'Sura Al-Ikhlas', 'Samen gereciteerd.', 'Vers 1 tot 4 herhalen.', u.id, now(), now(), now()
+       SELECT gen_random_uuid(), $1, $2, $3::date, '10:00', 'Sura Al-Ikhlas', 'Samen gereciteerd.', 'Vers 1 tot 4 herhalen. https://www.youtube.com/watch?v=abcdefghijk&list=PLxyz1234567890abcdefghijklmnop', u.id, now(), now(), now()
        FROM "User" u WHERE u.email = $4 RETURNING id`,
       [e2e.organizationA.id, teamId, today, e2e.users.adminA.email],
     );
@@ -181,6 +181,13 @@ test("the learner sees the week of the classbook with homework and only their ow
     await expect(thisWeek.getByText(/10 minuten te laat/)).toBeVisible();
     await expect(page.getByText("Geheime opmerking klasgenoot")).toHaveCount(0);
     await expect(page.getByRole("region", { name: "Mijn aanwezigheid dit schooljaar" }).getByText("1 × Te laat")).toBeVisible();
+
+    // With Klasboek as fifth item the header stays on one line, and a long link never widens a phone screen.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    expect((await page.locator(".learner-header").boundingBox())?.height ?? 0).toBeLessThan(100);
+    await page.setViewportSize({ width: 320, height: 700 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.setViewportSize({ width: 1280, height: 800 });
 
     await page.getByRole("link", { name: "Volgende week" }).click();
     const planned = page.getByRole("region", { name: teamName }).getByRole("article", { name: "Sura An-Nas" });

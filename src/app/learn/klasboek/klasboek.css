@@ -4,6 +4,18 @@
   gap: 18px;
 }
 
+/* Lange links of woorden in notitie/huiswerk mogen de pagina niet breder maken dan het scherm. */
+.learner-classbook > *,
+.learner-classbook .classbook-session > * {
+  min-width: 0;
+}
+
+.learner-classbook .classbook-session h3,
+.learner-classbook .classbook-session__block p,
+.learner-classbook .classbook-session__day {
+  overflow-wrap: anywhere;
+}
+
 .learner-classbook .classbook-week-nav {
   display: flex;
   flex-wrap: wrap;

@@ -77,6 +77,9 @@ export default async function LearnerClassbookPage({ searchParams }: { searchPar
   const groups = [...byTeam.entries()];
   const total = classAttendanceStatuses.reduce((sum, status) => sum + week.schoolYear.counts[status], 0);
   const href = (date: string) => `/learn/klasboek?week=${date}`;
+  // Geen link naar een week buiten het geldige datumbereik (2000-2100), anders valt de pagina stil terug.
+  const previousWeek = parseIsoDate(addDays(week.week.start, -7)) ?? parseIsoDate(addDays(week.week.start, -1));
+  const nextWeek = parseIsoDate(addDays(week.week.start, 7));
 
   return (
     <LearnerShell>
@@ -88,14 +91,14 @@ export default async function LearnerClassbookPage({ searchParams }: { searchPar
           )} />
 
         <nav className="classbook-week-nav learner-classbook__nav" aria-label={t("Week kiezen", "Hafta seç")}>
-          <Link className="secondary-action ui-action-with-icon" href={href(addDays(week.week.start, -7))}>
+          {previousWeek && <Link className="secondary-action ui-action-with-icon" href={href(previousWeek)}>
             <UiIcon name="previous" />{t("Vorige week", "Önceki hafta")}
-          </Link>
+          </Link>}
           <strong className="classbook-week-label">{weekLabel(week.week.start, week.week.end, language)}</strong>
           {!isThisWeek && <Link className="secondary-action" href={href(today)}>{t("Deze week", "Bu hafta")}</Link>}
-          <Link className="secondary-action ui-action-with-icon" href={href(addDays(week.week.start, 7))}>
+          {nextWeek && <Link className="secondary-action ui-action-with-icon" href={href(nextWeek)}>
             {t("Volgende week", "Sonraki hafta")}<UiIcon name="next" />
-          </Link>
+          </Link>}
         </nav>
 
         <section className="learner-classbook__year" aria-labelledby="classbook-year">
