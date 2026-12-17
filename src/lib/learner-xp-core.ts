@@ -7,6 +7,9 @@ export const xpRewards = {
   approvedTask: 20,
   badge: 50,
   certificate: 100,
+  /** LMS-166 (#194): attendance in the Klasboek, per lesson, at the lesson date. */
+  attendedPresent: 5,
+  attendedLate: 3,
 } as const;
 
 export const MAX_LEVEL = 99;

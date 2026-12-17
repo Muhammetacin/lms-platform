@@ -183,8 +183,10 @@ test("the learner sees the week of the classbook with homework and only their ow
     await expect(page.getByRole("region", { name: "Mijn aanwezigheid dit schooljaar" }).getByText("1 × Te laat")).toBeVisible();
 
     // With Klasboek as fifth item the header stays on one line, and a long link never widens a phone screen.
-    await page.setViewportSize({ width: 1280, height: 800 });
-    expect((await page.locator(".learner-header").boundingBox())?.height ?? 0).toBeLessThan(100);
+    for (const width of [1280, 1024, 800]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect((await page.locator(".learner-header").boundingBox())?.height ?? 0, `header at ${width}px`).toBeLessThan(100);
+    }
     await page.setViewportSize({ width: 320, height: 700 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -199,6 +201,11 @@ test("the learner sees the week of the classbook with homework and only their ow
     // The API never returns classmates' attendance either.
     const api = await apiRequest(page, "/api/learn/classbook", "GET");
     expect(JSON.stringify(api.body)).not.toContain("Geheime opmerking");
+
+    // LMS-166: the late lesson gives 3 XP and the classbook trophies appear in the trophy case.
+    await page.goto("/learn/profile");
+    await expect(page.getByRole("heading", { name: "Een jaar lang present" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Trouwe leerling" })).toBeVisible();
   } finally {
     await db.query('DELETE FROM "Team" WHERE "organizationId" = $1 AND name = $2', [e2e.organizationA.id, teamName]);
     await db.query('DELETE FROM "User" WHERE email = $1', [classmateEmail]);

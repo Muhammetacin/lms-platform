@@ -4740,3 +4740,22 @@ a.secondary-action {
 .school-name-settings h2 {
   margin: 0 0 12px;
 }
+
+/* LMS-166: on a tablet (641-1100 px) the learner header keeps five menu items on one line. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .learner-header .user-menu-text,
+  .learner-header .learner-version {
+    display: none;
+  }
+
+  .learner-nav-link {
+    gap: 5px;
+    padding-inline: 9px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .learner-nav-link .ui-icon {
+    display: none;
+  }
+}

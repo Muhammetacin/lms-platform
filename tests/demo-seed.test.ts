@@ -110,3 +110,22 @@ test("class badges are handed out by a teacher of the class and show every valid
   // An expired badge that was approved again.
   assert.ok(plan.classBadgeAwards.some(({ awardedAt, approvedAt, expiresAt }) => approvedAt! > awardedAt! && (expiresAt as Date) > now));
 });
+
+test("LMS-166: the demo school has the Klasboek on, weekly lessons per class, attendance only for past lessons", () => {
+  const plan = buildDemoPlan(now);
+  assert.equal(plan.organization.classbookEnabled, true);
+  const today = now.toISOString().slice(0, 10);
+  const day = (date: unknown) => (date as Date).toISOString().slice(0, 10);
+  for (const [index, demoClass] of demoClasses.entries()) {
+    const sessions = plan.classSessions.filter(({ teamId }) => teamId === plan.teams[index]!.id);
+    assert.ok(sessions.length >= 10);
+    assert.ok(sessions.every(({ date }) => (date as Date).getUTCDay() === demoClass.weekday));
+    assert.ok(sessions.some(({ date }) => day(date) > today), "a planned lesson");
+    assert.ok(sessions.every(({ topic }) => topic.length >= 1 && topic.length <= 120 && !/[\r\n]/.test(topic)));
+  }
+  const sessionDate = new Map(plan.classSessions.map(({ id, date }) => [id, day(date)]));
+  assert.ok(plan.classAttendance.length > 0);
+  assert.ok(plan.classAttendance.every(({ sessionId }) => sessionDate.get(sessionId)! < today));
+  assert.deepEqual(new Set(plan.classAttendance.map(({ status }) => status)), new Set(["PRESENT", "LATE", "EXCUSED", "ABSENT"]));
+  assert.ok(plan.classAttendance.every(({ note }) => !note || note.length <= 200));
+});

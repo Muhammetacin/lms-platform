@@ -24,13 +24,14 @@ export const demoStaff: readonly DemoStaff[] = [
   { key: "zeynep", name: "Zeynep Arslan", email: mail("zeynep.arslan"), role: "COACH", jobTitle: "Leraar Nederlands en geschiedenis · Hollandaca ve tarih öğretmeni", department: "Hollandaca" },
 ];
 
-export type DemoClass = { key: string; name: string; description: string; teachers: string[] };
+/** `weekday` (0 = Sunday, 6 = Saturday) and `startTime` place the weekly lesson in the Klasboek (LMS-166). */
+export type DemoClass = { key: string; name: string; description: string; teachers: string[]; weekday: number; startTime: string };
 
 export const demoClasses: readonly DemoClass[] = [
-  { key: "g34", name: "Groep 3-4 · 7-9 yaş", description: "Zaterdag 10:00-12:30 · Cumartesi 10:00-12:30", teachers: ["elif", "zeynep"] },
-  { key: "g56", name: "Groep 5-6 · 9-11 yaş", description: "Zaterdag 13:00-15:30 · Cumartesi 13:00-15:30", teachers: ["elif", "murat"] },
-  { key: "brug", name: "Brugklas · 12-13 yaş", description: "Zondag 10:00-12:30 · Pazar 10:00-12:30", teachers: ["murat", "zeynep"] },
-  { key: "tieners", name: "Tieners · 14-16 yaş", description: "Zondag 13:00-15:30 · Pazar 13:00-15:30", teachers: ["elif", "murat", "zeynep"] },
+  { key: "g34", name: "Groep 3-4 · 7-9 yaş", description: "Zaterdag 10:00-12:30 · Cumartesi 10:00-12:30", teachers: ["elif", "zeynep"], weekday: 6, startTime: "10:00" },
+  { key: "g56", name: "Groep 5-6 · 9-11 yaş", description: "Zaterdag 13:00-15:30 · Cumartesi 13:00-15:30", teachers: ["elif", "murat"], weekday: 6, startTime: "13:00" },
+  { key: "brug", name: "Brugklas · 12-13 yaş", description: "Zondag 10:00-12:30 · Pazar 10:00-12:30", teachers: ["murat", "zeynep"], weekday: 0, startTime: "10:00" },
+  { key: "tieners", name: "Tieners · 14-16 yaş", description: "Zondag 13:00-15:30 · Pazar 13:00-15:30", teachers: ["elif", "murat", "zeynep"], weekday: 0, startTime: "13:00" },
 ];
 
 /** Learners: [first name, last name, class]. Engagement (how much they do) is derived from the position, so the demo is always the same. */
@@ -515,4 +516,22 @@ export const demoClassBadges: readonly DemoClassBadge[] = [
     icon: "HEART", grade: "BRONZE", validityMonths: null, teacher: "zeynep", classes: ["g34", "brug", "tieners"], share: 0.3, awardedWeeksAgo: 2,
     notes: ["Hielp bij het opruimen na het iftar-feest", "Legde een klasgenoot de oefening uit", "Zette elke week de stoelen klaar"],
   },
+];
+
+/** LMS-166: weekly lessons in the Klasboek, oldest first; the last one is planned for next weekend. */
+export type DemoClassbookLesson = { topic: string; summary: string; homework: string | null };
+
+export const demoClassbookLessons: readonly DemoClassbookLesson[] = [
+  { topic: "Kennismaking en klasafspraken · Tanışma", summary: "Elkaar leren kennen, klasafspraken gemaakt en het programma van het schooljaar overlopen.", homework: "Vraag thuis welke soera je ouders als eerste leerden." },
+  { topic: "Het alfabet: elif tot dal · Elif-Ba", summary: "Letters elif, be, te, se, cim, ha, hı en dal geoefend, eerst los en dan in korte woorden.", homework: "Schrijf elke letter vijf keer in je schrift." },
+  { topic: "Soera Al-Fatiha · Fatiha suresi", summary: "Samen gereciteerd en de betekenis per vers besproken.\nIedereen las één vers alleen voor.", homework: "Al-Fatiha uit het hoofd leren tot vers 4." },
+  { topic: "Wudu (kleine wassing) · Abdest", summary: "De stappen van de wassing voorgedaan en in kleine groepjes geoefend.", homework: null },
+  { topic: "Soera Al-Ikhlas · İhlas suresi", summary: "Recitatie met aandacht voor de uitspraak van de letter ha. Verhaal over de openbaring verteld.", homework: "Al-Ikhlas drie keer per dag herhalen." },
+  { topic: "Profeetverhalen: Nuh (as) · Nuh peygamber", summary: "Het verhaal van de ark verteld en besproken wat geduld betekent. Tekening gemaakt.", homework: "Vertel het verhaal thuis na en maak de tekening af." },
+  { topic: "Het gebed: houdingen · Namaz", summary: "De houdingen van het gebed geoefend: staan, buigen, neerknielen en zitten.", homework: "Oefen thuis één rakat met je ouders." },
+  { topic: "Soera Al-Falaq · Felak suresi", summary: "Nieuwe soera ingeleid, eerst luisteren en daarna in koor herhalen.", homework: "De eerste drie verzen van Al-Falaq leren." },
+  { topic: "Goede manieren: groeten en danken · Selamlaşma", summary: "Rollenspel over groeten, danken en sorry zeggen, met de Turkse en Arabische woorden.", homework: null },
+  { topic: "Herhaling en kleine toets · Tekrar", summary: "Alle soera's van deze periode herhaald en een korte mondelinge toets afgenomen.", homework: "Oefen de soera waar je nog twijfelt." },
+  { topic: "Soera An-Nas · Nas suresi", summary: "Samen gereciteerd en de betekenis besproken.", homework: "An-Nas helemaal uit het hoofd leren." },
+  { topic: "Ramadan voorbereiden · Ramazan", summary: "", homework: null },
 ];

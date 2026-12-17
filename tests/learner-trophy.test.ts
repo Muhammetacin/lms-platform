@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  brusselsWeek, computeLearnerStats, courseAwardTier, platinumTrophy, trophyCatalog, trophyXp, weekStreak, type LearnerEvents,
+  attendanceStreak, brusselsWeek, computeLearnerStats, courseAwardTier, platinumTrophy, trophyCatalog, trophyXp, weekStreak, yearOfAttendance,
+  yearPresentTrophy, type AttendanceStatus, type LearnerEvents,
 } from "../src/lib/learner-trophy-core.ts";
 import { xpRewards } from "../src/lib/learner-xp-core.ts";
 
@@ -11,10 +12,10 @@ const earned = (events: LearnerEvents, quizzes = new Map<string, string[]>(), no
   new Map(computeLearnerStats(events, quizzes, now).trophies.map((trophy) => [trophy.id, trophy]));
 
 test("the trophy catalog has unique ids, three grades and Dutch and Turkish texts", () => {
-  const ids = [...trophyCatalog.map(({ id }) => id), platinumTrophy.id];
+  const ids = [...trophyCatalog.map(({ id }) => id), platinumTrophy.id, yearPresentTrophy.id];
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(new Set(trophyCatalog.map(({ grade }) => grade)), new Set(["BRONZE", "SILVER", "GOLD"]));
-  for (const trophy of [...trophyCatalog, platinumTrophy]) {
+  for (const trophy of [...trophyCatalog, platinumTrophy, yearPresentTrophy]) {
     for (const text of [...trophy.title, ...trophy.description]) assert.ok(text.trim().length > 0, trophy.id);
   }
 });
@@ -112,5 +113,68 @@ test("platinum requires every other trophy and is dated by the last one", () => 
   assert.ok([...all.values()].every((trophy) => trophy.earned));
   const latest = Math.max(...[...all.values()].flatMap((trophy) => (trophy.id !== platinumTrophy.id && trophy.earnedAt ? [trophy.earnedAt.getTime()] : [])));
   assert.equal(all.get(platinumTrophy.id)?.earnedAt?.getTime(), latest);
-  assert.equal(computeLearnerStats(events, quizzes).trophies.length, trophyCatalog.length + 1);
+  // Without the Klasboek its three trophies and the year platinum are not part of the case.
+  assert.equal(computeLearnerStats(events, quizzes).trophies.length, trophyCatalog.filter((trophy) => !trophy.classbook).length + 1);
+});
+
+// LMS-166 (#194): attendance from the Klasboek.
+const lessonDay = (index: number, start = Date.UTC(2025, 8, 1)) => new Date(start + index * 86_400_000 + 10 * 3_600_000);
+const attendanceOf = (statuses: AttendanceStatus[], everyDays = 1) =>
+  statuses.map((status, index) => ({ status, at: lessonDay(index * everyDays) }));
+
+test("attendance gives 5 XP for present and 3 for late, never for absences or future lessons", () => {
+  const events = { ...empty(), classbookEnabled: true, attendance: attendanceOf(["PRESENT", "LATE", "EXCUSED", "ABSENT"]) };
+  events.attendance.push({ status: "PRESENT", at: at("2026-12-20T10:00:00Z") });
+  const stats = computeLearnerStats(events, new Map(), at("2026-12-09T12:00:00Z"));
+  assert.equal(xpRewards.attendedPresent, 5);
+  assert.equal(xpRewards.attendedLate, 3);
+  assert.equal(stats.baseXp, 8);
+  // A lesson of today counts, whatever its start time.
+  const today = { ...empty(), attendance: [{ status: "PRESENT" as const, at: at("2026-12-09T23:30:00Z") }] };
+  assert.equal(computeLearnerStats(today, new Map(), at("2026-12-09T08:00:00Z")).baseXp, 5);
+  // This week's attendance shows in the weekly XP.
+  const week = { ...empty(), attendance: [{ status: "LATE" as const, at: at("2026-12-07T10:00:00Z") }] };
+  assert.equal(computeLearnerStats(week, new Map(), at("2026-12-09T12:00:00Z")).weekXp, 3);
+});
+
+test("classbook trophies only show when the school has the Klasboek or the learner has attendance", () => {
+  const ids = (events: LearnerEvents) => computeLearnerStats(events, new Map(), at("2026-12-09T12:00:00Z")).trophies.map(({ id }) => id);
+  const classbookIds = ["present", "trouwe-leerling", "altijd-paraat", yearPresentTrophy.id];
+  assert.ok(classbookIds.every((id) => !ids(empty()).includes(id)));
+  assert.ok(classbookIds.every((id) => ids({ ...empty(), classbookEnabled: true }).includes(id)));
+  assert.ok(classbookIds.every((id) => ids({ ...empty(), attendance: attendanceOf(["ABSENT"]) }).includes(id)));
+  assert.equal(ids({ ...empty(), classbookEnabled: true }).at(-1), yearPresentTrophy.id);
+});
+
+test("Present counts attended lessons; runs break on an unexcused absence and skip excused ones", () => {
+  const nine: AttendanceStatus[] = [...Array(9).fill("PRESENT"), "ABSENT", "LATE"];
+  const statuses = earned({ ...empty(), attendance: attendanceOf(nine) });
+  assert.deepEqual(statuses.get("present")?.earnedAt, lessonDay(10));
+  assert.equal(statuses.get("trouwe-leerling")?.earned, false);
+
+  const excused: AttendanceStatus[] = [...Array(5).fill("PRESENT"), "EXCUSED", ...Array(5).fill("LATE")];
+  assert.deepEqual(attendanceStreak(attendanceOf(excused), 10), { at: lessonDay(10) });
+  const broken: AttendanceStatus[] = [...Array(5).fill("PRESENT"), "ABSENT", ...Array(9).fill("PRESENT")];
+  assert.equal(attendanceStreak(attendanceOf(broken), 10), null);
+  const thirty = attendanceOf(Array(30).fill("PRESENT"));
+  assert.deepEqual(earned({ ...empty(), attendance: thirty }).get("altijd-paraat")?.earnedAt, lessonDay(29));
+  assert.equal(earned({ ...empty(), attendance: thirty.slice(1) }).get("altijd-paraat")?.earned, false);
+});
+
+test("Een jaar lang present needs every lesson attended for a year; any absence, also excused, restarts it", () => {
+  // Weekly lessons from 1 September 2025: 53 lessons span 364 days, the 54th reaches a full year.
+  const weekly = (statuses: AttendanceStatus[]) => attendanceOf(statuses, 7);
+  assert.equal(yearOfAttendance(weekly(Array(53).fill("PRESENT"))), null);
+  assert.deepEqual(yearOfAttendance(weekly([...Array(53).fill("PRESENT"), "LATE"])), { at: lessonDay(53 * 7) });
+  assert.equal(yearOfAttendance(weekly([...Array(20).fill("PRESENT"), "EXCUSED", ...Array(33).fill("PRESENT")])), null);
+  assert.deepEqual(
+    yearOfAttendance(weekly(["ABSENT", ...Array(54).fill("PRESENT")])),
+    { at: lessonDay(54 * 7) },
+  );
+  const stats = computeLearnerStats({ ...empty(), attendance: weekly(Array(54).fill("PRESENT")) }, new Map(), at("2026-12-09T12:00:00Z"));
+  const year = stats.trophies.find(({ id }) => id === yearPresentTrophy.id);
+  assert.equal(year?.earned, true);
+  assert.equal(year?.grade, "PLATINUM");
+  // The general platinum does not need the year trophy, but does need the classbook bronze, silver and gold.
+  assert.equal(stats.trophies.find(({ id }) => id === platinumTrophy.id)?.earned, false);
 });

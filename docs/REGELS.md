@@ -166,6 +166,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 | Cursusbadge behaald | 50 |
 | Certificaat behaald | 100 |
 | Klasbadge brons / zilver / goud | 15 / 40 / 100 |
+| Klasboek: aanwezig / te laat in een les (op de lesdag; afwezig geeft niets) | 5 / 3 |
 | Trofee brons / zilver / goud / platina | 15 / 40 / 100 / 300 |
 
 - Er zijn **99 levels**. Level 2 kost 7 XP; elke volgende stap kost ongeveer 4,5% meer. Level 99 vraagt ongeveer 10.900 XP (circa drie schooljaren).
@@ -176,7 +177,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 7. Trofeeën
 
-- Trofeeën werken zoals bij een spelconsole: brons, zilver, goud en één platina voor wie alle andere heeft. Ze worden afgeleid uit de voortgang (geen aparte tabel).
+- Trofeeën werken zoals bij een spelconsole: brons, zilver, goud en platina. Ze worden afgeleid uit de voortgang (geen aparte tabel).
+- **Klasboektrofeeën** (sinds v1.3.4) tellen en verschijnen alleen als de school het klasboek heeft, of als de leerling al aanwezigheid heeft (ook nadat het klasboek uitging).
 - Lijst (aanpassen in `trophyCatalog` in `src/lib/learner-trophy-core.ts`):
 
 | Trofee | Graad | Voorwaarde |
@@ -198,9 +200,14 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 | Onstuitbaar | Goud | 20 weken op rij geleerd |
 | Gouden standaard | Goud | 5 cursusbadges of certificaten op niveau goud |
 | Halverwege de top | Goud | Level 50 bereikt (gerekend zonder trofee-XP) |
-| Meester van het platform | Platina | Alle andere trofeeën |
+| Present | Brons | 10 lessen aanwezig in het klasboek (te laat telt mee) |
+| Trouwe leerling | Zilver | 10 lessen op rij aanwezig |
+| Altijd paraat | Goud | 30 lessen op rij aanwezig |
+| Meester van het platform | Platina | Alle trofeeën van brons, zilver en goud die voor de leerling gelden (met klasboek dus ook de drie klasboektrofeeën) |
+| Een jaar lang present | Platina | Een jaar lang elke les aanwezig: van de eerste les van de reeks tot een les minstens 365 dagen later (klasboek) |
 
 - "Geleerd in een week" = een les afgerond, een quiz ingediend of een opdracht ingeleverd in die week.
+- **Reeksen in het klasboek** (in lesvolgorde, over alle klassen van de leerling): aanwezig en te laat tellen als "in de les geweest". Bij **Trouwe leerling** en **Altijd paraat** breekt een **ongewettigde** afwezigheid de reeks; een **gewettigde** afwezigheid telt niet mee maar breekt ook niet. Bij **Een jaar lang present** breekt **elke** afwezigheid de reeks, ook een gewettigde (besluit Muhammet 17 december 2026: platina voor een jaar lang elke les). "Meester van het platform" vraagt "Een jaar lang present" niet. Geplande lessen (na vandaag) tellen nooit mee.
 
 ## 8. Cursusbadges en certificaten
 
@@ -315,9 +322,9 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Ka
 - **Opruimen**: `pnpm db:feedback-cleanup` wist screenshots van meldingen die meer dan 6 maanden afgesloten zijn (met `--dry-run` telt hij alleen). Dagelijks inplannen op de hosting gebeurt alleen met toestemming van Muhammet; op 12 december 2026 besloten: voorlopig uit (nog niet in productie), dus er wordt niets automatisch gewist. Hoe je het aanzet: `docs/monitoring.md`.
 - Bij "Fout in lesinhoud" moet de les bij de eigen school horen; de cursus wordt van de les afgeleid. Een cursus of les van een andere school wordt geweigerd.
 
-## 14b. Klasboek (epic #194, in aanbouw)
+## 14b. Klasboek (epic #194)
 
-Het klasboek is een **aparte module** (apart te verkopen). De leraar houdt per les de aanwezigheid bij en schrijft wat er gedaan is. Besloten op 16 december 2026 (Muhammet): **per les**, ouders kijken mee via het **leerlingaccount** van hun kind (weekoverzicht per klas, ook oudere weken en geplande lessen), en aanwezigheid telt mee voor **XP en trofeeën**. **Stand v1.3.3: het klasboek van de leraar, de schakelaar en het weekoverzicht voor leerling en ouder werken; XP en trofeeën volgen.**
+Het klasboek is een **aparte module** (apart te verkopen). De leraar houdt per les de aanwezigheid bij en schrijft wat er gedaan is. Besloten op 16 december 2026 (Muhammet): **per les**, ouders kijken mee via het **leerlingaccount** van hun kind (weekoverzicht per klas, ook oudere weken en geplande lessen), en aanwezigheid telt mee voor **XP en trofeeën**. **Stand v1.3.4: volledig gebouwd** (klasboek van de leraar, schakelaar, weekoverzicht, XP en trofeeën).
 
 - **Module per school**: standaard **uit**. Alleen de **platformbeheerder** zet het klasboek aan of uit, op de pagina **Scholen** (`/organizations`) met de boekknop per school; de school krijgt dan het label Klasboek. Staat het uit, dan is er geen menu en weigert de server.
 - **Scherm van de leraar**: menu **Klasboek** (`/admin/klasboek`, onder Klassen, alleen als de module aanstaat). Kies een klas en blader per week (vorige, deze, volgende). Per les: dag, beginuur, onderwerp, wat er gedaan is, huiswerk en een telling van de aanwezigheid. **Les toevoegen** kan ook vooruit (label Gepland). **Aanwezigheid** opent een lade met alle leerlingen van de klas, vier keuzes per leerling, een opmerking (zichtbaar voor ouders) en de knop "Iedereen zonder stand aanwezig". Wie niet meer in de klas zit maar al een stand had, blijft in de lijst staan.
@@ -331,6 +338,8 @@ Het klasboek is een **aparte module** (apart te verkopen). De leraar houdt per l
 - **Leerling en ouder** (via het leerlingaccount) zien per week (maandag t/m zondag) de lessen van de eigen klassen, ook geplande lessen, met lesnotitie, huiswerk en **alleen de eigen aanwezigheid**. Een les waar de leerling al aanwezigheid had in een klas die hij intussen verliet, blijft zichtbaar. Daarbij een teller per status sinds **1 september** (begin van het schooljaar). Personeel heeft geen leerlingoverzicht.
 - Tekst in het klasboek mag geen stuurtekens bevatten (behalve regeleindes in lesnotitie, huiswerk en opmerking).
 - **Inzage en export** (#169): de eigen aanwezigheid zit in de download van eigen gegevens.
+- **XP en trofeeën** (sinds v1.3.4): aanwezig 5 XP, te laat 3 XP per les, op de lesdag (zie 6). Trofeeën Present, Trouwe leerling, Altijd paraat en het tweede platina Een jaar lang present (zie 7). Wordt een les of een leerling verwijderd, of verandert een stand, dan verandert de XP mee. Zet de platformbeheerder het klasboek uit, dan blijven XP en trofeeën van bestaande aanwezigheid staan.
+- **Demoschool**: het klasboek staat aan, met elke week een les per klas (op de lesdag van de klas), aanwezigheid voor voorbije lessen en een geplande les voor volgende week.
 - **Module uit**: alle klasboekroutes antwoorden "niet gevonden" voor wie het recht heeft (wie het recht niet heeft, krijgt zoals altijd "geen toegang"); de gegevens blijven bewaard en zijn weer zichtbaar als het klasboek opnieuw aangaat.
 - Bron: `src/lib/classbook-core.ts`, `src/lib/classbook-handlers.ts`, `src/lib/classbook-prisma-store.ts`.
 
