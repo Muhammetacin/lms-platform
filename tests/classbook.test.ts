@@ -81,6 +81,7 @@ test("an attendance list names each learner once with a known status", () => {
     { membershipId: learner, status: "PRESENT", note: null },
     { membershipId: other, status: "EXCUSED", note: "Ziek gemeld" },
   ]);
+  assert.equal(readClassAttendanceEntries([{ membershipId: learner.toUpperCase(), status: "PRESENT" }])?.[0]?.membershipId, learner, "ids are lowercased");
   assert.equal(readClassAttendanceEntries([]), null);
   assert.equal(readClassAttendanceEntries([{ membershipId: learner, status: "PRESENT" }, { membershipId: learner.toUpperCase(), status: "LATE" }]), null);
   assert.equal(readClassAttendanceEntries([{ membershipId: learner, status: "HERE" }]), null);

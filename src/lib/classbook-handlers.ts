@@ -36,7 +36,8 @@ export interface ClassbookStore {
   updateSession(organizationId: string, userId: string, sessionId: string, input: ClassSessionInput, today: string): Promise<ClassbookSaveResult>;
   /** Whether the lesson exists and already has attendance. */
   findSession(organizationId: string, sessionId: string): Promise<{ recorded: boolean } | null>;
-  deleteSession(organizationId: string, userId: string, sessionId: string): Promise<"deleted" | "not_found">;
+  /** Without `allowRecorded` a lesson with attendance is refused ("recorded"), checked under the row lock. */
+  deleteSession(organizationId: string, userId: string, sessionId: string, options: { allowRecorded: boolean }): Promise<"deleted" | "not_found" | "recorded">;
   recordAttendance(organizationId: string, userId: string, sessionId: string, entries: ClassAttendanceEntry[], today: string): Promise<ClassbookAttendanceResult>;
   learnerWeek(organizationId: string, userId: string, weekStart: string, weekEnd: string, today: string): Promise<LearnerClassbookWeek | null>;
 }
@@ -132,15 +133,13 @@ export function createClassbookHandlers(dependencies: Dependencies) {
       if (!isCourseId(sessionId)) return notFound();
       const session = await store.findSession(tenant.organizationId, sessionId);
       if (!session) return notFound();
-      if (session.recorded) {
-        try {
-          await dependencies.requirePermission(tenant.organizationId, "DELETE_RECORDED_CLASS_SESSION");
-        } catch (error) {
-          if (error instanceof AuthorizationError && error.code === "forbidden") return json({ error: "recorded_session" }, 403);
-          throw error;
-        }
-      }
-      if (await store.deleteSession(tenant.organizationId, tenant.userId, sessionId) === "not_found") return notFound();
+      const allowRecorded = await dependencies.requirePermission(tenant.organizationId, "DELETE_RECORDED_CLASS_SESSION").then(() => true, (error: unknown) => {
+        if (error instanceof AuthorizationError && error.code === "forbidden") return false;
+        throw error;
+      });
+      const result = await store.deleteSession(tenant.organizationId, tenant.userId, sessionId, { allowRecorded });
+      if (result === "not_found") return notFound();
+      if (result === "recorded") return json({ error: "recorded_session" }, 403);
       return new Response(null, { status: 204, headers });
     }),
 

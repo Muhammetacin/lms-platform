@@ -21,7 +21,7 @@ function setup(role: OrganizationRole, options: { enabled?: boolean; recorded?: 
     createSession: async (_o, _u, teamId, input) => (calls.push(["create", teamId, input]), { kind: "saved", session: view }),
     updateSession: async (_o, _u, id, input, today) => (calls.push(["update", id, input, today]), { kind: "saved", session: view }),
     findSession: async () => ({ recorded: options.recorded ?? false }),
-    deleteSession: async (_o, _u, id) => (calls.push(["delete", id]), "deleted"),
+    deleteSession: async (_o, _u, id, { allowRecorded }) => (calls.push(["delete", id]), options.recorded && !allowRecorded ? "recorded" : "deleted"),
     recordAttendance: async (_o, _u, id, entries, today) => (calls.push(["attendance", id, entries, today]), { kind: "saved", session: view }),
     learnerWeek: async (_o, _u, start, end, today) => (calls.push(["learner", start, end, today]), {
       week: { start, end }, today, teams: [], sessions: [], schoolYear: { from: "2026-09-01", counts: { PRESENT: 0, LATE: 0, EXCUSED: 0, ABSENT: 0 } },

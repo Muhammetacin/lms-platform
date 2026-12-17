@@ -96,8 +96,9 @@ test("PostgreSQL classbook store: lessons, attendance, learner week and audit", 
     const exported = await collectPersonalData(db, orgId, yusuf.id);
     assert.deepEqual(exported?.attendance, [{ date: "2026-12-19", class: "Klas 3A", lesson: "Sura Al-Fatiha", status: "LATE", note: null }]);
 
-    assert.equal(await store.deleteSession(orgId, teacher.userId, lesson.id), "deleted");
-    assert.equal(await store.deleteSession(orgId, teacher.userId, lesson.id), "not_found");
+    assert.equal(await store.deleteSession(orgId, teacher.userId, lesson.id, { allowRecorded: false }), "recorded", "a teacher cannot delete a lesson with attendance");
+    assert.equal(await store.deleteSession(orgId, teacher.userId, lesson.id, { allowRecorded: true }), "deleted");
+    assert.equal(await store.deleteSession(orgId, teacher.userId, lesson.id, { allowRecorded: true }), "not_found");
     assert.equal(await db.classAttendance.count({ where: { sessionId: lesson.id } }), 0);
 
     // A teacher cannot wipe recorded attendance by deleting the klas; a school administrator can.
@@ -113,6 +114,23 @@ test("PostgreSQL classbook store: lessons, attendance, learner week and audit", 
     await db.auditEvent.deleteMany({ where: { organizationId: orgId, action: { in: ["TEAM_DELETED"] } } });
     await db.auditEvent.deleteMany({ where: { organizationId: orgId, relatedId: { in: [planned.id] } } });
     await db.auditEvent.deleteMany({ where: { organizationId: orgId, targetId: keptId } });
+
+    // Races: saving attendance and deleting the klas (teacher) or the lesson (teacher) never both succeed.
+    for (let round = 0; round < 5; round += 1) {
+      const raceTeam = await db.team.create({ data: { organizationId: orgId, name: `Raceklas ${round}` } });
+      await db.teamMembership.create({ data: { organizationId: orgId, teamId: raceTeam.id, membershipId: ayse.id } });
+      const raceLesson = await store.createSession(orgId, teacher.userId, raceTeam.id, { ...input, date: "2026-12-19" });
+      const raceId = raceLesson.kind === "saved" ? raceLesson.session.id : "";
+      const entry = [{ membershipId: ayse.id, status: "PRESENT" as const, note: null }];
+      const [saved, removed] = await Promise.all([
+        store.recordAttendance(orgId, teacher.userId, raceId, entry, "2026-12-20"),
+        round % 2 ? teams.delete(orgId, raceTeam.id, teacher.userId) : store.deleteSession(orgId, teacher.userId, raceId, { allowRecorded: false }),
+      ]);
+      const deleted = removed === true || removed === "deleted";
+      assert.ok(!(saved.kind === "saved" && deleted), `round ${round}: attendance saved and then silently deleted`);
+      await db.team.deleteMany({ where: { id: raceTeam.id } });
+      await db.auditEvent.deleteMany({ where: { organizationId: orgId, OR: [{ relatedId: raceTeam.id }, { targetId: raceTeam.id }] } });
+    }
 
     const actions = (await db.auditEvent.findMany({ where: { organizationId: orgId }, orderBy: { createdAt: "asc" }, select: { action: true, relatedId: true } }));
     assert.deepEqual(actions.map((a) => a.action), [

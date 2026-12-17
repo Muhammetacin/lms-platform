@@ -329,7 +329,7 @@ Het klasboek is een **aparte module** (apart te verkopen). De leraar houdt per l
 - **Leerling en ouder** (via het leerlingaccount) zien per week (maandag t/m zondag) de lessen van de eigen klassen, ook geplande lessen, met lesnotitie, huiswerk en **alleen de eigen aanwezigheid**. Een les waar de leerling al aanwezigheid had in een klas die hij intussen verliet, blijft zichtbaar. Daarbij een teller per status sinds **1 september** (begin van het schooljaar). Personeel heeft geen leerlingoverzicht.
 - Tekst in het klasboek mag geen stuurtekens bevatten (behalve regeleindes in lesnotitie, huiswerk en opmerking).
 - **Inzage en export** (#169): de eigen aanwezigheid zit in de download van eigen gegevens.
-- **Module uit**: alle klasboekroutes antwoorden "niet gevonden"; de gegevens blijven bewaard en zijn weer zichtbaar als het klasboek opnieuw aangaat.
+- **Module uit**: alle klasboekroutes antwoorden "niet gevonden" voor wie het recht heeft (wie het recht niet heeft, krijgt zoals altijd "geen toegang"); de gegevens blijven bewaard en zijn weer zichtbaar als het klasboek opnieuw aangaat.
 - Bron: `src/lib/classbook-core.ts`, `src/lib/classbook-handlers.ts`, `src/lib/classbook-prisma-store.ts`.
 
 ## 15. Nog niet gebouwd

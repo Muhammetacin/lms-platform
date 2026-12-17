@@ -120,10 +120,11 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
       return row ? { recorded: row.attendanceTakenAt !== null } : null;
     },
 
-    async deleteSession(organizationId, userId, sessionId) {
+    async deleteSession(organizationId, userId, sessionId, options) {
       return db.$transaction(async (transaction) => {
         const current = await lockSession(transaction, organizationId, sessionId);
         if (!current) return "not_found" as const;
+        if (current.attendanceTakenAt && !options.allowRecorded) return "recorded" as const;
         await transaction.classSession.delete({ where: { id: sessionId } });
         await recordAuditEvent(transaction, organizationId, userId, "CLASS_SESSION_DELETED", sessionId, current.teamId);
         return "deleted" as const;
@@ -132,8 +133,12 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
 
     async recordAttendance(organizationId, userId, sessionId, entries, today) {
       return db.$transaction(async (transaction) => {
+        // Lock order klas -> les, like deleting a klas: the klas cannot be deleted while attendance is being saved.
+        const target = await transaction.classSession.findFirst({ where: { id: sessionId, organizationId }, select: { teamId: true } });
+        if (!target) return { kind: "not_found" as const };
+        await transaction.$queryRaw`SELECT "id" FROM "Team" WHERE "id" = ${target.teamId}::uuid AND "organizationId" = ${organizationId}::uuid FOR SHARE`;
         const current = await lockSession(transaction, organizationId, sessionId);
-        if (!current) return { kind: "not_found" as const };
+        if (!current || current.teamId !== target.teamId) return { kind: "not_found" as const };
         if (!canRecordAttendance(isoDateOf(current.date), new Date(`${today}T12:00:00Z`))) return { kind: "future_session" as const };
         const ids = entries.map((entry) => entry.membershipId);
         // Only learners of the klas, or learners that already have a row here (they may have left the klas since).

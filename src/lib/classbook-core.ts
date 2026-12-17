@@ -154,7 +154,7 @@ export function readClassAttendanceEntries(value: unknown): ClassAttendanceEntry
     const text = optionalText(note, CLASSBOOK_LIMITS.noteMax);
     if (text === undefined) return null;
     seen.add(membershipId.toLowerCase());
-    entries.push({ membershipId, status, note: text });
+    entries.push({ membershipId: membershipId.toLowerCase(), status, note: text });
   }
   return entries;
 }
