@@ -183,7 +183,7 @@ test("the learner sees the week of the classbook with homework and only their ow
     await expect(page.getByRole("region", { name: "Mijn aanwezigheid dit schooljaar" }).getByText("1 × Te laat")).toBeVisible();
 
     // With Klasboek as fifth item the header stays on one line, and a long link never widens a phone screen.
-    for (const width of [1280, 1024, 800]) {
+    for (const width of [1280, 1024, 800, 700, 641]) {
       await page.setViewportSize({ width, height: 800 });
       expect((await page.locator(".learner-header").boundingBox())?.height ?? 0, `header at ${width}px`).toBeLessThan(100);
     }
@@ -202,7 +202,7 @@ test("the learner sees the week of the classbook with homework and only their ow
     const api = await apiRequest(page, "/api/learn/classbook", "GET");
     expect(JSON.stringify(api.body)).not.toContain("Geheime opmerking");
 
-    // LMS-166: the late lesson gives 3 XP and the classbook trophies appear in the trophy case.
+    // LMS-166: the classbook trophies appear in the trophy case (XP sums are covered by the unit and database tests).
     await page.goto("/learn/profile");
     await expect(page.getByRole("heading", { name: "Een jaar lang present" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Trouwe leerling" })).toBeVisible();

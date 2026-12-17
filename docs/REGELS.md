@@ -207,7 +207,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 | Een jaar lang present | Platina | Een jaar lang elke les aanwezig: van de eerste les van de reeks tot een les minstens 365 dagen later (klasboek) |
 
 - "Geleerd in een week" = een les afgerond, een quiz ingediend of een opdracht ingeleverd in die week.
-- **Reeksen in het klasboek** (in lesvolgorde, over alle klassen van de leerling): aanwezig en te laat tellen als "in de les geweest". Bij **Trouwe leerling** en **Altijd paraat** breekt een **ongewettigde** afwezigheid de reeks; een **gewettigde** afwezigheid telt niet mee maar breekt ook niet. Bij **Een jaar lang present** breekt **elke** afwezigheid de reeks, ook een gewettigde (besluit Muhammet 17 december 2026: platina voor een jaar lang elke les). "Meester van het platform" vraagt "Een jaar lang present" niet. Geplande lessen (na vandaag) tellen nooit mee.
+- **Reeksen in het klasboek** (in lesvolgorde, over alle klassen van de leerling): aanwezig en te laat tellen als "in de les geweest". Bij **Trouwe leerling** en **Altijd paraat** breekt een **ongewettigde** afwezigheid de reeks; een **gewettigde** afwezigheid telt niet mee maar breekt ook niet. Bij **Een jaar lang present** breekt **elke** afwezigheid de reeks, ook een gewettigde (besluit Muhammet 17 december 2026: platina voor een jaar lang elke les). "Meester van het platform" vraagt "Een jaar lang present" niet. Zet een school het klasboek aan, dan gelden de drie klasboektrofeeën ook voor "Meester van het platform": wie die platina al had, verliest hem (en zijn XP) tot de klasboektrofeeën behaald zijn. Een jaar telt in kalenderdagen tussen de lesdagen. Geplande lessen (na vandaag) tellen nooit mee.
 
 ## 8. Cursusbadges en certificaten
 

@@ -144,6 +144,10 @@ test("classbook trophies only show when the school has the Klasboek or the learn
   assert.ok(classbookIds.every((id) => ids({ ...empty(), classbookEnabled: true }).includes(id)));
   assert.ok(classbookIds.every((id) => ids({ ...empty(), attendance: attendanceOf(["ABSENT"]) }).includes(id)));
   assert.equal(ids({ ...empty(), classbookEnabled: true }).at(-1), yearPresentTrophy.id);
+  // The trophy case runs from bronze to gold, with the classbook trophies among their grade.
+  const grades = computeLearnerStats({ ...empty(), classbookEnabled: true }, new Map()).trophies.map(({ grade }) => grade);
+  const order = ["BRONZE", "SILVER", "GOLD", "PLATINUM"];
+  assert.deepEqual(grades, [...grades].sort((a, b) => order.indexOf(a) - order.indexOf(b)));
 });
 
 test("Present counts attended lessons; runs break on an unexcused absence and skip excused ones", () => {
@@ -171,6 +175,13 @@ test("Een jaar lang present needs every lesson attended for a year; any absence,
     yearOfAttendance(weekly(["ABSENT", ...Array(54).fill("PRESENT")])),
     { at: lessonDay(54 * 7) },
   );
+  // Calendar days count, not hours: 364 days later is not yet a year, 365 days is.
+  const pair = (days: number) => [
+    { status: "PRESENT" as const, at: at("2025-09-01T00:00:00Z"), startTime: "08:00" },
+    { status: "PRESENT" as const, at: new Date(Date.UTC(2025, 8, 1) + days * 86_400_000), startTime: "20:00" },
+  ];
+  assert.equal(yearOfAttendance(pair(364)), null);
+  assert.ok(yearOfAttendance(pair(365)));
   const stats = computeLearnerStats({ ...empty(), attendance: weekly(Array(54).fill("PRESENT")) }, new Map(), at("2026-12-09T12:00:00Z"));
   const year = stats.trophies.find(({ id }) => id === yearPresentTrophy.id);
   assert.equal(year?.earned, true);

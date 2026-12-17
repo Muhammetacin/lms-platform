@@ -94,10 +94,7 @@ export async function readMemberStats(
   }
 
   for (const row of attendance) {
-    const [hours, minutes] = (row.session.startTime ?? "00:00").split(":").map(Number) as [number, number];
-    events.get(row.membershipId)!.attendance!.push({
-      status: row.status, at: new Date(row.session.date.getTime() + (hours * 60 + minutes) * 60_000),
-    });
+    events.get(row.membershipId)!.attendance!.push({ status: row.status, at: row.session.date, startTime: row.session.startTime });
   }
 
   return [...events].map(([membershipId, memberEvents]) => ({

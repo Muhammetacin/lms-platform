@@ -4759,3 +4759,22 @@ a.secondary-action {
     display: none;
   }
 }
+
+@media (min-width: 641px) and (max-width: 780px) {
+  .learner-home-link > span:not(.admin-brand-mark) {
+    display: none;
+  }
+
+  .learner-header-inner {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+
+  .learner-menu {
+    gap: 8px;
+  }
+
+  .learner-nav-link {
+    padding-inline: 7px;
+  }
+}

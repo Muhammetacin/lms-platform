@@ -29,8 +29,8 @@ export type LearnerEvents = {
   hasPhoto: boolean;
   /** LMS-140: class badges a teacher handed out (revoked ones are left out). */
   classBadges?: Array<{ grade: ClassBadgeGrade; at: Date }>;
-  /** LMS-166: attendance from the Klasboek, one entry per recorded lesson (`at` = lesson date and start time). */
-  attendance?: Array<{ status: AttendanceStatus; at: Date }>;
+  /** LMS-166: attendance from the Klasboek, one entry per recorded lesson: `at` = lesson date (midnight UTC), `startTime` HH:MM orders a day. */
+  attendance?: Array<{ status: AttendanceStatus; at: Date; startTime?: string | null }>;
   /** LMS-166: the school has the Klasboek module; then its trophies count (also when a learner has attendance). */
   classbookEnabled?: boolean;
 };
@@ -56,7 +56,7 @@ type Derived = {
   goldAwards: Date[];
   activity: Date[];
   /** LMS-166: recorded attendance in lesson order. */
-  attendance: Array<{ status: AttendanceStatus; at: Date }>;
+  attendance: Array<{ status: AttendanceStatus; at: Date; startTime?: string | null }>;
   baseXpEvents: Array<{ xp: number; at: Date }>;
 };
 
@@ -87,6 +87,7 @@ export function attendanceStreak(attendance: Derived["attendance"], length: numb
 }
 
 const YEAR_DAYS = 365;
+const dayOf = (date: Date) => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 
 /**
  * LMS-166: "Een jaar lang present": every lesson attended (late counts) for at least a year,
@@ -97,7 +98,8 @@ export function yearOfAttendance(attendance: Derived["attendance"]): Earned {
   for (const entry of attendance) {
     if (!attended(entry.status)) { runStart = null; continue; }
     runStart ??= entry.at;
-    if (entry.at.getTime() - runStart.getTime() >= YEAR_DAYS * DAY - 12 * 3_600_000) return { at: entry.at };
+    // Calendar days between the lesson dates, without the start time.
+    if (Math.round((dayOf(entry.at) - dayOf(runStart)) / DAY) >= YEAR_DAYS) return { at: entry.at };
   }
   return null;
 }
@@ -360,9 +362,10 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
   }
 
   // Lessons in the future never count, even if attendance was somehow recorded for them.
-  // `at` holds the lesson date (midnight UTC) plus its start time, so compare on the calendar date in Brussels.
+  // `at` is the lesson date (midnight UTC); compare it with today's calendar date in Brussels.
   const today = brusselsDate.format(now);
-  const attendance = [...(events.attendance ?? [])].filter((entry) => entry.at.toISOString().slice(0, 10) <= today).sort((a, b) => a.at.getTime() - b.at.getTime());
+  const attendance = [...(events.attendance ?? [])].filter((entry) => entry.at.toISOString().slice(0, 10) <= today)
+    .sort((a, b) => a.at.getTime() - b.at.getTime() || (a.startTime ?? "").localeCompare(b.startTime ?? ""));
   const classbookTrophies = Boolean(events.classbookEnabled) || attendance.length > 0;
 
   const baseXpEvents: Array<{ xp: number; at: Date }> = [
@@ -393,7 +396,9 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
   };
 
   const context = { events, derived };
-  const regular: TrophyStatus[] = trophyCatalog.filter((trophy) => !trophy.classbook || classbookTrophies).map((trophy) => {
+  const gradeOrder = { BRONZE: 0, SILVER: 1, GOLD: 2 } as const;
+  const regular: TrophyStatus[] = trophyCatalog.filter((trophy) => !trophy.classbook || classbookTrophies)
+    .sort((a, b) => gradeOrder[a.grade] - gradeOrder[b.grade]).map((trophy) => {
     const earned = trophy.earned(context);
     return { id: trophy.id, grade: trophy.grade, title: trophy.title, description: trophy.description, earned: Boolean(earned), earnedAt: earned?.at ?? null };
   });

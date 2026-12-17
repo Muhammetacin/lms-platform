@@ -75,8 +75,8 @@ export default async function LearnerLeaderboardPage({ searchParams }: { searchP
     <LearnerShell leaderboard>
       <PageHeader title={title} eyebrow={t("Prestaties", "Başarılar")}
         description={t(
-          "Leerlingen verdienen XP met lessen, quizzen, opdrachten, badges en certificaten. Je ziet de top 10 en je eigen plaats.",
-          "Öğrenciler dersler, testler, ödevler, rozetler ve sertifikalarla XP kazanır. İlk 10'u ve kendi sıranızı görürsünüz.",
+          "Leerlingen verdienen XP met lessen, quizzen, opdrachten, badges, certificaten en aanwezigheid in het klasboek. Je ziet de top 10 en je eigen plaats.",
+          "Öğrenciler dersler, testler, ödevler, rozetler, sertifikalar ve sınıf defterindeki devamla XP kazanır. İlk 10'u ve kendi sıranızı görürsünüz.",
         )} />
       <nav className="ranking-periods" aria-label={t("Periode", "Dönem")}>
         {periods.map(([value, label]) => (
