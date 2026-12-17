@@ -67,6 +67,10 @@ test("a lesson needs a date and topic; text is trimmed and length-checked", () =
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "x".repeat(CLASSBOOK_LIMITS.topicMax + 1) }), { ok: false, field: "topic" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les", summary: "x".repeat(CLASSBOOK_LIMITS.summaryMax + 1) }), { ok: false, field: "summary" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les", homework: 5 }), { ok: false, field: "homework" });
+  assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les\u0000" }), { ok: false, field: "topic" });
+  assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les\n2" }), { ok: false, field: "topic" });
+  assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les", summary: "a\u0000b" }), { ok: false, field: "summary" });
+  assert.equal(readClassSessionInput({ date: "2026-12-19", topic: "Les", summary: "Regel 1\nRegel 2" }).ok, true, "line breaks stay allowed in the note");
 });
 
 test("an attendance list names each learner once with a known status", () => {

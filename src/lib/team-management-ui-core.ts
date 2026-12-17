@@ -73,6 +73,7 @@ export function teamApiErrorMessage(status: number, body: unknown, language: Int
   if (status === 0) return t("De server is onbereikbaar. Controleer je verbinding en probeer opnieuw.", "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.");
   if (status === 401) return t("Je sessie is verlopen. Meld je opnieuw aan.", "Oturumunuz sona erdi. Devam etmek için yeniden oturum açın.");
   if (status === 403) return t("Je hebt geen toestemming meer om klassen te beheren.", "Artık sınıfları yönetme izniniz yok.");
+  if (code === "recorded_attendance") return t("In het klasboek van deze klas staat al aanwezigheid. Alleen een schoolbeheerder of de directeur kan deze klas verwijderen; de lessen en aanwezigheid verdwijnen dan mee.", "Bu sınıfın sınıf defterinde yoklama kayıtları var. Bu sınıfı yalnızca okul yöneticisi veya müdür silebilir; dersler ve yoklamalar da silinir.");
   if (code === "team_name_conflict") return t("Er bestaat al een klas met deze naam in je school.", "Okulunuzda aynı ada sahip bir sınıf zaten var.");
   if (code === "team_membership_conflict") return t("Deze leerling is al lid van deze klas.", "Bu öğrenci zaten sınıfın üyesi.");
   if (code === "employee_not_found") return t("Je kunt alleen actieve leerlingen uit je school toevoegen. Deze leerling is mogelijk inactief of niet beschikbaar.", "Yalnızca okulunuzdaki etkin öğrencileri ekleyebilirsiniz. Bu öğrenci devre dışı veya kullanılamıyor olabilir.");

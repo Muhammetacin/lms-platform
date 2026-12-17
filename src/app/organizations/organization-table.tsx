@@ -115,6 +115,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     deactivated: t("School inactief gezet.", "Okul devre dışı bırakıldı."),
     reactivated: t("School opnieuw actief.", "Okul yeniden etkinleştirildi."),
     restored: t("School hersteld.", "Okul geri yüklendi."),
+    classbook_enabled: t("Klasboek aangezet.", "Sınıf defteri açıldı."),
+    classbook_disabled: t("Klasboek uitgezet.", "Sınıf defteri kapatıldı."),
     invalid: t("Gebruik een naam van 2 tot 120 tekens.", "2 ile 120 karakter arasında bir ad kullanın."),
     invalid_confirmation: t("Typ de huidige schoolnaam exact over.", "Okulun mevcut adını aynen yazın."),
     forbidden: t("Je hebt geen toegang tot deze actie.", "Bu işlemi yapma yetkiniz yok."),

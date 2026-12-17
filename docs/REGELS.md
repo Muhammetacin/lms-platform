@@ -105,6 +105,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Een klas hoort bij één school. De naam (2 tot 120 tekens) is uniek binnen de school; een beschrijving mag tot 500 tekens.
 - Een leerling kan in nul, één of meer klassen zitten. Alleen actieve leerlingen kunnen worden toegevoegd.
 - Leraar, schoolbeheerder en directeur maken klassen en delen leerlingen in. Een klas verwijderen wist alleen de indeling, niet de leerlingen.
+- Staat er in het **klasboek** van de klas al aanwezigheid (zie 14b), dan kan alleen een **schoolbeheerder of de directeur** de klas verwijderen; de lessen en aanwezigheid verdwijnen dan mee. Een leraar krijgt een melding (sinds v1.3.1).
 
 ## 5. Cursussen, lessen, quizzen en opdrachten
 
@@ -316,15 +317,20 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Ka
 
 ## 14b. Klasboek (epic #194, in aanbouw)
 
-Het klasboek is een **aparte module** (apart te verkopen). De leraar houdt per les de aanwezigheid bij en schrijft wat er gedaan is. Besloten op 16 december 2026 (Muhammet): **per les**, ouders kijken mee via het **leerlingaccount** van hun kind (weekoverzicht per klas, ook oudere weken en geplande lessen), en aanwezigheid telt mee voor **XP en trofeeën**. **Stand v1.3.0: alleen de database, nog niets zichtbaar.**
+Het klasboek is een **aparte module** (apart te verkopen). De leraar houdt per les de aanwezigheid bij en schrijft wat er gedaan is. Besloten op 16 december 2026 (Muhammet): **per les**, ouders kijken mee via het **leerlingaccount** van hun kind (weekoverzicht per klas, ook oudere weken en geplande lessen), en aanwezigheid telt mee voor **XP en trofeeën**. **Stand v1.3.1: database en API klaar; de schermen volgen.**
 
 - **Module per school**: standaard **uit**. Alleen de **platformbeheerder** zet het klasboek aan of uit. Staat het uit, dan is er geen menu en weigert de server.
 - **Lesmoment**: een klas, een lesdag (kalenderdatum, Brusselse tijd), optioneel een beginuur (UU:MM), een **onderwerp** (verplicht, tot 120 tekens), een **lesnotitie** (wat er gedaan is, tot 2000 tekens) en **huiswerk** (tot 1000 tekens). Een les mag vooruit gepland worden.
 - **Aanwezigheid** per leerling: **aanwezig**, **te laat**, **gewettigd afwezig** of **ongewettigd afwezig**, met een opmerking tot 200 tekens. Invullen kan pas vanaf de lesdag zelf. Aanwezig en te laat tellen als "in de les geweest".
 - **Wie**: leraar, schoolbeheerder en directeur houden het klasboek bij voor elke klas van de school (recht `MANAGE_CLASSBOOK`). Een lesmoment waarvan de aanwezigheid al is ingevuld, verwijderen alleen schoolbeheerder en directeur (recht `DELETE_RECORDED_CLASS_SESSION`), zoals bij leerhistoriek (5.1a).
-- **Verwijderen**: wordt een klas verwijderd, dan verdwijnen haar lesmomenten en de aanwezigheid mee. Wordt een leerling verwijderd, dan verdwijnt alleen zijn aanwezigheid.
-- **Auditlog**: klasboek aan/uit, les gezet/gewijzigd/verwijderd, aanwezigheid opgeslagen.
-- Bron: `src/lib/classbook-core.ts`.
+- **Verwijderen**: wordt een klas verwijderd, dan verdwijnen haar lesmomenten en de aanwezigheid mee. Heeft de klas al aanwezigheid, dan mag alleen een schoolbeheerder of de directeur de klas verwijderen (zie 4). Wordt een leerling verwijderd, dan verdwijnt alleen zijn aanwezigheid.
+- **Auditlog**: klasboek aan/uit, les gezet/gewijzigd/verwijderd, aanwezigheid opgeslagen (met de klas erbij).
+- **Aanwezigheid opslaan** gaat per les voor maximaal 200 leerlingen tegelijk. Alleen actieve leerlingen die nu in de klas zitten, of leerlingen die bij deze les al een aanwezigheid hebben (bijvoorbeeld omdat ze sindsdien van klas veranderd zijn), kunnen worden ingevuld. Het tijdstip van de eerste keer opslaan blijft bewaard. Een les met aanwezigheid kan niet naar een dag in de toekomst verplaatst worden.
+- **Leerling en ouder** (via het leerlingaccount) zien per week (maandag t/m zondag) de lessen van de eigen klassen, ook geplande lessen, met lesnotitie, huiswerk en **alleen de eigen aanwezigheid**. Een les waar de leerling al aanwezigheid had in een klas die hij intussen verliet, blijft zichtbaar. Daarbij een teller per status sinds **1 september** (begin van het schooljaar). Personeel heeft geen leerlingoverzicht.
+- Tekst in het klasboek mag geen stuurtekens bevatten (behalve regeleindes in lesnotitie, huiswerk en opmerking).
+- **Inzage en export** (#169): de eigen aanwezigheid zit in de download van eigen gegevens.
+- **Module uit**: alle klasboekroutes antwoorden "niet gevonden"; de gegevens blijven bewaard en zijn weer zichtbaar als het klasboek opnieuw aangaat.
+- Bron: `src/lib/classbook-core.ts`, `src/lib/classbook-handlers.ts`, `src/lib/classbook-prisma-store.ts`.
 
 ## 15. Nog niet gebouwd
 

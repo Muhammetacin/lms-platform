@@ -18,7 +18,11 @@ export interface TeamStore {
   get(organizationId: string, teamId: string): Promise<Team | null>;
   create(organizationId: string, input: TeamCreate, actorUserId?: string): Promise<Team>;
   update(organizationId: string, teamId: string, input: TeamUpdate, actorUserId?: string): Promise<Team | null>;
-  delete(organizationId: string, teamId: string, actorUserId?: string): Promise<boolean>;
+  /**
+   * LMS-163 (#194): a klas whose klasboek already has attendance is only deleted with `allowRecordedAttendance`
+   * (school administrator or director); otherwise the store answers "recorded_attendance".
+   */
+  delete(organizationId: string, teamId: string, actorUserId?: string, options?: { allowRecordedAttendance?: boolean }): Promise<boolean | "recorded_attendance">;
 }
 
 export class TeamNameConflictError extends Error {
@@ -177,7 +181,14 @@ export function createTeamHandlers(dependencies: TeamDependencies) {
         const tenant = await dependencies.requireTenantContext();
         await dependencies.requirePermission(tenant.organizationId, "MANAGE_TEAMS");
         if (!isTeamId(teamId)) return teamNotFound();
-        if (!await dependencies.store.delete(tenant.organizationId, teamId, tenant.userId)) return teamNotFound();
+        const allowRecordedAttendance = await dependencies.requirePermission(tenant.organizationId, "DELETE_RECORDED_CLASS_SESSION")
+          .then(() => true, (error: unknown) => {
+            if (error instanceof AuthorizationError && error.code === "forbidden") return false;
+            throw error;
+          });
+        const deleted = await dependencies.store.delete(tenant.organizationId, teamId, tenant.userId, { allowRecordedAttendance });
+        if (deleted === "recorded_attendance") return json({ error: "recorded_attendance" }, 409);
+        if (!deleted) return teamNotFound();
         return json({ deleted: true });
       } catch (error) {
         return errorResponse(error, "delete", dependencies.logError);
