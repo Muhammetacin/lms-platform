@@ -22,3 +22,10 @@ export const classbookHandlers = createClassbookHandlers({
 export async function isClassbookEnabled(organizationId: string) {
   return (await getClassbookStore()).isEnabled(organizationId);
 }
+
+/** For the admin page: the tenant of a teacher, school administrator or director. */
+export async function requireClassbookManager() {
+  const tenant = await requireTenantContext();
+  await requireOrganizationPermission(tenant.organizationId, "MANAGE_CLASSBOOK");
+  return tenant;
+}

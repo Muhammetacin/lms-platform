@@ -16,11 +16,13 @@ type Row = {
   selected: boolean;
   archived: boolean;
   inactive: boolean;
+  /** LMS-164 (#194): module Klasboek (alleen de platformbeheerder schakelt). */
+  classbookEnabled: boolean;
   role?: OrganizationRole;
   canRename: boolean;
 };
 
-type DialogAction = { operation: "create" } | { operation: "rename" | "archive" | "restore" | "deactivate" | "reactivate"; row: Row };
+type DialogAction = { operation: "create" } | { operation: "rename" | "archive" | "restore" | "deactivate" | "reactivate" | "enable_classbook" | "disable_classbook"; row: Row };
 type Result = Awaited<ReturnType<typeof saveOrganization>>;
 
 const iconPaths = {
@@ -29,7 +31,7 @@ const iconPaths = {
   restore: "M5 11a7 7 0 1 1 2 6m-2-6V6m0 5h5m2-3v4l2 2",
 };
 
-const sharedIcons = { rename: "pencil", deactivate: "pause", reactivate: "play" } satisfies Record<string, UiIconName>;
+const sharedIcons = { rename: "pencil", deactivate: "pause", reactivate: "play", classbook: "book" } satisfies Record<string, UiIconName>;
 type ActionIcon = keyof typeof iconPaths | keyof typeof sharedIcons;
 
 function OrganizationAction({ label, icon, onClick, href }: {
@@ -43,7 +45,7 @@ function OrganizationAction({ label, icon, onClick, href }: {
     title: label,
     className: `organization-action organization-action--${icon}`,
   };
-  const pictogram = icon === "rename" || icon === "deactivate" || icon === "reactivate"
+  const pictogram = icon === "rename" || icon === "deactivate" || icon === "reactivate" || icon === "classbook"
     ? <UiIcon name={sharedIcons[icon]} /> : (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -82,7 +84,10 @@ function OrganizationRows({ rows, headingId, renderActions }: {
                   <span>{row.name}</span>
                   <div className="organization-status--compact"><StatusBadge tone={tone}>{status}</StatusBadge></div>
                 </th>
-                <td role="cell"><StatusBadge tone={tone}>{status}</StatusBadge></td>
+                <td role="cell">
+                  <StatusBadge tone={tone}>{status}</StatusBadge>
+                  {row.classbookEnabled && <> <StatusBadge tone="info">{t("Klasboek", "Sınıf defteri")}</StatusBadge></>}
+                </td>
                 <td role="cell"><div className="organization-actions">{renderActions(row)}</div></td>
               </tr>
             );
@@ -130,6 +135,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     deactivate: [t("School inactief zetten", "Okulu devre dışı bırak"), t("Inactief zetten", "Devre dışı bırak")],
     reactivate: [t("School heractiveren", "Okulu yeniden etkinleştir"), t("Heractiveren", "Yeniden etkinleştir")],
     restore: [t("School herstellen", "Okulu geri yükle"), t("Herstellen", "Geri yükle")],
+    enable_classbook: [t("Klasboek aanzetten", "Sınıf defterini aç"), t("Aanzetten", "Aç")],
+    disable_classbook: [t("Klasboek uitzetten", "Sınıf defterini kapat"), t("Uitzetten", "Kapat")],
   };
   const initialName = dialog?.operation === "rename" ? dialog.row.name : "";
 
@@ -148,6 +155,9 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
           onClick={() => openDialog({ operation: "rename", row })} />}
         {platformAdmin && <OrganizationAction icon={statusAction} label={`${operations[statusAction][0]}: ${row.name}`}
           onClick={() => openDialog({ operation: statusAction, row })} />}
+        {platformAdmin && <OrganizationAction icon="classbook"
+          label={`${operations[row.classbookEnabled ? "disable_classbook" : "enable_classbook"][0]}: ${row.name}`}
+          onClick={() => openDialog({ operation: row.classbookEnabled ? "disable_classbook" : "enable_classbook", row })} />}
         {platformAdmin && <OrganizationAction icon="archive" label={`${operations.archive[0]}: ${row.name}`}
           onClick={() => openDialog({ operation: "archive", row })} />}
       </>
@@ -180,7 +190,7 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     try {
       const result = await saveOrganization(form);
       if (result === "created" || result === "renamed" || result === "archived" || result === "restored" ||
-          result === "deactivated" || result === "reactivated") {
+          result === "deactivated" || result === "reactivated" || result === "classbook_enabled" || result === "classbook_disabled") {
         setDialog(null);
         setNotice(result);
         if (result !== "created" && result !== "renamed") {
@@ -238,6 +248,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
               <input type="hidden" name="operation" value={dialog.operation} />
               {"row" in dialog && <input type="hidden" name="organizationId" value={dialog.row.id} />}
               {dialog.operation === "archive" && <p>{t("Gebruikers verliezen toegang totdat je de school herstelt.", "Okul geri yüklenene kadar kullanıcılar erişimi kaybeder.")}</p>}
+              {dialog.operation === "enable_classbook" && <p>{t("Leraren, schoolbeheerders en de directeur krijgen het menu Klasboek; leerlingen en ouders zien het weekoverzicht. Het klasboek is een aparte, betaalde module.", "Öğretmenler, okul yöneticileri ve müdür Sınıf defteri menüsünü görür; öğrenciler ve veliler haftalık özeti görür. Sınıf defteri ayrı, ücretli bir modüldür.")}</p>}
+              {dialog.operation === "disable_classbook" && <p>{t("Het menu en het weekoverzicht verdwijnen. Lessen en aanwezigheid blijven bewaard en komen terug als je het klasboek weer aanzet.", "Menü ve haftalık özet kaybolur. Dersler ve yoklamalar saklanır; sınıf defterini yeniden açtığınızda geri gelir.")}</p>}
               {dialog.operation === "deactivate" && <p>{t("Leden verliezen tijdelijk toegang. Cursussen, leden en voortgang blijven bewaard.", "Üyeler geçici olarak erişimi kaybeder. Kurslar, üyeler ve ilerleme korunur.")}</p>}
               {(dialog.operation === "create" || dialog.operation === "rename" || dialog.operation === "archive") && (
                 <label className="form-field">

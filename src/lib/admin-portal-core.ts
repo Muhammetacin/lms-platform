@@ -14,6 +14,8 @@ export type AdminPortalProfile = {
   organizationName: string;
   /** Shown as "Platformbeheerder" instead of a school role. */
   platformAdmin?: boolean;
+  /** LMS-164 (#194): module Klasboek staat aan voor deze school (menu Klasboek). */
+  classbookEnabled?: boolean;
 };
 
 export type AdminPortalAccess =

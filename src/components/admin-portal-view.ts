@@ -33,8 +33,10 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showFeedback = true, showSchools = false }: {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showFeedback = true, showSchools = false, showClassbook = false }: {
   pathname: string;
+  /** LMS-164 (#194): menu Klasboek als de module aanstaat. */
+  showClassbook?: boolean;
   /** v1.2.13: menu Scholen alleen voor de platformbeheerder. */
   showSchools?: boolean;
   /** v1.1.8: Meldingen bekijken alleen voor de directeur en de platformbeheerder. */
@@ -52,6 +54,7 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
     { href: "/admin/courses", label: t("Cursussen", "Kurslar"), icon: "courses" },
     { href: "/admin/employees", label: t("Leerlingen", "Öğrenciler"), icon: "employees" },
     { href: "/admin/teams", label: t("Klassen", "Sınıflar"), icon: "teams" },
+    ...(showClassbook ? [{ href: "/admin/klasboek", label: t("Klasboek", "Sınıf defteri"), icon: "book" as const }] : []),
     { href: "/admin/badges", label: t("Klasbadges", "Sınıf rozetleri"), icon: "badge" },
     { href: "/admin/ai", label: t("AI-assistent", "Yapay zekâ asistanı"), icon: "sparkle" },
     ...(showFeedback ? [{ href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" as const }] : []),

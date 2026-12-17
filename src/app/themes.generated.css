@@ -230,6 +230,120 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .course-progress-table th
   color: var(--muted);
 }
 
+/* src/app/admin/klasboek/classbook.css */
+
+html[data-theme-mode="dark"] .classbook-team-picker select {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .classbook-learner-count,
+html[data-theme-mode="dark"] .classbook-muted {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .classbook-empty {
+  border: 1px dashed rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .classbook-session {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .classbook-session__day {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .classbook-attendance .form-actions {
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .classbook-attendance__row fieldset {
+  border: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="dark"] .classbook-status-choice span {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .classbook-status-choice input:focus-visible + span {
+  outline: 3px solid var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .classbook-status-choice label[data-status="PRESENT"] input:checked + span {
+  border-color: var(--theme-accent);
+  background: var(--theme-tint);
+  color: var(--theme-accent);
+}
+
+html[data-theme-mode="dark"] .classbook-status-choice label[data-status="LATE"] input:checked + span {
+  border-color: rgb(255 255 255 / 35%);
+  background: hsl(41 80% 60% / 16%);
+  color: hsl(39 85% 80%);
+}
+
+html[data-theme-mode="dark"] .classbook-status-choice label[data-status="EXCUSED"] input:checked + span {
+  border-color: rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 7%);
+  color: var(--theme-ink);
+}
+
+html[data-theme-mode="dark"] .classbook-status-choice label[data-status="ABSENT"] input:checked + span {
+  border-color: rgb(255 255 255 / 35%);
+  background: hsl(5 76% 60% / 16%);
+  color: hsl(4 72% 80%);
+}
+
+html[data-theme-mode="dark"] .classbook-note input {
+  border: 1px solid rgb(255 255 255 / 14%);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-team-picker select {
+  border: 1px solid var(--control-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-learner-count,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-muted {
+  color: var(--muted);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-empty {
+  border: 1px dashed var(--control-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-session {
+  border: 1px solid var(--control-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-session__day {
+  color: var(--muted);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-attendance__row fieldset {
+  border: 1px solid var(--control-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-status-choice span {
+  border: 1px solid var(--control-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-status-choice input:focus-visible + span {
+  outline: 3px solid var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-status-choice label[data-status="PRESENT"] input:checked + span {
+  border-color: var(--green-dark);
+  background: var(--theme-light-tint);
+  color: var(--green-dark);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .classbook-note input {
+  border: 1px solid var(--control-border);
+}
+
 /* src/app/admin/reports/reports.css */
 
 html[data-theme-mode="dark"] .reports-context {

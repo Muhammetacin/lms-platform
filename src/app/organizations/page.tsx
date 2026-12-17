@@ -29,7 +29,7 @@ export default async function OrganizationsPage({ searchParams }: {
   // v1.2.13: de scholenpagina is alleen voor de platformbeheerder.
   if (!directory.platformAdmin) redirect(access.kind === "allowed" && access.tenant.role !== "MEMBER" ? "/admin" : "/learn");
   const t = interfaceText(language);
-  const organizations = directory.organizations.map(({ id, name, memberships, archivedAt, inactiveAt }) => {
+  const organizations = directory.organizations.map(({ id, name, memberships, archivedAt, inactiveAt, classbookEnabled }) => {
     const role = directory.platformAdmin && archivedAt === null ? "OWNER" as const : memberships[0]?.role;
     return {
       id,
@@ -37,6 +37,7 @@ export default async function OrganizationsPage({ searchParams }: {
       selected: id === tenant?.organizationId,
       archived: archivedAt !== null,
       inactive: inactiveAt !== null,
+      classbookEnabled,
       role,
       canRename: canManageOrganizationSettings(directory.platformAdmin, role),
     };
