@@ -61,8 +61,14 @@ export function createPrismaTeamStore(db: PrismaClient): TeamStore {
       }
     },
 
-    async delete(organizationId, teamId, actorUserId) {
+    async delete(organizationId, teamId, actorUserId, options) {
       return db.$transaction(async (transaction) => {
+        if (!options?.allowRecordedAttendance) {
+          // The klasboek's attendance counts for XP and trophies: a teacher cannot wipe it by deleting the klas.
+          await transaction.$queryRaw`SELECT "id" FROM "Team" WHERE "id" = ${teamId}::uuid AND "organizationId" = ${organizationId}::uuid FOR UPDATE`;
+          const recorded = await transaction.classAttendance.count({ where: { organizationId, session: { teamId } } });
+          if (recorded > 0) return "recorded_attendance" as const;
+        }
         const deleted = await transaction.team.deleteMany({ where: { id: teamId, organizationId } });
         if (deleted.count) await recordAuditEvent(transaction, organizationId, actorUserId, "TEAM_DELETED", teamId);
         return deleted.count === 1;

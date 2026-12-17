@@ -24,7 +24,7 @@ export async function collectPersonalData(db: Db, organizationId: string, member
   });
   if (!membership) return null;
   const scope = { organizationId, membershipId };
-  const [teams, enrollments, completions, quizAttempts, submissions, courseAwards, classBadges, feedback] = await Promise.all([
+  const [teams, enrollments, completions, quizAttempts, submissions, courseAwards, classBadges, feedback, attendance] = await Promise.all([
     db.teamMembership.findMany({ where: scope, select: { createdAt: true, team: { select: { name: true } } }, orderBy: { createdAt: "asc" } }),
     db.courseEnrollment.findMany({ where: scope, select: { createdAt: true, course: { select: { title: true } } }, orderBy: { createdAt: "asc" } }),
     db.lessonCompletion.findMany({ where: scope, select: { completedAt: true, lesson: { select: { title: true } } }, orderBy: { completedAt: "asc" } }),
@@ -48,6 +48,12 @@ export async function collectPersonalData(db: Db, organizationId: string, member
       where: { organizationId, authorUserId: membership.userId },
       select: { createdAt: true, title: true, description: true, status: true },
       orderBy: { createdAt: "asc" },
+    }),
+    // LMS-163 (#194): eigen aanwezigheid in het klasboek.
+    db.classAttendance.findMany({
+      where: scope,
+      select: { status: true, note: true, session: { select: { date: true, topic: true, team: { select: { name: true } } } } },
+      orderBy: { session: { date: "asc" } },
     }),
   ]);
 
@@ -84,6 +90,9 @@ export async function collectPersonalData(db: Db, organizationId: string, member
     classBadges: classBadges.map(({ badge, note, awardedAt, expiresAt, revokedAt }) => ({
       title: badge.titleNl, titleTr: badge.titleTr, grade: badge.grade, note,
       awardedAt: awardedAt.toISOString(), expiresAt: expiresAt?.toISOString() ?? null, revokedAt: revokedAt?.toISOString() ?? null,
+    })),
+    attendance: attendance.map(({ status, note, session }) => ({
+      date: session.date.toISOString().slice(0, 10), class: session.team.name, lesson: session.topic, status, note,
     })),
     reports: feedback.map(({ createdAt, title, description, status }) => ({ createdAt: createdAt.toISOString(), title, description, status })),
   };

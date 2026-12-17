@@ -104,9 +104,12 @@ export type ClassSessionInput = {
 
 export type ClassSessionInputError = "date" | "startTime" | "topic" | "summary" | "homework";
 
+/** Control characters (except tab and line breaks) and lone surrogates never belong in klasboek text; PostgreSQL refuses NUL. */
+const forbiddenCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\p{Cs}]/u;
+
 function optionalText(value: unknown, max: number): string | null | undefined {
   if (value === undefined || value === null) return null;
-  if (typeof value !== "string") return undefined;
+  if (typeof value !== "string" || forbiddenCharacters.test(value)) return undefined;
   const text = value.trim();
   if (!text) return null;
   return text.length <= max ? text : undefined;
@@ -122,7 +125,7 @@ export function readClassSessionInput(body: Record<string, unknown>):
   if (rawStart !== undefined && rawStart !== null && rawStart !== "" && !(typeof rawStart === "string" && startTimePattern.test(rawStart))) {
     return { ok: false, field: "startTime" };
   }
-  const topic = typeof body.topic === "string" ? body.topic.trim() : "";
+  const topic = typeof body.topic === "string" && !forbiddenCharacters.test(body.topic) && !/[\r\n\t]/.test(body.topic) ? body.topic.trim() : "";
   if (!topic || topic.length > CLASSBOOK_LIMITS.topicMax) return { ok: false, field: "topic" };
   const summary = optionalText(body.summary, CLASSBOOK_LIMITS.summaryMax);
   if (summary === undefined) return { ok: false, field: "summary" };
@@ -151,7 +154,58 @@ export function readClassAttendanceEntries(value: unknown): ClassAttendanceEntry
     const text = optionalText(note, CLASSBOOK_LIMITS.noteMax);
     if (text === undefined) return null;
     seen.add(membershipId.toLowerCase());
-    entries.push({ membershipId, status, note: text });
+    entries.push({ membershipId: membershipId.toLowerCase(), status, note: text });
   }
   return entries;
 }
+
+/** The school year starts on 1 September; the teller in the weekoverzicht counts from there. */
+export function schoolYearStart(today: string) {
+  const year = Number(today.slice(0, 4));
+  return today.slice(5) >= "09-01" ? `${year}-09-01` : `${year - 1}-09-01`;
+}
+
+export type ClassbookTeam = { id: string; name: string };
+export type ClassbookLearner = { membershipId: string; name: string };
+export type ClassSessionAttendance = { membershipId: string; name: string; status: ClassAttendanceStatus; note: string | null };
+
+export type ClassSessionView = {
+  id: string;
+  teamId: string;
+  date: string;
+  startTime: string | null;
+  topic: string;
+  summary: string | null;
+  homework: string | null;
+  attendanceTakenAt: string | null;
+  attendance: ClassSessionAttendance[];
+};
+
+/** The teacher's week of one klas: its lessons with attendance, and who is in the klas now. */
+export type ClassbookTeamWeek = {
+  team: ClassbookTeam;
+  week: { start: string; end: string };
+  learners: ClassbookLearner[];
+  sessions: ClassSessionView[];
+};
+
+export type LearnerClassSession = {
+  id: string;
+  team: ClassbookTeam;
+  date: string;
+  startTime: string | null;
+  topic: string;
+  summary: string | null;
+  homework: string | null;
+  /** The learner's own attendance; never that of classmates. */
+  attendance: { status: ClassAttendanceStatus; note: string | null } | null;
+};
+
+export type LearnerClassbookWeek = {
+  week: { start: string; end: string };
+  today: string;
+  teams: ClassbookTeam[];
+  sessions: LearnerClassSession[];
+  /** Own attendance since 1 September, per status. */
+  schoolYear: { from: string; counts: Record<ClassAttendanceStatus, number> };
+};

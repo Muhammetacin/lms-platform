@@ -20,7 +20,7 @@ export const teamStore: TeamStore = {
   async update(organizationId, teamId, input, actorUserId) {
     return (await storeForRequest()).update(organizationId, teamId, input, actorUserId);
   },
-  async delete(organizationId, teamId, actorUserId) {
-    return (await storeForRequest()).delete(organizationId, teamId, actorUserId);
+  async delete(organizationId, teamId, actorUserId, options) {
+    return (await storeForRequest()).delete(organizationId, teamId, actorUserId, options);
   },
 };

@@ -2,7 +2,7 @@ import type { PrismaClient } from "../generated/prisma/client.ts";
 import { AUDIT_PAGE_SIZE, type AuditFilters, type AuditLogRow, type AuditParty } from "./audit-log-core.ts";
 
 type AuditReadClient = Pick<PrismaClient,
-  "auditEvent" | "user" | "organizationMembership" | "team" | "course" | "classBadge" | "classBadgeAward" | "organization">;
+  "auditEvent" | "user" | "organizationMembership" | "team" | "course" | "classBadge" | "classBadgeAward" | "organization" | "classSession">;
 
 function memberName(membership: { employeeName: string | null; user: { name: string | null; email: string } }) {
   return membership.employeeName?.trim() || membership.user.name?.trim() || membership.user.email;
@@ -29,7 +29,7 @@ export async function listAuditEvents(
   const ids = [...new Set(page.flatMap((event) => event.relatedId ? [event.targetId, event.relatedId] : [event.targetId]))];
   const memberSelect = { id: true, userId: true, employeeName: true, user: { select: { name: true, email: true } } } as const;
 
-  const [actorAccounts, actorMemberships, memberships, teams, courses, badges, awards, organization] = await Promise.all([
+  const [actorAccounts, actorMemberships, memberships, teams, courses, badges, awards, organization, classSessions] = await Promise.all([
     db.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, platformAdmin: true } }),
     db.organizationMembership.findMany({ where: { organizationId, userId: { in: actorIds } }, select: memberSelect }),
     db.organizationMembership.findMany({ where: { organizationId, id: { in: ids } }, select: memberSelect }),
@@ -41,6 +41,7 @@ export async function listAuditEvents(
       select: { id: true, badge: { select: { titleNl: true, titleTr: true } }, membership: { select: memberSelect } },
     }),
     db.organization.findUnique({ where: { id: organizationId }, select: { id: true, name: true } }),
+    db.classSession.findMany({ where: { organizationId, id: { in: ids } }, select: { id: true, topic: true, date: true } }),
   ]);
 
   const platformAdmins = new Set(actorAccounts.filter((account) => account.platformAdmin).map((account) => account.id));
@@ -54,6 +55,9 @@ export async function listAuditEvents(
     parties.set(award.id, { kind: "badge", ...award.badge, learner: memberName(award.membership) });
   }
   if (organization) parties.set(organization.id, { kind: "named", name: organization.name });
+  for (const session of classSessions) {
+    parties.set(session.id, { kind: "named", name: `${session.topic} (${session.date.toISOString().slice(0, 10)})` });
+  }
 
   const removed: AuditParty = { kind: "removed" };
   const actor = (userId: string): AuditParty => {

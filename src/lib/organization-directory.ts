@@ -8,7 +8,9 @@ export type OrganizationChange =
   | { kind: "rename"; id: string; name: string }
   | { kind: "archive"; id: string; confirmation: string }
   | { kind: "deactivate" | "reactivate"; id: string }
-  | { kind: "restore"; id: string };
+  | { kind: "restore"; id: string }
+  /** LMS-163 (#194): module Klasboek aan/uit, alleen de platformbeheerder. */
+  | { kind: "enable_classbook" | "disable_classbook"; id: string };
 
 export async function listOrganizations(userId: string) {
   const { db } = await import("@/lib/db");
@@ -26,6 +28,7 @@ export async function listOrganizations(userId: string) {
       name: true,
       archivedAt: true,
       inactiveAt: true,
+      classbookEnabled: true,
       memberships: { where: { userId, active: true }, select: { role: true } },
     },
   });
@@ -66,6 +69,7 @@ export async function changeOrganization(userId: string, change: OrganizationCha
         name: true,
         archivedAt: true,
         inactiveAt: true,
+        classbookEnabled: true,
         memberships: { where: { userId, active: true }, select: { role: true } },
       },
     });
@@ -94,6 +98,15 @@ export async function changeOrganization(userId: string, change: OrganizationCha
         await audit(change.id, deactivate ? "ORGANIZATION_DEACTIVATED" : "ORGANIZATION_REACTIVATED");
       }
       return deactivate ? "deactivated" : "reactivated";
+    }
+    if (change.kind === "enable_classbook" || change.kind === "disable_classbook") {
+      if (organization.archivedAt) return "forbidden";
+      const enable = change.kind === "enable_classbook";
+      if (enable !== organization.classbookEnabled) {
+        await transaction.organization.update({ where: { id: change.id }, data: { classbookEnabled: enable } });
+        await audit(change.id, enable ? "CLASSBOOK_ENABLED" : "CLASSBOOK_DISABLED");
+      }
+      return enable ? "classbook_enabled" : "classbook_disabled";
     }
     if (change.kind === "archive") {
       if (organization.archivedAt) return "archived";
