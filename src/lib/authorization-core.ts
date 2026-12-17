@@ -48,7 +48,9 @@ export type OrganizationPermission =
   | "VIEW_AUDIT_LOG"
   | "SUBMIT_FEEDBACK"
   | "VIEW_SCHOOL_FEEDBACK"
-  | "SEND_PASSWORD_RESET";
+  | "SEND_PASSWORD_RESET"
+  | "MANAGE_CLASSBOOK"
+  | "DELETE_RECORDED_CLASS_SESSION";
 
 export const ORGANIZATION_PERMISSION_ROLES = {
   VIEW_ORGANIZATION: "MEMBER",
@@ -74,6 +76,10 @@ export const ORGANIZATION_PERMISSION_ROLES = {
   VIEW_SCHOOL_FEEDBACK: "OWNER",
   /** LMS-152 (#162): herstellink sturen (schoolbeheerder en directeur; nooit naar een directeur). */
   SEND_PASSWORD_RESET: "ADMIN",
+  /** LMS-162 (#194): klasboek bijhouden (lesmomenten, lesnotitie, huiswerk, aanwezigheid) voor elke klas; alleen als de module aanstaat. */
+  MANAGE_CLASSBOOK: "COACH",
+  /** Een lesmoment waarvan de aanwezigheid al is ingevuld verwijderen (zoals leerhistoriek, #66): schoolbeheerder en hoger. */
+  DELETE_RECORDED_CLASS_SESSION: "ADMIN",
 } satisfies Record<OrganizationPermission, OrganizationRole>;
 
 const roleRank: Record<OrganizationRole, number> = {

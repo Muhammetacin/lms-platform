@@ -36,6 +36,8 @@ export const auditActions = [
   "LESSON_DELETED_WITH_HISTORY", "MODULE_DELETED_WITH_HISTORY", "COURSE_DELETED_WITH_HISTORY",
   "ORGANIZATION_CREATED", "ORGANIZATION_RENAMED", "ORGANIZATION_ARCHIVED", "ORGANIZATION_RESTORED",
   "ORGANIZATION_DEACTIVATED", "ORGANIZATION_REACTIVATED",
+  "CLASSBOOK_ENABLED", "CLASSBOOK_DISABLED", "CLASS_SESSION_CREATED", "CLASS_SESSION_UPDATED",
+  "CLASS_SESSION_DELETED", "CLASS_ATTENDANCE_RECORDED",
 ] as const satisfies readonly AuditAction[];
 
 // Compile-time check that every enum value has a label in the list above.
@@ -84,6 +86,12 @@ export function auditActionLabel(action: AuditAction, language: InterfaceLanguag
     ORGANIZATION_RESTORED: t("School teruggezet", "Okul geri yüklendi"),
     ORGANIZATION_DEACTIVATED: t("School gedeactiveerd", "Okul devre dışı bırakıldı"),
     ORGANIZATION_REACTIVATED: t("School opnieuw geactiveerd", "Okul yeniden etkinleştirildi"),
+    CLASSBOOK_ENABLED: t("Klasboek aangezet", "Sınıf defteri açıldı"),
+    CLASSBOOK_DISABLED: t("Klasboek uitgezet", "Sınıf defteri kapatıldı"),
+    CLASS_SESSION_CREATED: t("Les in klasboek gezet", "Sınıf defterine ders eklendi"),
+    CLASS_SESSION_UPDATED: t("Les in klasboek gewijzigd", "Sınıf defterindeki ders değiştirildi"),
+    CLASS_SESSION_DELETED: t("Les uit klasboek verwijderd", "Sınıf defterinden ders silindi"),
+    CLASS_ATTENDANCE_RECORDED: t("Aanwezigheid opgeslagen", "Yoklama kaydedildi"),
   };
   return labels[action];
 }

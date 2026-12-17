@@ -314,6 +314,18 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Ka
 - **Opruimen**: `pnpm db:feedback-cleanup` wist screenshots van meldingen die meer dan 6 maanden afgesloten zijn (met `--dry-run` telt hij alleen). Dagelijks inplannen op de hosting gebeurt alleen met toestemming van Muhammet; op 12 december 2026 besloten: voorlopig uit (nog niet in productie), dus er wordt niets automatisch gewist. Hoe je het aanzet: `docs/monitoring.md`.
 - Bij "Fout in lesinhoud" moet de les bij de eigen school horen; de cursus wordt van de les afgeleid. Een cursus of les van een andere school wordt geweigerd.
 
+## 14b. Klasboek (epic #194, in aanbouw)
+
+Het klasboek is een **aparte module** (apart te verkopen). De leraar houdt per les de aanwezigheid bij en schrijft wat er gedaan is. Besloten op 16 december 2026 (Muhammet): **per les**, ouders kijken mee via het **leerlingaccount** van hun kind (weekoverzicht per klas, ook oudere weken en geplande lessen), en aanwezigheid telt mee voor **XP en trofeeën**. **Stand v1.3.0: alleen de database, nog niets zichtbaar.**
+
+- **Module per school**: standaard **uit**. Alleen de **platformbeheerder** zet het klasboek aan of uit. Staat het uit, dan is er geen menu en weigert de server.
+- **Lesmoment**: een klas, een lesdag (kalenderdatum, Brusselse tijd), optioneel een beginuur (UU:MM), een **onderwerp** (verplicht, tot 120 tekens), een **lesnotitie** (wat er gedaan is, tot 2000 tekens) en **huiswerk** (tot 1000 tekens). Een les mag vooruit gepland worden.
+- **Aanwezigheid** per leerling: **aanwezig**, **te laat**, **gewettigd afwezig** of **ongewettigd afwezig**, met een opmerking tot 200 tekens. Invullen kan pas vanaf de lesdag zelf. Aanwezig en te laat tellen als "in de les geweest".
+- **Wie**: leraar, schoolbeheerder en directeur houden het klasboek bij voor elke klas van de school (recht `MANAGE_CLASSBOOK`). Een lesmoment waarvan de aanwezigheid al is ingevuld, verwijderen alleen schoolbeheerder en directeur (recht `DELETE_RECORDED_CLASS_SESSION`), zoals bij leerhistoriek (5.1a).
+- **Verwijderen**: wordt een klas verwijderd, dan verdwijnen haar lesmomenten en de aanwezigheid mee. Wordt een leerling verwijderd, dan verdwijnt alleen zijn aanwezigheid.
+- **Auditlog**: klasboek aan/uit, les gezet/gewijzigd/verwijderd, aanwezigheid opgeslagen.
+- Bron: `src/lib/classbook-core.ts`.
+
 ## 15. Nog niet gebouwd
 
 Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbreekt:

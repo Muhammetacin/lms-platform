@@ -89,6 +89,10 @@ model Organization {
   classBadges ClassBadge[]
   classBadgeAwards ClassBadgeAward[]
   feedbackTickets FeedbackTicket[]
+  /// LMS-162 (#194): module Klasboek, apart verkocht; alleen de platformbeheerder zet hem aan of uit.
+  classbookEnabled Boolean @default(false)
+  classSessions ClassSession[]
+  classAttendance ClassAttendance[]
   archivedAt DateTime?
   inactiveAt DateTime?
   createdAt    DateTime                 @default(now())
@@ -130,6 +134,7 @@ model OrganizationMembership {
   taskSubmissions TaskSubmission[]
   courseAwards CourseAward[]
   classBadgeAwards ClassBadgeAward[]
+  classAttendance ClassAttendance[]
   profilePhoto LearnerProfilePhoto?
 }
 
@@ -168,6 +173,7 @@ model Team {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   memberships    TeamMembership[]
   courseAssignments CourseTeamAssignment[]
+  classSessions  ClassSession[]
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -519,6 +525,60 @@ model ClassBadgeAward {
   @@index([organizationId, expiresAt])
 }
 
+/// LMS-162 (#194): aanwezigheid in het klasboek.
+enum ClassAttendanceStatus {
+  PRESENT
+  LATE
+  EXCUSED
+  ABSENT
+}
+
+/// LMS-162 (#194): één les (lesmoment) van een klas in het klasboek, met lesnotitie en huiswerk.
+model ClassSession {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  teamId         String    @db.Uuid
+  /// Lesdag als kalenderdatum (Brusselse tijd).
+  date           DateTime  @db.Date
+  /// Optioneel beginuur, "HH:MM".
+  startTime      String?
+  topic          String
+  /// Wat er in de les gedaan is; zichtbaar voor de leerlingen (en hun ouders).
+  summary        String?
+  homework       String?
+  createdById    String    @db.Uuid
+  updatedById    String?   @db.Uuid
+  /// Gezet zodra de aanwezigheid voor het eerst is opgeslagen.
+  attendanceTakenAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team           Team      @relation(fields: [teamId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  attendance     ClassAttendance[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, teamId, date])
+  @@index([organizationId, date])
+}
+
+/// LMS-162 (#194): aanwezigheid van één leerling in één lesmoment.
+model ClassAttendance {
+  sessionId      String    @db.Uuid
+  organizationId String    @db.Uuid
+  membershipId   String    @db.Uuid
+  status         ClassAttendanceStatus
+  note           String?
+  recordedById   String    @db.Uuid
+  recordedAt     DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  session        ClassSession @relation(fields: [sessionId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  membership     OrganizationMembership @relation(fields: [membershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@id([sessionId, membershipId])
+  @@index([organizationId, membershipId])
+}
+
 model LoginAttemptBucket {
   key       String   @db.Char(64)
   windowEnd DateTime @db.Timestamptz(3)
@@ -567,6 +627,12 @@ enum AuditAction {
   LESSON_DELETED_WITH_HISTORY
   MODULE_DELETED_WITH_HISTORY
   COURSE_DELETED_WITH_HISTORY
+  CLASSBOOK_ENABLED
+  CLASSBOOK_DISABLED
+  CLASS_SESSION_CREATED
+  CLASS_SESSION_UPDATED
+  CLASS_SESSION_DELETED
+  CLASS_ATTENDANCE_RECORDED
 }
 
 model AuditEvent {
