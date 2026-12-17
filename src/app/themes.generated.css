@@ -2383,6 +2383,54 @@ html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-avatar {
   background: var(--theme-light-tint);
 }
 
+/* src/app/learn/klasboek/klasboek.css */
+
+html[data-theme-mode="dark"] .learner-classbook .classbook-muted {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .learner-classbook__year,
+html[data-theme-mode="dark"] .learner-classbook .classbook-empty {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .learner-classbook .classbook-session {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 3%);
+}
+
+html[data-theme-mode="dark"] .learner-classbook .classbook-session__day {
+  color: var(--theme-muted);
+}
+
+html[data-theme-mode="dark"] .learner-classbook .classbook-homework {
+  border-left: 4px solid var(--theme-accent);
+  background: var(--theme-tint);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-classbook .classbook-muted {
+  color: var(--muted);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-classbook__year,
+html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-classbook .classbook-empty {
+  border: 1px solid var(--control-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-classbook .classbook-session {
+  border: 1px solid var(--control-border);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-classbook .classbook-session__day {
+  color: var(--muted);
+}
+
+html[data-theme-mode="light"]:not([data-theme="gece"]) .learner-classbook .classbook-homework {
+  border-left: 4px solid var(--green-dark);
+  background: var(--theme-light-tint);
+}
+
 /* src/app/learn/leaderboard/leaderboard.css */
 
 html[data-theme-mode="dark"] .learner-ranking {

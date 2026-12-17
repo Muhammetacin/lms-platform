@@ -1,0 +1,106 @@
+/* LMS-165 (#194): weekoverzicht van het klasboek voor leerling en ouder. */
+.learner-classbook {
+  display: grid;
+  gap: 18px;
+}
+
+/* Lange links of woorden in notitie/huiswerk mogen de pagina niet breder maken dan het scherm. */
+.learner-classbook > *,
+.learner-classbook .classbook-session > * {
+  min-width: 0;
+}
+
+.learner-classbook .classbook-session h3,
+.learner-classbook .classbook-session__block p,
+.learner-classbook .classbook-session__day {
+  overflow-wrap: anywhere;
+}
+
+.learner-classbook .classbook-week-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.learner-classbook .classbook-week-label {
+  padding: 0 6px;
+}
+
+.learner-classbook .classbook-muted {
+  margin: 0;
+  color: #4e6055;
+}
+
+.learner-classbook__year,
+.learner-classbook .classbook-empty {
+  padding: 16px 20px;
+  border: 1px solid #dce5dc;
+  border-radius: 12px;
+  background: #fffffd;
+}
+
+.learner-classbook__year h2,
+.learner-classbook__team h2,
+.learner-classbook .classbook-empty h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.learner-classbook .classbook-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learner-classbook .classbook-sessions {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learner-classbook .classbook-session {
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px;
+  border: 1px solid #dce5dc;
+  border-radius: 12px;
+  background: #fffffd;
+}
+
+.learner-classbook .classbook-session__day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #4e6055;
+  font-size: 14px;
+}
+
+.learner-classbook .classbook-session h3 {
+  margin: 2px 0 0;
+  font-size: 17px;
+}
+
+.learner-classbook .classbook-session__block h4 {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.learner-classbook .classbook-session__block p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.learner-classbook .classbook-homework {
+  padding: 8px 12px;
+  border-left: 4px solid #317653;
+  border-radius: 6px;
+  background: #eef5ef;
+}

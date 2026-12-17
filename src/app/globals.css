@@ -4124,6 +4124,11 @@ p + .quiz-form {
 }
 
 /* UI-audit 2026-12 (H10/M10): leerling-navigatie als pillen en mobiele menulade. */
+/* LMS-165: met Klasboek als vijfde menu-item moet de kopbalk op één regel blijven. */
+.learner-header-inner {
+  width: min(100%, 1240px);
+}
+
 .learner-menu {
   display: flex;
   min-width: 0;
