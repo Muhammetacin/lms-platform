@@ -263,6 +263,7 @@ test("the learner menu marks the section of the current address (v1.1.8)", async
   assert.equal(learnerSection("/learn/profile"), "profile");
   assert.equal(learnerSection("/learn/leaderboard"), "leaderboard");
   assert.equal(learnerSection("/learn/profiles/xyz"), "leaderboard");
+  assert.equal(learnerSection("/learn/klasboek"), "classbook");
   assert.equal(learnerSection("/learnx"), null);
 });
 

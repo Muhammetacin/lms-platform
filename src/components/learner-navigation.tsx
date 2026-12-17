@@ -7,7 +7,8 @@ import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import { interfaceText } from "@/lib/interface-language";
 import { learnerSection, type LearnerSection as Section } from "@/lib/learner-navigation";
 
-export function LearnerNavigation() {
+/** LMS-165 (#194): `showClassbook` adds Klasboek when the school has the module. */
+export function LearnerNavigation({ showClassbook = false }: { showClassbook?: boolean } = {}) {
   const t = interfaceText(useInterfaceLanguage());
   const active = learnerSection(usePathname() ?? "");
   const links: Array<{ section: Section; href: string; icon: UiIconName; label: string; prefetch?: false }> = [
@@ -15,6 +16,7 @@ export function LearnerNavigation() {
     { section: "catalog", href: "/learn/catalog", icon: "book", label: t("Catalogus", "Katalog") },
     { section: "profile", href: "/learn/profile", icon: "person", label: t("Profiel", "Profil"), prefetch: false },
     { section: "leaderboard", href: "/learn/leaderboard", icon: "trophy", label: t("Scorebord", "Liderlik tablosu"), prefetch: false },
+    ...(showClassbook ? [{ section: "classbook" as const, href: "/learn/klasboek", icon: "pen" as const, label: t("Klasboek", "Sınıf defteri"), prefetch: false as const }] : []),
   ];
   return (
     <nav className="learner-navigation" aria-label={t("Leeromgeving", "Öğrenme alanı")}>

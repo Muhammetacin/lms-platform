@@ -8,6 +8,17 @@ import { KademeMark } from "@/components/brand-logo";
 import { MobileMenuButton } from "@/components/mobile-menu";
 import { LearnerNavigation } from "@/components/learner-navigation";
 import { RELEASE_VERSION } from "@/lib/release-version";
+import { isClassbookEnabled } from "@/lib/classbook-server";
+import { getTenantContext } from "@/lib/tenant-context";
+
+async function classbookVisible() {
+  try {
+    const tenant = await getTenantContext();
+    return tenant?.role === "MEMBER" ? await isClassbookEnabled(tenant.organizationId) : false;
+  } catch {
+    return false;
+  }
+}
 
 /** The active menu item follows the URL (LearnerNavigation); `home` only marks the logo link on /learn. */
 export async function LearnerShell({ children, home = false }: {
@@ -19,7 +30,7 @@ export async function LearnerShell({ children, home = false }: {
 }) {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
-  const user = await getAuthenticatedUser().catch(() => null);
+  const [user, showClassbook] = await Promise.all([getAuthenticatedUser().catch(() => null), classbookVisible()]);
   return (
     <div className="learner-shell">
       <a className="skip-link" href="#learner-main">{t("Naar hoofdinhoud", "Ana içeriğe git")}</a>
@@ -31,7 +42,7 @@ export async function LearnerShell({ children, home = false }: {
             <span>Kademe</span>
           </Link>
           <div className="learner-menu" id="learner-menu">
-            <LearnerNavigation />
+            <LearnerNavigation showClassbook={showClassbook} />
             <small className="portal-version-label learner-version">{RELEASE_VERSION}</small>
           </div>
           <UserMenu name={user?.name?.trim() || user?.email} detail={t("Leerling", "Öğrenci")} />

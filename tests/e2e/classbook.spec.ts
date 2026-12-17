@@ -114,3 +114,88 @@ test("staff add a lesson with a note and homework and take attendance", async ({
     await db.end();
   }
 });
+
+// LMS-165 (#194): the learner (and parents, through the learner account) see the week per klas with only their own attendance.
+test("the learner sees the week of the classbook with homework and only their own attendance", async ({ page, e2e }) => {
+  const db = testDatabase();
+  const teamName = `Klas weekoverzicht ${crypto.randomUUID().slice(0, 6)}`;
+  const classmateEmail = `klasgenoot-${crypto.randomUUID().slice(0, 8)}@example.test`;
+  try {
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = false WHERE id = $1', [e2e.organizationA.id]);
+    await login(page, e2e.users.memberA);
+    await expect(page.getByRole("link", { name: "Klasboek" })).toHaveCount(0);
+    await page.goto("/learn/klasboek");
+    await expect(page).toHaveURL(/\/learn$/);
+    expect((await apiRequest(page, "/api/learn/classbook", "GET")).status).toBe(404);
+
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = true WHERE id = $1', [e2e.organizationA.id]);
+    const team = await db.query(
+      `INSERT INTO "Team" (id, "organizationId", name, "createdAt", "updatedAt") VALUES (gen_random_uuid(), $1, $2, now(), now()) RETURNING id`,
+      [e2e.organizationA.id, teamName],
+    );
+    const teamId = team.rows[0].id as string;
+    const classmate = await db.query(
+      `WITH u AS (INSERT INTO "User" (id, email, name, "createdAt", "updatedAt") VALUES (gen_random_uuid(), $1, 'Klasgenoot', now(), now()) RETURNING id)
+       INSERT INTO "OrganizationMembership" (id, "userId", "organizationId", role, "createdAt", "updatedAt") SELECT gen_random_uuid(), u.id, $2, 'MEMBER', now(), now() FROM u RETURNING id`,
+      [classmateEmail, e2e.organizationA.id],
+    );
+    const member = await db.query(
+      `SELECT m.id FROM "OrganizationMembership" m JOIN "User" u ON u.id = m."userId" WHERE m."organizationId" = $1 AND u.email = $2`,
+      [e2e.organizationA.id, e2e.users.memberA.email],
+    );
+    const memberId = member.rows[0].id as string;
+    const classmateId = classmate.rows[0].id as string;
+    for (const id of [memberId, classmateId]) {
+      await db.query(
+        `INSERT INTO "TeamMembership" (id, "organizationId", "teamId", "membershipId", "createdAt") VALUES (gen_random_uuid(), $1, $2, $3, now())`,
+        [e2e.organizationA.id, teamId, id],
+      );
+    }
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(new Date());
+    const lesson = await db.query(
+      `INSERT INTO "ClassSession" (id, "organizationId", "teamId", date, "startTime", topic, summary, homework, "createdById", "attendanceTakenAt", "createdAt", "updatedAt")
+       SELECT gen_random_uuid(), $1, $2, $3::date, '10:00', 'Sura Al-Ikhlas', 'Samen gereciteerd.', 'Vers 1 tot 4 herhalen.', u.id, now(), now(), now()
+       FROM "User" u WHERE u.email = $4 RETURNING id`,
+      [e2e.organizationA.id, teamId, today, e2e.users.adminA.email],
+    );
+    await db.query(
+      `INSERT INTO "ClassSession" (id, "organizationId", "teamId", date, topic, homework, "createdById", "createdAt", "updatedAt")
+       SELECT gen_random_uuid(), $1, $2, $3::date + 7, 'Sura An-Nas', 'Nog geen huiswerk', u.id, now(), now() FROM "User" u WHERE u.email = $4`,
+      [e2e.organizationA.id, teamId, today, e2e.users.adminA.email],
+    );
+    await db.query(
+      `INSERT INTO "ClassAttendance" ("sessionId", "organizationId", "membershipId", status, note, "recordedById", "recordedAt", "updatedAt")
+       SELECT $1, $2, x.id, x.status::"ClassAttendanceStatus", x.note, u.id, now(), now()
+       FROM (VALUES ($3::uuid, 'LATE', '10 minuten te laat'), ($4::uuid, 'ABSENT', 'Geheime opmerking klasgenoot')) AS x(id, status, note), "User" u WHERE u.email = $5`,
+      [lesson.rows[0].id, e2e.organizationA.id, memberId, classmateId, e2e.users.adminA.email],
+    );
+
+    await page.goto("/learn");
+    await page.getByRole("link", { name: "Klasboek" }).click();
+    await expect(page.getByRole("heading", { name: "Klasboek", level: 1 })).toBeVisible();
+    const klas = page.getByRole("region", { name: teamName });
+    const thisWeek = klas.getByRole("article", { name: "Sura Al-Ikhlas" });
+    await expect(thisWeek.getByText("Samen gereciteerd.")).toBeVisible();
+    await expect(thisWeek.getByText("Vers 1 tot 4 herhalen.")).toBeVisible();
+    await expect(thisWeek.getByText("Te laat", { exact: true })).toBeVisible();
+    await expect(thisWeek.getByText(/10 minuten te laat/)).toBeVisible();
+    await expect(page.getByText("Geheime opmerking klasgenoot")).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Mijn aanwezigheid dit schooljaar" }).getByText("1 × Te laat")).toBeVisible();
+
+    await page.getByRole("link", { name: "Volgende week" }).click();
+    const planned = page.getByRole("region", { name: teamName }).getByRole("article", { name: "Sura An-Nas" });
+    await expect(planned.getByText("Gepland")).toBeVisible();
+    await expect(planned.getByText("Nog geen huiswerk")).toBeVisible();
+    await page.getByRole("link", { name: "Deze week" }).click();
+    await expect(page.getByRole("article", { name: "Sura Al-Ikhlas" })).toBeVisible();
+
+    // The API never returns classmates' attendance either.
+    const api = await apiRequest(page, "/api/learn/classbook", "GET");
+    expect(JSON.stringify(api.body)).not.toContain("Geheime opmerking");
+  } finally {
+    await db.query('DELETE FROM "Team" WHERE "organizationId" = $1 AND name = $2', [e2e.organizationA.id, teamName]);
+    await db.query('DELETE FROM "User" WHERE email = $1', [classmateEmail]);
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = false WHERE id = $1', [e2e.organizationA.id]);
+    await db.end();
+  }
+});
