@@ -3,7 +3,7 @@ import { AdminNavigation } from "@/components/admin-navigation";
 import { AdminShellView } from "@/components/admin-portal-view";
 import { FeedbackReportButton } from "@/components/feedback-report";
 import { MobileMenuButton } from "@/components/mobile-menu";
-import { UserMenu } from "@/components/user-menu";
+import { MobileMenuSettings, UserMenu } from "@/components/user-menu";
 import type { AdminPortalProfile } from "@/lib/admin-portal-core";
 import { interfaceText, organizationRoleLabel, type InterfaceLanguage } from "@/lib/interface-language";
 import { readSupportEmail } from "@/lib/support-contact";
@@ -22,6 +22,7 @@ export function AdminWorkspace({ children, profile, role, language }: {
       feedbackControl={role ? <FeedbackReportButton variant="sidebar" canView={canViewFeedback} /> : undefined}
       userMenu={<UserMenu name={profile.name?.trim() || profile.email}
         detail={role && !profile.platformAdmin ? organizationRoleLabel(role, language) : interfaceText(language)("Platformbeheerder", "Platform yöneticisi")} />}
+      menuSettings={<MobileMenuSettings />}
       menuButton={<MobileMenuButton controls="admin-sidebar" />}>
       {children}
     </AdminShellView>

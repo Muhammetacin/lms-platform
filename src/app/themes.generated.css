@@ -1669,12 +1669,6 @@ html[data-theme-mode="dark"] .learner-nav-link[aria-current="page"] {
 }
 
 @media (max-width: 640px) {
-  html[data-theme-mode="dark"] .mobile-menu-backdrop {
-    background: rgb(0 0 0 / 60%);
-  }
-}
-
-@media (max-width: 640px) {
   html[data-theme-mode="dark"] .admin-sidebar,
   html[data-theme-mode="dark"] .learner-menu {
     background: var(--canvas, rgb(255 255 255 / 3%));

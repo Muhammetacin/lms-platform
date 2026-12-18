@@ -36,7 +36,12 @@ test("the language choice persists across authentication and sidebar scrolling",
   await page.setViewportSize({ width: 375, height: 667 });
   await expect(sidebar.getByText(RELEASE_VERSION, { exact: true })).toBeHidden();
   await page.getByRole("button", { name: "Menüyü aç" }).click();
+  // v1.3.5: het menu vult het scherm en scrolt zelf; onderaan staan instellingen en versie.
+  await expect.poll(() => sidebar.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0);
+  await sidebar.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await expect(sidebar.getByText(RELEASE_VERSION, { exact: true })).toBeInViewport();
+  await expect(sidebar.getByRole("button", { name: "Türkçe" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
   await page.keyboard.press("Escape");
   const userMenu = await openUserMenu(page);
   await expect(userMenu.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
@@ -76,7 +81,10 @@ test("Turkish course validation and learner navigation use the selected language
   await page.setViewportSize({ width: 375, height: 667 });
   await expect(page.locator(".user-menu summary")).toBeInViewport();
   await page.getByRole("button", { name: "Menüyü aç" }).click();
+  const learnerMenu = page.locator("#learner-menu");
+  await learnerMenu.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await expect(header.getByText(RELEASE_VERSION, { exact: true })).toBeInViewport();
+  await learnerMenu.evaluate((element) => { element.scrollTop = 0; });
   await page.getByRole("navigation", { name: "Öğrenme alanı" }).getByRole("link", { name: "Katalog", exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/catalog$/);
   await page.reload();

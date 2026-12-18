@@ -676,12 +676,17 @@ html[data-theme-mode="dark"] [data-correct] > .quiz-readonly-mark {
 
   html[data-theme-mode="dark"] :is(.admin-sidebar, .learner-menu) {
     border-color: var(--theme-border);
-    background: color-mix(in srgb, var(--theme-bg) 94%, white);
-    box-shadow: 0 20px 60px rgb(0 0 0 / 55%);
+    background: var(--theme-bg);
+    box-shadow: none;
   }
 
-  html[data-theme-mode="dark"] .mobile-menu-backdrop {
-    background: rgb(0 0 0 / 62%);
+  html[data-theme-mode="dark"] .menu-settings {
+    border-color: var(--theme-border);
+  }
+
+  /* open menu: kop dekkend, anders schemert de pagina erdoor */
+  html[data-theme-mode="dark"][data-menu-open] .learner-header {
+    background: var(--theme-bg);
   }
 }
 
