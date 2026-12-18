@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.3.5 — 2026-12-18
+- Mobiel menu schermvullend en scrollbaar, met taal, kleur, licht/donker en Uitloggen erin; het gebruikersmenu klapt op iPhone niet meer dicht voordat een keuze aankomt.
+
 ## v1.3.4 — 2026-12-17
 - Klasboek telt mee voor XP en trofeeën (#199, LMS-166): aanwezig 5 XP, te laat 3 XP; trofeeën Present, Trouwe leerling, Altijd paraat en tweede platina Een jaar lang present; demoschool met klasboek; kopbalk van de leeromgeving op tablet op één regel.
 

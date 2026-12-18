@@ -86,8 +86,22 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   await expect(page.getByRole("link", { name: "Profiel", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Scorebord", exact: true })).toBeFocused();
+  // v1.3.5: het menu vult het scherm onder de kop, scrolt en bevat taal, kleur, weergave en Uitloggen.
+  const drawer = page.locator("#learner-menu");
+  await expect.poll(async () => {
+    const box = await drawer.boundingBox();
+    return [box?.width, Math.round((box?.y ?? 0) + (box?.height ?? 0))];
+  }).toEqual([320, 640]);
+  const closeButton = page.getByRole("button", { name: "Menu sluiten" });
+  await expect(closeButton).toBeInViewport();
+  const drawerLogout = drawer.getByRole("button", { name: "Uitloggen" });
+  await drawerLogout.scrollIntoViewIfNeeded();
+  await expect(drawerLogout).toBeInViewport();
+  await expect(drawer.getByRole("button", { name: "Türkçe" })).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "Donkere modus" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menuButton).toBeFocused();
+  await expect(drawerLogout).toBeHidden();
 
   await userMenu.focus();
   await page.keyboard.press("Enter");
@@ -105,4 +119,19 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/learn");
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test("the user menu stays open when focus leaves it without a new target, as after a tap in Safari", async ({ page, e2e }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await login(page, e2e.users.memberA);
+  const menu = page.locator(".user-menu");
+  await menu.locator("summary").click();
+  await expect(menu).toHaveAttribute("open", "");
+  // Safari geeft een aangetikte knop geen focus: de focus valt naar de pagina zonder relatedTarget.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await expect(menu).toHaveAttribute("open", "");
+  await menu.getByRole("button", { name: "Türkçe" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
+  await page.mouse.click(12, 620);
+  await expect(menu).not.toHaveAttribute("open", "");
 });

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { UserMenu } from "@/components/user-menu";
+import { MobileMenuSettings, UserMenu } from "@/components/user-menu";
 import { getAuthenticatedUser } from "@/lib/auth-server";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
@@ -43,6 +43,7 @@ export async function LearnerShell({ children, home = false }: {
           </Link>
           <div className="learner-menu" id="learner-menu">
             <LearnerNavigation showClassbook={showClassbook} />
+            <MobileMenuSettings />
             <small className="portal-version-label learner-version">{RELEASE_VERSION}</small>
           </div>
           <UserMenu name={user?.name?.trim() || user?.email} detail={t("Leerling", "Öğrenci")} />

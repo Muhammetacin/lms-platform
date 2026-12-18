@@ -4175,7 +4175,7 @@ p + .quiz-form {
 }
 
 .mobile-menu-button,
-.mobile-menu-backdrop,
+.menu-settings,
 .admin-sidebar-identity {
   display: none;
 }
@@ -4201,14 +4201,6 @@ p + .quiz-form {
   .mobile-menu-button svg {
     width: 20px;
     height: 20px;
-  }
-
-  .mobile-menu-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    display: block;
-    background: rgb(15 23 42 / 45%);
   }
 
   html[data-menu-open] body {
@@ -4608,9 +4600,14 @@ p + .quiz-form {
   text-decoration: none;
 }
 
-.user-menu-link:hover,
 .user-menu-link:focus-visible {
   background: var(--control-border);
+}
+
+@media (hover: hover) {
+  .user-menu-link:hover {
+    background: var(--control-border);
+  }
 }
 
 .auth-privacy-link {
@@ -4776,5 +4773,87 @@ a.secondary-action {
 
   .learner-nav-link {
     padding-inline: 7px;
+  }
+}
+
+/* v1.3.5: mobiel menu vult het scherm onder de kopbalk, scrolt zelf en bevat taal, kleur,
+   weergave en Uitloggen. De kop (logo, kruisje) blijft zichtbaar en plakt bovenaan. */
+@media (max-width: 640px) {
+  .admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+  }
+
+  .admin-sidebar,
+  .learner-menu {
+    inset: var(--mobile-menu-top, 72px) 0 0 0;
+    /* de beheerzijbalk heeft align-self: start; bij een vast element zou die de hoogte
+       laten krimpen tot de inhoud en het menu over de kop schuiven */
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--control-border);
+    border-radius: 0;
+    box-shadow: none;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    transform: translateY(-8px);
+    opacity: 0;
+    transition: transform 0.18s ease, opacity 0.18s ease, visibility 0s linear 0.18s;
+  }
+
+  html[data-menu-open] :is(.admin-sidebar, .learner-menu) {
+    transform: none;
+    opacity: 1;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+
+  .admin-sidebar > *,
+  .learner-menu > * {
+    flex-shrink: 0;
+  }
+
+  .admin-sidebar .admin-sidebar-scroll {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .admin-sidebar-footer,
+  .learner-menu .learner-version {
+    margin-top: 0;
+  }
+
+  .menu-settings {
+    display: grid;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--control-border);
+  }
+
+  .menu-settings .menu-settings-heading {
+    display: block;
+    margin: 0 10px;
+  }
+
+  .menu-settings .admin-logout button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  html[data-menu-open] .user-menu {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .learner-menu,
+  html[data-menu-open] :is(.admin-sidebar, .learner-menu) {
+    transform: none;
+    transition: none;
   }
 }

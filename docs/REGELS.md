@@ -284,11 +284,11 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 - Alle schermen zijn er in het **Nederlands en Turks**; iedereen kiest zelf de taal.
 - Kleurthema en licht/donker gelden voor iedereen, ook in het beheer.
-- **Gebruikersmenu**: taal, kleur, licht/donker en **Uitloggen** zitten voor alle rollen in één menu rechts in de bovenbalk (naam met een klein driehoekje). Uitloggen staat onderaan, onder een scheidingslijn. Het versienummer en de knop **Melden** blijven onderaan in de zijbalk van het beheer (supportlink en versienummer gecentreerd); leerlingen zien het versienummer naast het menu (op een smal scherm onderaan in de menulade).
+- **Gebruikersmenu**: taal, kleur, licht/donker en **Uitloggen** zitten voor alle rollen in één menu rechts in de bovenbalk (naam met een klein driehoekje). Uitloggen staat onderaan, onder een scheidingslijn. Het versienummer en de knop **Melden** blijven onderaan in de zijbalk van het beheer (supportlink en versienummer gecentreerd); leerlingen zien het versienummer naast het menu (op een smal scherm onderaan in het menu).
 - Zichtbare teksten gebruiken schooltaal (leerling, klas, leraar, directeur), nooit "student", "medewerker" of "team". Ook "afdeling" heet "groep" en "werkruimte" heet "school".
 - In **lichte** modus zijn knoppen en vlakken effen (geen kleurverlopen); de donkere modus houdt verlopen. Het lettertype is Inter.
 - In de leeromgeving is het menu-item actief dat bij het adres hoort: een cursus, quiz of taak valt onder **Mijn cursussen**, het profiel van een andere leerling onder **Scorebord**.
-- Op een smal scherm (tot 640 px) zitten het menu van het beheer en van de leeromgeving achter een **menuknop** die een lade opent; Escape, een klik ernaast of een andere pagina sluit de lade.
+- Op een smal scherm (tot 640 px) zitten het menu van het beheer en van de leeromgeving achter een **menuknop**. Het menu vult het hele scherm onder de bovenbalk en scrolt als het niet past (sinds v1.3.5). Onderaan staan ook taal, kleur, licht/donker, de privacylink en **Uitloggen**. De menuknop wordt een kruisje; dat kruisje, Escape of een andere pagina sluit het menu. De bovenbalk van het beheer blijft op een smal scherm bovenaan staan bij het scrollen.
 
 ## 14. Demoschool
 

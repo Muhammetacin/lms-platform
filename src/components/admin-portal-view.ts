@@ -113,6 +113,7 @@ export function AdminShellView({
   supportEmail = null,
   language = "nl",
   menuButton,
+  menuSettings,
   children,
 }: {
   profile: AdminPortalProfile;
@@ -121,6 +122,8 @@ export function AdminShellView({
   /** Gebruikersmenu in de kop: taal, kleur, modus en Uitloggen. */
   userMenu?: ReactNode;
   menuButton?: ReactNode;
+  /** v1.3.5: taal, kleur, weergave en Uitloggen onderaan het mobiele menu. */
+  menuSettings?: ReactNode;
   /** LMS-145: "Melden" button for teachers and up; sits at the bottom of the sidebar. */
   feedbackControl?: ReactNode;
   supportEmail?: string | null;
@@ -158,6 +161,7 @@ export function AdminShellView({
         ),
         h("p", { className: "admin-sidebar-label" }, t("Menu", "Menü")),
         h("div", { className: "admin-sidebar-scroll" }, navigation),
+        menuSettings ?? null,
         h("div", { className: "admin-sidebar-footer" },
           feedbackControl ?? null,
           supportEmail ? h("a", {

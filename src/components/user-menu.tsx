@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LanguageOptions } from "@/components/interface-language";
 import { ModeOptions, ThemeOptions } from "@/components/interface-theme";
 import { useInterfaceLanguage } from "@/components/interface-language-context";
@@ -10,19 +10,36 @@ import { interfaceText } from "@/lib/interface-language";
 /**
  * Gebruikersmenu rechts in de kop (alle rollen): taal, kleur, lichte/donkere modus en,
  * onder een scheidingslijn, Uitloggen. Opent met een klein driehoekje naast de naam.
+ *
+ * v1.3.5: sluit bij een tik of focus BUITEN het menu. Vroeger sloot het bij `blur` zonder
+ * `relatedTarget`; Safari (iPhone/iPad) geeft een aangetikte knop geen focus, waardoor het
+ * menu dichtklapte vóór de tik aankwam en taal/kleur/modus niet te kiezen waren.
  */
 export function UserMenu({ name, detail }: { name?: string | null; detail?: ReactNode }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const menu = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(false);
   const label = name?.trim() || t("Mijn account", "Hesabım");
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: Event) => {
+      const element = menu.current;
+      if (element && event.target instanceof Node && !element.contains(event.target)) element.open = false;
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, [open]);
 
   return (
     <details className="user-menu" ref={menu}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-      }}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
       onKeyDown={(event) => {
         if (event.key === "Escape" && event.currentTarget.open) {
           event.currentTarget.open = false;
@@ -38,23 +55,46 @@ export function UserMenu({ name, detail }: { name?: string | null; detail?: Reac
         <span className="user-menu-caret" aria-hidden="true" />
       </summary>
       <div className="user-menu-panel">
-        <div className="user-menu-section">
-          <span className="user-menu-label">{t("Taal", "Dil")}</span>
-          <LanguageOptions />
-        </div>
-        <div className="user-menu-section">
-          <span className="user-menu-label">{t("Kleur", "Renk")}</span>
-          <ThemeOptions />
-        </div>
-        <div className="user-menu-section">
-          <span className="user-menu-label">{t("Weergave", "Görünüm")}</span>
-          <ModeOptions />
-        </div>
-        <hr className="user-menu-separator" />
-        <a className="user-menu-link" href="/privacy">{t("Privacy en cookies", "Gizlilik ve çerezler")}</a>
-        <LogoutButton />
+        <UserMenuSettings />
       </div>
     </details>
+  );
+}
+
+/**
+ * Taal, kleur, weergave, privacy en Uitloggen. Staat in het gebruikersmenu en, op een
+ * telefoon, ook onderaan het schermvullende menu (v1.3.5).
+ */
+export function UserMenuSettings({ heading = false }: { heading?: boolean }) {
+  const t = interfaceText(useInterfaceLanguage());
+  return (
+    <>
+      {heading ? <p className="admin-sidebar-label menu-settings-heading">{t("Instellingen", "Ayarlar")}</p> : null}
+      <div className="user-menu-section">
+        <span className="user-menu-label">{t("Taal", "Dil")}</span>
+        <LanguageOptions />
+      </div>
+      <div className="user-menu-section">
+        <span className="user-menu-label">{t("Kleur", "Renk")}</span>
+        <ThemeOptions />
+      </div>
+      <div className="user-menu-section">
+        <span className="user-menu-label">{t("Weergave", "Görünüm")}</span>
+        <ModeOptions />
+      </div>
+      <hr className="user-menu-separator" />
+      <a className="user-menu-link" href="/privacy">{t("Privacy en cookies", "Gizlilik ve çerezler")}</a>
+      <LogoutButton />
+    </>
+  );
+}
+
+/** Instellingen onderaan het mobiele menu; boven 640 px verborgen (dan staat alles in het gebruikersmenu). */
+export function MobileMenuSettings() {
+  return (
+    <div className="menu-settings">
+      <UserMenuSettings heading />
+    </div>
   );
 }
 
