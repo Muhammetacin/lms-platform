@@ -198,6 +198,7 @@ test("only platform administrators can create, remove and restore organizations"
     ]);
 
     await page.goto("/organizations");
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.locator(".user-menu summary").click();
     await page.locator(".user-menu").getByRole("button", { name: "Türkçe" }).click();
     await expect(page.getByRole("table", { name: "Etkin okullar" })).toBeVisible();
@@ -225,7 +226,7 @@ test("the platform administrator opens every school as directeur without a membe
     await organizationRow(page, e2e.organizationB.name).getByRole("button", { name: `Beheren: ${e2e.organizationB.name}` }).click();
     await expect(page).toHaveURL("/admin");
     await expect(page.locator("body")).toHaveAttribute("data-organization-id", e2e.organizationB.id);
-    await expect(page.locator(".user-menu-detail")).toHaveText("Platformbeheerder");
+    await expect(page.locator(".user-menu .user-menu-detail")).toHaveText("Platformbeheerder");
     const employees = await apiRequest(page, "/api/organizations/employees", "GET");
     expect(employees.status).toBe(200);
     expect(JSON.stringify(employees.body)).not.toContain(e2e.users.ownerA.email);

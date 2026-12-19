@@ -56,24 +56,26 @@ test("learners pick a colour and a light or dark mode that persist across pages 
   await page.reload();
   await expect(shell).toHaveAttribute("data-theme-mode", "dark");
   await page.setViewportSize({ width: 320, height: 640 });
-  await expect(trigger).toBeVisible();
-  await trigger.click();
-  // v1.3.5: op een smal scherm staan dezelfde knoppen ook in het (gesloten) menu; kijk in het gebruikersmenu.
-  await expect(menu.getByRole("button", { name: "Donkere modus" })).toBeInViewport();
-  await expect(menu.getByRole("button", { name: "Uitloggen" })).toBeInViewport();
+  // v1.3.6: op een telefoon is het gebruikersmenu weg; naam en keuzes staan onderaan het menu.
+  await expect(trigger).toBeHidden();
+  await page.getByRole("button", { name: "Menu openen" }).click();
+  const drawer = page.locator("#learner-menu");
+  await drawer.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect(drawer.getByRole("button", { name: "Donkere modus" })).toBeInViewport();
+  await expect(drawer.getByRole("button", { name: "Uitloggen" })).toBeInViewport();
   await assertNoHorizontalOverflow(page);
 
-  await menu.getByRole("button", { name: "Mor & Nar" }).click();
+  await drawer.getByRole("button", { name: "Mor & Nar" }).click();
   await expect(shell).toHaveAttribute("data-theme", "mor");
   await expect(shell).toHaveAttribute("data-theme-mode", "dark");
-  await menu.getByRole("button", { name: "Lichte modus" }).click();
+  await drawer.getByRole("button", { name: "Lichte modus" }).click();
   await expect(shell).toHaveAttribute("data-theme-mode", "light");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(246, 243, 250)");
 
-  await menu.getByRole("button", { name: "Türkçe" }).click();
+  await drawer.getByRole("button", { name: "Türkçe" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
-  await expect(menu.getByRole("group", { name: "Temalar" }).getByRole("button", { name: "Mor & Nar" })).toHaveAttribute("aria-pressed", "true");
-  await expect(menu.getByRole("button", { name: "Karanlık mod" })).toHaveAttribute("aria-pressed", "false");
+  await expect(drawer.getByRole("group", { name: "Temalar" }).getByRole("button", { name: "Mor & Nar" })).toHaveAttribute("aria-pressed", "true");
+  await expect(drawer.getByRole("button", { name: "Karanlık mod" })).toHaveAttribute("aria-pressed", "false");
 });
 
 test("a dark theme chosen before light variants existed stays dark", async ({ page, e2e, context, baseURL }) => {

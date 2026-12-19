@@ -31,6 +31,7 @@ export async function LearnerShell({ children, home = false }: {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
   const [user, showClassbook] = await Promise.all([getAuthenticatedUser().catch(() => null), classbookVisible()]);
+  const userName = user?.name?.trim() || user?.email;
   return (
     <div className="learner-shell">
       <a className="skip-link" href="#learner-main">{t("Naar hoofdinhoud", "Ana içeriğe git")}</a>
@@ -43,10 +44,10 @@ export async function LearnerShell({ children, home = false }: {
           </Link>
           <div className="learner-menu" id="learner-menu">
             <LearnerNavigation showClassbook={showClassbook} />
-            <MobileMenuSettings />
+            <MobileMenuSettings name={userName} detail={t("Leerling", "Öğrenci")} />
             <small className="portal-version-label learner-version">{RELEASE_VERSION}</small>
           </div>
-          <UserMenu name={user?.name?.trim() || user?.email} detail={t("Leerling", "Öğrenci")} />
+          <UserMenu name={userName} detail={t("Leerling", "Öğrenci")} />
           <MobileMenuButton controls="learner-menu" />
         </div>
       </header>

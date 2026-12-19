@@ -69,11 +69,10 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
 
   const homeLink = page.getByRole("link", { name: "Kademe — Mijn cursussen" });
   const logout = page.getByRole("button", { name: "Uitloggen" });
-  const userMenu = page.locator(".user-menu summary");
   await expect(homeLink).toHaveAttribute("aria-current", "page");
+  // v1.3.6: op een telefoon is het gebruikersmenu uit de kop weg; na het logo komt meteen Menu.
+  await expect(page.locator(".user-menu")).toBeHidden();
   await homeLink.focus();
-  await page.keyboard.press("Tab");
-  await expect(userMenu).toBeFocused();
   await page.keyboard.press("Tab");
   const menuButton = page.getByRole("button", { name: "Menu openen" });
   await expect(menuButton).toBeFocused();
@@ -99,22 +98,22 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
   await expect(drawerLogout).toBeInViewport();
   await expect(drawer.getByRole("button", { name: "Türkçe" })).toBeVisible();
   await expect(drawer.getByRole("button", { name: "Donkere modus" })).toBeVisible();
+  await expect(drawer.locator(".menu-identity")).toContainText("Leerling");
   await page.keyboard.press("Escape");
   await expect(menuButton).toBeFocused();
   await expect(drawerLogout).toBeHidden();
 
-  await userMenu.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "Nederlands" })).toBeInViewport();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Nederlands" })).toBeFocused();
+  const nederlands = drawer.getByRole("button", { name: "Nederlands" });
+  await nederlands.focus();
+  await expect(nederlands).toBeFocused();
   for (let step = 0; step < 6; step += 1) await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Donkere modus" })).toBeFocused();
+  await expect(drawer.getByRole("button", { name: "Donkere modus" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Privacy en cookies" })).toBeFocused();
+  await expect(drawer.getByRole("link", { name: "Privacy en cookies" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(logout).toBeFocused();
-  await expect(logout).toHaveCSS("outline-style", "solid");
+  await expect(drawerLogout).toBeFocused();
+  await expect(drawerLogout).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/learn");
@@ -122,7 +121,8 @@ test("the learner home fits a narrow screen and supports keyboard sign-out", asy
 });
 
 test("the user menu stays open when focus leaves it without a new target, as after a tap in Safari", async ({ page, e2e }) => {
-  await page.setViewportSize({ width: 390, height: 664 });
+  // v1.3.6: op een telefoon is het gebruikersmenu weg; dit geldt nu voor een iPad.
+  await page.setViewportSize({ width: 820, height: 664 });
   await login(page, e2e.users.memberA);
   const menu = page.locator(".user-menu");
   await menu.locator("summary").click();

@@ -47,7 +47,7 @@ export function UserMenu({ name, detail }: { name?: string | null; detail?: Reac
         }
       }}>
       <summary ref={trigger} aria-label={t("Instellingen", "Ayarlar") + ": " + label}>
-        <span className="user-menu-avatar" aria-hidden="true">{initials(label)}</span>
+        <UserAvatar label={label} />
         <span className="user-menu-text">
           <span className="user-menu-name">{label}</span>
           {detail ? <span className="user-menu-detail">{detail}</span> : null}
@@ -63,13 +63,12 @@ export function UserMenu({ name, detail }: { name?: string | null; detail?: Reac
 
 /**
  * Taal, kleur, weergave, privacy en Uitloggen. Staat in het gebruikersmenu en, op een
- * telefoon, ook onderaan het schermvullende menu (v1.3.5).
+ * telefoon, onderaan het schermvullende menu.
  */
-export function UserMenuSettings({ heading = false }: { heading?: boolean }) {
+export function UserMenuSettings() {
   const t = interfaceText(useInterfaceLanguage());
   return (
     <>
-      {heading ? <p className="admin-sidebar-label menu-settings-heading">{t("Instellingen", "Ayarlar")}</p> : null}
       <div className="user-menu-section">
         <span className="user-menu-label">{t("Taal", "Dil")}</span>
         <LanguageOptions />
@@ -89,13 +88,30 @@ export function UserMenuSettings({ heading = false }: { heading?: boolean }) {
   );
 }
 
-/** Instellingen onderaan het mobiele menu; boven 640 px verborgen (dan staat alles in het gebruikersmenu). */
-export function MobileMenuSettings() {
+/**
+ * Onderaan het mobiele menu: naam en rol, met daaronder taal, kleur, weergave, privacy en
+ * Uitloggen. v1.3.6: op een telefoon is dit de enige plek; het gebruikersmenu in de kop is
+ * daar weg. Boven 640 px verborgen (dan staat alles in het gebruikersmenu).
+ */
+export function MobileMenuSettings({ name, detail }: { name?: string | null; detail?: ReactNode }) {
+  const t = interfaceText(useInterfaceLanguage());
+  const label = name?.trim() || t("Mijn account", "Hesabım");
   return (
     <div className="menu-settings">
-      <UserMenuSettings heading />
+      <div className="menu-identity">
+        <UserAvatar label={label} />
+        <span className="user-menu-text">
+          <span className="user-menu-name">{label}</span>
+          {detail ? <span className="user-menu-detail">{detail}</span> : null}
+        </span>
+      </div>
+      <UserMenuSettings />
     </div>
   );
+}
+
+function UserAvatar({ label }: { label: string }) {
+  return <span className="user-menu-avatar" aria-hidden="true">{initials(label)}</span>;
 }
 
 function initials(label: string) {

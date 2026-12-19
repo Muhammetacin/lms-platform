@@ -15,14 +15,15 @@ export function AdminWorkspace({ children, profile, role, language }: {
   role?: OrganizationRole;
   language: InterfaceLanguage;
 }) {
+  const name = profile.name?.trim() || profile.email;
+  const detail = role && !profile.platformAdmin ? organizationRoleLabel(role, language) : interfaceText(language)("Platformbeheerder", "Platform yöneticisi");
   const canViewFeedback = role === "OWNER" || profile.platformAdmin === true;
   return (
     <AdminShellView profile={profile} role={role} language={language} supportEmail={readSupportEmail(process.env.SUPPORT_EMAIL)}
       navigation={<AdminNavigation showReports={role !== "COACH"} showAuditLog={role === "OWNER"} directoryOnly={role === undefined} showFeedbackTriage={profile.platformAdmin === true} showFeedback={canViewFeedback} showSchools={profile.platformAdmin === true} showClassbook={role !== undefined && profile.classbookEnabled === true} />}
       feedbackControl={role ? <FeedbackReportButton variant="sidebar" canView={canViewFeedback} /> : undefined}
-      userMenu={<UserMenu name={profile.name?.trim() || profile.email}
-        detail={role && !profile.platformAdmin ? organizationRoleLabel(role, language) : interfaceText(language)("Platformbeheerder", "Platform yöneticisi")} />}
-      menuSettings={<MobileMenuSettings />}
+      userMenu={<UserMenu name={name} detail={detail} />}
+      menuSettings={<MobileMenuSettings name={name} detail={detail} />}
       menuButton={<MobileMenuButton controls="admin-sidebar" />}>
       {children}
     </AdminShellView>

@@ -4211,22 +4211,6 @@ p + .quiz-form {
     align-items: center;
   }
 
-  .admin-header-details {
-    margin-left: auto;
-  }
-
-  .admin-header-details > :is(.admin-organization, .admin-user) {
-    display: none;
-  }
-
-  .admin-header-details:not(:has(> :not(.admin-organization, .admin-user))) {
-    display: none;
-  }
-
-  .admin-header .mobile-menu-button {
-    margin-left: 0;
-  }
-
   .admin-layout {
     padding-top: 16px;
   }
@@ -4647,17 +4631,12 @@ p + .quiz-form {
     display: none;
   }
 
-  .admin-header-details > .user-menu {
-    display: block;
+  /* v1.3.6: op een telefoon staan naam en instellingen alleen onderaan het menu. */
+  :is(.admin-header, .learner-header) .user-menu,
+  .admin-header-details {
+    display: none;
   }
 
-  .learner-header .user-menu {
-    margin-left: auto;
-  }
-
-  .learner-header .user-menu ~ .mobile-menu-button {
-    margin-left: 0;
-  }
 
   .admin-sidebar-footer {
     grid-template-columns: minmax(0, 1fr);
@@ -4834,18 +4813,31 @@ a.secondary-action {
     border-top: 1px solid var(--control-border);
   }
 
-  .menu-settings .menu-settings-heading {
-    display: block;
-    margin: 0 10px;
+  .menu-identity {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+  }
+
+  .menu-identity .user-menu-text {
+    display: grid;
+  }
+
+  .menu-identity .user-menu-name {
+    font-size: 15px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .menu-identity .user-menu-detail {
+    font-size: 13px;
   }
 
   .menu-settings .admin-logout button {
     width: 100%;
     min-height: 44px;
-  }
-
-  html[data-menu-open] .user-menu {
-    visibility: hidden;
   }
 }
 
