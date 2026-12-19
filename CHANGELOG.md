@@ -2,6 +2,9 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.3.6 — 2026-12-19
+- Op een telefoon is het gebruikersmenu uit de bovenbalk weg: naam, rol en de keuzes (taal, kleur, licht/donker, Uitloggen) staan alleen nog onderaan het menu.
+
 ## v1.3.5 — 2026-12-18
 - Mobiel menu schermvullend en scrollbaar, met taal, kleur, licht/donker en Uitloggen erin; het gebruikersmenu klapt op iPhone niet meer dicht voordat een keuze aankomt.
 

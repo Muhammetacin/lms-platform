@@ -42,10 +42,10 @@ test("the language choice persists across authentication and sidebar scrolling",
   await expect(sidebar.getByText(RELEASE_VERSION, { exact: true })).toBeInViewport();
   await expect(sidebar.getByRole("button", { name: "Türkçe" })).toHaveAttribute("aria-pressed", "true");
   await expect(sidebar.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
-  await page.keyboard.press("Escape");
-  const userMenu = await openUserMenu(page);
-  await expect(userMenu.getByRole("button", { name: "Çıkış yap" })).toBeInViewport();
-  await userMenu.getByRole("button", { name: "Çıkış yap" }).click();
+  // v1.3.6: op een telefoon staat de naam alleen nog onderaan het menu, niet meer in de kop.
+  await expect(sidebar.locator(".menu-identity")).toContainText("Müdür");
+  await expect(page.getByRole("banner").locator(".user-menu")).toBeHidden();
+  await sidebar.getByRole("button", { name: "Çıkış yap" }).click();
   await expect(page.getByRole("button", { name: "Oturum aç", exact: true })).toBeVisible();
   await page.locator(".language-picker summary").click();
   await page.getByRole("button", { name: "Nederlands" }).click();
@@ -79,7 +79,7 @@ test("Turkish course validation and learner navigation use the selected language
   await expect((await openUserMenu(page)).getByRole("button", { name: "Türkçe" })).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 375, height: 667 });
-  await expect(page.locator(".user-menu summary")).toBeInViewport();
+  await expect(page.locator(".user-menu summary")).toBeHidden();
   await page.getByRole("button", { name: "Menüyü aç" }).click();
   const learnerMenu = page.locator("#learner-menu");
   await learnerMenu.evaluate((element) => { element.scrollTop = element.scrollHeight; });
@@ -88,6 +88,7 @@ test("Turkish course validation and learner navigation use the selected language
   await page.getByRole("navigation", { name: "Öğrenme alanı" }).getByRole("link", { name: "Katalog", exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/catalog$/);
   await page.reload();
+  await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
   await expect(page.locator(".user-menu summary")).toHaveAccessibleName(/^Ayarlar: /);
   await page.goto("/learn/profiles/not-found");
