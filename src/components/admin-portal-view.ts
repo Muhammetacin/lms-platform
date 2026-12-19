@@ -158,6 +158,8 @@ export function AdminShellView({
         h("div", { className: "admin-sidebar-identity" },
           h("span", null, t("School", "Okul")),
           h("strong", null, profile.organizationName),
+          // v1.3.6: naam en rol staan onderaan het menu (menuSettings); zonder dat blok hier.
+          menuSettings ? null : h("span", null, displayName, " · ", roleLabel),
         ),
         h("p", { className: "admin-sidebar-label" }, t("Menu", "Menü")),
         h("div", { className: "admin-sidebar-scroll" }, navigation),
