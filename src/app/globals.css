@@ -541,11 +541,19 @@ h1 {
 }
 
 .auth-form button {
-  min-height: 46px;
-  margin-top: 12px;
-  border: 0;
-  background: var(--green);
+  min-height: 48px;
+  margin-top: var(--k-space-3);
+  border: 2px solid var(--k-color-primary);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-primary);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--k-color-primary) 55%, #000);
   color: var(--k-color-on-primary);
+  font-size: 15px;
+}
+
+.auth-form button:active:not(:disabled) {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--k-color-primary) 55%, #000);
+  transform: translateY(2px);
 }
 
 .auth-link {
@@ -563,7 +571,8 @@ h1 {
 }
 
 .auth-form button:hover:not(:disabled) {
-  background: var(--green-dark);
+  border-color: color-mix(in srgb, var(--k-color-primary) 86%, var(--k-color-ink));
+  background: color-mix(in srgb, var(--k-color-primary) 86%, var(--k-color-ink));
 }
 
 .admin-logout button:hover:not(:disabled) {
@@ -712,11 +721,11 @@ h1 {
 .ui-action-with-icon {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--k-space-2);
 }
 
 .ui-icon-action {
-  min-width: 38px;
+  min-width: var(--k-tap-target);
   justify-content: center;
 }
 
@@ -1067,39 +1076,56 @@ h1 {
   margin-bottom: 7px;
 }
 
+/* Kademe 2.0 (v1.4.3): knoppen in Tegel-stijl. Eigen rand van 2px (minstens 3:1), afronding 12px,
+   44px hoog (48px in de leeromgeving). De primaire knop heeft een vlakke onderschaduw en zakt in bij indrukken.
+   Eén primaire knop per scherm; Verwijderen staat nooit naast Bewerken. */
 .primary-action,
 .secondary-action,
 .destructive-action {
+  --button-press: color-mix(in srgb, var(--k-color-primary) 55%, #000);
   display: inline-flex;
-  min-height: 44px;
+  min-height: var(--k-tap-target);
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 9px 14px;
-  border: 1px solid transparent;
-  border-radius: 10px;
+  gap: var(--k-space-2);
+  padding: 0 var(--k-space-4);
+  border: 2px solid transparent;
+  border-radius: var(--k-radius-md);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 80ms ease, transform 80ms ease;
+}
+
+.learner-shell :is(.primary-action, .secondary-action, .destructive-action) {
+  min-height: 48px;
 }
 
 .primary-action {
-  background: var(--green);
+  border-color: var(--k-color-primary);
+  background: var(--k-color-primary);
+  box-shadow: 0 3px 0 var(--button-press);
   color: var(--k-color-on-primary);
 }
 
 .primary-action:hover:not(:disabled) {
-  background: var(--green-dark);
+  border-color: color-mix(in srgb, var(--k-color-primary) 86%, var(--k-color-ink));
+  background: color-mix(in srgb, var(--k-color-primary) 86%, var(--k-color-ink));
+}
+
+.primary-action:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--button-press);
+  transform: translateY(2px);
 }
 
 .secondary-action {
-  border-color: var(--k-color-border);
+  border-color: var(--k-color-control);
   background: var(--k-color-surface);
-  color: var(--green-dark);
+  color: var(--k-color-ink);
 }
 
 .secondary-action:hover:not(:disabled) {
@@ -1107,7 +1133,7 @@ h1 {
 }
 
 .destructive-action {
-  border-color: color-mix(in srgb, var(--k-color-danger) 35%, var(--k-color-surface));
+  border-color: var(--k-color-danger);
   background: var(--k-color-surface);
   color: var(--k-color-danger);
 }
@@ -1119,9 +1145,26 @@ h1 {
 .primary-action:disabled,
 .secondary-action:disabled,
 .destructive-action:disabled {
-  cursor: wait;
-  opacity: 0.5;
+  border-style: dashed;
+  border-color: var(--k-color-control);
+  background: var(--k-color-surface-2);
   box-shadow: none;
+  color: var(--k-color-muted);
+  /* Uitgeschakelde knoppen zijn meestal een lopend verzoek: wachtcursor. */
+  cursor: wait;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary-action,
+  .secondary-action,
+  .destructive-action {
+    transition: none;
+  }
+
+  .primary-action:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 .primary-action:focus-visible,
@@ -1129,7 +1172,7 @@ h1 {
 .destructive-action:focus-visible,
 .course-form input:focus-visible,
 .course-form textarea:focus-visible {
-  outline: var(--focus-ring);
+  outline: 3px solid var(--k-color-focus);
   outline-offset: 3px;
 }
 
@@ -1346,7 +1389,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--k-button-gap);
 }
 
 .course-detail-header {
@@ -2425,7 +2468,7 @@ h1 {
 .employee-profile-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--k-button-gap);
 }
 
 .employee-invitation-notice {
@@ -2643,7 +2686,7 @@ h1 {
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: var(--k-button-gap);
 }
 
 .employee-card__actions .secondary-action {
@@ -3112,7 +3155,7 @@ h1 {
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: var(--k-button-gap);
 }
 
 .team-card__actions .secondary-action {
@@ -3830,7 +3873,7 @@ input[type="checkbox"]:focus-visible {
 
 .organization-table-frame {
   --table-action-size: 37px;
-  --table-action-gap: 5px;
+  --table-action-gap: var(--k-space-2);
   overflow: hidden;
   border: 1px solid var(--control-border);
   border-radius: 14px;

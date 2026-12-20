@@ -113,7 +113,7 @@
 .class-badge-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--k-button-gap);
 }
 
 .class-badge-list {

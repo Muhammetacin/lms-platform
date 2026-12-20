@@ -119,7 +119,7 @@
 .classbook-session__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--k-button-gap);
 }
 
 .classbook-form-row {
