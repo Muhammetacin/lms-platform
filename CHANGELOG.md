@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.6 — 2026-12-20
+
+- Beheerzijbalk in groepen: Lesgeven, Mijn school en Platform, met een kopje per groep, ruimere menuregels (44px hoog) en een lijn tussen de groepen.
+
 ## v1.4.5 — 2026-12-20
 
 - Kaarten en statuslabels in Tegel-stijl: kaarten met rand 2px, afronding 16px en vaste binnenruimte (20px op telefoon, 24px op desktop); elk statuslabel heeft nu een icoon naast de kleur.
