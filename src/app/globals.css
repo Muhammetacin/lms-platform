@@ -12,7 +12,7 @@
   --green: var(--k-color-primary);
   --green-dark: var(--k-color-primary);
   --canvas: var(--k-color-canvas);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%2352705a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%235b6b62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 * {
@@ -4097,6 +4097,58 @@ input[type="checkbox"]:focus-visible {
 
 .learner-award h3 {
   min-width: 0;
+}
+
+/* Kademe 2.0 (v1.4.4): invoervelden in Tegel-stijl, voor elk tekstveld, elke keuzelijst en elk tekstvak.
+   Rand 2px in `control` (3:1), afronding 12px, 48px hoog (44px in beheer), tekst 16px (geen inzoomen op iPhone).
+   :root geeft genoeg gewicht boven de oude losse regels; foutstatus en focus staan hieronder. */
+:root :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), select, textarea) {
+  min-height: 48px;
+  padding: 10px var(--k-space-3);
+  border: 2px solid var(--k-color-control);
+  border-radius: var(--k-radius-md);
+  background-color: var(--k-color-surface);
+  color: var(--k-color-ink);
+  font-size: 16px;
+}
+
+:root .admin-shell :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), select) {
+  min-height: var(--k-tap-target);
+}
+
+:root textarea {
+  padding-block: var(--k-space-3);
+  line-height: 1.5;
+}
+
+:root :is(input, select, textarea)::placeholder {
+  color: var(--k-color-muted);
+  opacity: 1;
+}
+
+:root :is(input, select, textarea):hover:not(:disabled, :focus) {
+  border-color: color-mix(in srgb, var(--k-color-control) 60%, var(--k-color-ink));
+}
+
+:root :is(input, select, textarea):focus-visible {
+  border-color: var(--k-color-focus);
+  outline: 3px solid color-mix(in srgb, var(--k-color-focus) 35%, transparent);
+  outline-offset: 0;
+}
+
+:root :is(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--k-color-danger);
+}
+
+:root :is(input, select, textarea):disabled {
+  border-style: dashed;
+  background-color: var(--k-color-surface-2);
+  color: var(--k-color-muted);
+  cursor: not-allowed;
+}
+
+:root :is(input, select, textarea)[readonly] {
+  background-color: var(--k-color-surface-2);
 }
 
 /* UI-audit 2026-12: één veldstijl. Ingevulde tekst is nooit vet; keuzelijsten krijgen dezelfde pijl als de eigen dropdown. */

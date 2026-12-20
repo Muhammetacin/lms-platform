@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.4 — 2026-12-20
+
+- Invoervelden in Tegel-stijl: één stijl voor alle tekstvelden, keuzelijsten en tekstvakken (rand 2px met 3:1 contrast, afronding 12px, 48px hoog, 44px in beheer), duidelijke focus, fout- en uitgeschakelde status, en een leesbare keuzepijl in donker.
+
 ## v1.4.3 — 2026-12-20
 
 - Knoppen in Tegel-stijl: eigen rand van 2px, afronding 12px, 44px hoog (48px voor leerlingen), primaire knop met onderschaduw die inzakt bij klikken, zichtbaar uitgeschakeld en 12px ruimte tussen knoppen.

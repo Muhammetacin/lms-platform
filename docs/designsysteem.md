@@ -30,6 +30,14 @@ onderschaduw die bij indrukken inzakt; secundair = rand `control`, tekst `ink`; 
 `danger`. Uitgeschakeld = gestippelde rand op `surface-2`. Focus = 3px `focus`, 3px afstand. Tussen knoppen
 staat `--k-button-gap` (12px). Eén primaire knop per scherm.
 
+## Invoervelden (sinds v1.4.4)
+
+Elk tekstveld, elke keuzelijst en elk tekstvak krijgt één stijl (globals.css, blok "invoervelden in
+Tegel-stijl"): rand 2px `control`, afronding 12px, 48px hoog (44px in beheer), tekst 16px. Hover maakt de
+rand donkerder, focus = rand `focus` met een zachte ring van 3px, `aria-invalid="true"` = rand `danger`,
+uitgeschakeld = gestippelde rand op `surface-2`, alleen-lezen = `surface-2`. Geef een veld geen eigen rand of
+hoogte meer.
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

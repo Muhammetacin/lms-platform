@@ -66,6 +66,10 @@ html[data-theme-mode="dark"] {
   color-scheme: dark;
 }
 
+html[data-theme-mode="dark"] {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23b4c2ba' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 html[data-theme-mode="dark"] select option {
   background: var(--k-color-surface);
   color: var(--k-color-ink);

@@ -1,1 +1,1 @@
-export const RELEASE_VERSION = "v1.4.3";
+export const RELEASE_VERSION = "v1.4.4";
