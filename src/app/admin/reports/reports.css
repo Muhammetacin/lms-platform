@@ -18,9 +18,9 @@
   align-items: end;
   gap: 14px;
   margin: 0 0 24px;
-  padding: 16px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 12px;
+  padding: var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 
@@ -120,9 +120,9 @@
 
 .report-metrics div {
   flex: 1 1 180px;
-  padding: 12px 14px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 12px;
+  padding: var(--k-space-4);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 

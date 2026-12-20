@@ -90,9 +90,9 @@
 
 .tr-metric {
   display: block;
-  padding: 15px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 12px;
+  padding: var(--k-space-4);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
   color: inherit;
   text-decoration: none;

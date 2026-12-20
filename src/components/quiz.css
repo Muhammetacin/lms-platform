@@ -18,9 +18,9 @@
 .quiz-card {
   min-width: 0;
   margin: 0;
-  padding: clamp(16px, 3vw, 26px);
-  border: 1px solid var(--k-color-border);
-  border-radius: 14px;
+  padding: var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
   overflow-wrap: anywhere;
 }
