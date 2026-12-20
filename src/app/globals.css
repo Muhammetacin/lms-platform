@@ -1150,7 +1150,8 @@ h1 {
   background: var(--k-color-surface-2);
   box-shadow: none;
   color: var(--k-color-muted);
-  cursor: not-allowed;
+  /* Uitgeschakelde knoppen zijn meestal een lopend verzoek: wachtcursor. */
+  cursor: wait;
   opacity: 1;
 }
 
