@@ -9,9 +9,9 @@
 
 .learner-course-list li {
   min-width: 0;
-  padding: 24px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 16px;
+  padding: var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
   overflow-wrap: anywhere;
 }
@@ -128,9 +128,9 @@
   display: grid;
   gap: 12px;
   margin: 20px 0 24px;
-  padding: clamp(14px, 3vw, 22px);
-  border: 1px solid var(--k-color-border);
-  border-radius: 14px;
+  padding: var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 

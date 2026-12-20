@@ -45,9 +45,9 @@
 }
 
 .classbook-empty {
-  padding: 20px;
-  border: 1px dashed var(--k-color-border);
-  border-radius: 12px;
+  padding: var(--k-card-padding);
+  border: 2px dashed var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 
@@ -67,9 +67,9 @@
 .classbook-session {
   display: grid;
   gap: 10px;
-  padding: 16px 20px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 12px;
+  padding: var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 

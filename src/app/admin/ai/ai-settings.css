@@ -25,9 +25,9 @@
 }
 
 .ai-settings-usage > div {
-  padding: 14px 16px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 12px;
+  padding: var(--k-space-4);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 
@@ -45,9 +45,9 @@
 .ai-settings-form {
   display: grid;
   gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 12px;
+  padding: var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 

@@ -6,9 +6,9 @@
 
 .assignment-panel {
   margin-block: 20px;
-  padding: clamp(18px, 4vw, 30px);
-  border: 1px solid var(--k-color-border);
-  border-radius: 16px;
+  padding: var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 

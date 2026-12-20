@@ -38,6 +38,13 @@ rand donkerder, focus = rand `focus` met een zachte ring van 3px, `aria-invalid=
 uitgeschakeld = gestippelde rand op `surface-2`, alleen-lezen = `surface-2`. Geef een veld geen eigen rand of
 hoogte meer.
 
+## Kaarten en statuslabels (sinds v1.4.5)
+
+Een kaart heeft een rand van 2px (`border`), afronding `--k-radius-lg` (16px) en binnenruimte
+`--k-card-padding` (20px telefoon, 24px desktop); kleine tegels (cijfers, lessen) `--k-space-4`. Hoogstens twee
+kaarten in elkaar. Een statuslabel (`StatusBadge`) toont altijd een icoon in de tekstkleur (vinkje, klok,
+driehoek, kruis, i) via een CSS-masker, zodat status nooit alleen van kleur afhangt.
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".
