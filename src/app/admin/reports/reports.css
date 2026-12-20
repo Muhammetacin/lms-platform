@@ -8,7 +8,7 @@
 
 .reports-context {
   margin: 8px 0 20px;
-  color: #4e6055;
+  color: var(--k-color-muted);
   overflow-wrap: anywhere;
 }
 
@@ -19,9 +19,9 @@
   gap: 14px;
   margin: 0 0 24px;
   padding: 16px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .report-filters > .form-field {
@@ -55,9 +55,9 @@
 .report-table {
   max-width: 100%;
   overflow-x: auto;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .report-table:focus-visible,
@@ -75,7 +75,7 @@
 }
 
 .report-table thead {
-  background: #eef4ee;
+  background: var(--k-color-surface-2);
 }
 
 .report-table th,
@@ -86,7 +86,7 @@
 }
 
 .report-table tbody tr + tr {
-  border-top: 1px solid #dce5dc;
+  border-top: 1px solid var(--k-color-border);
 }
 
 .reports-page a:not(.secondary-action) {
@@ -95,7 +95,7 @@
 
 .report-empty {
   padding: 18px;
-  border: 1px dashed #cbd8ce;
+  border: 1px dashed var(--k-color-border);
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
@@ -120,13 +120,13 @@
 .report-metrics div {
   flex: 1 1 180px;
   padding: 12px 14px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .report-metrics dt {
-  color: #4e6055;
+  color: var(--k-color-muted);
   font-size: 14px;
 }
 
@@ -138,7 +138,7 @@
 
 .report-member-email {
   display: block;
-  color: #4e6055;
+  color: var(--k-color-muted);
   font-weight: normal;
 }
 

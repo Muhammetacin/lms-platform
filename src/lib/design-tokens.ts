@@ -43,6 +43,7 @@ export const medalColors = {
 export const semanticColorNames = [
   "canvas", "surface", "surface2", "ink", "muted", "border", "control", "primary", "onPrimary",
   "accent", "onAccent", "accentText", "success", "warn", "danger", "focus", "track", "fill",
+  "inverse", "onInverse", "inverseMuted",
 ] as const;
 
 export type SemanticColorName = (typeof semanticColorNames)[number];
@@ -50,12 +51,12 @@ export type ThemeKey = `${InterfaceTheme}-${InterfaceMode}`;
 
 /** Betekeniskleuren per thema en modus. */
 export const semanticColors: Record<ThemeKey, Record<SemanticColorName, string>> = {
-  "gece-light": { canvas: "#F6F5EF", surface: "#FFFFFF", surface2: "#EEF2EC", ink: "#12241B", muted: "#4B5B51", border: "#D5DDD6", control: "#7A8A80", primary: "#1F5C3D", onPrimary: "#FFFFFF", accent: "#E8B83A", onAccent: "#2E2200", accentText: "#7A5600", success: "#1D7044", warn: "#8F5400", danger: "#B42318", focus: "#1F5C3D", track: "#D5DDD6", fill: "#1F5C3D" },
-  "gece-dark": { canvas: "#0A1410", surface: "#13211A", surface2: "#1A2C23", ink: "#EEF5F0", muted: "#A9BAB0", border: "#2A3D33", control: "#6F8A7B", primary: "#4FD08A", onPrimary: "#06210F", accent: "#F2C75A", onAccent: "#2A1E00", accentText: "#F2C75A", success: "#5FD68F", warn: "#F5B451", danger: "#FF8A7A", focus: "#F2C75A", track: "#2A3D33", fill: "#4FD08A" },
-  "lacivert-light": { canvas: "#F3F6FC", surface: "#FFFFFF", surface2: "#E8EEFA", ink: "#0F1B33", muted: "#475569", border: "#D5DEEE", control: "#7083A3", primary: "#1E40AF", onPrimary: "#FFFFFF", accent: "#2DD4BF", onAccent: "#062A27", accentText: "#0B6B6B", success: "#15703F", warn: "#8F5400", danger: "#B42318", focus: "#1E40AF", track: "#D5DEEE", fill: "#1E40AF" },
-  "lacivert-dark": { canvas: "#08101F", surface: "#101B30", surface2: "#17243D", ink: "#EAF0FB", muted: "#A3B2CC", border: "#263552", control: "#6A7FA6", primary: "#7AA2FF", onPrimary: "#061233", accent: "#2DD4BF", onAccent: "#042522", accentText: "#5EEAD4", success: "#5FD68F", warn: "#F5B451", danger: "#FF8A7A", focus: "#5EEAD4", track: "#263552", fill: "#7AA2FF" },
-  "mor-light": { canvas: "#F8F5FC", surface: "#FFFFFF", surface2: "#F0EAF9", ink: "#1F1430", muted: "#5B4F6E", border: "#E2D9EF", control: "#8A7BA3", primary: "#6D28D9", onPrimary: "#FFFFFF", accent: "#B4233F", onAccent: "#FFFFFF", accentText: "#9F1D37", success: "#15703F", warn: "#8F5400", danger: "#B42318", focus: "#6D28D9", track: "#E2D9EF", fill: "#6D28D9" },
-  "mor-dark": { canvas: "#120C1E", surface: "#1C1430", surface2: "#261C3E", ink: "#F3EEFB", muted: "#B9AACF", border: "#352A4F", control: "#8573A8", primary: "#B79BFF", onPrimary: "#1A0B3D", accent: "#FF7A8C", onAccent: "#3A0710", accentText: "#FF9AA8", success: "#5FD68F", warn: "#F5B451", danger: "#FF8A7A", focus: "#FF9AA8", track: "#352A4F", fill: "#B79BFF" },
+  "gece-light": { canvas: "#F6F5EF", surface: "#FFFFFF", surface2: "#EEF2EC", ink: "#12241B", muted: "#4B5B51", border: "#D5DDD6", control: "#7A8A80", primary: "#1F5C3D", onPrimary: "#FFFFFF", accent: "#E8B83A", onAccent: "#2E2200", accentText: "#7A5600", success: "#1D7044", warn: "#8F5400", danger: "#B42318", focus: "#1F5C3D", track: "#D5DDD6", fill: "#1F5C3D", inverse: "#13291D", onInverse: "#FFFFFF", inverseMuted: "#B5CBBD" },
+  "gece-dark": { canvas: "#0A1410", surface: "#13211A", surface2: "#1A2C23", ink: "#EEF5F0", muted: "#A9BAB0", border: "#2A3D33", control: "#6F8A7B", primary: "#4FD08A", onPrimary: "#06210F", accent: "#F2C75A", onAccent: "#2A1E00", accentText: "#F2C75A", success: "#5FD68F", warn: "#F5B451", danger: "#FF8A7A", focus: "#F2C75A", track: "#2A3D33", fill: "#4FD08A", inverse: "#1A2C23", onInverse: "#EEF5F0", inverseMuted: "#A9BAB0" },
+  "lacivert-light": { canvas: "#F3F6FC", surface: "#FFFFFF", surface2: "#E8EEFA", ink: "#0F1B33", muted: "#475569", border: "#D5DEEE", control: "#7083A3", primary: "#1E40AF", onPrimary: "#FFFFFF", accent: "#2DD4BF", onAccent: "#062A27", accentText: "#0B6B6B", success: "#15703F", warn: "#8F5400", danger: "#B42318", focus: "#1E40AF", track: "#D5DEEE", fill: "#1E40AF", inverse: "#0F1E44", onInverse: "#FFFFFF", inverseMuted: "#B4C2DE" },
+  "lacivert-dark": { canvas: "#08101F", surface: "#101B30", surface2: "#17243D", ink: "#EAF0FB", muted: "#A3B2CC", border: "#263552", control: "#6A7FA6", primary: "#7AA2FF", onPrimary: "#061233", accent: "#2DD4BF", onAccent: "#042522", accentText: "#5EEAD4", success: "#5FD68F", warn: "#F5B451", danger: "#FF8A7A", focus: "#5EEAD4", track: "#263552", fill: "#7AA2FF", inverse: "#17243D", onInverse: "#EAF0FB", inverseMuted: "#A3B2CC" },
+  "mor-light": { canvas: "#F8F5FC", surface: "#FFFFFF", surface2: "#F0EAF9", ink: "#1F1430", muted: "#5B4F6E", border: "#E2D9EF", control: "#8A7BA3", primary: "#6D28D9", onPrimary: "#FFFFFF", accent: "#B4233F", onAccent: "#FFFFFF", accentText: "#9F1D37", success: "#15703F", warn: "#8F5400", danger: "#B42318", focus: "#6D28D9", track: "#E2D9EF", fill: "#6D28D9", inverse: "#24123F", onInverse: "#FFFFFF", inverseMuted: "#C9B9E3" },
+  "mor-dark": { canvas: "#120C1E", surface: "#1C1430", surface2: "#261C3E", ink: "#F3EEFB", muted: "#B9AACF", border: "#352A4F", control: "#8573A8", primary: "#B79BFF", onPrimary: "#1A0B3D", accent: "#FF7A8C", onAccent: "#3A0710", accentText: "#FF9AA8", success: "#5FD68F", warn: "#F5B451", danger: "#FF8A7A", focus: "#FF9AA8", track: "#352A4F", fill: "#B79BFF", inverse: "#261C3E", onInverse: "#F3EEFB", inverseMuted: "#B9AACF" },
 };
 
 /** Paren die WCAG 2.2 AA moeten halen: tekst 4,5:1, randen, focus en voortgang 3:1. */
@@ -79,6 +80,8 @@ export const contrastPairs: ReadonlyArray<{ name: string; fg: SemanticColorName;
   { name: "Fout op kaart", fg: "danger", bg: "surface", min: 4.5 },
   { name: "Succes op kaart", fg: "success", bg: "surface", min: 4.5 },
   { name: "Waarschuwing op kaart", fg: "warn", bg: "surface", min: 4.5 },
+  { name: "Tekst op donker paneel", fg: "onInverse", bg: "inverse", min: 4.5 },
+  { name: "Gedempte tekst op donker paneel", fg: "inverseMuted", bg: "inverse", min: 4.5 },
 ];
 
 function channel(value: number) {

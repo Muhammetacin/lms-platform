@@ -7,7 +7,6 @@ import { getTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { readInterfaceAppearance } from "@/lib/interface-theme-server";
 import "./tokens.generated.css";
 import "./globals.css";
-import "./themes.generated.css";
 import "./themes.css";
 
 // Huisstijl: Inter voor alle tekst; latin-ext voor de Turkse letters (ğ, ş, İ, ı).

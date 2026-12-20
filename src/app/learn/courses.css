@@ -10,9 +10,9 @@
 .learner-course-list li {
   min-width: 0;
   padding: 24px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 16px;
-  background: #fffffd;
+  background: var(--k-color-surface);
   overflow-wrap: anywhere;
 }
 
@@ -63,7 +63,7 @@
   width: 100%;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #f0f5ee;
+  background: var(--k-color-surface-2);
   line-height: 1.5;
 }
 
@@ -93,7 +93,7 @@
 .learner-course-list p,
 .learner-course-heading p {
   margin: 10px 0 0;
-  color: #4e6055;
+  color: var(--k-color-muted);
   line-height: 1.65;
 }
 
@@ -120,7 +120,7 @@
 }
 
 .learner-lesson-action [role="alert"] {
-  color: #9b2929;
+  color: var(--k-color-danger);
   margin-bottom: 0;
 }
 
@@ -129,9 +129,9 @@
   gap: 12px;
   margin: 20px 0 24px;
   padding: clamp(14px, 3vw, 22px);
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 14px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .learner-personal h2,
@@ -166,9 +166,9 @@
   width: 100%;
   min-width: 0;
   padding: 8px 10px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 8px;
-  background: #f0f4ef;
+  background: var(--k-color-surface-2);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -193,9 +193,9 @@
   gap: 8px;
   height: 100%;
   padding: 8px 10px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 10px;
-  background: #fffffd;
+  background: var(--k-color-surface);
   overflow-wrap: anywhere;
 }
 
@@ -211,7 +211,7 @@
   place-items: center;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: #e8f1e5;
+  background: var(--k-color-surface-2);
   color: var(--green-dark);
 }
 
@@ -228,8 +228,8 @@
 }
 
 .learner-award-mark[data-kind="CERTIFICATE"] {
-  background: #f5ead0;
-  color: #6d5529;
+  background: color-mix(in srgb, var(--k-medal-gold) 18%, var(--k-color-surface));
+  color: color-mix(in srgb, var(--k-medal-gold) 45%, var(--k-color-ink));
 }
 
 .learner-photo-summary,

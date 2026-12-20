@@ -21,9 +21,9 @@
   min-width: 200px;
   min-height: 40px;
   padding: 6px 10px;
-  border: 1px solid #c9d6cc;
+  border: 1px solid var(--k-color-border);
   border-radius: 8px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .classbook-week-nav {
@@ -41,14 +41,14 @@
 .classbook-learner-count,
 .classbook-muted {
   margin: 0 0 12px;
-  color: #4e6055;
+  color: var(--k-color-muted);
 }
 
 .classbook-empty {
   padding: 20px;
-  border: 1px dashed #c9d6cc;
+  border: 1px dashed var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .classbook-empty h2 {
@@ -68,9 +68,9 @@
   display: grid;
   gap: 10px;
   padding: 16px 20px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .classbook-session__day {
@@ -79,7 +79,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: #4e6055;
+  color: var(--k-color-muted);
   font-size: 14px;
 }
 
@@ -140,7 +140,7 @@
   position: sticky;
   bottom: 0;
   padding-top: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .classbook-attendance__bar {
@@ -164,7 +164,7 @@
   gap: 8px;
   margin: 0;
   padding: 10px 12px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 10px;
 }
 
@@ -191,28 +191,28 @@
 
 .classbook-status-choice span {
   padding: 6px 10px;
-  border: 1px solid #c9d6cc;
+  border: 1px solid var(--k-color-border);
   border-radius: 999px;
-  background: #fffffd;
+  background: var(--k-color-surface);
   cursor: pointer;
   font-size: 14px;
 }
 
 .classbook-status-choice input:focus-visible + span {
-  outline: 3px solid #205b3d;
+  outline: 3px solid var(--k-color-primary);
   outline-offset: 2px;
 }
 
-.classbook-status-choice label[data-status="PRESENT"] input:checked + span { border-color: #317653; background: #e3f1e8; color: #1f4f36; font-weight: 600; }
-.classbook-status-choice label[data-status="LATE"] input:checked + span { border-color: #a36a00; background: #fbefd5; color: #6b4600; font-weight: 600; }
-.classbook-status-choice label[data-status="EXCUSED"] input:checked + span { border-color: #5f6b73; background: #eceff1; color: #36404a; font-weight: 600; }
-.classbook-status-choice label[data-status="ABSENT"] input:checked + span { border-color: #b3261e; background: #fbe4e2; color: #7a1a14; font-weight: 600; }
+.classbook-status-choice label[data-status="PRESENT"] input:checked + span { border-color: var(--k-color-primary); background: var(--k-color-surface-2); color: var(--k-color-primary); font-weight: 600; }
+.classbook-status-choice label[data-status="LATE"] input:checked + span { border-color: var(--k-color-warn); background: color-mix(in srgb, var(--k-color-warn) 10%, var(--k-color-surface)); color: var(--k-color-warn); font-weight: 600; }
+.classbook-status-choice label[data-status="EXCUSED"] input:checked + span { border-color: var(--k-color-control); background: var(--k-color-surface-2); color: var(--k-color-ink); font-weight: 600; }
+.classbook-status-choice label[data-status="ABSENT"] input:checked + span { border-color: var(--k-color-danger); background: color-mix(in srgb, var(--k-color-danger) 10%, var(--k-color-surface)); color: var(--k-color-danger); font-weight: 600; }
 
 .classbook-note input {
   width: 100%;
   min-height: 36px;
   padding: 6px 10px;
-  border: 1px solid #c9d6cc;
+  border: 1px solid var(--k-color-border);
   border-radius: 8px;
 }
 

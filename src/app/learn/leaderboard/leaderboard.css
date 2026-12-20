@@ -1,9 +1,9 @@
 .learner-ranking {
   margin-top: 20px;
   overflow: hidden;
-  border: 1px solid #cfddd1;
+  border: 1px solid var(--k-color-border);
   border-radius: 14px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .learner-ranking table {
@@ -14,7 +14,7 @@
 
 .learner-ranking thead {
   color: var(--green-dark);
-  background: #e8f1e5;
+  background: var(--k-color-surface-2);
 }
 
 .learner-ranking th,
@@ -24,12 +24,12 @@
 }
 
 .learner-ranking tbody tr {
-  border-top: 1px solid #dce5dc;
+  border-top: 1px solid var(--k-color-border);
 }
 
 .learner-ranking tbody tr[data-own],
 .learner-ranking tbody tr:hover {
-  background: #f0f5ee;
+  background: var(--k-color-surface-2);
 }
 
 .ranking-column-icon {
@@ -38,7 +38,7 @@
   height: 30px;
   place-items: center;
   border-radius: 8px;
-  background: #f7faf6;
+  background: var(--k-color-surface);
 }
 
 .learner-ranking .ranking-identity {
@@ -73,20 +73,20 @@
   min-height: 25px;
   padding-inline: 3px;
   border-radius: 7px;
-  background: #e8f1e5;
+  background: var(--k-color-surface-2);
   color: var(--green-dark);
   font-size: 0.85em;
   font-weight: 700;
 }
 
 .ranking-place [data-rank="1"] {
-  background: #f5ead0;
-  color: #6d5529;
+  background: color-mix(in srgb, var(--k-medal-gold) 18%, var(--k-color-surface));
+  color: color-mix(in srgb, var(--k-medal-gold) 45%, var(--k-color-ink));
 }
 
 .ranking-combined {
   color: var(--green-dark);
-  background: rgb(41 111 79 / 7%);
+  background: color-mix(in srgb, var(--k-color-primary) 7%, transparent);
   font-weight: 800;
 }
 
@@ -99,7 +99,7 @@
 
 .ranking-periods a {
   padding: 7px 14px;
-  border: 1px solid #cfddd1;
+  border: 1px solid var(--k-color-border);
   border-radius: 999px;
   color: var(--green-dark);
   font-weight: 600;
@@ -109,7 +109,7 @@
 .ranking-periods a[aria-current="page"] {
   border-color: var(--green-dark);
   background: var(--green-dark);
-  color: #fff;
+  color: var(--k-color-on-primary);
 }
 
 .ranking-periods a:focus-visible {
@@ -118,7 +118,7 @@
 }
 
 .learner-ranking tbody.ranking-own-section {
-  border-top: 3px double #cfddd1;
+  border-top: 3px double var(--k-color-border);
 }
 
 .ranking-own-note {

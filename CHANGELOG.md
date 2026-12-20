@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.2 — 2026-12-20
+
+- Nieuwe kleuren van Kademe 2.0 in de hele app: alle losse kleuren gebruiken nu de designtokens, donker is dekkend (geen glas of gloed), invoervelden hebben een duidelijker rand en beloningen houden in elk thema hun brons-, zilver- en goudkleur; de oude themagenerator is weg.
+
 ## v1.4.1 — 2026-12-20
 
 - Designtokens voor Kademe 2.0 (kleur per thema en modus, ruimteschaal, afronding, medailles) met een test die elk kleurpaar op WCAG 2.2 AA controleert; nog niets zichtbaar veranderd.

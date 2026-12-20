@@ -8,15 +8,15 @@
 
 .course-progress-page > p {
   margin: 8px 0 24px;
-  color: #4e6055;
+  color: var(--k-color-muted);
   overflow-wrap: anywhere;
 }
 
 .course-progress-table {
   overflow-x: auto;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .course-progress-table table {
@@ -32,17 +32,17 @@
 }
 
 .course-progress-table thead {
-  background: #eef4ee;
+  background: var(--k-color-surface-2);
 }
 
 .course-progress-table tbody tr {
-  border-top: 1px solid #dce5dc;
+  border-top: 1px solid var(--k-color-border);
 }
 
 .course-progress-table th span {
   display: block;
   font-weight: normal;
-  color: #4e6055;
+  color: var(--k-color-muted);
 }
 
 .course-progress-pages {

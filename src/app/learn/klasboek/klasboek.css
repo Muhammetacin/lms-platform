@@ -29,15 +29,15 @@
 
 .learner-classbook .classbook-muted {
   margin: 0;
-  color: #4e6055;
+  color: var(--k-color-muted);
 }
 
 .learner-classbook__year,
 .learner-classbook .classbook-empty {
   padding: 16px 20px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .learner-classbook__year h2,
@@ -68,9 +68,9 @@
   display: grid;
   gap: 8px;
   padding: 14px 18px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .learner-classbook .classbook-session__day {
@@ -79,7 +79,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: #4e6055;
+  color: var(--k-color-muted);
   font-size: 14px;
 }
 
@@ -100,7 +100,7 @@
 
 .learner-classbook .classbook-homework {
   padding: 8px 12px;
-  border-left: 4px solid #317653;
+  border-left: 4px solid var(--k-color-primary);
   border-radius: 6px;
-  background: #eef5ef;
+  background: var(--k-color-surface-2);
 }
