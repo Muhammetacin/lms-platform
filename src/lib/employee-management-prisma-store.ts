@@ -59,7 +59,8 @@ export function createPrismaEmployeeManagementStore(
     async list(organizationId) {
       const rows = await db.organizationMembership.findMany({
         where: { organizationId },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        // Samen aangemaakt (bv. CSV-import): vaste volgorde op e-mailadres, niet op toevallige id.
+        orderBy: [{ createdAt: "asc" }, { user: { email: "asc" } }, { id: "asc" }],
         take: 100,
         select: {
           id: true,

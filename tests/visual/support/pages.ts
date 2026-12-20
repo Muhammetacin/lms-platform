@@ -1,0 +1,65 @@
+import type { Page } from "@playwright/test";
+
+/** De demo-accounts per rol (Weekendschool Yıldız). Publiek = niet aangemeld. */
+export const visualRoles = {
+  publiek: null,
+  leerling: "emre.aydin@yildiz.example.com",
+  leraar: "elif.kaya@yildiz.example.com",
+  schoolbeheerder: "beheer@yildiz.example.com",
+} as const;
+
+export type VisualRole = keyof typeof visualRoles;
+
+export type VisualPage = {
+  name: string;
+  role: VisualRole;
+  /** Vast adres, of een stap die het adres opzoekt (de demo-seed maakt bij elke run nieuwe id's). */
+  path: string | ((page: Page) => Promise<string>);
+  /** Ook in alle thema's en in het Turks vastleggen. */
+  key?: boolean;
+};
+
+async function firstCourseHref(page: Page) {
+  await page.goto("/learn/catalog");
+  const href = await page.locator('a[href^="/learn/courses/"]').first().getAttribute("href");
+  if (!href) throw new Error("No course link found in the catalogue.");
+  return href;
+}
+
+/** De sleutelpagina's uit de inventaris (#206): één per paginagroep. */
+export const visualPages: VisualPage[] = [
+  { name: "aanmelden", role: "publiek", path: "/login", key: true },
+  { name: "leerling-start", role: "leerling", path: "/learn", key: true },
+  { name: "catalogus", role: "leerling", path: "/learn/catalog" },
+  { name: "cursus", role: "leerling", path: firstCourseHref, key: true },
+  { name: "scorebord", role: "leerling", path: "/learn/leaderboard" },
+  { name: "eigen-profiel", role: "leerling", path: "/learn/profile", key: true },
+  { name: "leerling-klasboek", role: "leerling", path: "/learn/klasboek" },
+  { name: "leraar-start", role: "leraar", path: "/admin", key: true },
+  { name: "leraar-klasboek", role: "leraar", path: "/admin/klasboek" },
+  { name: "klasbadges", role: "leraar", path: "/admin/badges" },
+  { name: "leerlingen-en-leraren", role: "schoolbeheerder", path: "/admin/employees" },
+];
+
+export type VisualCombo = {
+  name: string;
+  theme: "gece" | "lacivert" | "mor";
+  mode: "light" | "dark";
+  language: "nl" | "tr";
+  width: number;
+  /** Alleen voor sleutelpagina's. */
+  keyOnly?: boolean;
+};
+
+const desktop = 1280;
+const phone = 390;
+
+export const visualCombos: VisualCombo[] = [
+  { name: "gece-licht-nl-desktop", theme: "gece", mode: "light", language: "nl", width: desktop },
+  { name: "gece-donker-nl-desktop", theme: "gece", mode: "dark", language: "nl", width: desktop },
+  { name: "gece-licht-nl-telefoon", theme: "gece", mode: "light", language: "nl", width: phone },
+  { name: "lacivert-licht-nl-desktop", theme: "lacivert", mode: "light", language: "nl", width: desktop, keyOnly: true },
+  { name: "lacivert-donker-tr-telefoon", theme: "lacivert", mode: "dark", language: "tr", width: phone, keyOnly: true },
+  { name: "mor-licht-tr-desktop", theme: "mor", mode: "light", language: "tr", width: desktop, keyOnly: true },
+  { name: "mor-donker-nl-desktop", theme: "mor", mode: "dark", language: "nl", width: desktop, keyOnly: true },
+];

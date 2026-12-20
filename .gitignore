@@ -37,3 +37,8 @@ Thumbs.db
 # TypeScript build info
 *.tsbuildinfo
 next-env.d.ts
+
+# Kademe 2.0 schermafbeeldingstests (de basisbeelden in tests/visual/__screenshots__ horen wel in git)
+/playwright-visual-report/
+/visual-test-results/
+/tests/visual/.auth/
