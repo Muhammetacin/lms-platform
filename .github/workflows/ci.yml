@@ -284,6 +284,12 @@ jobs:
       - name: Generated theme stylesheet is up to date
         run: pnpm themes:check
 
+      - name: Design tokens stylesheet is up to date
+        run: pnpm tokens:check
+
+      - name: Design tokens contrast (WCAG 2.2 AA) tests
+        run: pnpm test:design-tokens
+
       - name: Learner XP and level unit tests
         run: pnpm test:learner-xp
 

@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const output = join(root, "src/app/themes.generated.css");
-const skip = new Set(["src/app/themes.css", "src/app/themes.generated.css"]);
+const skip = new Set(["src/app/themes.css", "src/app/themes.generated.css", "src/app/tokens.generated.css"]);
 
 export function sourceFiles(directory = join(root, "src")) {
   const files = [];

@@ -5,6 +5,7 @@ import { interfaceLocale, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { getTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { readInterfaceAppearance } from "@/lib/interface-theme-server";
+import "./tokens.generated.css";
 import "./globals.css";
 import "./themes.generated.css";
 import "./themes.css";
