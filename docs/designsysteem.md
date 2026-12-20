@@ -45,6 +45,16 @@ Een kaart heeft een rand van 2px (`border`), afronding `--k-radius-lg` (16px) en
 kaarten in elkaar. Een statuslabel (`StatusBadge`) toont altijd een icoon in de tekstkleur (vinkje, klok,
 driehoek, kruis, i) via een CSS-masker, zodat status nooit alleen van kleur afhangt.
 
+## Navigatie (v1.4.6)
+
+De beheerzijbalk staat in groepen, elk met een kopje (`.admin-nav-group-label`) en een eigen lijst die naar dat kopje verwijst:
+
+- **Lesgeven**: Dashboard, Cursussen, Klasboek, Klasbadges, AI-assistent.
+- **Mijn school**: Leerlingen, Klassen, Rapportage, Meldingen, Auditlog.
+- **Platform** (alleen platformbeheerder): Scholen, Wachtrij meldingen.
+
+Een groep zonder zichtbare links valt weg. Menuregels zijn 44px hoog (`--k-tap-target`). Leerlingen houden de bovenbalk; op de telefoon blijft de menulade.
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".
