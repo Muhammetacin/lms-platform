@@ -49,39 +49,49 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
   directoryOnly?: boolean;
 }) {
   const t = interfaceText(language);
-  const links: { href: string; label: string; icon: UiIconName }[] = [
+  type NavLink = { href: string; label: string; icon: UiIconName };
+  // v1.4.6 (Kademe 2.0, keuze 6): de zijbalk staat in groepen: Lesgeven, Mijn school en Platform.
+  const teaching: NavLink[] = [
     { href: "/admin", label: t("Dashboard", "Kontrol paneli"), icon: "dashboard" },
     { href: "/admin/courses", label: t("Cursussen", "Kurslar"), icon: "courses" },
-    { href: "/admin/employees", label: t("Leerlingen", "Öğrenciler"), icon: "employees" },
-    { href: "/admin/teams", label: t("Klassen", "Sınıflar"), icon: "teams" },
     ...(showClassbook ? [{ href: "/admin/klasboek", label: t("Klasboek", "Sınıf defteri"), icon: "book" as const }] : []),
     { href: "/admin/badges", label: t("Klasbadges", "Sınıf rozetleri"), icon: "badge" },
     { href: "/admin/ai", label: t("AI-assistent", "Yapay zekâ asistanı"), icon: "sparkle" },
-    ...(showFeedback ? [{ href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" as const }] : []),
-    ...(showSchools ? [{ href: "/organizations", label: t("Scholen", "Okullar"), icon: "organizations" as const }] : []),
   ];
-  if (showReports && !directoryOnly) {
-    links.push({ href: "/admin/reports", label: t("Rapportage", "Raporlar"), icon: "reports" });
-  }
-  if (showAuditLog && !directoryOnly) {
-    links.push({ href: "/admin/audit", label: t("Auditlog", "Denetim kaydı"), icon: "audit" });
-  }
-  if (showFeedbackTriage) {
-    links.push({ href: "/feedback", label: t("Wachtrij meldingen", "Bildirim kuyruğu"), icon: "flag" });
-  }
-  const visible = directoryOnly ? links.filter(({ href }) => href === "/organizations" || href === "/feedback") : links;
+  const school: NavLink[] = [
+    { href: "/admin/employees", label: t("Leerlingen", "Öğrenciler"), icon: "employees" },
+    { href: "/admin/teams", label: t("Klassen", "Sınıflar"), icon: "teams" },
+    ...(showReports && !directoryOnly ? [{ href: "/admin/reports", label: t("Rapportage", "Raporlar"), icon: "reports" as const }] : []),
+    ...(showFeedback ? [{ href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" as const }] : []),
+    ...(showAuditLog && !directoryOnly ? [{ href: "/admin/audit", label: t("Auditlog", "Denetim kaydı"), icon: "audit" as const }] : []),
+  ];
+  const platform: NavLink[] = [
+    ...(showSchools ? [{ href: "/organizations", label: t("Scholen", "Okullar"), icon: "organizations" as const }] : []),
+    ...(showFeedbackTriage ? [{ href: "/feedback", label: t("Wachtrij meldingen", "Bildirim kuyruğu"), icon: "flag" as const }] : []),
+  ];
+  const directoryLink = ({ href }: NavLink) => href === "/organizations" || href === "/feedback";
+  const groups = [
+    { id: "teaching", label: t("Lesgeven", "Öğretim"), links: teaching },
+    { id: "school", label: t("Mijn school", "Okulum"), links: school },
+    { id: "platform", label: t("Platform", "Platform"), links: platform },
+  ]
+    .map((group) => ({ ...group, links: directoryOnly ? group.links.filter(directoryLink) : group.links }))
+    .filter((group) => group.links.length > 0);
 
   return h("nav", { className: "admin-nav", "aria-label": t("Beheer", "Yönetim") },
-    h("ul", null, visible.map(({ href, label, icon }) => {
-      const active = pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
-      return h("li", { key: href }, h("a", {
-        href,
-        className: active ? "admin-nav-link is-active" : "admin-nav-link",
-        "aria-current": active ? "page" : undefined,
-        "aria-label": label,
-        title: label,
-      }, h(UiIcon, { name: icon }), h("span", { className: "admin-nav-label" }, label)));
-    })),
+    groups.map(({ id, label, links }) => h("div", { key: id, className: "admin-nav-group" },
+      h("p", { className: "admin-nav-group-label", id: `admin-nav-group-${id}` }, label),
+      h("ul", { "aria-labelledby": `admin-nav-group-${id}` }, links.map(({ href, label: linkLabel, icon }) => {
+        const active = pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
+        return h("li", { key: href }, h("a", {
+          href,
+          className: active ? "admin-nav-link is-active" : "admin-nav-link",
+          "aria-current": active ? "page" : undefined,
+          "aria-label": linkLabel,
+          title: linkLabel,
+        }, h(UiIcon, { name: icon }), h("span", { className: "admin-nav-label" }, linkLabel)));
+      })),
+    )),
   );
 }
 
@@ -161,7 +171,6 @@ export function AdminShellView({
           // v1.3.6: naam en rol staan onderaan het menu (menuSettings); zonder dat blok hier.
           menuSettings ? null : h("span", null, displayName, " · ", roleLabel),
         ),
-        h("p", { className: "admin-sidebar-label" }, t("Menu", "Menü")),
         h("div", { className: "admin-sidebar-scroll" }, navigation),
         menuSettings ?? null,
         h("div", { className: "admin-sidebar-footer" },

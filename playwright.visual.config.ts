@@ -27,7 +27,8 @@ export default defineConfig({
   globalSetup: "./tests/visual/global-setup.ts",
   expect: {
     timeout: 10_000,
-    toHaveScreenshot: { maxDiffPixelRatio: 0.001, threshold: 0.2 },
+    // v1.4.6: vaste grens in pixels; een verhouding liet op lange pagina's een gewijzigde zijbalk door.
+    toHaveScreenshot: { maxDiffPixels: 100, threshold: 0.2 },
   },
   use: {
     ...devices["Desktop Chrome"],

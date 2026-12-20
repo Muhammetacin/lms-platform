@@ -653,8 +653,7 @@ h1 {
   gap: 3px;
 }
 
-.admin-header-label,
-.admin-sidebar-label {
+.admin-header-label {
   color: var(--muted);
   font-size: 11px;
   font-weight: 700;
@@ -700,13 +699,36 @@ h1 {
   background: color-mix(in srgb, var(--k-color-surface) 90%, transparent);
 }
 
-.admin-sidebar-label {
-  margin: 2px 10px 12px;
+/* v1.4.6 (Kademe 2.0): zijbalk in groepen Lesgeven / Mijn school / Platform. */
+.admin-nav {
+  display: grid;
+  gap: var(--k-space-5);
+}
+
+.admin-nav-group {
+  display: grid;
+  gap: var(--k-space-2);
+}
+
+.admin-nav-group + .admin-nav-group {
+  padding-top: var(--k-space-4);
+  border-top: 1px solid var(--k-color-border);
+}
+
+.admin-nav-group-label {
+  margin: 0;
+  padding-inline: var(--k-space-3);
+  color: var(--k-color-muted);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
 .admin-nav ul {
   display: grid;
-  gap: 5px;
+  gap: var(--k-space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -731,11 +753,11 @@ h1 {
 
 .admin-nav-link {
   display: flex;
-  gap: 9px;
-  min-height: 42px;
+  gap: var(--k-space-3);
+  min-height: var(--k-tap-target);
   align-items: center;
-  padding: 8px 10px;
-  border-radius: 9px;
+  padding: var(--k-space-2) var(--k-space-3);
+  border-radius: var(--k-radius-md);
   color: var(--k-color-ink);
   font-size: 14px;
   font-weight: 650;
@@ -1917,10 +1939,6 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 12px;
-  }
-
-  .admin-sidebar-label {
-    display: none;
   }
 
   .admin-nav ul {
@@ -4377,10 +4395,6 @@ p + .quiz-form {
   .admin-sidebar-identity span {
     color: var(--muted);
     font-size: 13px;
-  }
-
-  .admin-sidebar-label {
-    display: block;
   }
 
   .admin-sidebar-scroll {
