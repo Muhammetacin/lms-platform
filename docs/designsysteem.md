@@ -32,4 +32,15 @@ randen, focus en voortgang 3:1). Een nieuwe kleur komt pas in de app als die tes
 6. Beheer: zijbalk in groepen. Leerling: bovenbalk. Telefoon: menulade blijft.
 7. Elke cursus krijgt een eigen beeld uit kleur en motief.
 
+## Kleuren in de stylesheets (sinds v1.4.2)
+
+Elke kleur in een stylesheet is een `var(--k-color-…)` of een `color-mix()` daarvan; vaste hexwaarden
+horen er niet meer in (uitzondering: schaduwen en de levelrangkleuren). De oude themagenerator
+(`themes.generated.css`) is weg: omdat de tokens per thema en modus verschillen, werkt elk thema vanzelf.
+Een tint maak je met `color-mix(in srgb, var(--k-color-danger) 10%, var(--k-color-surface))`.
+Beloningen (trofeeën, prestatielabels, certificaat, plaats 1) gebruiken de medaillekleuren, niet het accent
+van het thema; tekst is `color-mix(in srgb, <medaille> 45%, var(--k-color-ink))`, zodat die in licht en
+donker leesbaar blijft. Een donker paneel (zoals de zijbalk van de meldingen) gebruikt `--k-color-inverse`,
+`--k-color-on-inverse` en `--k-color-inverse-muted`.
+
 Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basisbeelden in dezelfde PR.

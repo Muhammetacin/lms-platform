@@ -5,9 +5,9 @@
   gap: clamp(12px, 3vw, 20px);
   margin: 20px 0 24px;
   padding: clamp(14px, 3vw, 22px);
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 14px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .learner-level-number {
@@ -52,7 +52,7 @@
   height: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e3ebe2;
+  background: var(--k-color-surface-2);
 }
 
 .learner-level-bar > span {

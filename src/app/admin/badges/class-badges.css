@@ -5,15 +5,15 @@
 
 .class-badge-intro {
   margin: 8px 0 20px;
-  color: #4e6055;
+  color: var(--k-color-muted);
 }
 
 .class-badge-panel {
   margin: 0 0 20px;
   padding: 16px 20px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .class-badge-panel h2 {
@@ -95,18 +95,18 @@
 
 .class-badge-choice input[name="class-badge-icon"]:checked + .class-badge-mark {
   opacity: 1;
-  outline: 2px solid #317653;
+  outline: 2px solid var(--k-color-primary);
   outline-offset: 2px;
 }
 
 .class-badge-choice input[name="class-badge-icon"]:focus-visible + .class-badge-mark {
-  outline: 3px solid #205b3d;
+  outline: 3px solid var(--k-color-primary);
   outline-offset: 2px;
 }
 
 .class-badge-grade-option {
   padding: 6px 10px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 8px;
 }
 
@@ -132,9 +132,9 @@
   gap: 12px;
   height: 100%;
   padding: 12px 14px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 12px;
-  background: #fffffd;
+  background: var(--k-color-surface);
   color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -142,7 +142,7 @@
 
 .class-badge-card:hover,
 .class-badge-card:focus-visible {
-  border-color: #317653;
+  border-color: var(--k-color-primary);
 }
 
 .class-badge-card > span:last-child {
@@ -156,7 +156,7 @@
 
 .class-badge-card-meta {
   display: block;
-  color: #4e6055;
+  color: var(--k-color-muted);
   font-size: 13px;
 }
 
@@ -196,7 +196,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 0;
-  border-top: 1px solid #e6ebe5;
+  border-top: 1px solid var(--k-color-border);
 }
 
 .class-badge-holders li:first-child {
@@ -210,7 +210,7 @@
   padding: 12px 14px;
   border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
-  background: #fff;
+  background: var(--k-color-surface);
   color: var(--ink);
   font: inherit;
 }
@@ -258,17 +258,17 @@
 }
 
 .class-badge-state[data-state="review"] {
-  color: #8a5a00;
+  color: var(--k-color-warn);
   font-weight: 600;
 }
 
 .class-badge-state[data-state="expired"] {
-  color: #a1352b;
+  color: var(--k-color-danger);
   font-weight: 600;
 }
 
 .class-badge-review {
-  border-color: #e8c77a;
+  border-color: color-mix(in srgb, var(--k-color-warn) 35%, var(--k-color-surface));
 }
 
 /* UI-audit 2026-12: vaste knoppen staan rechts op dezelfde plek; de knop die soms ontbreekt staat links ervan. */

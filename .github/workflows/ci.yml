@@ -281,9 +281,6 @@ jobs:
       - name: Interface theme unit tests
         run: pnpm test:interface-theme
 
-      - name: Generated theme stylesheet is up to date
-        run: pnpm themes:check
-
       - name: Design tokens stylesheet is up to date
         run: pnpm tokens:check
 

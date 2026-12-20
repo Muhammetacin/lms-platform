@@ -23,32 +23,33 @@
 }
 
 .learner-trophy {
-  --grade-color: #9a6a3d;
-  --grade-background: #f6ebe0;
+  --medal: var(--k-medal-bronze);
+  --grade-color: color-mix(in srgb, var(--medal) 45%, var(--k-color-ink));
+  --grade-background: color-mix(in srgb, var(--medal) 18%, var(--k-color-surface));
   display: flex;
   box-sizing: border-box;
   align-items: flex-start;
   gap: 10px;
   height: 100%;
   padding: 10px 12px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 10px;
-  background: #fffffd;
+  background: var(--k-color-surface);
   overflow-wrap: anywhere;
 }
 
-.learner-trophy[data-grade="SILVER"] { --grade-color: #5f6b73; --grade-background: #eceff1; }
-.learner-trophy[data-grade="GOLD"] { --grade-color: #8a6a00; --grade-background: #faf0c8; }
-.learner-trophy[data-grade="PLATINUM"] { --grade-color: #3c5a78; --grade-background: #e3edf6; }
+.learner-trophy[data-grade="SILVER"] { --medal: var(--k-medal-silver); }
+.learner-trophy[data-grade="GOLD"] { --medal: var(--k-medal-gold); }
+.learner-trophy[data-grade="PLATINUM"] { --medal: var(--k-medal-platinum); }
 
 .learner-trophy:not([data-earned]) {
-  background: #f4f6f2;
+  background: var(--k-color-canvas);
   color: var(--muted);
 }
 
 .learner-trophy:not([data-earned]) .learner-trophy-mark {
-  --grade-color: #8b968f;
-  --grade-background: #e6ebe5;
+  --grade-color: var(--k-color-control);
+  --grade-background: var(--k-color-surface-2);
 }
 
 .learner-trophy-mark {
@@ -83,11 +84,13 @@
   margin-left: auto;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #f6ebe0;
-  color: #7a5230;
+  /* Podium: beloningskleur hangt niet af van het thema; tekst gemengd met inkt blijft leesbaar in licht en donker. */
+  --tier: var(--k-medal-bronze);
+  background: color-mix(in srgb, var(--tier) 18%, var(--k-color-surface));
+  color: color-mix(in srgb, var(--tier) 45%, var(--k-color-ink));
   font-size: 12px;
   font-weight: 700;
 }
 
-.learner-award-tier[data-tier="SILVER"] { background: #eceff1; color: #4d5960; }
-.learner-award-tier[data-tier="GOLD"] { background: #faf0c8; color: #6e5500; }
+.learner-award-tier[data-tier="SILVER"] { --tier: var(--k-medal-silver); }
+.learner-award-tier[data-tier="GOLD"] { --tier: var(--k-medal-gold); }

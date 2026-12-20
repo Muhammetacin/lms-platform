@@ -30,15 +30,15 @@ test("learners pick a colour and a light or dark mode that persist across pages 
   await expect(options.getByRole("button", { name: "Lacivert & Turkuaz" })).toBeFocused();
   await expect(options.getByRole("button", { name: "Lacivert & Turkuaz" })).toHaveAttribute("aria-pressed", "true");
   await expect(heading).toHaveCSS("color", "rgb(15, 27, 51)");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(241, 245, 251)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(243, 246, 252)");
 
   await modeToggle.press("Enter");
   await expect(shell).toHaveAttribute("data-theme-mode", "dark");
   await expect(modeToggle).toHaveAttribute("aria-pressed", "true");
   await expect(modeToggle).toBeFocused();
   await expect(shell).toHaveAttribute("data-theme", "lacivert");
-  await expect(heading).toHaveCSS("color", "rgb(240, 249, 255)");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 17, 40)");
+  await expect(heading).toHaveCSS("color", "rgb(234, 240, 251)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(8, 16, 31)");
   await page.keyboard.press("Escape");
   await expect(options).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -70,7 +70,7 @@ test("learners pick a colour and a light or dark mode that persist across pages 
   await expect(shell).toHaveAttribute("data-theme-mode", "dark");
   await drawer.getByRole("button", { name: "Lichte modus" }).click();
   await expect(shell).toHaveAttribute("data-theme-mode", "light");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(246, 243, 250)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(248, 245, 252)");
 
   await drawer.getByRole("button", { name: "Türkçe" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
@@ -101,11 +101,11 @@ test("staff choose colour and mode in the top bar menu and it applies to every p
 
   await menu.getByRole("button", { name: "Donkere modus" }).click();
   await expect(root).toHaveAttribute("data-theme-mode", "dark");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(18, 11, 31)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(18, 12, 30)");
   for (const path of ["/admin/courses", "/admin/employees", "/admin/reports"]) {
     await page.goto(path);
     await expect(root).toHaveAttribute("data-theme-mode", "dark");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(250, 245, 255)");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(243, 238, 251)");
   }
   await menu.locator("summary").click();
   await menu.getByRole("button", { name: /Uitloggen/ }).click();

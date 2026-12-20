@@ -1,15 +1,15 @@
 .assignment-course-title {
   margin: 8px 0 24px;
-  color: #4e6055;
+  color: var(--k-color-muted);
   overflow-wrap: anywhere;
 }
 
 .assignment-panel {
   margin-block: 20px;
   padding: clamp(18px, 4vw, 30px);
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--k-color-border);
   border-radius: 16px;
-  background: #fffffd;
+  background: var(--k-color-surface);
 }
 
 .assignment-panel h2 {
@@ -36,9 +36,9 @@
   min-width: 0;
   min-height: 48px;
   padding: 8px 14px;
-  border: 1px solid #cbd8ce;
+  border: 1px solid var(--k-color-border);
   border-radius: 10px;
-  background: #fffffd;
+  background: var(--k-color-surface);
   color: var(--ink);
   font: inherit;
 }
@@ -70,11 +70,11 @@
   justify-content: space-between;
   gap: 12px;
   padding-block: 14px;
-  border-top: 1px solid #dce5dc;
+  border-top: 1px solid var(--k-color-border);
   overflow-wrap: anywhere;
 }
 
 .assignment-list p {
   margin: 4px 0 0;
-  color: #4e6055;
+  color: var(--k-color-muted);
 }
