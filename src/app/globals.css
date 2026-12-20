@@ -3700,13 +3700,14 @@ details[open] > summary .picker-chevron {
 }
 
 .filter-picker-value {
+  /* Kademe 2.0: zelfde maat en rand als een invoerveld (48px, 44px in beheer). */
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--k-space-2);
   min-height: 48px;
-  padding: 8px 14px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--control-radius);
+  padding: 8px var(--k-space-3);
+  border: 2px solid var(--k-color-control);
+  border-radius: var(--k-radius-md);
   background: var(--k-color-surface);
   overflow-wrap: anywhere;
 }
@@ -3716,11 +3717,11 @@ details[open] > summary .picker-chevron {
 }
 
 .employee-filters .filter-picker-value {
-  min-height: 48px;
-  padding-inline: 14px;
-  border-color: var(--control-border);
-  border-radius: var(--control-radius);
   font-size: 15px;
+}
+
+.admin-shell .filter-picker-value {
+  min-height: var(--k-tap-target);
 }
 
 .filter-picker-options {

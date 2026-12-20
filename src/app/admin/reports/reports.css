@@ -35,12 +35,13 @@
 .report-pagination {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--k-button-gap);
 }
 
+/* Even hoog als de velden ernaast (44px in beheer). */
 .report-filter-actions button,
 .report-filter-actions a {
-  min-height: 48px;
+  min-height: var(--k-tap-target);
 }
 
 .report-filter-actions .primary-action {
@@ -48,7 +49,7 @@
 }
 
 .report-icon-action {
-  width: 40px;
+  width: var(--k-tap-target);
   padding-inline: 8px;
 }
 
@@ -226,5 +227,5 @@
 /* UI-audit 2026-12: tekstvelden even hoog als de keuzelijst en knoppen. */
 .report-filters input:not([type="checkbox"], [type="radio"]) {
   box-sizing: border-box;
-  height: 48px;
+  height: var(--k-tap-target);
 }
