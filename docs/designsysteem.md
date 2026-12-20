@@ -22,6 +22,14 @@ gewicht (Podium). Eén lettertype: Inter.
 `tests/design-tokens.test.ts` controleert dat elk kleurpaar in elk thema WCAG 2.2 AA haalt (tekst 4,5:1;
 randen, focus en voortgang 3:1). Een nieuwe kleur komt pas in de app als die test slaagt.
 
+## Knoppen (sinds v1.4.3)
+
+`.primary-action`, `.secondary-action` en `.destructive-action`: rand 2px, afronding `--k-radius-md`, hoogte
+`--k-tap-target` (48px in de leeromgeving), tekst 15px vet. Primair = vlak in `primary` met een vlakke
+onderschaduw die bij indrukken inzakt; secundair = rand `control`, tekst `ink`; verwijderen = rand en tekst
+`danger`. Uitgeschakeld = gestippelde rand op `surface-2`. Focus = 3px `focus`, 3px afstand. Tussen knoppen
+staat `--k-button-gap` (12px). Eén primaire knop per scherm.
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".
