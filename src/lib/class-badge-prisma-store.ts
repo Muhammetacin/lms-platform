@@ -210,7 +210,8 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
           badge: { select: { titleNl: true, titleTr: true, icon: true, grade: true } },
           membership: { select: { employeeName: true, user: { select: { name: true, email: true } } } },
         },
-        orderBy: [{ expiresAt: "asc" }, { id: "asc" }],
+        // Gelijke vervaldatum: vaste volgorde op leerling, niet op toevallige id.
+        orderBy: [{ expiresAt: "asc" }, { membership: { user: { email: "asc" } } }, { id: "asc" }],
       });
       return awards.map((award) => ({
         awardId: award.id,

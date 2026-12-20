@@ -107,6 +107,87 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  visual:
+    name: Schermafbeeldingen (Kademe 2.0)
+    # Vergelijkt de sleutelpagina's met de basisbeelden in tests/visual/__screenshots__.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: lms_platform_visual
+          POSTGRES_USER: lms_app
+          POSTGRES_PASSWORD: lms_visual_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lms_app -d lms_platform_visual"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      VISUAL_DATABASE_URL: postgresql://lms_app:lms_visual_password@127.0.0.1:5432/lms_platform_visual?schema=public
+      VISUAL_BASE_URL: http://127.0.0.1:3200
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.25.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm db:generate
+
+      - name: Apply migrations to the visual test database
+        run: pnpm db:migrate:deploy
+        env:
+          DATABASE_URL: ${{ env.VISUAL_DATABASE_URL }}
+
+      - name: Build the app for the screenshots
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_APP_URL: ${{ env.VISUAL_BASE_URL }}
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Compare screenshots with the baselines
+        run: pnpm test:visual --update-snapshots=missing
+
+      - name: Fail when baselines are missing
+        run: |
+          new_files="$(git status --porcelain --untracked-files=all -- tests/visual/__screenshots__)"
+          if [ -n "$new_files" ]; then
+            echo "Nieuwe basisbeelden gemaakt (zie artefact visual-baselines); zet ze in de PR:"
+            echo "$new_files"
+            exit 1
+          fi
+
+      - name: Upload screenshot report and new baselines
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines-${{ github.run_id }}
+          path: |
+            playwright-visual-report/
+            visual-test-results/
+            tests/visual/__screenshots__/
+          if-no-files-found: ignore
+          retention-days: 7
+
   validate:
     name: Lint, database checks, typecheck, and build
     runs-on: ubuntu-latest

@@ -1,0 +1,4 @@
+/* Het versienummer verandert bij elke PR: niet meenemen in de schermafbeeldingen. */
+.portal-version-label {
+  visibility: hidden !important;
+}

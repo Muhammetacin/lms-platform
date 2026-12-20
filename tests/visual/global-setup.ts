@@ -1,0 +1,52 @@
+import { spawnSync } from "node:child_process";
+import { randomInt } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "@playwright/test";
+import { readVisualEnvironment, VISUAL_CLIENT_IP_HEADER, VISUAL_FROZEN_TIME, VISUAL_TIME_ZONE } from "./support/environment.ts";
+import { visualRoles } from "./support/pages.ts";
+
+export const authDirectory = resolve("tests/visual/.auth");
+
+/** Bouwt de demoschool met de bevroren klok en meldt elke rol één keer aan. */
+export default async function globalSetup() {
+  const environment = readVisualEnvironment(process.env);
+  const frozenClock = pathToFileURL(resolve("tests/visual/support/frozen-clock.mjs")).href;
+  const seed = spawnSync("pnpm", ["demo:seed"], {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      DATABASE_URL: environment.databaseUrl,
+      DEMO_SEED_CONFIRM: "demo-weekendschool-yildiz",
+      DEMO_SEED_PASSWORD: environment.password,
+      VISUAL_FROZEN_CLOCK: "1",
+      VISUAL_FROZEN_TIME,
+      TZ: VISUAL_TIME_ZONE,
+      NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${frozenClock}`.trim(),
+    },
+  });
+  if (seed.status !== 0) throw new Error("Demo seed for the visual tests failed.");
+
+  mkdirSync(authDirectory, { recursive: true });
+  const browser = await chromium.launch();
+  try {
+    for (const [role, email] of Object.entries(visualRoles)) {
+      if (!email) continue;
+      const context = await browser.newContext({
+        baseURL: environment.baseURL,
+        extraHTTPHeaders: { [VISUAL_CLIENT_IP_HEADER]: `10.${randomInt(1, 250)}.${randomInt(1, 250)}.${randomInt(1, 250)}` },
+      });
+      const page = await context.newPage();
+      await page.goto("/login");
+      await page.getByLabel("E-mailadres").fill(email);
+      await page.getByLabel("Wachtwoord").fill(environment.password);
+      await page.getByRole("button", { name: "Aanmelden" }).click();
+      await page.waitForURL((url) => url.pathname !== "/login", { timeout: 20_000 });
+      await context.storageState({ path: resolve(authDirectory, `${role}.json`) });
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}

@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.0 — 2026-12-20
+
+- Kademe 2.0 start: schermafbeeldingstests leggen 53 schermen (sleutelpagina's in alle thema's, NL/TR, desktop en telefoon) vast als nulmeting; lijsten met gelijke datum krijgen een vaste volgorde.
+
 ## v1.3.6 — 2026-12-19
 - Op een telefoon is het gebruikersmenu uit de bovenbalk weg: naam, rol en de keuzes (taal, kleur, licht/donker, Uitloggen) staan alleen nog onderaan het menu.
 
