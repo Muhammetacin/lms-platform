@@ -35,6 +35,23 @@ export const layoutRules = {
   maxNestedCards: 2,
 } as const;
 
+/**
+ * Cursusbeeld (keuze 7 van de designtafel): elke cursus krijgt vast een kleur en een geometrisch motief,
+ * afgeleid van de cursus-id. Puur decoratief (aria-hidden); er staat nooit tekst op, dus geen contrasteis.
+ */
+export const courseCoverPalettes = [
+  { name: "terracotta", background: "#C8553D", tint: "#FBE7D9", accent: "#F2C75A" },
+  { name: "blauw", background: "#2F6FB5", tint: "#DCEBFA", accent: "#F2C75A" },
+  { name: "groen", background: "#2E7D5B", tint: "#E3F2EA", accent: "#F2C75A" },
+  { name: "bruin", background: "#7A4E2D", tint: "#F3E3CF", accent: "#F2C75A" },
+  { name: "paars", background: "#6D4BA8", tint: "#EAE1F8", accent: "#F2C75A" },
+  { name: "petrol", background: "#1F7A80", tint: "#D8F0F1", accent: "#F2C75A" },
+  { name: "oker", background: "#A8710F", tint: "#FBEFD2", accent: "#FFFFFF" },
+  { name: "granaat", background: "#A8344F", tint: "#F8DDE4", accent: "#F2C75A" },
+] as const;
+
+export const courseCoverMotifs = ["treden", "tegels", "golven", "cirkels", "ruiten", "stippen"] as const;
+
 /** Beloningskleuren (Podium): trofee = zeshoek, level = cirkel, klasbadge = schild. */
 export const medalColors = {
   bronze: "#B9743A", silver: "#A8B3BF", gold: "#E8B83A", platinum: "#6FD3E0",

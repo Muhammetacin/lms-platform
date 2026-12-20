@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
+import { CourseCover } from "@/components/course-cover";
 import { redirect } from "next/navigation";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
@@ -46,6 +47,7 @@ export default async function CourseCatalogPage() {
         <ul className="learner-course-list" aria-label={t("Cursusaanbod", "Kurs seçenekleri")}>
           {courses.map((course) => (
             <li key={course.id}>
+              <CourseCover courseId={course.id} />
               <h2>{course.title}</h2>
               {course.description ? <p>{course.description}</p> : null}
               {course.accessible ? (

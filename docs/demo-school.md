@@ -14,5 +14,5 @@
 DEMO_SEED_CONFIRM=demo-weekendschool-yildiz DEMO_SEED_PASSWORD='<minstens 12 tekens>' pnpm demo:seed
 ```
 - Het script gebruikt `DATABASE_URL` en print de accounts, nooit het wachtwoord. Alle demo-accounts krijgen `DEMO_SEED_PASSWORD`.
-- **Herhaalbaar**: bij een nieuwe run wordt de demoschool (en alleen die) gewist en opnieuw opgebouwd; datums schuiven mee met vandaag. Bestaande sessies van demo-accounts worden afgemeld.
+- **Herhaalbaar**: bij een nieuwe run wordt de demoschool (en alleen die) gewist en opnieuw opgebouwd; datums schuiven mee met vandaag. Bestaande sessies van demo-accounts worden afgemeld. De cursussen houden bij elke run dezelfde id (sinds v1.4.7), zodat hun cursusbeeld en links gelijk blijven.
 - **Veiligheid**: zonder `DEMO_SEED_CONFIRM` gebeurt niets; een omgeving met `APP_ENV`, `DEPLOYMENT_ENV`, `ENVIRONMENT`, `VERCEL_ENV` of `RAILWAY_ENVIRONMENT_NAME` = `production` wordt altijd geweigerd (`NODE_ENV` niet, want staging draait ook met `NODE_ENV=production`). Een demo-adres dat ook lid is van een andere school wordt niet aangeraakt. Er worden geen e-mails verstuurd.
