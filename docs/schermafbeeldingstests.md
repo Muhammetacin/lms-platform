@@ -26,3 +26,5 @@ schermen veranderen.
 
 Basisbeelden horen bij Linux en Chromium zoals in CI. Een bewuste designwijziging vernieuwt de
 basisbeelden in dezelfde PR, zodat de reviewer het verschil ziet.
+
+Een schermafbeelding mag hoogstens 100 pixels afwijken (`maxDiffPixels`). Een grens als verhouding liet op lange pagina's een gewijzigde zijbalk ongemerkt door.

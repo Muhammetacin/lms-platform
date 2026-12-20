@@ -4,7 +4,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 ## v1.4.6 — 2026-12-20
 
-- Beheerzijbalk in groepen: Lesgeven, Mijn school en Platform, met een kopje per groep, ruimere menuregels (44px hoog) en een lijn tussen de groepen.
+- Beheerzijbalk in groepen: Lesgeven, Mijn school en Platform, met een kopje per groep, ruimere menuregels (44px hoog) en een lijn tussen de groepen. Schermafbeeldingstests mogen nog maar 100 pixels afwijken, zodat ook kleine wijzigingen op lange pagina's opvallen.
 
 ## v1.4.5 — 2026-12-20
 
