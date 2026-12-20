@@ -45,6 +45,11 @@ Een kaart heeft een rand van 2px (`border`), afronding `--k-radius-lg` (16px) en
 kaarten in elkaar. Een statuslabel (`StatusBadge`) toont altijd een icoon in de tekstkleur (vinkje, klok,
 driehoek, kruis, i) via een CSS-masker, zodat status nooit alleen van kleur afhangt.
 
+## Iconen en cursusbeeld (v1.4.7)
+
+- **Iconen**: `src/components/ui-icon.ts` (`UiIcon`), lijnstijl 24×24, lijndikte 1,7, altijd `aria-hidden` en altijd met een zichtbaar label ernaast. Nieuw o.a.: home, flame, award, check, quiz, puzzle, clock, layers, signal, calendar, target, bell, lock, settings, globe, sun, arrow, trend, text, link, video, file.
+- **Cursusbeeld**: `CourseCover` (`src/components/course-cover.ts`) kiest uit de cursus-id vast één kleur (`courseCoverPalettes`, 8) en één motief (`courseCoverMotifs`: treden, tegels, golven, cirkels, ruiten, stippen). Het beeld is decoratief, zonder tekst, en staat randloos bovenaan de cursuskaart (verhouding 8:3).
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

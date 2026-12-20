@@ -1,10 +1,10 @@
 /**
  * LMS-139: builds the demo school as plain rows, ready to insert. Pure and deterministic apart from the ids
- * and the dates, which are placed on the weekends before `now` so the demo always looks recent.
+ * (course ids are fixed, see demoCourseId) and the dates, which are placed on the weekends before `now` so the demo always looks recent.
  * Progress follows the same rules as the app: quiz answers are graded with gradeQuizAnswers, open answers
  * and tasks are checked by a teacher, and a badge or certificate is only issued once every lesson is done.
  */
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Prisma } from "../generated/prisma/client.ts";
 import {
   DEMO_SCHOOL, demoClassBadges, demoClassbookLessons, demoClasses, demoCourses, demoLearners, demoOpenAnswers, demoStaff, demoTaskAnswers, demoTaskFeedback,
@@ -76,6 +76,18 @@ export function demoDays(now: Date, weeks = DEMO_SEED_WEEKS): DemoDay[] {
     if (start.getTime() < now.getTime()) days.push({ start, weekend });
   }
   return days;
+}
+
+/**
+ * v1.4.7: vaste cursus-id per demo-cursus (UUID-vorm, versie 5 uit de schoolslug en de volgorde). Zo houdt een demo-cursus
+ * na elke seed hetzelfde cursusbeeld (kleur + motief hangen aan de id) en blijven de schermafbeeldingstests stabiel.
+ */
+export function demoCourseId(courseIndex: number) {
+  const bytes = createHash("sha1").update(`kademe-demo-course:${DEMO_SCHOOL.slug}:${courseIndex}`).digest().subarray(0, 16);
+  bytes[6] = (bytes[6]! & 0x0f) | 0x50;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 export type DemoUser = { id: string; email: string; name: string };
@@ -179,7 +191,7 @@ export function buildDemoPlan(now: Date): DemoPlan {
   const lessonsByCourse: PlannedLesson[][] = [];
   const quizById = new Map<string, DemoQuiz>();
   for (const [courseIndex, course] of demoCourses.entries()) {
-    const courseId = randomUUID();
+    const courseId = demoCourseId(courseIndex);
     plan.courses.push({
       id: courseId, ...scope, title: course.title, description: course.description,
       status: course.published ? "PUBLISHED" : "DRAFT", publishedAt: course.published ? publishedAt : null,

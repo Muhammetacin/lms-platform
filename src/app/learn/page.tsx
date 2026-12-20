@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LearnerCourseProgress } from "@/components/learner-course-progress";
 import { LearnerShell } from "@/components/learner-shell";
+import { CourseCover } from "@/components/course-cover";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
 import { getLearnerCourseStore, type LearnerCourseStore } from "@/lib/learner-course-server";
 import { resolvePortalAccess } from "@/lib/portal-access";
@@ -41,6 +42,7 @@ function CourseCard({ course, language }: { course: LearnerCourse; language: Int
 
   return (
     <li className="learner-course-card">
+      <CourseCover courseId={course.id} />
       <div>
         <h2><Link href={coursePath} prefetch={false}>{course.title}</Link></h2>
         {course.description ? <p>{course.description}</p> : null}

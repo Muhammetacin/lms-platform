@@ -129,3 +129,10 @@ test("LMS-166: the demo school has the Klasboek on, weekly lessons per class, at
   assert.deepEqual(new Set(plan.classAttendance.map(({ status }) => status)), new Set(["PRESENT", "LATE", "EXCUSED", "ABSENT"]));
   assert.ok(plan.classAttendance.every(({ note }) => !note || note.length <= 200));
 });
+
+test("demo courses keep the same id on every seed, so their course cover stays the same (v1.4.7)", async () => {
+  const { demoCourseId } = await import("../src/lib/demo-seed-core.ts");
+  assert.equal(demoCourseId(0), demoCourseId(0));
+  assert.notEqual(demoCourseId(0), demoCourseId(1));
+  assert.match(demoCourseId(3), /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+});

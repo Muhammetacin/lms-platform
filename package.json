@@ -60,6 +60,7 @@
     "tokens:generate": "node --experimental-strip-types scripts/generate-design-tokens.ts",
     "tokens:check": "node --experimental-strip-types scripts/generate-design-tokens.ts --check",
     "test:design-tokens": "node --experimental-strip-types --test tests/design-tokens.test.ts",
+    "test:course-cover": "node --experimental-strip-types --test tests/course-cover.test.ts",
     "test:interface-theme": "node --experimental-strip-types --test tests/interface-theme.test.ts",
     "test:learner-xp": "node --experimental-strip-types --test tests/learner-xp.test.ts tests/learner-trophy.test.ts",
     "test:security-headers": "node --experimental-strip-types --test tests/security-headers.test.ts",

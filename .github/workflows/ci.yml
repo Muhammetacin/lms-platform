@@ -287,6 +287,9 @@ jobs:
       - name: Design tokens contrast (WCAG 2.2 AA) tests
         run: pnpm test:design-tokens
 
+      - name: Course cover unit tests
+        run: pnpm test:course-cover
+
       - name: Learner XP and level unit tests
         run: pnpm test:learner-xp
 
