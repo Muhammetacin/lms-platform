@@ -8,6 +8,8 @@ Dit is een lijst met ideeën die we in de toekomst misschien bouwen. Zolang een 
 | --- | --- | --- | --- |
 | 2026-12-12 | **Auditlog archiveren** voordat de regels na 1 jaar gewist worden, bijvoorbeeld als export. | Oudere wijzigingen later nog kunnen nakijken. | Voorlopig niet gewenst (Muhammet, 2026-12-12). |
 | 2026-12-12 | **Een hele school definitief wissen** | Nu kan een school alleen gearchiveerd worden. | Idee, apart ticket als het nodig is. |
+| 2026-12-21 | **Eén taal per titel**: aparte Nederlandse en Turkse velden voor cursus-, module- en lestitels, zodat een titel niet meer "Rekenen · Matematik" heet. | Kortere, rustigere titels op kaarten en in de les. | Beslist: eigen epic na Kademe 2.0 (Muhammet, 2026-12-21). |
+| 2026-12-21 | **Duur per les**, **"laatst geopend"**, **cursusbeeld zelf kiezen**, **huiswerk afvinken**, **trendpijlen op het scorebord**, **"nieuw sinds je laatste bezoek"** | Kwamen op de designtafel van Kademe 2.0, maar horen niet bij deze epic. | Idee. |
 | 2026-12-16 | **Schoolkiezer** voor iemand die lid is van meerdere scholen. | Sinds v1.2.13 staat de scholenpagina alleen open voor de platformbeheerder, dus zo iemand kan niet meer zelf van school wisselen. | Idee. |
 
 ## Gebouwd of beslist

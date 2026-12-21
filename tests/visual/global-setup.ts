@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { readVisualEnvironment, VISUAL_CLIENT_IP_HEADER, VISUAL_FROZEN_TIME, VISUAL_TIME_ZONE } from "./support/environment.ts";
-import { visualRoles } from "./support/pages.ts";
+import { visualPlatformAdmin, visualRoles } from "./support/pages.ts";
 
 export const authDirectory = resolve("tests/visual/.auth");
 
@@ -27,6 +27,12 @@ export default async function globalSetup() {
     },
   });
   if (seed.status !== 0) throw new Error("Demo seed for the visual tests failed.");
+  // v1.4.9: de directeur van de demoschool is in deze tests ook platformbeheerder (schermen Platform).
+  const admin = spawnSync("node", ["--experimental-strip-types", "scripts/configure-platform-admin.mjs"], {
+    stdio: "inherit",
+    env: { ...process.env, DATABASE_URL: environment.databaseUrl, LMS_PLATFORM_ADMIN_EMAIL: visualPlatformAdmin },
+  });
+  if (admin.status !== 0) throw new Error("Configuring the platform administrator for the visual tests failed.");
 
   mkdirSync(authDirectory, { recursive: true });
   const browser = await chromium.launch();

@@ -40,6 +40,7 @@
   --k-medal-silver: #A8B3BF;
   --k-medal-gold: #E8B83A;
   --k-medal-platinum: #6FD3E0;
+  --k-medal-ink: #12241B;
 }
 
 @media (min-width: 900px) {

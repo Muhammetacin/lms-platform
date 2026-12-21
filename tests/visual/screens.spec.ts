@@ -31,7 +31,8 @@ for (const screen of visualPages) {
 
         const path = typeof screen.path === "string" ? screen.path : await screen.path(page);
         const response = await page.goto(path, { waitUntil: "networkidle" });
-        expect(response?.status(), `${path} answers`).toBeLessThan(400);
+        if (screen.status) expect(response?.status(), `${path} answers`).toBe(screen.status);
+        else expect(response?.status(), `${path} answers`).toBeLessThan(400);
         await page.evaluate(() => document.fonts.ready);
 
         await expect(page).toHaveScreenshot(`${screen.name}--${combo.name}.png`, {

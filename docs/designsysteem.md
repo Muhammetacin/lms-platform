@@ -60,6 +60,24 @@ Een groep zonder zichtbare links valt weg. Menuregels zijn 44px hoog (`--k-tap-t
 - **Iconen**: `src/components/ui-icon.ts` (`UiIcon`), lijnstijl 24×24, lijndikte 1,7, altijd `aria-hidden` en altijd met een zichtbaar label ernaast. Nieuw o.a.: home, flame, award, check, quiz, puzzle, clock, layers, signal, calendar, target, bell, lock, settings, globe, sun, arrow, trend, text, link, video, file.
 - **Cursusbeeld**: `CourseCover` (`src/components/course-cover.ts`) kiest uit de cursus-id vast één kleur (`courseCoverPalettes`, 8) en één motief (`courseCoverMotifs`: treden, tegels, golven, cirkels, ruiten, stippen). Het beeld is decoratief, zonder tekst, en staat randloos bovenaan de cursuskaart (verhouding 8:3).
 
+## Gedeelde onderdelen (v1.4.9)
+
+`src/components/kademe-ui.ts` (stijlen in `src/app/kademe-ui.css`) en `kademe-more-menu.tsx`. Elke paginagroep bouwt hiermee:
+
+- **KPageHeader**: eyebrow, h1, één zin, rechts hoogstens één primaire en één secundaire actie (telefoon: hoofdactie over de hele breedte).
+- **KStateCard**: lege staat, fout, 404, ongeldige link, slot, uit. Lijnillustratie 120px, kop die de situatie zegt, één zin, één knop, hulpzin.
+- **KStatTile** met **KLevelRing**, **KIconTile** of **KWeekTile**: groot getal en label; een nul is grijs (`neutral`), nooit rood.
+- **KCourseCard**: cursusbeeld, titel als link (niet onderstreept, max. 2 regels, tikvlak over de hele kaart), meta met iconen, status, voortgang, één knop.
+- **KLessonRow**: 64px, icoontegel 40, titel, type + XP, status (Klaar / Nu / Wacht op nakijken / Nog te doen / Nog niet open).
+- **KProgressBar**: 8px met rand, altijd met de tekst "4 van 6" (ook voor schermlezers via `aria-valuetext`).
+- **KMedal** / **KMedalItem**: trofee = zeshoek, klasbadge = schild, medaille = cirkel. Donkere omtrek (`--k-medal-ink`), icoon in die kleur, graad als woord; niet behaald = stippelrand + slot.
+- **KResultCard** met **KScoreRing** en **KChip**: geslaagd met XP-chip, niet geslaagd neutraal met de pogingen die over zijn.
+- **KActionBar**: onderbalk van de les (Vorige, "Les 4 van 6", één hoofdactie); op de telefoon vast onderaan.
+- **KDataList**: echte tabel met kolomkoppen op desktop, kaarten met labels op de telefoon.
+- **KMoreMenu**: minder gebruikte acties; verwijderen onder een lijn in rood, sluit met Escape of een klik erbuiten.
+
+Elk interactief element krijgt een focusring van 3px (`--k-color-focus`, 3px afstand). De staalkaart staat op `/onderdelen` (alleen met `KADEME_SHOWCASE=1`).
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

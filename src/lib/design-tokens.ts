@@ -57,6 +57,9 @@ export const medalColors = {
   bronze: "#B9743A", silver: "#A8B3BF", gold: "#E8B83A", platinum: "#6FD3E0",
 } as const;
 
+/** v1.4.9: omtrek en icoon op een medaille, in elk thema dezelfde donkere kleur (minstens 3:1 op elke medaille). */
+export const medalInk = "#12241B";
+
 export const semanticColorNames = [
   "canvas", "surface", "surface2", "ink", "muted", "border", "control", "primary", "onPrimary",
   "accent", "onAccent", "accentText", "success", "warn", "danger", "focus", "track", "fill",
@@ -99,6 +102,15 @@ export const contrastPairs: ReadonlyArray<{ name: string; fg: SemanticColorName;
   { name: "Waarschuwing op kaart", fg: "warn", bg: "surface", min: 4.5 },
   { name: "Tekst op donker paneel", fg: "onInverse", bg: "inverse", min: 4.5 },
   { name: "Gedempte tekst op donker paneel", fg: "inverseMuted", bg: "inverse", min: 4.5 },
+  // v1.4.9 (gedeelde onderdelen): links, status en voortgang op het tweede vlak en op canvas.
+  { name: "Primair als link op tweede vlak", fg: "primary", bg: "surface2", min: 4.5 },
+  { name: "Accenttekst op canvas", fg: "accentText", bg: "canvas", min: 4.5 },
+  { name: "Accenttekst op tweede vlak", fg: "accentText", bg: "surface2", min: 4.5 },
+  { name: "Succes op tweede vlak", fg: "success", bg: "surface2", min: 4.5 },
+  { name: "Waarschuwing op tweede vlak", fg: "warn", bg: "surface2", min: 4.5 },
+  { name: "Fout op tweede vlak", fg: "danger", bg: "surface2", min: 4.5 },
+  { name: "Voortgang: vulling op kaart", fg: "fill", bg: "surface", min: 3 },
+  { name: "Voortgang: rand van het spoor op kaart", fg: "control", bg: "surface", min: 3 },
 ];
 
 function channel(value: number) {
@@ -139,6 +151,7 @@ export function renderTokenCss() {
     `  --k-section-gap: ${layoutRules.sectionGap.phone}px;`,
     `  --k-screen-edge: ${layoutRules.screenEdge}px;`,
     ...Object.entries(medalColors).map(([name, value]) => `  --k-medal-${name}: ${value};`),
+    `  --k-medal-ink: ${medalInk};`,
     "}",
     "",
     "@media (min-width: 900px) {",

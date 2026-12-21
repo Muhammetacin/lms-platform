@@ -1,0 +1,120 @@
+/* v1.4.9: opmaak van de staalkaart zelf (niet van de onderdelen). */
+.showcase {
+  display: grid;
+  gap: var(--k-section-gap);
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--k-space-7) var(--k-screen-edge);
+  color: var(--k-color-ink);
+}
+
+.showcase .k-page-header {
+  margin-bottom: 0;
+}
+
+.showcase-section {
+  display: grid;
+  gap: var(--k-space-4);
+}
+
+.showcase-section > h2 {
+  margin: 0;
+  font-size: var(--k-text-xl);
+  font-weight: 800;
+}
+
+.showcase-grid {
+  display: grid;
+  gap: var(--k-space-4);
+}
+
+.showcase-grid--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.showcase-grid--3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.showcase-grid--4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+
+.showcase-lessons,
+.showcase-stack {
+  display: grid;
+  gap: var(--k-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-3) var(--k-space-5);
+  margin: var(--k-space-2) 0 0;
+}
+
+.showcase-rewards {
+  display: grid;
+  gap: var(--k-space-6);
+  padding: var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
+}
+
+.showcase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-5);
+}
+
+.showcase-row p {
+  margin: 0;
+}
+
+.showcase-strong {
+  font-size: var(--k-text-lg);
+  font-weight: 800;
+}
+
+.showcase-muted {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.showcase-medals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--k-space-5);
+}
+
+.showcase-framed {
+  overflow: hidden;
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+}
+
+.showcase-framed .k-action-bar {
+  position: static;
+  border-top: 0;
+}
+
+.showcase-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-3);
+}
+
+.showcase-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--k-color-surface-2);
+  color: var(--k-color-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.showcase-actions {
+  display: inline-flex;
+  gap: var(--k-space-2);
+  align-items: center;
+}

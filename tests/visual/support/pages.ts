@@ -6,7 +6,13 @@ export const visualRoles = {
   leerling: "emre.aydin@yildiz.example.com",
   leraar: "elif.kaya@yildiz.example.com",
   schoolbeheerder: "beheer@yildiz.example.com",
+  // v1.4.9: een leerling die halverwege is (engagement 0,6 in de demo-seed) en de platformbeheerder.
+  "leerling-halverwege": "yusuf.demir@yildiz.example.com",
+  platformbeheerder: "directeur@yildiz.example.com",
 } as const;
+
+/** De rol die global-setup platformbeheerder maakt (scripts/configure-platform-admin.mjs). */
+export const visualPlatformAdmin = visualRoles.platformbeheerder;
 
 export type VisualRole = keyof typeof visualRoles;
 
@@ -17,12 +23,22 @@ export type VisualPage = {
   path: string | ((page: Page) => Promise<string>);
   /** Ook in alle thema's en in het Turks vastleggen. */
   key?: boolean;
+  /** Verwachte HTTP-status (standaard onder 400), bv. 404 voor de pagina die niet bestaat. */
+  status?: number;
 };
 
 async function firstCourseHref(page: Page) {
   await page.goto("/learn/catalog");
   const href = await page.locator('a[href^="/learn/courses/"]').first().getAttribute("href");
   if (!href) throw new Error("No course link found in the catalogue.");
+  return href;
+}
+
+/** De eerste cursus op de startpagina (de leerling halverwege heeft alleen cursussen die nog bezig zijn). */
+async function busyCourseHref(page: Page) {
+  await page.goto("/learn");
+  const href = await page.locator('main a[href^="/learn/courses/"]').first().getAttribute("href");
+  if (!href) throw new Error("No course found for the halfway learner.");
   return href;
 }
 
@@ -39,6 +55,13 @@ export const visualPages: VisualPage[] = [
   { name: "leraar-klasboek", role: "leraar", path: "/admin/klasboek" },
   { name: "klasbadges", role: "leraar", path: "/admin/badges" },
   { name: "leerlingen-en-leraren", role: "schoolbeheerder", path: "/admin/employees" },
+  // v1.4.9 (Kademe 2.0, gedeelde onderdelen): staalkaart, halverwege, toestanden en platformbeheer.
+  { name: "onderdelen", role: "publiek", path: "/onderdelen", key: true },
+  { name: "leerling-halverwege-start", role: "leerling-halverwege", path: "/learn" },
+  { name: "cursus-halverwege", role: "leerling-halverwege", path: busyCourseHref },
+  { name: "pagina-niet-gevonden", role: "leerling", path: "/bestaat-niet", status: 404 },
+  { name: "ongeldige-link", role: "publiek", path: "/auth/activate?token=ongeldig" },
+  { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },
 ];
 
 export type VisualCombo = {

@@ -6,6 +6,11 @@ leerlingenlijst. Elke pagina in Gece licht en donker (desktop) en Gece licht op 
 sleutelpagina's ook in Lacivert, Mor en het Turks. Zo zie je bij elke designwijziging welke
 schermen veranderen.
 
+Sinds v1.4.9 ook: de staalkaart `/onderdelen` (alle gedeelde onderdelen, in elk thema), een leerling
+halverwege (Yusuf Demir: start en cursus), de pagina die niet bestaat (404), een ongeldige
+activatielink en de scholenlijst van de platformbeheerder (de demodirecteur wordt in de test
+platformbeheerder). `/onderdelen` bestaat alleen met `KADEME_SHOWCASE=1`; elders geeft het 404.
+
 ## Hoe het werkt
 
 - De demoschool (`pnpm demo:seed`) wordt opnieuw gebouwd in een **lokale** testdatabase.
