@@ -93,6 +93,17 @@ async function openTodayClass(page: Page) {
   await page.locator(".classbook-today").first().waitFor();
 }
 
+/** v1.4.22 (#215c): een pagina onder de eerste gepubliceerde cursus in beheer (de demo-seed publiceert alle cursussen). */
+function adminCourseSubpage(subpage: "progress" | "assignments") {
+  return async (page: Page) => {
+    await page.goto("/admin/courses");
+    const hrefs = await page.locator('main a[href^="/admin/courses/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+    const href = hrefs.map((value) => value.match(/^\/admin\/courses\/[0-9a-f-]{36}/)?.[0]).find(Boolean);
+    if (!href) throw new Error("No course found in the course overview.");
+    return `${href}/${subpage}`;
+  };
+}
+
 /** v1.4.21 (#215): het klasdetail van de eerste klas (Groep 3-4 in de demo-seed). */
 async function firstClassHref(page: Page) {
   await page.goto("/admin/teams");
@@ -180,6 +191,15 @@ export const visualPages: VisualPage[] = [
   { name: "klassen", role: "schoolbeheerder", path: "/admin/teams", key: true },
   { name: "klasdetail", role: "schoolbeheerder", path: firstClassHref, key: true },
   { name: "persoon", role: "schoolbeheerder", path: firstLearnerHref, key: true },
+  // v1.4.22 (#215c): cursusvoortgang en toewijzen.
+  { name: "cursusvoortgang", role: "schoolbeheerder", path: adminCourseSubpage("progress"), key: true },
+  {
+    name: "cursus-toewijzen", role: "schoolbeheerder", path: adminCourseSubpage("assignments"),
+    prepare: async (page) => {
+      await page.locator(".assignment-class").first().waitFor();
+      await page.locator(".assignment-list li").first().waitFor();
+    },
+  },
 ];
 
 export type VisualCombo = {

@@ -11,6 +11,7 @@ Dit is een lijst met ideeën die we in de toekomst misschien bouwen. Zolang een 
 | 2026-12-21 | **Eén taal per titel**: aparte Nederlandse en Turkse velden voor cursus-, module- en lestitels, zodat een titel niet meer "Rekenen · Matematik" heet. | Kortere, rustigere titels op kaarten en in de les. | Beslist: eigen epic na Kademe 2.0 (Muhammet, 2026-12-21). |
 | 2026-12-21 | **Duur per les**, **"laatst geopend"**, **cursusbeeld zelf kiezen**, **huiswerk afvinken**, **trendpijlen op het scorebord**, **"nieuw sinds je laatste bezoek"** | Kwamen op de designtafel van Kademe 2.0, maar horen niet bij deze epic. | Idee. |
 | 2026-12-21 | **Pagina Handleiding in het menu**, met een eigen handleiding per rol (leerling, leraar, schoolbeheerder, directeur, platformbeheerder). | Uitleg altijd bereikbaar in de app zelf, niet alleen als los document voor de directeur. | Idee (Muhammet, 2026-12-21). |
+| 2026-12-21 | **Online betalen in Kademe**: lesgeld via de app, en later misschien **premium cursussen** die een school of gezin apart koopt. Oudercontact blijft via het account van het kind lopen (de ouder kijkt mee met de voortgang van het kind); er komt dus geen apart ouderaccount. | Lesgeld innen zonder losse overschrijvingen, en een mogelijke extra inkomstenbron. | Idee, nog niet bouwen (Muhammet, 2026-12-21). |
 | 2026-12-16 | **Schoolkiezer** voor iemand die lid is van meerdere scholen. | Sinds v1.2.13 staat de scholenpagina alleen open voor de platformbeheerder, dus zo iemand kan niet meer zelf van school wisselen. | Idee. |
 
 ## Gebouwd of beslist

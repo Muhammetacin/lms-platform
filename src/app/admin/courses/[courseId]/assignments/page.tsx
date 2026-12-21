@@ -1,10 +1,11 @@
-import { PageHeader } from "@/components/page-header";
-import { readInterfaceLanguage } from "@/lib/interface-language-server";
-import { interfaceText } from "@/lib/interface-language";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
+import { interfaceText } from "@/lib/interface-language";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { CourseAssignments } from "@/components/course-assignments";
+import { KCrumbs, KPageHeader } from "@/components/kademe-ui";
+import { UiIcon } from "@/components/ui-icon";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { getManagedCourse } from "@/lib/course-management-server";
 import "./assignments.css";
@@ -32,12 +33,18 @@ export default async function CourseAssignmentsPage({
     return <AdminDataUnavailableView language={language} />;
   }
   if (result.kind === "not_found" || result.course.status !== "PUBLISHED") notFound();
+  const coursePath = `/admin/courses/${result.course.id}`;
 
   return (
-    <div className="admin-page course-assignments">
-      <Link className="back-link" href={`/admin/courses/${result.course.id}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
-      <PageHeader title={t("Toewijzingen", "Atamalar")} eyebrow={t("Cursustoegang", "Kurs erişimi")} />
-      <p className="assignment-course-title">{result.course.title}</p>
+    <div className="admin-page k-admin-page course-assignments">
+      <KCrumbs label={t("Kruimelpad", "Konum")} items={[
+        { label: t("Cursussen", "Kurslar"), href: "/admin/courses" },
+        { label: result.course.title, href: coursePath },
+        { label: t("Toewijzingen", "Atamalar") },
+      ]} />
+      <KPageHeader eyebrow={t("Cursus", "Kurs")} title={t("Toewijzingen", "Atamalar")}
+        description={<>{result.course.title} · {t("Kies wie deze cursus krijgt. Een leerling ziet de cursus meteen in \u201cMijn cursussen\u201d.", "Bu kursu kimin alacağını seçin. Öğrenci kursu hemen \u201cKurslarım\u201d bölümünde görür.")}</>}
+        actions={<Link className="secondary-action ui-action-with-icon" href={`${coursePath}/progress`}><UiIcon name="trend" />{t("Voortgang", "İlerleme")}</Link>} />
       <CourseAssignments courseId={result.course.id} />
     </div>
   );

@@ -161,3 +161,10 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 - In een rij staan hoogstens één knop (Bekijken) en het meer-menu. Bewerken, Archiveren, Herstellink en Gegevens downloaden staan in het meer-menu; Verwijderen en Deactiveren onderaan in rood.
 - Het klasdetail toont de instellingen van de klas als schakelaars met uitleg eronder. Een leraar ziet ze, maar alleen de directeur of schoolbeheerder kan ze wijzigen.
 - De pagina van een persoon begint met een kopkaart (avatar 72px, rol, naam, e-mail en klassen, level en lid sinds als feitjes met icoon); daaronder Gegevens en Cursussen naast elkaar (onder elkaar vanaf 960px).
+
+## Beheer: cursusvoortgang en toewijzen (v1.4.22)
+
+- `k-stat-row` zet tegels (`KStatTile`) naast elkaar en laat ze op smalle schermen onder elkaar vallen. Een tegel met nul is grijs.
+- Voortgang toont per leerling een balk met "2 van 5 lessen afgerond", de cursusmedaille als kleine cirkel met de graad als woord (of een streepje met "Geen beloning" voor schermlezers) en de stand als icoon + woord. De tegels tellen alle leerlingen met toegang, niet alleen de pagina.
+- Toewijzen begint met klassen om aan te vinken: elke klas is één groot aanklikvak (minstens 44px) met het aantal leerlingen; een klas die de cursus al heeft, staat aangevinkt en uitgeschakeld met "Al toegewezen". Een uitlegkader zegt wat er gebeurt en de knop noemt het aantal ("Toewijzen aan 2 klassen").
+- `k-inline-success` is een bevestiging met vinkje na een actie; leeg blijft het voorleesbaar als statusregel maar neemt geen ruimte in.

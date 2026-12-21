@@ -1,28 +1,119 @@
-.assignment-course-title {
-  margin: 8px 0 24px;
-  color: var(--k-color-muted);
-  overflow-wrap: anywhere;
+/* v1.4.22 (#215c): Toewijzingen in Kademe 2.0-stijl: klassen aanvinken, één leerling, huidige toewijzingen. */
+.assignment-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--k-space-6);
+  align-items: start;
 }
 
 .assignment-panel {
-  margin-block: 20px;
-  padding: var(--k-card-padding);
-  border: 2px solid var(--k-color-border);
-  border-radius: var(--k-radius-lg);
-  background: var(--k-color-surface);
+  display: grid;
+  gap: var(--k-space-4);
+  min-width: 0;
 }
 
 .assignment-panel h2 {
-  margin: 0 0 14px;
-  font-size: 21px;
+  margin: 0;
+  font-size: var(--k-text-xl);
+}
+
+.assignment-panel > p,
+.assignment-panel form > p {
+  margin: 0;
+}
+
+.assignment-panel form {
+  display: grid;
+  gap: var(--k-space-4);
+}
+
+.assignment-classes {
+  display: grid;
+  gap: var(--k-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.assignment-class {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--k-space-3);
+  min-height: var(--k-tap-target);
+  padding: var(--k-space-3) var(--k-space-4);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+  cursor: pointer;
+}
+
+.assignment-class:has(input:checked) {
+  border-color: var(--k-color-primary);
+  background: color-mix(in srgb, var(--k-color-primary) 6%, var(--k-color-surface));
+}
+
+.assignment-class[data-assigned] {
+  cursor: default;
+}
+
+.assignment-class input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--k-color-primary);
+}
+
+.assignment-class:has(input:focus-visible) {
+  outline: 3px solid var(--k-color-focus);
+  outline-offset: 2px;
+}
+
+.assignment-class-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.assignment-class-meta {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  white-space: nowrap;
+}
+
+.assignment-explain {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-3);
+  padding: var(--k-space-4);
+  border: 2px solid color-mix(in srgb, var(--k-color-primary) 45%, var(--k-color-border));
+  border-radius: var(--k-radius-md);
+  background: color-mix(in srgb, var(--k-color-primary) 6%, var(--k-color-surface));
+}
+
+.assignment-explain .ui-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--k-color-primary);
+}
+
+.assignment-explain p {
+  margin: 0;
+}
+
+.assignment-panel .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
 }
 
 .assignment-search {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 12px;
-  margin-top: 16px;
+  gap: var(--k-space-3);
 }
 
 .assignment-search .form-field {
@@ -31,16 +122,9 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.assignment-search select {
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 8px 14px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 10px;
-  background: var(--k-color-surface);
-  color: var(--ink);
-  font: inherit;
+.assignment-search.assignment-search-query {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 @media (max-width: 640px) {
@@ -48,12 +132,19 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
-}
 
-.assignment-search :is(button, input, select):focus-visible,
-.assignment-list button:focus-visible {
-  outline: 2px solid var(--green-dark);
-  outline-offset: 3px;
+  .assignment-class {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .assignment-class-meta {
+    grid-column: 2;
+    white-space: normal;
+  }
+
+  .assignment-panel .form-actions > * {
+    width: 100%;
+  }
 }
 
 .assignment-list {
@@ -67,14 +158,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-block: 14px;
+  gap: var(--k-space-3) var(--k-space-4);
+  padding-block: var(--k-space-4);
   border-top: 1px solid var(--k-color-border);
-  overflow-wrap: anywhere;
 }
 
-.assignment-list p {
-  margin: 4px 0 0;
-  color: var(--k-color-muted);
+.assignment-list li:first-child {
+  border-top: 0;
+}
+
+.assignment-list li > .k-person-cell {
+  flex: 1 1 240px;
 }

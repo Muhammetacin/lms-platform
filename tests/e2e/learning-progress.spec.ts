@@ -70,7 +70,7 @@ test("learner completion and quiz attempts update the administrator's progress v
     await expect(learner.getByText("2 van 2 lessen afgerond")).toBeVisible();
     await page.reload();
     await expect(memberRow).toContainText("2 van 2 lessen afgerond");
-    await expect(memberRow.getByRole("cell", { name: "Afgerond", exact: true })).toBeVisible();
+    await expect(memberRow.locator('td[data-column="status"]')).toHaveText(/Afgerond$/);
 
     await learner.goto(`${adminPath}/progress`);
     await expect(learner.getByRole("heading", { name: "Geen toegang" })).toBeVisible();

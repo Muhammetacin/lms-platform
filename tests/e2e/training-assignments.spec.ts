@@ -65,14 +65,15 @@ test("assignment management grants direct and team access and revokes the last p
     await expect(page.getByText("Cursus toegewezen.", { exact: true })).toBeVisible();
     await expect(page.locator(".assignment-list").getByText(e2e.users.memberA.email, { exact: true })).toBeVisible();
 
-    await page.getByRole("combobox", { name: "Toewijzen aan" }).tap();
-    await page.getByRole("option", { name: "Klas", exact: true }).tap();
-    await page.getByRole("searchbox", { name: "Zoeken" }).fill(teamName);
-    await page.getByRole("button", { name: "Zoeken", exact: true }).tap();
-    await page.getByRole("combobox", { name: "Kies een klas" }).tap();
-    await page.getByRole("option", { name: teamName, exact: true }).tap();
+    // v1.4.22 (#215c): classes are ticked in a list; the button says how many classes get the course.
+    await page.reload();
+    const classBox = page.getByRole("checkbox", { name: new RegExp(teamName) });
+    await classBox.tap();
+    await expect(page.getByText(/1 leerling krijgt de cursus/)).toBeVisible();
     await assertNoHorizontalOverflow(page);
-    await grantButton.tap();
+    await page.getByRole("button", { name: "Toewijzen aan 1 klas" }).tap();
+    await expect(page.getByText("Cursus toegewezen aan 1 klas.", { exact: true })).toBeVisible();
+    await expect(classBox).toBeDisabled();
     await expect(page.locator(".assignment-list").getByText(teamName, { exact: true })).toBeVisible();
     const repeat = await apiRequest(page, assignmentsPath, "PUT", { type: "team", targetId: team.id });
     expect(repeat.status).toBe(200);
