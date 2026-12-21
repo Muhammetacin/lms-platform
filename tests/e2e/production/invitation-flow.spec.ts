@@ -120,9 +120,11 @@ test("a newly invited employee activates once and completes a course visible in 
 
     await login(learner, { email, password, role: "MEMBER" });
     await learner.getByRole("link", { name: title, exact: true }).click();
-    await learner.getByRole("button", { name: "Markeer als afgerond" }).click();
-    await expect(learner.getByText("1 van 2 lessen afgerond")).toBeVisible();
-    await learner.getByRole("link", { name: "Quiz maken" }).click();
+    // v1.4.11 (#210): the lesson has its own screen; finishing it goes on to the quiz.
+    await expect(learner.getByText("0 van 2 lessen af", { exact: true })).toBeVisible();
+    await learner.getByRole("link", { name: "Begin met les 1" }).click();
+    await learner.getByRole("button", { name: "Les afronden en verder" }).click();
+    await expect(learner).toHaveURL(/\/quizzes\//);
     await learner.getByRole("button", { name: "Start de quiz" }).click();
     await learner.getByRole("radio", { name: "Take the quiz" }).check();
     await learner.getByRole("button", { name: "Quiz indienen" }).click();
