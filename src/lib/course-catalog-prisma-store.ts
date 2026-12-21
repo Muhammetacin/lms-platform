@@ -10,14 +10,21 @@ export function listCourseCatalog(db: PrismaClient, identity: LearnerIdentity) {
     const courses = await transaction.course.findMany({
       where: catalog,
       orderBy: [{ title: "asc" }, { id: "asc" }],
-      select: { id: true, title: true, description: true },
+      select: {
+        id: true, title: true, description: true, awardKind: true,
+        // v1.4.12 (#209): aantal lessen en quizzen op de cursuskaart.
+        modules: { select: { lessons: { select: { type: true } } } },
+      },
     });
     const accessible = await transaction.course.findMany({
       where: { ...catalog, AND: accessibleCourseWhere(identity) },
       select: { id: true },
     });
     const accessibleIds = new Set(accessible.map(({ id }) => id));
-    return courses.map((course) => ({ ...course, accessible: accessibleIds.has(course.id) }));
+    return courses.map(({ modules, ...course }) => {
+      const types = modules.flatMap(({ lessons }) => lessons.map(({ type }) => type));
+      return { ...course, lessonCount: types.length, quizCount: types.filter((type) => type === "QUIZ").length, accessible: accessibleIds.has(course.id) };
+    });
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 }
 

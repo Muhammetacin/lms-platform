@@ -37,7 +37,8 @@ async function firstCourseHref(page: Page) {
 /** De eerste cursus op de startpagina (de leerling halverwege heeft alleen cursussen die nog bezig zijn). */
 async function busyCourseHref(page: Page) {
   await page.goto("/learn");
-  const href = await page.locator('main a[href^="/learn/courses/"]').first().getAttribute("href");
+  // v1.4.12: the course card itself (the "Ga verder" button links straight to a lesson).
+  const href = await page.locator('.k-course-grid a.k-stretched-link[href^="/learn/courses/"]').first().getAttribute("href");
   if (!href) throw new Error("No course found for the halfway learner.");
   return href;
 }
@@ -68,7 +69,7 @@ export const visualPages: VisualPage[] = [
   { name: "leerlingen-en-leraren", role: "schoolbeheerder", path: "/admin/employees" },
   // v1.4.9 (Kademe 2.0, gedeelde onderdelen): staalkaart, halverwege, toestanden en platformbeheer.
   { name: "onderdelen", role: "publiek", path: "/onderdelen", key: true },
-  { name: "leerling-halverwege-start", role: "leerling-halverwege", path: "/learn" },
+  { name: "leerling-halverwege-start", role: "leerling-halverwege", path: "/learn", key: true },
   { name: "cursus-halverwege", role: "leerling-halverwege", path: busyCourseHref, key: true },
   { name: "lesscherm", role: "leerling-halverwege", path: lessonOfKind("lessons"), key: true },
   { name: "opdracht", role: "leerling-halverwege", path: lessonOfKind("tasks") },

@@ -40,7 +40,7 @@ test("a learner starts an available course and their progress reaches the admin 
     await expect(card).toBeVisible();
     expect((await learner.goto(lessonPath))?.status()).toBe(404);
     await learner.goto("/learn/catalog");
-    await card.getByRole("button", { name: "Start cursus" }).click();
+    await card.getByRole("button", { name: "Inschrijven" }).click();
     await expect(learner).toHaveURL(new RegExp(`${lessonPath}$`));
     // v1.4.11 (#210): the course page is an overview; each lesson has its own screen.
     await expect(learner.getByText("0 van 2 lessen af", { exact: true })).toBeVisible();

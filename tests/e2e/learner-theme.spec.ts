@@ -11,7 +11,7 @@ test("learners pick a colour and a light or dark mode that persist across pages 
   const options = page.getByRole("group", { name: "Thema's" });
   const modeToggle = page.getByRole("button", { name: "Donkere modus" });
   const lightToggle = page.getByRole("button", { name: "Lichte modus" });
-  const heading = page.getByRole("heading", { name: "Mijn cursussen", level: 1 });
+  const heading = page.getByRole("heading", { level: 1 });
   await expect(shell).toHaveAttribute("data-theme", "gece");
   await expect(shell).toHaveAttribute("data-theme-mode", "light");
   await expect(options).toBeHidden();

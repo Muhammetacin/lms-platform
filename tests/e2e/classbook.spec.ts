@@ -171,7 +171,7 @@ test("the learner sees the week of the classbook with homework and only their ow
     );
 
     await page.goto("/learn");
-    await page.getByRole("link", { name: "Klasboek" }).click();
+    await page.getByRole("link", { name: "Klasboek", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Klasboek", level: 1 })).toBeVisible();
     const klas = page.getByRole("region", { name: teamName });
     const thisWeek = klas.getByRole("article", { name: "Sura Al-Ikhlas" });

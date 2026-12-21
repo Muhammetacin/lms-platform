@@ -57,6 +57,27 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
 
+    /** v1.4.12 (#209): welkomstkop en tegels van Mijn cursussen: voornaam, level, XP deze week, weken op rij. */
+    getHome(identity: LearnerIdentity, now?: Date) {
+      return db.$transaction(async (transaction) => {
+        const member = await activeLearnerMembership(transaction, identity);
+        if (!member) return null;
+        const [profile, [stats]] = await Promise.all([
+          transaction.organizationMembership.findUniqueOrThrow({ where: { id: member.id }, select: colleagueNameFields }),
+          readMemberStats(transaction, identity.organizationId, { membershipId: member.id, now }),
+        ]);
+        const name = profile.employeeName || profile.user.name || "";
+        return {
+          firstName: name.trim().split(/\s+/)[0] ?? "",
+          xp: stats?.xp ?? 0,
+          weekXp: stats?.weekXp ?? 0,
+          activeWeeks: stats?.activeWeeks ?? 0,
+          /** Graad per cursusbeloning (brons/zilver/goud), alleen als de cursus quizzen heeft. */
+          awardTiers: Object.fromEntries(stats?.awardTiers ?? []) as Record<string, "BRONZE" | "SILVER" | "GOLD">,
+        };
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+    },
+
     /**
      * Kademe 2.0 (v1.4.10, keuze 4): het scorebord toont alleen de eigen klas; een leerling in twee klassen krijgt
      * een scorebord per klas. Staat het scorebord voor de school uit, dan is `enabled` false en zijn er geen klassen.

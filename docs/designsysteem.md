@@ -84,6 +84,11 @@ Elk interactief element krijgt een focusring van 3px (`--k-color-focus`, 3px afs
 - Lesscherm: kruimelpad (op de telefoon alleen de stap terug), "Les N van M · module", tekst links uitgelijnd tot 760px, en een onderbalk (`k-action-bar`) met Vorige/Cursus en "Les afronden en verder". Op de telefoon kleeft de onderbalk onderaan.
 - Opdrachtscherm: "Wat moet je doen?", daarna de status als kop met icoon, feedback van de leraar met initialen, en eerdere inzendingen ingeklapt.
 
+## Mijn cursussen en catalogus (v1.4.12)
+
+- Mijn cursussen: welkomstkop "Hoi Yusuf", brede kaart "Ga verder" (cursusbeeld, "Les 5 van 5", ring 56, één knop 48px), drie `KStatTile`s (level, XP deze week, weken op rij), kaart "Deze week in de klas" en een raster `k-course-grid` met `KCourseCard`s (meta-iconen lessen/quizzen/beloning, status, volgende les, balk over de hele breedte met "4 van 6 lessen afgerond", één knop). Onderaan een gestippelde verwijzing naar de catalogus.
+- Catalogus: dezelfde `KCourseCard`, met status "Ingeschreven" of "Nieuw" en de knop "Inschrijven" / "Open cursus".
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

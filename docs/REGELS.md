@@ -173,6 +173,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 - Er zijn **99 levels**. Level 2 kost 7 XP; elke volgende stap kost ongeveer 4,5% meer. Level 99 vraagt ongeveer 10.900 XP (circa drie schooljaren).
 - Elke 10 levels hoort een rangnaam: Starter (1–9), Verkenner, Doorzetter, Kenner, Vakkundige, Expert, Meester, Grootmeester, Kampioen, Legende (90–99).
+- **Mijn cursussen** (sinds v1.4.12) toont bovenaan het level, de XP van deze week (maandag tot zondag, tijd van Brussel) en het aantal **weken op rij** waarin de leerling iets deed (les, quiz of opdracht). Is deze week nog leeg, dan telt de reeks tot vorige week; een hele week zonder activiteit zet de reeks op 0. Een nul staat grijs, nooit rood.
+- "Ga verder" op Mijn cursussen is de eerste cursus die bezig is en niet op de leraar wacht, anders de eerste nieuwe cursus. Staat het klasboek aan, dan toont de kaart "Deze week in de klas" de volgende les en het huiswerk van deze week.
 - **Scorebord** (sinds v1.4.10): alleen binnen de **eigen klas**, alleen actieve leerlingen met XP. Zit een leerling in meer klassen, dan is er een scorebord per klas; zonder klas is er geen scorebord. Keuze tussen "deze week", "deze maand" (kalendermaand, Brusselse tijd) en "altijd"; top 10 plus je eigen plaats als je buiten de top valt. Gelijke XP deelt een plaats.
 - De **directeur of schoolbeheerder** (en de platformbeheerder) kan het scorebord voor de **hele school uitzetten** (pagina Klassen). Leerlingen zien dan een melding dat het uit staat; XP, levels en trofeeën blijven gewoon op hun profiel. Aan- en uitzetten komt in het auditlog.
 - Een week loopt van maandag tot en met zondag (Brusselse tijd). **Weekends tellen mee**, omdat de school ook in het weekend lesgeeft.

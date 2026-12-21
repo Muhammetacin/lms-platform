@@ -95,6 +95,15 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     assert.deepEqual(byId.get(learner.id), { id: learner.id, name: "Lotte", xp: 248, weekXp: 173, monthXp: 248 });
     assert.deepEqual(byId.get(peer.id), { id: peer.id, name: "XP 1", xp: 90, weekXp: 0, monthXp: 90 });
 
+    // v1.4.12 (#209): the home page shows the first name, level XP, this week and weeks in a row.
+    const home = await store.getHome({ organizationId: orgA, userId: learnerUser }, now);
+    assert.equal(home?.firstName, "Lotte");
+    assert.equal(home?.xp, 248);
+    assert.equal(home?.weekXp, 173);
+    assert.ok((home?.activeWeeks ?? 0) >= 1);
+    assert.equal(await store.getHome({ organizationId: orgA, userId: coachUser }, now), null);
+    assert.equal(await store.getHome({ organizationId: orgA, userId: inactiveUser }, now), null);
+
     const own = await store.getOwn({ organizationId: orgA, userId: learnerUser });
     assert.equal(own?.xp, 248);
     assert.deepEqual(own?.trophies.filter((trophy) => trophy.earned).map(({ id }) => id),

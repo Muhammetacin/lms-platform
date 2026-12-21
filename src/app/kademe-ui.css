@@ -1209,3 +1209,51 @@
     font-size: var(--k-text-lg);
   }
 }
+
+/* ---------- Raster van cursuskaarten (v1.4.12) ---------- */
+
+.k-course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--k-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-course-grid > li {
+  display: grid;
+  min-width: 0;
+}
+
+.k-course-card-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-1) var(--k-space-2);
+  margin: 0;
+  color: var(--k-color-ink);
+  font-size: var(--k-text-sm);
+  line-height: var(--k-leading-sm);
+}
+
+.k-course-card-detail .ui-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--k-color-muted);
+}
+
+.k-course-card-detail-label {
+  color: var(--k-color-muted);
+}
+
+/* Op de cursuskaart staat de tekst onder een balk over de hele breedte. */
+.k-course-card .k-progress {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: var(--k-space-2);
+}
+
+.k-course-card .k-progress-track {
+  flex: 0 0 auto;
+}

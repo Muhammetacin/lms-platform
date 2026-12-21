@@ -30,9 +30,9 @@ export function StartCatalogCourse({ courseId }: { courseId: string }) {
   }
 
   return (
-    <div className="learner-lesson-action">
+    <div className="catalog-start">
       <button className="primary-action" type="button" onClick={start} disabled={status === "pending" || status === "closed"}>
-        {status === "pending" ? t("Cursus starten…", "Kurs başlatılıyor…") : t("Start cursus", "Kursa başla")}
+        {status === "pending" ? t("Inschrijven…", "Kaydediliyor…") : t("Inschrijven", "Kaydol")}
       </button>
       {status === "closed" ? <p role="alert">{t("Deze cursus staat niet meer open voor inschrijving.", "Bu kurs artık kayda açık değil.")}</p> : null}
       {status === "error" ? <p role="alert">{t("De cursus kon niet worden gestart. Probeer opnieuw.", "Kurs başlatılamadı. Tekrar deneyin.")}</p> : null}

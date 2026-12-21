@@ -335,7 +335,7 @@ export function KChip({ icon, children, tone = "neutral" }: { icon?: UiIconName;
 
 /* ---------- Cursuskaart ---------- */
 
-export type CourseCardState = "new" | "busy" | "done";
+export type CourseCardState = "new" | "busy" | "done" | "enrolled";
 
 export function KCourseCard({
   cover,
@@ -346,6 +346,7 @@ export function KCourseCard({
   progress,
   action,
   award,
+  detail,
   headingLevel = 3,
   language,
 }: {
@@ -360,6 +361,8 @@ export function KCourseCard({
   action?: ReactNode;
   /** Bij afgerond: medaille met vinkje. */
   award?: ReactNode;
+  /** Eén korte regel onder de status, zoals de volgende les. */
+  detail?: ReactNode;
   headingLevel?: 2 | 3;
   language: InterfaceLanguage;
 }) {
@@ -368,6 +371,7 @@ export function KCourseCard({
     new: h(KStatusText, { status: "todo" }, t("Nieuw", "Yeni")),
     busy: h(KStatusText, { status: "now" }, t("Bezig", "Devam ediyor")),
     done: h(KStatusText, { status: "done" }, t("Afgerond", "Tamamlandı")),
+    enrolled: h(KStatusText, { status: "info" }, t("Ingeschreven", "Kayıtlı")),
   };
   return h("article", { className: "k-course-card", "data-state": state },
     h("div", { className: "k-course-card-cover" }, cover, award ? h("span", { className: "k-course-card-award" }, award) : null),
@@ -376,8 +380,12 @@ export function KCourseCard({
       meta?.length ? h("ul", { className: "k-course-card-meta" },
         ...meta.map((item, index) => h("li", { key: index }, h(UiIcon, { name: item.icon }), h("span", null, item.label)))) : null,
       h("div", { className: "k-course-card-state" }, stateLabel[state]),
+      detail ? h("p", { className: "k-course-card-detail" }, detail) : null,
       progress && progress.total > 0
-        ? h(KProgressBar, { done: progress.done, total: progress.total, label: t("Afgeronde lessen", "Tamamlanan dersler"), language })
+        ? h(KProgressBar, {
+          done: progress.done, total: progress.total, label: t("Afgeronde lessen", "Tamamlanan dersler"), language,
+          text: interfaceText(language)(`${interfaceNumber(language).format(Math.min(progress.done, progress.total))} van ${interfaceNumber(language).format(progress.total)} lessen afgerond`, `${interfaceNumber(language).format(progress.total)} dersten ${interfaceNumber(language).format(Math.min(progress.done, progress.total))} tanesi tamamlandı`),
+        })
         : null,
       action ? h("div", { className: "k-course-card-action" }, action) : null,
     ),

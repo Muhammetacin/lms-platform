@@ -12,7 +12,7 @@ test("guests visiting the root or learner portal are redirected to sign-in", asy
 
 test("active members reach their learner home without access to administration", async ({ page, e2e }) => {
   await login(page, e2e.users.memberA);
-  await expect(page.getByRole("heading", { name: "Mijn cursussen", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mijn cursussen", level: 2 })).toBeVisible();
 
   for (const path of ["/", "/login"]) {
     await page.goto(path);
