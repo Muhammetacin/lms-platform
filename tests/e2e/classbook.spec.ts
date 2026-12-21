@@ -30,6 +30,8 @@ test("the platform administrator switches the Klasboek on and off per school", a
     await login(page, e2e.users.ownerA);
     await page.goto("/organizations");
     const row = organizationRow(page, e2e.organizationA.name);
+    const rowMenu = row.locator(`summary[aria-label="Meer acties voor ${e2e.organizationA.name}"]`);
+    await rowMenu.click();
     await row.getByRole("button", { name: `Klasboek aanzetten: ${e2e.organizationA.name}` }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Aanzetten", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Klasboek aangezet." })).toBeVisible();
@@ -37,6 +39,7 @@ test("the platform administrator switches the Klasboek on and off per school", a
     const { rows } = await db.query('SELECT "classbookEnabled" FROM "Organization" WHERE id = $1', [e2e.organizationA.id]);
     expect(rows[0].classbookEnabled).toBe(true);
 
+    await rowMenu.click();
     await row.getByRole("button", { name: `Klasboek uitzetten: ${e2e.organizationA.name}` }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Uitzetten", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Klasboek uitgezet." })).toBeVisible();
