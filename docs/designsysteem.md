@@ -209,3 +209,9 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 
 - Kop: `KCrumbs` (Meldingen › KD-nummer), eyebrow "KD-nummer · soort", h1 (28-36px), status als `KStatusText` (Nieuw = info, In beoordeling = waarschuwing, Gepland = klok, In uitvoering = afspelen, Opgeleverd = vinkje, Afgewezen = kruis) en de cursus als grijs label met icoon.
 - Twee kolommen (onder 960px onder elkaar): beschrijving, screenshots (met slotje en de bewaarregel) en tijdlijn; rechts de gegevens als lijst. De tijdlijn toont nieuwste eerst, elke regel met `KAvatar`, "**naam** wat er gebeurde" en de tijd; een reactie staat in een ballon.
+
+## Cursusvoorbeeld (v1.4.30)
+
+- Een vaste balk (`role="note"`, oogicoon, warme achtergrond) zegt "Voorbeeld. Zo ziet een leerling deze cursus." en houdt de knop "← Terug naar cursusbeheer" altijd in beeld; op de telefoon staat de knop over de volle breedte.
+- Kop als `k-card`: `CourseCover` links (onder 720px boven), eyebrow, h1 (28-40px), beschrijving, modules en lessen met icoon, status als `KStatusText` (Concept = potlood, Gepubliceerd = vinkje).
+- Elke module is een kaart met `KIconTile` lagen, "Module N", titel en het aantal lessen; elke les heeft een `KIconTile` per soort (tekst, video, bestand, beeld, link, quiz, taak) en het soortlabel rechts.

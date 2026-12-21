@@ -1,12 +1,12 @@
-import { StatusBadge } from "./status-badge.ts";
 import { interfaceLocale, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, type ReactNode } from "react";
 import type { CoursePreview, CoursePreviewLesson } from "../lib/course-preview-core.ts";
 import { isTextLesson, parseLessonUrl } from "../lib/lesson-core.ts";
 import { LessonUploadView } from "./lesson-upload-view.ts";
 import { PublicStatePage } from "./auth-layout.ts";
-import { KStateCard } from "./kademe-ui.ts";
-import { UiIcon } from "./ui-icon.ts";
+import { KIconTile, KStateCard, KStatusText } from "./kademe-ui.ts";
+import { CourseCover } from "./course-cover.ts";
+import { UiIcon, type UiIconName } from "./ui-icon.ts";
 
 type PreviewLanguage = InterfaceLanguage | "en";
 
@@ -91,31 +91,45 @@ export function CoursePreviewView({ course, language = "en" }: { course: CourseP
   const t = previewText(language);
   const isDraft = course.status === "DRAFT";
   const publishedDate = course.publishedAt === null ? null : new Date(course.publishedAt);
+  const lessonCount = course.modules.reduce((sum, courseModule) => sum + courseModule.lessons.length, 0);
 
+  // v1.4.30 (#216): een vaste balk zegt dat dit een voorbeeld is; daaronder de cursus zoals een leerling hem ziet.
   return h("main", { className: "preview-shell" },
-    h("a", {
-      className: "preview-back-link",
-      href: `/admin/courses/${encodeURIComponent(course.id)}`,
-    }, t("← Back to Course Builder", "← Terug naar cursusbeheer", "← Kurs yönetimine dön")),
-    h("header", { className: "preview-header" },
+    h("div", { className: "preview-banner", role: "note" },
+      h(UiIcon, { name: "view" }),
+      h("p", null,
+        h("strong", null, t("Preview.", "Voorbeeld.", "Önizleme.")), " ",
+        t("This is how a learner sees this course. Nothing you do here is saved.", "Zo ziet een leerling deze cursus. Wat je hier doet, wordt niet bewaard.", "Bir öğrenci bu kursu böyle görür. Burada yaptıklarınız kaydedilmez."),
+      ),
+      h("a", {
+        className: "secondary-action preview-back-link",
+        href: `/admin/courses/${encodeURIComponent(course.id)}`,
+      }, t("← Back to Course Builder", "← Terug naar cursusbeheer", "← Kurs yönetimine dön")),
+    ),
+    h("header", { className: "k-card preview-header" },
+      h(CourseCover, { courseId: course.id, className: "preview-cover" }),
       h("div", { className: "preview-course-copy" },
-        h("p", { className: "preview-eyebrow" }, t("Course preview", "Cursusvoorbeeld", "Kurs önizlemesi")),
+        h("p", { className: "k-eyebrow" }, t("Course preview", "Cursusvoorbeeld", "Kurs önizlemesi")),
         h("h1", null, course.title),
         course.description === null ? null : h("p", { className: "preview-description" }, course.description),
-      ),
-      h("div", { className: "preview-state" },
-        h(StatusBadge, { tone: isDraft ? "neutral" : "positive" },
-          isDraft ? t("Draft preview", "Conceptvoorbeeld", "Taslak önizleme") : t("Published", "Gepubliceerd", "Yayımlandı")),
-        isDraft
-          ? h("p", { className: "preview-draft-notice" }, t("This course is not published yet.", "Deze cursus is nog niet gepubliceerd.", "Bu kurs henüz yayımlanmadı."))
-          : publishedDate === null
-            ? null
-            : h("p", { className: "preview-published-at" },
-                t("Published ", "Gepubliceerd op ", "Yayınlanma tarihi "),
-                h("time", { dateTime: publishedDate.toISOString() },
-                  new Intl.DateTimeFormat(language === "en" ? undefined : interfaceLocale(language), { dateStyle: "medium", timeStyle: "short" }).format(publishedDate),
+        h("ul", { className: "preview-meta" },
+          h("li", null, h(UiIcon, { name: "layers" }), course.modules.length === 1 ? t("1 module", "1 module", "1 modül") : t(`${course.modules.length} modules`, `${course.modules.length} modules`, `${course.modules.length} modül`)),
+          h("li", null, h(UiIcon, { name: "book" }), lessonCount === 1 ? t("1 lesson", "1 les", "1 ders") : t(`${lessonCount} lessons`, `${lessonCount} lessen`, `${lessonCount} ders`)),
+        ),
+        h("div", { className: "preview-state" },
+          h(KStatusText, { status: isDraft ? "info" : "done", icon: isDraft ? "pencil" : undefined },
+            isDraft ? t("Draft preview", "Conceptvoorbeeld", "Taslak önizleme") : t("Published", "Gepubliceerd", "Yayımlandı")),
+          isDraft
+            ? h("p", { className: "preview-draft-notice" }, t("This course is not published yet.", "Deze cursus is nog niet gepubliceerd.", "Bu kurs henüz yayımlanmadı."))
+            : publishedDate === null
+              ? null
+              : h("p", { className: "preview-published-at" },
+                  t("Published ", "Gepubliceerd op ", "Yayınlanma tarihi "),
+                  h("time", { dateTime: publishedDate.toISOString() },
+                    new Intl.DateTimeFormat(language === "en" ? undefined : interfaceLocale(language), { dateStyle: "medium", timeStyle: "short" }).format(publishedDate),
+                  ),
                 ),
-              ),
+        ),
       ),
     ),
     h(CourseContentView, { modules: course.modules, courseId: course.id, language }),
@@ -130,6 +144,10 @@ const learnerLessonTypes: Record<CoursePreviewLesson["type"], string> = {
   LINK: "Link",
   QUIZ: "Quiz",
   TASK: "Taak",
+};
+
+const lessonTypeIcons: Record<CoursePreviewLesson["type"], UiIconName> = {
+  TEXT: "text", VIDEO: "video", PDF: "file", IMAGE: "image", LINK: "link", QUIZ: "quiz", TASK: "pen",
 };
 
 const turkishLessonTypes: Record<CoursePreviewLesson["type"], string> = {
@@ -157,9 +175,13 @@ export function CourseContentView({
       : h("ol", { className: "preview-module-list" }, modules.map((courseModule, moduleIndex) =>
           h("li", { key: courseModule.id },
             h("section", { className: "preview-module", "aria-labelledby": `preview-module-${courseModule.id}` },
-              h("h3", { id: `preview-module-${courseModule.id}` },
-                h("span", { className: "preview-index" }, `${t("Module", "Module", "Modül")} ${moduleIndex + 1}`),
-                courseModule.title,
+              h("div", { className: "preview-module-head" },
+                h(KIconTile, { icon: "layers", size: 40 }),
+                h("h3", { id: `preview-module-${courseModule.id}` },
+                  h("span", { className: "preview-index" }, `${t("Module", "Module", "Modül")} ${moduleIndex + 1}`),
+                  courseModule.title,
+                ),
+                h("span", { className: "preview-module-count" }, courseModule.lessons.length === 1 ? t("1 lesson", "1 les", "1 ders") : t(`${courseModule.lessons.length} lessons`, `${courseModule.lessons.length} lessen`, `${courseModule.lessons.length} ders`)),
               ),
               courseModule.description === null ? null : h("p", { className: "preview-module-description" }, courseModule.description),
               courseModule.lessons.length === 0
@@ -172,6 +194,7 @@ export function CourseContentView({
                         tabIndex: quizCourseId ? -1 : undefined,
                       },
                         h("div", { className: "preview-lesson-heading" },
+                          h(KIconTile, { icon: lessonTypeIcons[lesson.type], tone: "neutral", size: 40 }),
                           h("h4", null, lesson.title),
                           h("span", { className: "preview-type" }, t(lesson.type, learnerLessonTypes[lesson.type], turkishLessonTypes[lesson.type])),
                         ),
