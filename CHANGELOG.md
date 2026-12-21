@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.33 — 2026-12-22
+
+- Afhankelijkheden bijgewerkt (overgenomen uit Dependabot #244): @anthropic-ai/sdk 1.21.0, @playwright/test 1.66.0, @types/node 26.6.12, @types/react 19.3.4. Schermafbeeldingen opnieuw vastgelegd met de nieuwe Playwright-browser.
+
 ## v1.4.32 — 2026-12-22
 
 - Mobiel (#217): nieuwe test controleert elke pagina uit de schermafbeeldingstests op 320 en 390 px: niets steekt opzij uit en elke knop, link en elk veld is minstens 24 x 24 px. Kruimelpaden, namen in lijsten, de privacylink, "Wachtwoord vergeten?", "kies een bestand" en de cursuslink bij Nakijken zijn daarvoor hoger gemaakt.
