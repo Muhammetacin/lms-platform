@@ -37,7 +37,7 @@ export const auditActions = [
   "ORGANIZATION_CREATED", "ORGANIZATION_RENAMED", "ORGANIZATION_ARCHIVED", "ORGANIZATION_RESTORED",
   "ORGANIZATION_DEACTIVATED", "ORGANIZATION_REACTIVATED",
   "CLASSBOOK_ENABLED", "CLASSBOOK_DISABLED", "CLASS_SESSION_CREATED", "CLASS_SESSION_UPDATED",
-  "CLASS_SESSION_DELETED", "CLASS_ATTENDANCE_RECORDED",
+  "CLASS_SESSION_DELETED", "CLASS_ATTENDANCE_RECORDED", "LEADERBOARD_ENABLED", "LEADERBOARD_DISABLED",
 ] as const satisfies readonly AuditAction[];
 
 // Compile-time check that every enum value has a label in the list above.
@@ -88,6 +88,8 @@ export function auditActionLabel(action: AuditAction, language: InterfaceLanguag
     ORGANIZATION_REACTIVATED: t("School opnieuw geactiveerd", "Okul yeniden etkinleştirildi"),
     CLASSBOOK_ENABLED: t("Klasboek aangezet", "Sınıf defteri açıldı"),
     CLASSBOOK_DISABLED: t("Klasboek uitgezet", "Sınıf defteri kapatıldı"),
+    LEADERBOARD_ENABLED: t("Scorebord aangezet", "Liderlik tablosu açıldı"),
+    LEADERBOARD_DISABLED: t("Scorebord uitgezet", "Liderlik tablosu kapatıldı"),
     CLASS_SESSION_CREATED: t("Les in klasboek gezet", "Sınıf defterine ders eklendi"),
     CLASS_SESSION_UPDATED: t("Les in klasboek gewijzigd", "Sınıf defterindeki ders değiştirildi"),
     CLASS_SESSION_DELETED: t("Les uit klasboek verwijderd", "Sınıf defterinden ders silindi"),

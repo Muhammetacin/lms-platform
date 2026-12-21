@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.10 — 2026-12-21
+
+- Speelsheid en scorebord per klas: elke klas staat op "rustig" of "feest" (de school kiest, de leerling mag zelf wisselen op zijn profiel), het scorebord toont alleen de eigen klas met ook "deze maand", een school kan het scorebord uitzetten, en cursusbeelden krijgen hun kleur op volgorde van aanmaken zonder de kleur van het thema.
+
 ## v1.4.9 — 2026-12-21
 
 - Gedeelde onderdelen voor Kademe 2.0: paginakop met acties, toestandkaart, cijfertegel, cursuskaart, lesregel, voortgangsbalk met "4 van 6", levelring, trofee, klasbadge, resultaatkaart, onderbalk, lijst (tabel op desktop, kaarten op de telefoon) en meer-menu, plus een focusring van 3px overal; schermafbeeldingstests uitgebreid met een staalkaart, een leerling halverwege, de 404-pagina, een ongeldige link en platformbeheer.

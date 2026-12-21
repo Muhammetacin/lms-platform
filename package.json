@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "1.4.9",
+  "version": "1.4.10",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -61,6 +61,7 @@
     "tokens:check": "node --experimental-strip-types scripts/generate-design-tokens.ts --check",
     "test:design-tokens": "node --experimental-strip-types --test tests/design-tokens.test.ts",
     "test:course-cover": "node --experimental-strip-types --test tests/course-cover.test.ts",
+    "test:playfulness": "node --experimental-strip-types --test tests/playfulness.test.ts",
     "test:kademe-ui": "node --experimental-strip-types --test tests/kademe-ui.test.ts",
     "test:interface-theme": "node --experimental-strip-types --test tests/interface-theme.test.ts",
     "test:learner-xp": "node --experimental-strip-types --test tests/learner-xp.test.ts tests/learner-trophy.test.ts",

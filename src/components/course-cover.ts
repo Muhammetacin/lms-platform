@@ -1,5 +1,6 @@
 import { createElement as h, type ReactNode } from "react";
 import { courseCoverMotifs, courseCoverPalettes } from "../lib/design-tokens.ts";
+import type { InterfaceTheme } from "../lib/interface-theme.ts";
 
 type Palette = (typeof courseCoverPalettes)[number];
 export type CourseCoverMotif = (typeof courseCoverMotifs)[number];
@@ -14,13 +15,23 @@ function hash(value: string) {
   return result;
 }
 
-/** v1.4.7 (Kademe 2.0, keuze 7): kleur en motief van een cursus, vast per cursus-id. */
-export function courseCoverFor(courseId: string): { palette: Palette; motif: CourseCoverMotif } {
+/** v1.4.10: het palet dat op de hoofdkleur van een thema lijkt; een cursusbeeld krijgt die kleur nooit. */
+export const themeCoverPalette: Record<InterfaceTheme, Palette["name"]> = { gece: "groen", lacivert: "blauw", mor: "paars" };
+
+/**
+ * v1.4.7 (Kademe 2.0, keuze 7): kleur en motief van een cursus. Het motief komt vast uit de cursus-id.
+ * v1.4.10 (designtafel): met `order` (volgorde van aanmaken binnen de school) krijgen opeenvolgende cursussen
+ * verschillende kleuren, zonder de kleur van het thema; zonder `order` komt ook de kleur uit de id.
+ */
+export function courseCoverFor(courseId: string, options: { order?: number; theme?: InterfaceTheme } = {}): { palette: Palette; motif: CourseCoverMotif } {
   const value = hash(courseId);
-  return {
-    palette: courseCoverPalettes[value % courseCoverPalettes.length],
-    motif: courseCoverMotifs[Math.floor(value / courseCoverPalettes.length) % courseCoverMotifs.length],
-  };
+  const motif = courseCoverMotifs[Math.floor(value / courseCoverPalettes.length) % courseCoverMotifs.length];
+  if (options.order === undefined || options.order < 0) {
+    return { palette: courseCoverPalettes[value % courseCoverPalettes.length], motif };
+  }
+  const avoid = options.theme ? themeCoverPalette[options.theme] : null;
+  const palettes = courseCoverPalettes.filter(({ name }) => name !== avoid);
+  return { palette: palettes[options.order % palettes.length]!, motif };
 }
 
 function motifShapes(motif: CourseCoverMotif, { tint, accent }: Palette): ReactNode[] {
@@ -72,8 +83,8 @@ function motifShapes(motif: CourseCoverMotif, { tint, accent }: Palette): ReactN
 }
 
 /** Decoratief cursusbeeld in Tegel-stijl: effen kleur met één geometrisch motief. */
-export function CourseCover({ courseId, className }: { courseId: string; className?: string }) {
-  const { palette, motif } = courseCoverFor(courseId);
+export function CourseCover({ courseId, order, theme, className }: { courseId: string; order?: number; theme?: InterfaceTheme; className?: string }) {
+  const { palette, motif } = courseCoverFor(courseId, { order, theme });
   return h("svg", {
     className: className ? `course-cover ${className}` : "course-cover",
     viewBox: "0 0 320 120",

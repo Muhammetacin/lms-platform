@@ -33,6 +33,13 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     const inactive = await db.organizationMembership.create({ data: { organizationId: orgA, userId: inactiveUser, active: false } });
     const coach = await db.organizationMembership.create({ data: { organizationId: orgA, userId: coachUser, role: "COACH" } });
     const outsider = await db.organizationMembership.create({ data: { organizationId: orgB, userId: outsiderUser } });
+    // v1.4.10: the leaderboard shows the learner's own class only.
+    const classA = await db.team.create({ data: { organizationId: orgA, name: "Klas A" } });
+    const classB = await db.team.create({ data: { organizationId: orgB, name: "Klas B" } });
+    await db.teamMembership.createMany({ data: [
+      ...[learner, peer, inactive, coach].map(({ id }) => ({ organizationId: orgA, teamId: classA.id, membershipId: id })),
+      { organizationId: orgB, teamId: classB.id, membershipId: outsider.id },
+    ] });
 
     const course = await db.course.create({ data: { organizationId: orgA, title: "XP course", status: "PUBLISHED", publishedAt: now } });
     const courseModule = await db.courseModule.create({ data: { organizationId: orgA, courseId: course.id, position: 1, title: "Module" } });
@@ -79,10 +86,14 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     const board = await store.getLeaderboard({ organizationId: orgA, userId: learnerUser }, now);
     assert.ok(board);
     assert.equal(board.viewerId, learner.id);
-    const byId = new Map(board.members.map((member) => [member.id, member]));
+    assert.equal(board.enabled, true);
+    assert.deepEqual(board.classes.map(({ id, name }) => [id, name]), [[classA.id, "Klas A"]]);
+    const byId = new Map(board.classes[0]!.members.map((member) => [member.id, member]));
+    // Inactive members and staff in the class never appear.
     assert.deepEqual([...byId.keys()].sort(), [learner.id, peer.id].sort());
-    assert.deepEqual(byId.get(learner.id), { id: learner.id, name: "Lotte", xp: 248, weekXp: 173 });
-    assert.deepEqual(byId.get(peer.id), { id: peer.id, name: "XP 1", xp: 90, weekXp: 0 });
+    // Everything happened in December, so this month equals all time here.
+    assert.deepEqual(byId.get(learner.id), { id: learner.id, name: "Lotte", xp: 248, weekXp: 173, monthXp: 248 });
+    assert.deepEqual(byId.get(peer.id), { id: peer.id, name: "XP 1", xp: 90, weekXp: 0, monthXp: 90 });
 
     const own = await store.getOwn({ organizationId: orgA, userId: learnerUser });
     assert.equal(own?.xp, 248);
@@ -105,7 +116,20 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     assert.equal(await store.getShared({ organizationId: orgA, userId: learnerUser }, peer.id), null);
 
     const outside = await store.getLeaderboard({ organizationId: orgB, userId: outsiderUser }, now);
-    assert.deepEqual(outside?.members, [{ id: outsider.id, name: "XP 4", xp: 155, weekXp: 155 }]);
+    assert.deepEqual(outside?.classes[0]?.members, [{ id: outsider.id, name: "XP 4", xp: 155, weekXp: 155, monthXp: 155 }]);
+
+    // A second class gives a second board with only its own learners.
+    const classA2 = await db.team.create({ data: { organizationId: orgA, name: "Klas A2" } });
+    await db.teamMembership.create({ data: { organizationId: orgA, teamId: classA2.id, membershipId: learner.id } });
+    const two = await store.getLeaderboard({ organizationId: orgA, userId: learnerUser }, now);
+    assert.deepEqual(two?.classes.map(({ name, members }) => [name, members.map(({ id }) => id).sort()]), [
+      ["Klas A", [learner.id].sort()], ["Klas A2", [learner.id]],
+    ]);
+    // Without a class there is nothing to compare; with the school switch off there is no board at all.
+    await db.teamMembership.deleteMany({ where: { membershipId: peer.id } });
+    assert.deepEqual((await store.getLeaderboard({ organizationId: orgA, userId: peerUser }, now))?.classes, []);
+    await db.organization.update({ where: { id: orgA }, data: { leaderboardEnabled: false } });
+    assert.deepEqual(await store.getLeaderboard({ organizationId: orgA, userId: learnerUser }, now), { viewerId: learner.id, enabled: false, classes: [] });
   } finally {
     if (seeded) {
       await db.organization.deleteMany({ where: { id: { in: [orgA, orgB] } } });

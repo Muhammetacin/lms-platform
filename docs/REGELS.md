@@ -105,6 +105,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Een klas hoort bij één school. De naam (2 tot 120 tekens) is uniek binnen de school; een beschrijving mag tot 500 tekens.
 - Een leerling kan in nul, één of meer klassen zitten. Alleen actieve leerlingen kunnen worden toegevoegd.
 - Leraar, schoolbeheerder en directeur maken klassen en delen leerlingen in. Een klas verwijderen wist alleen de indeling, niet de leerlingen.
+- **Viering** (sinds v1.4.10): elke klas heeft een standaard **rustig** (geen viering) of **feest** (een korte viering als een leerling een beloning behaalt; nooit met "minder beweging" van het toestel). Nieuwe klassen staan op rustig. De directeur of schoolbeheerder kiest dit per klas op de pagina Klassen (komt in het auditlog als klas gewijzigd). Een leerling kan op zijn profiel zelf rustig of feest kiezen, of de klas volgen; zit hij in meer klassen met een verschillende standaard, dan geldt rustig.
 - Staat er in het **klasboek** van de klas al aanwezigheid (zie 14b), dan kan alleen een **schoolbeheerder of de directeur** de klas verwijderen; de lessen en aanwezigheid verdwijnen dan mee. Een leraar krijgt een melding (sinds v1.3.1).
 
 ## 5. Cursussen, lessen, quizzen en opdrachten
@@ -171,7 +172,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 - Er zijn **99 levels**. Level 2 kost 7 XP; elke volgende stap kost ongeveer 4,5% meer. Level 99 vraagt ongeveer 10.900 XP (circa drie schooljaren).
 - Elke 10 levels hoort een rangnaam: Starter (1–9), Verkenner, Doorzetter, Kenner, Vakkundige, Expert, Meester, Grootmeester, Kampioen, Legende (90–99).
-- **Scorebord**: per school, alleen actieve leerlingen met XP. Keuze tussen "deze week" en "altijd"; top 10 plus je eigen plaats als je buiten de top valt. Gelijke XP deelt een plaats.
+- **Scorebord** (sinds v1.4.10): alleen binnen de **eigen klas**, alleen actieve leerlingen met XP. Zit een leerling in meer klassen, dan is er een scorebord per klas; zonder klas is er geen scorebord. Keuze tussen "deze week", "deze maand" (kalendermaand, Brusselse tijd) en "altijd"; top 10 plus je eigen plaats als je buiten de top valt. Gelijke XP deelt een plaats.
+- De **directeur of schoolbeheerder** (en de platformbeheerder) kan het scorebord voor de **hele school uitzetten** (pagina Klassen). Leerlingen zien dan een melding dat het uit staat; XP, levels en trofeeën blijven gewoon op hun profiel. Aan- en uitzetten komt in het auditlog.
 - Een week loopt van maandag tot en met zondag (Brusselse tijd). **Weekends tellen mee**, omdat de school ook in het weekend lesgeeft.
 - Bron: `src/lib/learner-xp-core.ts`.
 
@@ -241,7 +243,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 11. Auditlog
 
-- Belangrijke acties worden per school vastgelegd: wie, wat, wanneer en op welk item. Gelogd worden onder andere: leerlingen aanmaken, wijzigen, (de)activeren, verwijderen en importeren; rolwijzigingen; klassen en klasindeling; uitnodigingen versturen en activeren; cursustoewijzingen; school aanmaken, hernoemen, (de)activeren, archiveren en terugzetten; klasbadges maken, wijzigen, verwijderen, uitreiken, intrekken, verlengen en niet verlengen; een les, module of cursus met leerhistoriek definitief verwijderen.
+- Belangrijke acties worden per school vastgelegd: wie, wat, wanneer en op welk item. Gelogd worden onder andere: leerlingen aanmaken, wijzigen, (de)activeren, verwijderen en importeren; rolwijzigingen; klassen en klasindeling; uitnodigingen versturen en activeren; cursustoewijzingen; school aanmaken, hernoemen, (de)activeren, archiveren en terugzetten; klasbadges maken, wijzigen, verwijderen, uitreiken, intrekken, verlengen en niet verlengen; een les, module of cursus met leerhistoriek definitief verwijderen; het scorebord van de school aan- of uitzetten.
 - Wachtwoorden, uitnodigingslinks en e-mailadressen komen nooit in het auditlog.
 - Ook acties van de platformbeheerder worden gelogd.
 - **Bekijken**: alleen de **directeur** en de platformbeheerder zien het log, onder Auditlog (`/admin/audit`), met een filter per actie. Schoolbeheerders en leraren zien het niet.

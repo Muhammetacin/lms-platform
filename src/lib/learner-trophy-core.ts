@@ -264,6 +264,8 @@ export type LearnerStats = {
   baseXp: number;
   xp: number;
   weekXp: number;
+  /** v1.4.10: XP in de huidige kalendermaand (tijd van Brussel), voor het scorebord "Deze maand". */
+  monthXp: number;
   level: number;
   trophies: TrophyStatus[];
   /** Tier per course award id; absent when the course has no quiz. */
@@ -279,6 +281,12 @@ export function brusselsWeek(date: Date) {
   const utc = Date.UTC(year, month - 1, day);
   const weekday = (new Date(utc).getUTCDay() + 6) % 7;
   return utc / DAY - weekday;
+}
+
+/** v1.4.10: kalendermaand in Brussel als getal (jaar * 12 + maand). */
+export function brusselsMonth(date: Date) {
+  const [year, month] = brusselsDate.format(date).split("-").map(Number) as [number, number, number];
+  return year * 12 + (month - 1);
 }
 
 /** First moment a run of `length` consecutive active weeks is complete. */
@@ -422,7 +430,12 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
   const weekXp = baseXpEvents.filter((event) => inThisWeek(event.at)).reduce((sum, event) => sum + event.xp, 0)
     + earnedTrophies.filter((trophy) => inThisWeek(trophy.earnedAt)).reduce((sum, trophy) => sum + trophyXp[trophy.grade], 0);
 
-  return { baseXp, xp, weekXp, level: levelForXp(xp), trophies, awardTiers };
+  const thisMonth = brusselsMonth(now);
+  const inThisMonth = (at: Date | null) => at !== null && at <= now && brusselsMonth(at) === thisMonth;
+  const monthXp = baseXpEvents.filter((event) => inThisMonth(event.at)).reduce((sum, event) => sum + event.xp, 0)
+    + earnedTrophies.filter((trophy) => inThisMonth(trophy.earnedAt)).reduce((sum, trophy) => sum + trophyXp[trophy.grade], 0);
+
+  return { baseXp, xp, weekXp, monthXp, level: levelForXp(xp), trophies, awardTiers };
 }
 
 const gradeNames: Record<TrophyGrade, readonly [string, string]> = {

@@ -267,7 +267,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
   }
 });
 
-test("the leaderboard ranks XP from badges and certificates within the organization", async ({ page, e2e }) => {
+test("the leaderboard ranks XP from badges and certificates within the own class", async ({ page, e2e }) => {
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
   const org = crypto.randomUUID();
   const viewerId = crypto.randomUUID();
@@ -305,6 +305,16 @@ test("the leaderboard ranks XP from badges and certificates within the organizat
     await seedAwards(org, "Cleo", true, [["Cursus Sigma", "BADGE", true], ["Cursus Diploma", "CERTIFICATE", true]]);
     await seedAwards(org, "Inactieve collega", false, [["Cursus Inactief", "CERTIFICATE", true]]);
     await seedAwards(e2e.organizationB.id, "Andere school", true, [["Cursus Extern", "BADGE", true]]);
+    // v1.4.10: only the learner's own class counts; a learner of the same school in another class stays out.
+    await seedAwards(org, "Andere klas", true, [["Cursus Elders", "CERTIFICATE", true]]);
+    const team = crypto.randomUUID();
+    await db.query('INSERT INTO "Team" (id, "organizationId", name, "updatedAt") VALUES ($1, $2, $3, now())', [team, org, "Groep 5"]);
+    await db.query(`
+      INSERT INTO "TeamMembership" (id, "organizationId", "teamId", "membershipId")
+      SELECT gen_random_uuid(), m."organizationId", $1, m.id FROM "OrganizationMembership" m
+      JOIN "User" u ON u.id = m."userId"
+      WHERE m."organizationId" = $2 AND coalesce(m."employeeName", u.name) <> 'Andere klas'
+    `, [team, org]);
 
     await login(page, viewer);
     await page.setViewportSize({ width: 375, height: 812 });
@@ -325,7 +335,8 @@ test("the leaderboard ranks XP from badges and certificates within the organizat
       await expect(row.getByRole("cell")).toHaveText(values);
     }
     await expect(page.getByText("Je hebt nog geen XP verdiend.")).toBeVisible();
-    await expect(board.getByText(/Inactieve collega|Andere organisatie/)).toHaveCount(0);
+    await expect(board.getByText(/Inactieve collega|Andere organisatie|Andere klas/)).toHaveCount(0);
+    await expect(page.getByText("Groep 5", { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     await periods.getByRole("link", { name: "Deze week" }).click();
     await expect(page).toHaveURL(/\/learn\/leaderboard\?periode=week$/);

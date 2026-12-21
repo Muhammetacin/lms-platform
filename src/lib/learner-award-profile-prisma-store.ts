@@ -57,24 +57,48 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
 
+    /**
+     * Kademe 2.0 (v1.4.10, keuze 4): het scorebord toont alleen de eigen klas; een leerling in twee klassen krijgt
+     * een scorebord per klas. Staat het scorebord voor de school uit, dan is `enabled` false en zijn er geen klassen.
+     */
     getLeaderboard(identity: LearnerIdentity, now?: Date) {
       const { organizationId } = identity;
       return db.$transaction(async (transaction) => {
         const viewer = await activeLearnerMembership(transaction, identity);
         if (!viewer) return null;
+        const organization = await transaction.organization.findUnique({ where: { id: organizationId }, select: { leaderboardEnabled: true } });
+        if (!organization?.leaderboardEnabled) return { viewerId: viewer.id, enabled: false, classes: [] };
+        const teams = await transaction.team.findMany({
+          where: { organizationId, memberships: { some: { organizationId, membershipId: viewer.id } } },
+          select: {
+            id: true, name: true,
+            memberships: {
+              where: { organizationId, membership: { active: true, role: "MEMBER" } },
+              select: { membershipId: true },
+            },
+          },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+        });
+        if (teams.length === 0) return { viewerId: viewer.id, enabled: true, classes: [] };
         const xp = await readMemberXp(transaction, organizationId, { now });
+        const xpById = new Map(xp.map((entry) => [entry.membershipId, entry]));
+        const classmateIds = [...new Set(teams.flatMap((team) => team.memberships.map(({ membershipId }) => membershipId)))]
+          .filter((id) => xpById.has(id));
         const members = await transaction.organizationMembership.findMany({
-          where: { organizationId, id: { in: xp.map(({ membershipId }) => membershipId) } },
+          where: { organizationId, id: { in: classmateIds } },
           select: { id: true, ...colleagueNameFields },
         });
         const names = new Map(members.map((member) => [member.id, displayName(member)]));
         return {
           viewerId: viewer.id,
-          members: xp.map((entry) => ({
-            id: entry.membershipId,
-            name: names.get(entry.membershipId) ?? "Collega",
-            xp: entry.xp,
-            weekXp: entry.weekXp,
+          enabled: true,
+          classes: teams.map((team) => ({
+            id: team.id,
+            name: team.name,
+            members: team.memberships.flatMap(({ membershipId }) => {
+              const entry = xpById.get(membershipId);
+              return entry ? [{ id: membershipId, name: names.get(membershipId) ?? "Collega", xp: entry.xp, weekXp: entry.weekXp, monthXp: entry.monthXp }] : [];
+            }),
           })),
         };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
