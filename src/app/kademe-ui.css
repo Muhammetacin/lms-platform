@@ -2005,9 +2005,13 @@ a.k-person-cell-name,
 .k-auth-inline-link,
 .k-auth-foot a,
 .learner-privacy-link,
-.fb-link,
-.review-item-heading p a {
+.fb-link {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
+}
+
+/* Een cursusnaam kan lang zijn: deze link blijft inline zodat hij afbreekt, en wordt hoger via padding. */
+.review-item-heading p a {
+  padding-block: 4px;
 }
