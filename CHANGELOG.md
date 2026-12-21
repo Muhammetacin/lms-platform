@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.25 — 2026-12-21
+
+- Beheer deel 2, klasbadge (#215): kruimelpad en een kopkaart met het schild in de graadkleur, de graad als woord, de XP en hoe vaak de badge herhaald wordt; Bewerken en Verwijderen staan in het meer-menu. Daaronder de uitleg "Wanneer verdient een leerling deze badge?" en "Behaald door N leerlingen" met avatar, geldigheid als icoon + woord en "Opnieuw goedkeuren" alleen waar het nodig is; Niet verlengen en Intrekken staan in het meer-menu per leerling. Leerlingen met dezelfde datum staan vast op naam (e-mail).
+
 ## v1.4.24 — 2026-12-21
 
 - Beheer deel 2, nieuwe cursus en cursuskop (#215): Nieuwe cursus met kruimelpad, uitleg, het formulier naast een voorbeeld van het cursusbeeld en een kader "De cursus start als concept"; de cursus in beheer krijgt een kop met cursusbeeld, status als icoon + woord en Voorbeeld bekijken.

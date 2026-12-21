@@ -42,6 +42,8 @@ test("a class badge handed out by staff appears on the learner profile", async (
     await learner.close();
   }
 
+  // v1.4.25 (#215d): intrekken staat in het meer-menu van de leerling.
+  await page.locator('summary[aria-label="Meer acties voor MEMBER"]').click();
   await page.getByRole("button", { name: "Badge intrekken bij MEMBER" }).click();
   await expect(page.getByText("Nog niemand heeft deze badge.")).toBeVisible();
 });

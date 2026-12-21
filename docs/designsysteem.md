@@ -179,3 +179,10 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 
 - Nieuwe cursus vraagt alleen de basis (titel, beschrijving). Naast het formulier staat een voorbeeld van het cursusbeeld met de uitleg dat kleur en motief vanzelf komen; onder het formulier een kader dat de cursus als concept start.
 - De kop van een cursus in beheer: kruimelpad, cursusbeeld links (160px, op de telefoon over de hele breedte), status als icoon + woord en de beschrijving.
+
+## Beheer: klasbadge (v1.4.25)
+
+- Kopkaart `.class-badge-hero`: `KMedal` schild (88px) in de graadkleur, eyebrow "Klasbadge", h1, feiten (graad, XP, herhaling) met icoon. Rechts "Toekennen" (anker naar het formulier) en een `KMoreMenu` met Bewerken; Verwijderen alleen zolang niemand de badge heeft.
+- Twee kolommen (1:2, onder 960px onder elkaar): uitleg en houders. Elke houder: `KAvatar`, naam, `KStatusText` (geldig = groen vinkje, binnen 30 dagen = waarschuwing "Herhaal dit voor …", verlopen = grijs "Verlopen op …"), datum en wie toekende.
+- "Opnieuw goedkeuren" staat zichtbaar alleen als de badge verlopen is of binnen de controletermijn valt; anders in het meer-menu. Niet verlengen en Intrekken (gevaarlijk) zitten altijd in het meer-menu. De toegankelijke namen ("Badge intrekken bij X") blijven gelijk.
+- Telefoon: het meer-menu blijft rechts naast de naam, de knop "Opnieuw goedkeuren" krijgt een eigen regel.
