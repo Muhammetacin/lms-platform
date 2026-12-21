@@ -1,6 +1,7 @@
 import { createElement as h, type ReactNode } from "react";
 import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { AuthCardHeader } from "./auth-card-header.ts";
+import { PRIVACY_VERSION } from "../lib/privacy-consent-core.ts";
 
 /** LMS-157 (#167): every cookie Kademe sets. Keep in step with the code; tests/privacy.test.ts checks it. */
 export const privacyCookies = [
@@ -11,12 +12,15 @@ export const privacyCookies = [
   { name: "lms-interface-mode", nl: "Onthoudt licht of donker.", tr: "Açık veya koyu görünümü hatırlar.", lifetime: { nl: "1 jaar", tr: "1 yıl" } },
 ] as const;
 
-export const PRIVACY_VERSION_DATE = "2026-12-15";
+/** Date of this statement. Change it with every change to the text: everyone is then asked to confirm again. */
+export const PRIVACY_VERSION_DATE = PRIVACY_VERSION;
 
-export function PrivacyView({ language = "nl", languageControl, supportEmail }: {
+export function PrivacyView({ language = "nl", languageControl, supportEmail, consent }: {
   language?: InterfaceLanguage;
   languageControl?: ReactNode;
   supportEmail?: string | null;
+  /** LMS-179: the confirmation form, shown instead of the link back to signing in. */
+  consent?: ReactNode;
 }) {
   const t = interfaceText(language);
   const section = (id: string, title: string, ...body: ReactNode[]) =>
@@ -31,7 +35,11 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail }: 
       h(AuthCardHeader, { languageControl }),
       h("p", { className: "admin-eyebrow" }, t("Privacy en cookies", "Gizlilik ve çerezler")),
       h("h1", { id: "privacy-title" }, t("Hoe Kademe met je gegevens omgaat", "Kademe verilerini nasıl kullanır")),
-      h("p", { className: "privacy-updated" }, t("Laatst bijgewerkt op 15 december 2026.", "Son güncelleme: 15 Aralık 2026.")),
+      h("p", { className: "privacy-updated" }, t("Laatst bijgewerkt op 21 december 2026.", "Son güncelleme: 21 Aralık 2026.")),
+      consent ? h("p", { className: "privacy-consent-intro" }, t(
+        "Lees eerst hoe Kademe met je gegevens omgaat. Onderaan bevestig je dat je dit gelezen hebt; daarna kun je verder.",
+        "Önce Kademe'nin verilerini nasıl kullandığını oku. En altta bunu okuduğunu onaylarsın; sonra devam edebilirsin.",
+      )) : null,
 
       section("privacy-who", t("Wie is verantwoordelijk?", "Kim sorumlu?"),
         h("p", null, t(
@@ -92,6 +100,17 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail }: 
         )),
       ),
 
+      section("privacy-confirm", t("Bevestigen dat je dit gelezen hebt", "Okuduğunu onaylamak"),
+        h("p", null, t(
+          "Bij je eerste aanmelding bevestig je dat je deze verklaring gelezen hebt. Zonder die bevestiging kun je Kademe niet gebruiken. We bewaren welke versie je bevestigde en wanneer. Passen we deze verklaring aan, dan vragen we het opnieuw.",
+          "İlk kez giriş yapan herkes önce bu açıklamayı okuduğunu onaylar. Bu onay olmadan Kademe'yi kullanamazsın. Hangi sürümü ne zaman onayladığını saklarız. Bu açıklamayı değiştirirsek tekrar sorarız.",
+        )),
+        h("p", null, t(
+          "Je school gebruikt je gegevens om les te geven; dat is de grond waarop ze dat mag, niet je bevestiging. Met de bevestiging laat je weten dat je weet wat er met je gegevens gebeurt. Voor iets extra's, zoals een profielfoto, beslis je altijd zelf (onder 13 jaar: je ouders via de school).",
+          "Okulun verilerini ders vermek için kullanır; buna izin veren temel budur, senin onayın değil. Onayınla verilerine ne olduğunu bildiğini göstermiş olursun. Profil fotoğrafı gibi ekstra bir şeye her zaman kendin karar verirsin (13 yaşından küçüksen ailen okul aracılığıyla).",
+        )),
+      ),
+
       section("privacy-cookies", t("Cookies", "Çerezler"),
         h("p", null, t(
           "Kademe gebruikt alleen cookies die nodig zijn om het platform te laten werken. Er zijn geen cookies voor statistieken, reclame of sociale media. Daarom vragen we geen toestemming.",
@@ -113,7 +132,7 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail }: 
         ),
       ),
 
-      h("a", { className: "auth-link", href: "/login" }, t("Terug naar aanmelden", "Oturum açmaya dön")),
+      consent ?? h("a", { className: "auth-link", href: "/login" }, t("Terug naar aanmelden", "Oturum açmaya dön")),
     ),
   );
 }

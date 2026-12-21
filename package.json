@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "1.4.7",
+  "version": "1.4.8",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -65,6 +65,7 @@
     "test:learner-xp": "node --experimental-strip-types --test tests/learner-xp.test.ts tests/learner-trophy.test.ts",
     "test:security-headers": "node --experimental-strip-types --test tests/security-headers.test.ts",
     "test:privacy": "node --experimental-strip-types --test tests/privacy.test.ts",
+    "test:privacy-consent": "node --experimental-strip-types --test tests/privacy-consent.test.ts",
     "test:password-reset": "node --experimental-strip-types --test tests/password-reset.test.ts",
     "test:retention": "node --experimental-strip-types --test tests/retention.test.ts",
     "test:health": "node --experimental-strip-types --test tests/health.test.ts",

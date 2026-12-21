@@ -43,6 +43,12 @@ export default async function globalSetup() {
       await page.getByLabel("Wachtwoord").fill(environment.password);
       await page.getByRole("button", { name: "Aanmelden" }).click();
       await page.waitForURL((url) => url.pathname !== "/login", { timeout: 20_000 });
+      // LMS-179: demo accounts confirm the privacy statement once, like every new account.
+      if (new URL(page.url()).pathname === "/privacy/accept") {
+        await page.getByRole("checkbox", { name: /privacyverklaring gelezen/ }).check();
+        await page.getByRole("button", { name: "Akkoord en verder" }).click();
+        await page.waitForURL((url) => url.pathname !== "/privacy/accept", { timeout: 20_000 });
+      }
       await context.storageState({ path: resolve(authDirectory, `${role}.json`) });
       await context.close();
     }

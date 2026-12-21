@@ -35,6 +35,9 @@ model User {
   name         String?
   memberships  OrganizationMembership[]
   platformAdmin Boolean                 @default(false)
+  /// LMS-208: version (date) of the privacy statement the user last confirmed, and when.
+  privacyAcceptedVersion String?
+  privacyAcceptedAt DateTime?
   passwordCredential PasswordCredential?
   sessions     Session[]
   invitations  EmployeeInvitation[]

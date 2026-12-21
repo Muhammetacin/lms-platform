@@ -17,6 +17,7 @@
 | 8 | Meldingen (feedback) | Leraren, schoolbeheerders, directeur | Tekst, context (pagina, rol, browser), screenshots | Screenshots 6 maanden, tekst 2 jaar na afsluiten | Railway |
 | 9 | AI-cursusassistent | Leraren | Wie genereerde wat (logboek); inhoud gaat naar Anthropic | Logboek 1 jaar | Railway, Anthropic (alleen lesinhoud) |
 | 10 | Inlogbeveiliging | Iedereen die inlogt | Hash van e-mail en IP-adres, aantal pogingen | 5 minuten | Railway |
+| 11 | Bevestiging privacyverklaring | Iedereen die zich aanmeldt | Versie (datum) van de verklaring en tijdstip van bevestigen | Zolang het account bestaat | Railway |
 
 **Beveiligingsmaatregelen**: zie bijlage A van de [verwerkersovereenkomst](verwerkersovereenkomst.md) en `docs/security-audit-2026-12.md`.
 **Doorgifte buiten de EER**: zie [subverwerkers.md](subverwerkers.md).

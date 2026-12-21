@@ -21,6 +21,8 @@ export type AuthenticatedUser = {
   id: string;
   email: string;
   name: string | null;
+  /** LMS-179: version of the privacy statement this user last confirmed (absent = not loaded). */
+  privacyAcceptedVersion?: string | null;
 };
 
 export type LoginCredentials = {

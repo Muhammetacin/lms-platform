@@ -17,7 +17,7 @@ export async function collectPersonalData(db: Db, organizationId: string, member
     select: {
       id: true, role: true, active: true, employeeName: true, jobTitle: true, department: true, phone: true,
       employeeNumber: true, createdAt: true, userId: true,
-      user: { select: { email: true, name: true, createdAt: true } },
+      user: { select: { email: true, name: true, createdAt: true, privacyAcceptedVersion: true, privacyAcceptedAt: true } },
       organization: { select: { name: true } },
       profilePhoto: { select: { mediaType: true, bytes: true } },
     },
@@ -72,6 +72,9 @@ export async function collectPersonalData(db: Db, organizationId: string, member
       phone: membership.phone,
       studentNumber: membership.employeeNumber,
       accountCreatedAt: membership.user.createdAt.toISOString(),
+      privacyStatementConfirmed: membership.user.privacyAcceptedAt
+        ? { version: membership.user.privacyAcceptedVersion, at: membership.user.privacyAcceptedAt.toISOString() }
+        : null,
       joinedSchoolAt: membership.createdAt.toISOString(),
       profilePhoto: membership.profilePhoto
         ? { mediaType: membership.profilePhoto.mediaType, base64: Buffer.from(membership.profilePhoto.bytes).toString("base64") }

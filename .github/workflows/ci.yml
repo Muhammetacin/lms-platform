@@ -362,6 +362,9 @@ jobs:
       - name: Privacy and cookie statement unit tests
         run: pnpm test:privacy
 
+      - name: Privacy consent unit tests
+        run: pnpm test:privacy-consent
+
       - name: Password reset unit tests
         run: pnpm test:password-reset
 

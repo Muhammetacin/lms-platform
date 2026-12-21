@@ -42,7 +42,7 @@ export const authStore: AuthStore = {
       where: { tokenHash },
       select: {
         expiresAt: true,
-        user: { select: { id: true, email: true, name: true } },
+        user: { select: { id: true, email: true, name: true, privacyAcceptedVersion: true } },
       },
     });
     if (!session) return null;
