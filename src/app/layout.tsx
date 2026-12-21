@@ -8,6 +8,7 @@ import { readInterfaceAppearance } from "@/lib/interface-theme-server";
 import "./tokens.generated.css";
 import "./globals.css";
 import "./kademe-ui.css";
+import "./auth-shell.css";
 import "./themes.css";
 
 // Huisstijl: Inter voor alle tekst; latin-ext voor de Turkse letters (ğ, ş, İ, ı).

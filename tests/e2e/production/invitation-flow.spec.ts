@@ -30,7 +30,7 @@ test("a CSV-imported employee requests their first password from the sign-in pag
   try {
     const learner = await learnerContext.newPage();
     await learner.goto("/login");
-    await learner.getByRole("link", { name: "Eerste keer aanmelden?" }).click();
+    await learner.getByRole("link", { name: "Account activeren" }).click();
     await learner.getByLabel("E-mailadres", { exact: true }).fill(email);
     await learner.getByRole("button", { name: "Activatielink aanvragen" }).click();
     await expect(learner.getByRole("status")).toContainText("Als je account klaarstaat");

@@ -146,6 +146,18 @@ export const visualPages: VisualPage[] = [
   },
   { name: "pagina-niet-gevonden", role: "leerling", path: "/bestaat-niet", status: 404 },
   { name: "ongeldige-link", role: "publiek", path: "/auth/activate?token=ongeldig" },
+  {
+    name: "aanmelden-fout", role: "publiek", path: "/login", viewportOnly: true,
+    prepare: async (page) => {
+      // v1.4.19: an address that does not exist, so no real account is slowed down.
+      await page.locator("#email").fill("niemand@example.test");
+      await page.locator("#password").fill("niet-het-goede-wachtwoord");
+      await page.locator('form button[type="submit"]').click();
+      await page.locator(".k-auth-alert").waitFor();
+    },
+  },
+  { name: "wachtwoord-vergeten", role: "publiek", path: "/auth/forgot-password" },
+  { name: "privacy", role: "publiek", path: "/privacy" },
   { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },
 ];
 

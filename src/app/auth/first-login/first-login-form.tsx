@@ -1,13 +1,13 @@
 "use client";
 
 import { LanguagePicker, useInterfaceLanguage } from "@/components/interface-language";
-import { AuthCardHeader } from "@/components/auth-card-header";
+import { AuthAlert, AuthHeading, AuthLayout, AuthSecondaryLink } from "@/components/auth-layout";
 import { interfaceText } from "@/lib/interface-language";
-import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 
 export default function FirstLoginForm() {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const sending = useRef(false);
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -38,24 +38,22 @@ export default function FirstLoginForm() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card" aria-labelledby="first-login-title">
-        <AuthCardHeader languageControl={<LanguagePicker />} />
-        <p className="admin-eyebrow">{t("Accounttoegang", "Hesap erişimi")}</p>
-        <h1 id="first-login-title">{t("Eerste keer aanmelden", "İlk giriş")}</h1>
-        {sent ? (
-          <p role="status">{t("Als je account klaarstaat, ontvang je een e-mail met een link om je wachtwoord te kiezen.", "Hesabınız hazırsa parola belirleme bağlantısı içeren bir e-posta alırsınız.")}</p>
-        ) : (
-          <form className="auth-form" method="post" action="/api/auth/invitations/request" onSubmit={requestLink}>
-            <p>{t("Gebruik het e-mailadres dat je school voor je account heeft opgegeven.", "Okulunuzun hesabınız için belirttiği e-posta adresini kullanın.")}</p>
+    <AuthLayout language={language} languageControl={<LanguagePicker />} labelledBy="first-login-title">
+      <AuthHeading id="first-login-title" title={t("Account activeren", "Hesabı etkinleştir")}
+        lead={sent ? undefined : t("Gebruik het e-mailadres dat je school voor je account heeft opgegeven. Je krijgt een link om je wachtwoord te kiezen.", "Okulunun hesabın için verdiği e-posta adresini kullan. Parolanı belirlemen için bir bağlantı alırsın.")} />
+      {sent ? (
+        <AuthAlert tone="success" title={t("Kijk in je mailbox", "E-postanı kontrol et")} text={t("Als je account klaarstaat, ontvang je een e-mail met een link om je wachtwoord te kiezen.", "Hesabınız hazırsa parola belirleme bağlantısı içeren bir e-posta alırsınız.")} />
+      ) : (
+        <form className="auth-form k-auth-form" method="post" action="/api/auth/invitations/request" onSubmit={requestLink}>
+          {error && <AuthAlert title={t("Dat lukte niet", "Bu olmadı")} text={error} />}
+          <div className="k-auth-field">
             <label htmlFor="first-login-email">{t("E-mailadres", "E-posta adresi")}</label>
             <input name="email" id="first-login-email" type="email" autoComplete="email" required disabled={pending} />
-            {error && <p className="auth-error" role="alert">{error}</p>}
-            <button type="submit" disabled={pending}>{pending ? t("Aanvragen…", "İsteniyor…") : t("Activatielink aanvragen", "Etkinleştirme bağlantısı iste")}</button>
-          </form>
-        )}
-        <Link className="auth-link" href="/login">{t("Terug naar aanmelden", "Oturum açma sayfasına dön")}</Link>
-      </section>
-    </main>
+          </div>
+          <button type="submit" disabled={pending}>{pending ? t("Aanvragen…", "İsteniyor…") : t("Activatielink aanvragen", "Etkinleştirme bağlantısı iste")}</button>
+        </form>
+      )}
+      <AuthSecondaryLink href="/login" icon="previous">{t("Terug naar aanmelden", "Oturum açma sayfasına dön")}</AuthSecondaryLink>
+    </AuthLayout>
   );
 }

@@ -146,3 +146,10 @@ donker leesbaar blijft. Een donker paneel (zoals de zijbalk van de meldingen) ge
 `--k-color-on-inverse` en `--k-color-inverse-muted`.
 
 Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basisbeelden in dezelfde PR.
+
+## Aanmelden en publieke pagina's (v1.4.19)
+
+- `src/components/auth-layout.ts`: `AuthLayout` (merkvlak vanaf 1024px, kop met logo en taal, kaart van 440px, voet met Privacy en cookies), `AuthHeading`, `AuthAlert` (fout of bevestiging als blok met icoon), `AuthSecondaryLink` en `PublicStatePage` (kop met logo, taal en Aanmelden voor 404, voorbeeld niet beschikbaar en privacy). Stijl in `src/app/auth-shell.css`.
+- Een aanmeldfout zegt nooit welk veld fout is en geeft geen hint (zoals hoofdletters). Beide velden krijgen `aria-invalid`.
+- De knop om het wachtwoord te tonen heet "Toon wat je typt" (`aria-pressed`), zodat hij niet als tweede "Wachtwoord" gevonden wordt.
+- Een link die niet meer werkt is een toestandkaart in het midden: illustratie, kop, één zin, één knop, hulpzin.

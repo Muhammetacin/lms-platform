@@ -1,6 +1,7 @@
 import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, type FormEvent, type ReactNode } from "react";
-import { AuthCardHeader } from "./auth-card-header.ts";
+import { AuthAlert, AuthHeading, AuthLayout, AuthSecondaryLink } from "./auth-layout.ts";
+import { UiIcon } from "./ui-icon.ts";
 
 export function LoginFormView({
   pending,
@@ -8,49 +9,70 @@ export function LoginFormView({
   onSubmit,
   language = "nl",
   languageControl,
+  passwordVisible = false,
+  onTogglePassword,
 }: {
   pending: boolean;
   language?: InterfaceLanguage;
   languageControl?: ReactNode;
   errorMessage: string | null;
   onSubmit(event: FormEvent<HTMLFormElement>): void;
+  passwordVisible?: boolean;
+  onTogglePassword?(): void;
 }) {
   const t = interfaceText(language);
-  return h("main", { className: "auth-page" },
-    h("section", { className: "auth-card", "aria-labelledby": "login-title" },
-      h(AuthCardHeader, { languageControl }),
-      h("p", { className: "admin-eyebrow" }, t("Aanmelden", "Oturum açma")),
-      h("h1", { id: "login-title" }, t("Meld je aan bij je school", "Okul hesabınla oturum aç")),
-      h("form", {
-        className: "auth-form",
-        method: "post",
-        action: "/api/auth/login",
-        onSubmit,
-      },
-      h("label", { htmlFor: "email" }, t("E-mailadres", "E-posta adresi")),
-      h("input", {
-        id: "email",
-        name: "email",
-        type: "email",
-        autoComplete: "username",
-        autoCapitalize: "none",
-        spellCheck: false,
-        required: true,
-      }),
-      h("label", { htmlFor: "password" }, t("Wachtwoord", "Parola")),
-      h("input", {
-        id: "password",
-        name: "password",
-        type: "password",
-        autoComplete: "current-password",
-        required: true,
-      }),
-      errorMessage ? h("p", { className: "auth-error", role: "alert" }, errorMessage) : null,
-      h("button", { type: "submit", disabled: pending }, pending ? t("Bezig met aanmelden…", "Oturum açılıyor…") : t("Aanmelden", "Oturum aç")),
+  const invalid = errorMessage ? true : undefined;
+  return h(AuthLayout, { language, languageControl, labelledBy: "login-title" },
+    h(AuthHeading, {
+      id: "login-title",
+      title: t("Aanmelden", "Oturum aç"),
+      lead: t("Meld je aan met het account van je school.", "Okulunun verdiği hesapla oturum aç."),
+    }),
+    h("form", { className: "auth-form k-auth-form", method: "post", action: "/api/auth/login", onSubmit },
+      errorMessage ? h(AuthAlert, { title: t("Aanmelden lukte niet", "Oturum açılamadı"), text: errorMessage }) : null,
+      h("div", { className: "k-auth-field" },
+        h("label", { htmlFor: "email" }, t("E-mailadres", "E-posta adresi")),
+        h("input", {
+          id: "email",
+          name: "email",
+          type: "email",
+          autoComplete: "username",
+          autoCapitalize: "none",
+          spellCheck: false,
+          required: true,
+          "aria-invalid": invalid,
+        }),
       ),
-      h("a", { className: "auth-link auth-forgot-link", href: "/auth/forgot-password" }, t("Wachtwoord vergeten?", "Parolanı mı unuttun?")),
-      h("a", { className: "auth-link", href: "/auth/first-login" }, t("Eerste keer aanmelden?", "İlk kez mi giriş yapıyorsunuz?")),
-      h("a", { className: "auth-link auth-privacy-link", href: "/privacy" }, t("Privacy en cookies", "Gizlilik ve çerezler")),
+      h("div", { className: "k-auth-field" },
+        h("div", { className: "k-auth-label-row" },
+          h("label", { htmlFor: "password" }, t("Wachtwoord", "Parola")),
+          h("a", { className: "k-auth-inline-link", href: "/auth/forgot-password" }, t("Wachtwoord vergeten?", "Parolanı mı unuttun?")),
+        ),
+        h("div", { className: "k-auth-password" },
+          h("input", {
+            id: "password",
+            name: "password",
+            type: passwordVisible ? "text" : "password",
+            autoComplete: "current-password",
+            required: true,
+            "aria-invalid": invalid,
+          }),
+          onTogglePassword ? h("button", {
+            type: "button",
+            className: "k-auth-reveal",
+            "aria-pressed": passwordVisible,
+            "aria-controls": "password",
+            "aria-label": t("Toon wat je typt", "Yazdığını göster"),
+            title: t("Toon wat je typt", "Yazdığını göster"),
+            onClick: onTogglePassword,
+          }, h(UiIcon, { name: "view" })) : null,
+        ),
+      ),
+      h("button", { type: "submit", disabled: pending }, pending ? t("Bezig met aanmelden…", "Oturum açılıyor…") : t("Aanmelden", "Oturum aç")),
+    ),
+    h("div", { className: "k-auth-more" },
+      h("p", null, t("Heb je een uitnodiging van je school gekregen?", "Okulundan bir davet e-postası mı aldın?")),
+      h(AuthSecondaryLink, { href: "/auth/first-login", icon: "userPlus" }, t("Account activeren", "Hesabı etkinleştir")),
     ),
   );
 }
