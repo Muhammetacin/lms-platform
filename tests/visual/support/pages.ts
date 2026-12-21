@@ -191,6 +191,16 @@ export const visualPages: VisualPage[] = [
   { name: "klassen", role: "schoolbeheerder", path: "/admin/teams", key: true },
   { name: "klasdetail", role: "schoolbeheerder", path: firstClassHref, key: true },
   { name: "persoon", role: "schoolbeheerder", path: firstLearnerHref, key: true },
+  // v1.4.25 (#215d): de eerste klasbadge met houders.
+  {
+    name: "klasbadge-detail", role: "leraar", key: true,
+    path: async (page) => {
+      await page.goto("/admin/badges");
+      const href = await page.locator('main a[href^="/admin/badges/"]').first().getAttribute("href");
+      if (!href) throw new Error("No class badge found.");
+      return href;
+    },
+  },
   // v1.4.24 (#215c): nieuwe cursus en de kop van een cursus in beheer.
   { name: "nieuwe-cursus", role: "schoolbeheerder", path: "/admin/courses/new", key: true },
   { name: "cursus-beheer", role: "schoolbeheerder", path: adminCourseSubpage("") },
