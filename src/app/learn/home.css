@@ -68,16 +68,6 @@
   line-height: var(--k-leading-2xl);
 }
 
-.home-continue-body h2 a {
-  color: var(--k-color-ink);
-  text-decoration: none;
-}
-
-.home-continue-body h2 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .home-continue-lesson {
   color: var(--k-color-muted);
   font-size: var(--k-text-md);

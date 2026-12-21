@@ -75,7 +75,8 @@ function ContinueCard({ course, language, coverOrder, theme }: { course: Learner
       </div>
       <div className="home-continue-body">
         <p className="k-eyebrow">{started ? t("Ga verder", "Devam et") : t("Begin hier", "Buradan başla")}</p>
-        <h2 id="home-continue-title"><Link href={`/learn/courses/${course.id}`} prefetch={false}>{course.title}</Link></h2>
+        {/* The title is no link: the course card below and the action button already lead there (one link per destination). */}
+        <h2 id="home-continue-title">{course.title}</h2>
         <p className="home-continue-lesson">
           {t(`Les ${lessonNumber} van ${number.format(course.progress.total)}`, `Ders ${lessonNumber} / ${number.format(course.progress.total)}`)}
           {" · "}<span>{next.title}</span>
