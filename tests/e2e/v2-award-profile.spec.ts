@@ -244,7 +244,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
       await learner.goto("/learn/catalog");
       await expect(entry).toContainText(description);
       await learner.goto(coursePath);
-      await expect(learner.getByText("3 van 3 lessen afgerond")).toBeVisible();
+      await expect(learner.getByText("3 van 3 lessen af", { exact: true })).toBeVisible();
       await learner.goto(`${coursePath}/tasks/${taskId}`);
       await expect(learner.getByRole("heading", { name: "Goedgekeurd" })).toBeVisible();
       await page.goto(`/admin/reports/${courseId}`);
