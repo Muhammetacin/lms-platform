@@ -358,12 +358,12 @@
   margin: 0;
 }
 
-.class-badge-page .class-badge-holders {
+.class-badge-holders--detail {
   display: grid;
   gap: var(--k-space-2);
 }
 
-.class-badge-page .class-badge-holders li {
+.class-badge-holders--detail li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -373,7 +373,7 @@
   border-radius: var(--k-radius-md);
 }
 
-.class-badge-page .class-badge-holders li:first-child {
+.class-badge-holders--detail li:first-child {
   border-top: 2px solid var(--k-color-border);
 }
 
@@ -392,7 +392,7 @@
   overflow-wrap: anywhere;
 }
 
-.class-badge-page .class-badge-holders .class-badge-actions {
+.class-badge-holders--detail .class-badge-actions {
   display: flex;
   align-items: center;
   gap: var(--k-space-2);
@@ -425,16 +425,16 @@
   }
 
   /* Het meer-menu blijft rechts naast de naam; alleen "Opnieuw goedkeuren" krijgt een eigen regel. */
-  .class-badge-page .class-badge-holders .class-badge-actions {
+  .class-badge-holders--detail .class-badge-actions {
     display: contents;
   }
 
-  .class-badge-page .class-badge-holders .class-badge-actions > .k-more-menu {
+  .class-badge-holders--detail .class-badge-actions > .k-more-menu {
     grid-column: 3;
     grid-row: 1;
   }
 
-  .class-badge-page .class-badge-holders .class-badge-actions > button {
+  .class-badge-holders--detail .class-badge-actions > button {
     grid-column: 2 / -1;
     grid-row: 2;
     justify-self: start;
