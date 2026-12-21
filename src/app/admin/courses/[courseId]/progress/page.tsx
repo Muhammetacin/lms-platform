@@ -85,7 +85,7 @@ export default async function CourseProgressPage({
               key: id,
               cells: {
                 name: <span className="k-person-cell">
-                  <KAvatar name={name} seed={id} />
+                  <KAvatar name={name} />
                   <span className="k-person-cell-text">
                     <span className="k-person-cell-name">{name}</span>
                     {name !== email ? <span className="k-person-cell-meta">{email}</span> : null}

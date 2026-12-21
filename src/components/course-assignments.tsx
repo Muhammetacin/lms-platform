@@ -276,7 +276,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
             {assignments.map((item) => (
               <li key={`${item.type}:${item.targetId}`}>
                 <span className="k-person-cell">
-                  <KAvatar name={item.name} seed={item.targetId} shape={item.type === "team" ? "tile" : "circle"} />
+                  <KAvatar name={item.name} shape={item.type === "team" ? "tile" : "circle"} />
                   <span className="k-person-cell-text">
                     <strong className="k-person-cell-name">{item.name}</strong>
                     <span className="k-person-cell-meta">
