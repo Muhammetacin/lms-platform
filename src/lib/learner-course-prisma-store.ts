@@ -35,7 +35,7 @@ export function createPrismaLearnerCourseStore(db: PrismaClient) {
         if (!member) return [];
         const courses = await transaction.course.findMany({
           where: accessibleCourseWhere(identity),
-          select: { id: true, title: true, description: true },
+          select: { id: true, title: true, description: true, awardKind: true },
           orderBy: [{ title: "asc" }, { id: "asc" }],
         });
         if (!courses.length) return [];
@@ -57,11 +57,15 @@ export function createPrismaLearnerCourseStore(db: PrismaClient) {
         return courses.map((course) => {
           const { lessons, completedByMember } = activity.get(course.id)!;
           const completed = completedByMember.get(member.id);
-          const nextLesson = lessons.find(({ id }) => !completed?.has(id));
+          const nextIndex = lessons.findIndex(({ id }) => !completed?.has(id));
+          const nextLesson = nextIndex === -1 ? undefined : lessons[nextIndex];
           return {
             ...course,
+            // v1.4.12 (#209): meta op de cursuskaart.
+            lessonCount: lessons.length,
+            quizCount: lessons.filter(({ type }) => type === "QUIZ").length,
             progress: { completed: completed?.size ?? 0, total: lessons.length },
-            nextLesson: nextLesson ? { ...nextLesson, waitingForReview: pending.has(nextLesson.id) } : null,
+            nextLesson: nextLesson ? { ...nextLesson, number: nextIndex + 1, waitingForReview: pending.has(nextLesson.id) } : null,
             award: awardsByCourse.get(course.id) ?? null,
           };
         });

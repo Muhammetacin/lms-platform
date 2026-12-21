@@ -92,7 +92,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
     await login(learner, learnerAccount);
     await learner.getByRole("navigation", { name: "Leeromgeving" }).getByRole("link", { name: "Catalogus", exact: true }).click();
     const entry = learner.getByRole("listitem").filter({ has: learner.getByRole("heading", { name: title }) });
-    await entry.getByRole("button", { name: "Start cursus" }).click();
+    await entry.getByRole("button", { name: "Inschrijven" }).click();
     const coursePath = `/learn/courses/${courseId}`;
     await expect(learner).toHaveURL(new RegExp(`${coursePath}$`));
     const myCourses = learner.getByRole("navigation", { name: "Leeromgeving" })

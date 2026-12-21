@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.12 — 2026-12-21
+
+- Mijn cursussen en catalogus (#209): welkomstkop met voornaam, kaart "Ga verder" met de volgende les, tegels voor level, XP deze week en weken op rij, "Deze week in de klas" (volgende les en huiswerk) als het klasboek aanstaat, en nieuwe cursuskaarten met aantal lessen, quizzen en beloning; de catalogus gebruikt dezelfde kaarten met de knop "Inschrijven".
+
 ## v1.4.11 — 2026-12-21
 
 - Cursuspagina en lesscherm (#210): cursus met beeld, voortgangsring en één knop "Verder: les N", modules om open te klappen met genummerde lesregels (klaar / nu / wacht op leraar), beloning opzij; elke les heeft een eigen scherm met kruimelpad, "Les N van M" en een onderbalk "Les afronden en verder"; het opdrachtscherm toont eerst wat je moet doen, dan de status met feedback van de leraar (naam en initialen) en eerdere inzendingen ingeklapt.

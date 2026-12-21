@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  attendanceStreak, brusselsWeek, computeLearnerStats, courseAwardTier, platinumTrophy, trophyCatalog, trophyXp, weekStreak, yearOfAttendance,
+  attendanceStreak, brusselsWeek, currentWeekStreak, computeLearnerStats, courseAwardTier, platinumTrophy, trophyCatalog, trophyXp, weekStreak, yearOfAttendance,
   yearPresentTrophy, type AttendanceStatus, type LearnerEvents,
 } from "../src/lib/learner-trophy-core.ts";
 import { xpRewards } from "../src/lib/learner-xp-core.ts";
@@ -188,4 +188,21 @@ test("Een jaar lang present needs every lesson attended for a year; any absence,
   assert.equal(year?.grade, "PLATINUM");
   // The general platinum does not need the year trophy, but does need the classbook bronze, silver and gold.
   assert.equal(stats.trophies.find(({ id }) => id === platinumTrophy.id)?.earned, false);
+});
+
+test("v1.4.12: weeks in a row count up to this week, or last week while this week is still empty", () => {
+  // Wednesday 16 December 2026, Brussels.
+  const now = new Date("2026-12-16T10:00:00Z");
+  const at = (iso: string) => new Date(iso);
+  assert.equal(currentWeekStreak([], now), 0);
+  assert.equal(currentWeekStreak([at("2026-12-14T09:00:00Z")], now), 1);
+  // Three weeks running, the last one being this week.
+  assert.equal(currentWeekStreak([at("2026-11-30T09:00:00Z"), at("2026-12-07T09:00:00Z"), at("2026-12-15T09:00:00Z")], now), 3);
+  // This week still empty: the run up to last week still counts.
+  assert.equal(currentWeekStreak([at("2026-11-30T09:00:00Z"), at("2026-12-12T09:00:00Z")], now), 2);
+  // A gap of a whole week breaks the run.
+  assert.equal(currentWeekStreak([at("2026-11-23T09:00:00Z"), at("2026-12-14T09:00:00Z")], now), 1);
+  assert.equal(currentWeekStreak([at("2026-11-30T09:00:00Z")], now), 0);
+  // Activity in the future never counts.
+  assert.equal(currentWeekStreak([at("2026-12-20T09:00:00Z")], now), 0);
 });

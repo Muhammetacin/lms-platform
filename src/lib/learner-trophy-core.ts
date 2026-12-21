@@ -266,6 +266,8 @@ export type LearnerStats = {
   weekXp: number;
   /** v1.4.10: XP in de huidige kalendermaand (tijd van Brussel), voor het scorebord "Deze maand". */
   monthXp: number;
+  /** v1.4.12: weken op rij met leeractiviteit, tot en met deze week (of vorige week als deze week nog leeg is). */
+  activeWeeks: number;
   level: number;
   trophies: TrophyStatus[];
   /** Tier per course award id; absent when the course has no quiz. */
@@ -304,6 +306,22 @@ export function weekStreak(activity: Date[], length: number): Earned {
     if (run >= length) return { at: firstPerWeek.get(weeks[index]!)! };
   }
   return null;
+}
+
+/**
+ * v1.4.12 (#209): huidige reeks actieve weken. Een week telt als de leerling die week iets deed (les, quiz, opdracht).
+ * Is deze week nog leeg, dan telt de reeks tot vorige week door: de reeks breekt pas als een hele week voorbij is.
+ */
+export function currentWeekStreak(activity: Date[], now = new Date()) {
+  const weeks = new Set(activity.filter((date) => date <= now).map(brusselsWeek));
+  let week = brusselsWeek(now);
+  if (!weeks.has(week)) week -= 7;
+  let streak = 0;
+  while (weeks.has(week)) {
+    streak += 1;
+    week -= 7;
+  }
+  return streak;
 }
 
 function xpReached(events: Array<{ xp: number; at: Date }>, target: number): Earned {
@@ -435,7 +453,9 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
   const monthXp = baseXpEvents.filter((event) => inThisMonth(event.at)).reduce((sum, event) => sum + event.xp, 0)
     + earnedTrophies.filter((trophy) => inThisMonth(trophy.earnedAt)).reduce((sum, trophy) => sum + trophyXp[trophy.grade], 0);
 
-  return { baseXp, xp, weekXp, monthXp, level: levelForXp(xp), trophies, awardTiers };
+  const activeWeeks = currentWeekStreak(derived.activity, now);
+
+  return { baseXp, xp, weekXp, monthXp, activeWeeks, level: levelForXp(xp), trophies, awardTiers };
 }
 
 const gradeNames: Record<TrophyGrade, readonly [string, string]> = {
