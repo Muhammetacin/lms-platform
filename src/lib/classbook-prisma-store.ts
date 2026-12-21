@@ -59,7 +59,7 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
     },
 
     async listTeams(organizationId) {
-      return db.team.findMany({ where: { organizationId }, orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true } });
+      return db.team.findMany({ where: { organizationId, archivedAt: null }, orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true } });
     },
 
     async teamWeek(organizationId, teamId, weekStart, weekEnd) {
@@ -88,7 +88,8 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
 
     async createSession(organizationId, userId, teamId, input) {
       return db.$transaction(async (transaction) => {
-        const team = await transaction.team.findFirst({ where: { id: teamId, organizationId }, select: { id: true } });
+        // v1.4.20: in een gearchiveerde klas komen geen nieuwe lessen meer.
+        const team = await transaction.team.findFirst({ where: { id: teamId, organizationId, archivedAt: null }, select: { id: true } });
         if (!team) return { kind: "not_found" as const };
         const row = await transaction.classSession.create({
           data: { ...input, date: dateFromIso(input.date), organizationId, teamId, createdById: userId },

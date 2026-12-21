@@ -30,25 +30,23 @@ const orgB = "2efc943b-32ac-4af9-8db7-8d5bfa9cc6aa";
 const teamA = "380645db-557b-4d1d-b294-fc65c92da9d3";
 const teamB = "f646453b-b600-461f-9b44-c5d236ecdd58";
 
+const defaults = { playfulness: "CALM" as const, leaderboardEnabled: true, archivedAt: null, learnerCount: 0, teacherNames: [] as string[] };
+
 function withoutOrganization(team: Team & { organizationId: string }): Team {
-  return {
-    id: team.id,
-    name: team.name,
-    description: team.description,
-    createdAt: team.createdAt,
-    updatedAt: team.updatedAt,
-  };
+  const { organizationId, ...rest } = team;
+  void organizationId;
+  return rest;
 }
 
 class MemoryStore implements TeamStore {
   readonly teams = new Map<string, Team & { organizationId: string }>();
-  readonly scopes: Array<{ operation: string; organizationId: string; teamId?: string }> = [];
+  readonly scopes: Array<{ operation: string; organizationId: string; teamId?: string; archived?: true }> = [];
   private sequence = 0;
 
-  async list(organizationId: string) {
-    this.scopes.push({ operation: "list", organizationId });
+  async list(organizationId: string, filter?: { archived: boolean }) {
+    this.scopes.push({ operation: "list", organizationId, ...(filter?.archived ? { archived: true } : {}) });
     return [...this.teams.values()]
-      .filter((team) => team.organizationId === organizationId)
+      .filter((team) => team.organizationId === organizationId && (team.archivedAt !== null) === Boolean(filter?.archived))
       .sort((left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id))
       .map(withoutOrganization);
   }
@@ -67,7 +65,7 @@ class MemoryStore implements TeamStore {
     }
     const now = new Date();
     const id = `00000000-0000-4000-8000-${String(++this.sequence).padStart(12, "0")}`;
-    const team = { id, ...input, organizationId, createdAt: now, updatedAt: now };
+    const team = { id, ...defaults, ...input, organizationId, createdAt: now, updatedAt: now };
     this.teams.set(id, team);
     return withoutOrganization(team);
   }
@@ -80,7 +78,8 @@ class MemoryStore implements TeamStore {
     if ([...this.teams.values()].some((team) => team.id !== teamId && team.organizationId === organizationId && team.name === name)) {
       throw new TeamNameConflictError();
     }
-    const updated = { ...prior, ...input, updatedAt: new Date() };
+    const { archived, ...fields } = input;
+    const updated = { ...prior, ...fields, archivedAt: archived === undefined ? prior.archivedAt : archived ? new Date() : null, updatedAt: new Date() };
     this.teams.set(teamId, updated);
     return withoutOrganization(updated);
   }
@@ -95,8 +94,8 @@ class MemoryStore implements TeamStore {
 }
 
 class IdentityStore implements TenantMembershipStore, AuthorizationStore {
-  readonly roles = new Map<string, "OWNER" | "ADMIN" | "MEMBER">();
-  setRole(userId: string, organizationId: string, role: "OWNER" | "ADMIN" | "MEMBER") {
+  readonly roles = new Map<string, "OWNER" | "ADMIN" | "COACH" | "MEMBER">();
+  setRole(userId: string, organizationId: string, role: "OWNER" | "ADMIN" | "COACH" | "MEMBER") {
     this.roles.set(`${userId}:${organizationId}`, role);
   }
   async findOrganizationRole(userId: string, organizationId: string) {
@@ -172,6 +171,7 @@ test("OWNER and ADMIN manage Teams while MEMBER can only read", async () => {
     const store = new MemoryStore();
     store.teams.set(teamA, {
       id: teamA,
+      ...defaults,
       organizationId: orgA,
       name: "Sales",
       description: null,
@@ -194,6 +194,7 @@ test("tenant-scoped reads, writes and deletes keep foreign and missing IDs indis
   const store = new MemoryStore();
   store.teams.set(teamA, {
     id: teamA,
+    ...defaults,
     organizationId: orgA,
     name: "A Sales",
     description: null,
@@ -202,6 +203,7 @@ test("tenant-scoped reads, writes and deletes keep foreign and missing IDs indis
   });
   store.teams.set(teamB, {
     id: teamB,
+    ...defaults,
     organizationId: orgB,
     name: "B Sales",
     description: null,
@@ -268,4 +270,43 @@ test("database failures use a safe generic response", async () => {
   const body = await response.json();
   assert.deepEqual(body, { error: "team_management_unavailable" });
   assert.equal(JSON.stringify(body).includes("internal database detail"), false);
+});
+
+test("v1.4.20: speelsheid, scorebord per klas en archiveren worden strikt gelezen", () => {
+  assert.deepEqual(parseTeamUpdate({ playfulness: "FESTIVE" }), { playfulness: "FESTIVE" });
+  assert.deepEqual(parseTeamUpdate({ leaderboardEnabled: false, archived: true }), { leaderboardEnabled: false, archived: true });
+  assert.equal(parseTeamUpdate({ playfulness: "LOUD" }), null);
+  assert.equal(parseTeamUpdate({ leaderboardEnabled: "false" }), null);
+  assert.equal(parseTeamUpdate({ archived: 1 }), null);
+  assert.equal(parseTeamUpdate({ archivedAt: "2026-01-01" }), null);
+});
+
+test("v1.4.20: een leraar archiveert, maar alleen de school kiest speelsheid en scorebord van een klas", async () => {
+  for (const role of ["COACH", "ADMIN"] as const) {
+    const memberships = new IdentityStore();
+    memberships.setRole(owner.id, orgA, role);
+    const store = new MemoryStore();
+    store.teams.set(teamA, { id: teamA, ...defaults, organizationId: orgA, name: "Groep 3-4", description: null, createdAt: new Date(), updatedAt: new Date() });
+    const handlers = makeHandlers(store, owner, memberships);
+
+    const archived = await handlers.PATCH(request("PATCH", { archived: true }), teamA);
+    assert.equal(archived.status, 200);
+    assert.notEqual((await archived.json()).team.archivedAt, null);
+    assert.equal((await handlers.PATCH(request("PATCH", { playfulness: "FESTIVE" }), teamA)).status, role === "COACH" ? 403 : 200);
+    assert.equal((await handlers.PATCH(request("PATCH", { leaderboardEnabled: false }), teamA)).status, role === "COACH" ? 403 : 200);
+    assert.equal(store.teams.get(teamA)?.playfulness, role === "COACH" ? "CALM" : "FESTIVE");
+  }
+});
+
+test("v1.4.20: de lijst met gearchiveerde klassen is alleen voor wie klassen beheert", async () => {
+  for (const role of ["MEMBER", "COACH"] as const) {
+    const memberships = new IdentityStore();
+    memberships.setRole(owner.id, orgA, role);
+    const store = new MemoryStore();
+    const handlers = makeHandlers(store, owner, memberships);
+    const url = "https://lms.example.test/api/organizations/teams?status=archived";
+    assert.equal((await handlers.GET(request("GET", undefined, url))).status, role === "MEMBER" ? 403 : 200);
+    assert.deepEqual(store.scopes.at(-1), role === "MEMBER" ? undefined : { operation: "list", organizationId: orgA, archived: true });
+    assert.equal((await handlers.GET(request("GET", undefined, "https://lms.example.test/api/organizations/teams?status=old"))).status, 400);
+  }
 });

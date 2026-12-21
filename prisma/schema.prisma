@@ -179,6 +179,10 @@ model Team {
   description    String?
   /// Kademe 2.0 (v1.4.10): standaard speelsheid van de klas (rustig of feest), gekozen door de school.
   playfulness    Playfulness  @default(CALM)
+  /// Kademe 2.0 (v1.4.20): scorebord voor deze klas (staat het scorebord van de school uit, dan geldt dat voor elke klas).
+  leaderboardEnabled Boolean  @default(true)
+  /// Kademe 2.0 (v1.4.20): gearchiveerd = uit de lijsten; lessen, aanwezigheid, indeling en XP blijven bewaard.
+  archivedAt     DateTime?
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   memberships    TeamMembership[]
   courseAssignments CourseTeamAssignment[]
@@ -644,6 +648,8 @@ enum AuditAction {
   CLASS_ATTENDANCE_RECORDED
   LEADERBOARD_ENABLED
   LEADERBOARD_DISABLED
+  TEAM_ARCHIVED
+  TEAM_RESTORED
 }
 
 /// Kademe 2.0 (v1.4.10): rustig = geen confetti of feestgeluid; feest = korte viering bij een beloning.

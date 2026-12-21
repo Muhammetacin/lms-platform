@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.20 — 2026-12-21
+
+- Beheer deel 2, database en server (#215): een klas kan gearchiveerd en teruggezet worden (lessen, aanwezigheid, indeling en XP blijven bewaard), de school zet het scorebord ook per klas aan of uit, de lijst Klassen krijgt per klas het aantal leerlingen, de leraren, de viering en het scorebord, en de pagina van een persoon krijgt klassen, lid sinds, level en cursusvoortgang.
+
 ## v1.4.19 — 2026-12-21
 
 - Aanmelden en publieke pagina's (#208): merkvlak "Leren in stappen" vanaf 1024px, een rustige aanmeldkaart met "Wachtwoord vergeten?" naast het label, een knop om het wachtwoord te tonen en "Account activeren" als tweede knop; een fout staat als blok boven de velden en blijft algemeen; wachtwoord vergeten, account activeren en een nieuw wachtwoord kiezen in dezelfde stijl; een link die niet meer werkt, "Pagina niet gevonden" en "Voorbeeld niet beschikbaar" als toestandkaart; privacy met inhoudsopgave, iconen en cookies als kaarten op de telefoon.

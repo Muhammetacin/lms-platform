@@ -53,7 +53,8 @@ export function createPrismaTeamMembershipStore(db: PrismaClient): TeamMembershi
         try {
           return await db.$transaction(async (transaction) => {
             const team = await transaction.team.findFirst({
-              where: { id: teamId, organizationId },
+              // v1.4.20: in een gearchiveerde klas komen geen nieuwe leerlingen.
+              where: { id: teamId, organizationId, archivedAt: null },
               select: { id: true },
             });
             if (!team) throw new TeamMembershipTargetNotFoundError("team");

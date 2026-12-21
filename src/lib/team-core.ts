@@ -2,19 +2,39 @@ import { AuthorizationError, type OrganizationPermission } from "./authorization
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 
+export type TeamPlayfulness = "CALM" | "FESTIVE";
+
 export type Team = {
   id: string;
   name: string;
   description: string | null;
   createdAt: Date;
   updatedAt: Date;
+  /** Kademe 2.0 (v1.4.20): overzicht van de klas voor de pagina Klassen. */
+  playfulness: TeamPlayfulness;
+  leaderboardEnabled: boolean;
+  archivedAt: Date | null;
+  /** Aantal actieve leerlingen (rol leerling) in de klas. */
+  learnerCount: number;
+  /** Namen van het actieve personeel (leraar, schoolbeheerder, directeur) in de klas, alfabetisch. */
+  teacherNames: string[];
 };
 
 export type TeamCreate = { name: string; description: string | null };
-export type TeamUpdate = { name?: string; description?: string | null };
+export type TeamUpdate = {
+  name?: string;
+  description?: string | null;
+  /** v1.4.20: alleen directeur, schoolbeheerder of platformbeheerder (recht MANAGE_ORGANIZATION_SETTINGS). */
+  playfulness?: TeamPlayfulness;
+  leaderboardEnabled?: boolean;
+  /** v1.4.20: true = archiveren, false = terugzetten. */
+  archived?: boolean;
+};
+export type TeamListFilter = { archived: boolean };
 
 export interface TeamStore {
-  list(organizationId: string): Promise<Team[]>;
+  /** Actieve klassen, of met `{ archived: true }` alleen de gearchiveerde. */
+  list(organizationId: string, filter?: TeamListFilter): Promise<Team[]>;
   get(organizationId: string, teamId: string): Promise<Team | null>;
   create(organizationId: string, input: TeamCreate, actorUserId?: string): Promise<Team>;
   update(organizationId: string, teamId: string, input: TeamUpdate, actorUserId?: string): Promise<Team | null>;
@@ -86,11 +106,13 @@ export function parseTeamCreate(value: unknown): TeamCreate | null {
   return { name, description };
 }
 
+const teamUpdateKeys = new Set(["name", "description", "playfulness", "leaderboardEnabled", "archived"]);
+
 export function parseTeamUpdate(value: unknown): TeamUpdate | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const input = value as Record<string, unknown>;
   const keys = Object.keys(input);
-  if (keys.length === 0 || keys.some((key) => key !== "name" && key !== "description")) return null;
+  if (keys.length === 0 || keys.some((key) => !teamUpdateKeys.has(key))) return null;
 
   const update: TeamUpdate = {};
   if (Object.hasOwn(input, "name")) {
@@ -103,7 +125,21 @@ export function parseTeamUpdate(value: unknown): TeamUpdate | null {
     if (!description.valid) return null;
     update.description = description.value;
   }
+  if (Object.hasOwn(input, "playfulness")) {
+    if (input.playfulness !== "CALM" && input.playfulness !== "FESTIVE") return null;
+    update.playfulness = input.playfulness;
+  }
+  for (const key of ["leaderboardEnabled", "archived"] as const) {
+    if (!Object.hasOwn(input, key)) continue;
+    if (typeof input[key] !== "boolean") return null;
+    update[key] = input[key];
+  }
   return update;
+}
+
+/** Speelsheid en scorebord van een klas kiest de school zelf (keuzes 3 en 4), niet de leraar. */
+export function teamUpdateNeedsSchoolSettings(update: TeamUpdate) {
+  return update.playfulness !== undefined || update.leaderboardEnabled !== undefined;
 }
 
 function errorResponse(
@@ -122,12 +158,14 @@ function errorResponse(
 
 export function createTeamHandlers(dependencies: TeamDependencies) {
   return {
-    async GET(_request?: Request) {
-      void _request;
+    async GET(request?: Request) {
       try {
         const tenant = await dependencies.requireTenantContext();
         await dependencies.requirePermission(tenant.organizationId, "VIEW_ORGANIZATION");
-        return json({ teams: await dependencies.store.list(tenant.organizationId) });
+        const status = request ? new URL(request.url).searchParams.get("status") : null;
+        if (status !== null && status !== "active" && status !== "archived") return invalidRequest();
+        if (status === "archived") await dependencies.requirePermission(tenant.organizationId, "MANAGE_TEAMS");
+        return json({ teams: await dependencies.store.list(tenant.organizationId, { archived: status === "archived" }) });
       } catch (error) {
         return errorResponse(error, "list", dependencies.logError);
       }
@@ -167,6 +205,7 @@ export function createTeamHandlers(dependencies: TeamDependencies) {
         if (!isTeamId(teamId)) return teamNotFound();
         const input = parseTeamUpdate(await dependencies.readBody(request));
         if (!input) return invalidRequest();
+        if (teamUpdateNeedsSchoolSettings(input)) await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_SETTINGS");
         const team = await dependencies.store.update(tenant.organizationId, teamId, input, tenant.userId);
         if (!team) return teamNotFound();
         return json({ team });

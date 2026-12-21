@@ -83,7 +83,7 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
               teamMemberships: { where: { organizationId }, select: { teamId: true } },
             },
           }),
-          transaction.team.findMany({ where: { organizationId }, select: { id: true, name: true }, orderBy: [{ name: "asc" }, { id: "asc" }] }),
+          transaction.team.findMany({ where: { organizationId, archivedAt: null }, select: { id: true, name: true }, orderBy: [{ name: "asc" }, { id: "asc" }] }),
         ]);
         const names = await userNames(transaction, awards.map(({ awardedById }) => awardedById));
         const learners = members

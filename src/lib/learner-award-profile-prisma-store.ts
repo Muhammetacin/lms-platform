@@ -18,7 +18,7 @@ function withTiers<T extends { id: string }>(awards: T[], stats: MemberStats | u
 async function readClassLine(transaction: Prisma.TransactionClient, organizationId: string, membershipId: string) {
   const [teams, organization] = await Promise.all([
     transaction.team.findMany({
-      where: { organizationId, memberships: { some: { organizationId, membershipId } } },
+      where: { organizationId, archivedAt: null, memberships: { some: { organizationId, membershipId } } },
       select: { name: true },
       orderBy: [{ name: "asc" }, { id: "asc" }],
     }),
@@ -105,10 +105,11 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
         if (!viewer) return null;
         const organization = await transaction.organization.findUnique({ where: { id: organizationId }, select: { leaderboardEnabled: true } });
         if (!organization?.leaderboardEnabled) return { viewerId: viewer.id, enabled: false, classes: [] };
-        const teams = await transaction.team.findMany({
-          where: { organizationId, memberships: { some: { organizationId, membershipId: viewer.id } } },
+        const allTeams = await transaction.team.findMany({
+          // v1.4.20: gearchiveerde klassen hebben geen scorebord meer.
+          where: { organizationId, archivedAt: null, memberships: { some: { organizationId, membershipId: viewer.id } } },
           select: {
-            id: true, name: true,
+            id: true, name: true, leaderboardEnabled: true,
             memberships: {
               where: { organizationId, membership: { active: true, role: "MEMBER" } },
               select: { membershipId: true },
@@ -116,6 +117,9 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
           },
           orderBy: [{ name: "asc" }, { id: "asc" }],
         });
+        // v1.4.20: de school kan het scorebord ook per klas uitzetten; staat het voor al je klassen uit, dan is het uit.
+        const teams = allTeams.filter((team) => team.leaderboardEnabled);
+        if (allTeams.length > 0 && teams.length === 0) return { viewerId: viewer.id, enabled: false, classes: [] };
         if (teams.length === 0) return { viewerId: viewer.id, enabled: true, classes: [] };
         const [xp, [viewerStats]] = await Promise.all([
           readMemberXp(transaction, organizationId, { now }),
