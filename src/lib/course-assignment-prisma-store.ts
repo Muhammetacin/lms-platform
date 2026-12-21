@@ -57,7 +57,7 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
       const match = { contains: query.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" as const };
       if (type === "team") {
         const teams = await db.team.findMany({
-          where: { organizationId, name: match },
+          where: { organizationId, archivedAt: null, name: match },
           select: { id: true, name: true },
           orderBy: [{ name: "asc" }, { id: "asc" }],
           take: 50,
@@ -98,8 +98,9 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
               await recordAuditEvent(transaction, organizationId, actorUserId, "COURSE_MEMBER_GRANTED", courseId, targetId);
             }
           } else {
-            const team = await transaction.team.findUnique({
-              where: { id_organizationId: { id: targetId, organizationId } },
+            const team = await transaction.team.findFirst({
+              // v1.4.20: een gearchiveerde klas krijgt geen nieuwe cursussen.
+              where: { id: targetId, organizationId, archivedAt: null },
               select: { id: true },
             });
             if (!team) return false;

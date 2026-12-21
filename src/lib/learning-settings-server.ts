@@ -14,7 +14,7 @@ export async function readSchoolLearningSettings(organizationId: string) {
   const db = await database();
   const [organization, teams] = await Promise.all([
     db.organization.findUnique({ where: { id: organizationId }, select: { leaderboardEnabled: true } }),
-    db.team.findMany({ where: { organizationId }, select: { id: true, name: true, playfulness: true }, orderBy: [{ name: "asc" }, { id: "asc" }] }),
+    db.team.findMany({ where: { organizationId, archivedAt: null }, select: { id: true, name: true, playfulness: true }, orderBy: [{ name: "asc" }, { id: "asc" }] }),
   ]);
   return { leaderboardEnabled: organization?.leaderboardEnabled ?? true, classes: teams };
 }
@@ -27,7 +27,7 @@ export async function readLearnerLearningSettings(organizationId: string, userId
     select: {
       playfulnessChoice: true,
       organization: { select: { leaderboardEnabled: true } },
-      teamMemberships: { where: { organizationId }, select: { team: { select: { playfulness: true } } } },
+      teamMemberships: { where: { organizationId, team: { archivedAt: null } }, select: { team: { select: { playfulness: true } } } },
     },
   });
   if (!member) return null;
