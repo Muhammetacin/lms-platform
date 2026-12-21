@@ -1,6 +1,10 @@
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { interfaceText } from "@/lib/interface-language";
+import { SchoolLearningSettings } from "@/components/learning-settings";
 import { TeamOverview } from "@/components/team-management";
+import { can } from "@/lib/authorization";
+import { readSchoolLearningSettings } from "@/lib/learning-settings-server";
+import { getTenantContext } from "@/lib/tenant-context";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -10,6 +14,18 @@ export async function generateMetadata() {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export default function AdminTeamsPage() {
-  return <TeamOverview />;
+/** v1.4.10: directeur en schoolbeheerder kiezen hier ook het scorebord en de viering per klas. */
+async function schoolSettings() {
+  try {
+    const tenant = await getTenantContext();
+    if (!tenant || !await can(tenant.organizationId, "MANAGE_ORGANIZATION_SETTINGS")) return null;
+    return await readSchoolLearningSettings(tenant.organizationId);
+  } catch {
+    return null;
+  }
+}
+
+export default async function AdminTeamsPage() {
+  const settings = await schoolSettings();
+  return <TeamOverview settings={settings ? <SchoolLearningSettings {...settings} /> : undefined} />;
 }

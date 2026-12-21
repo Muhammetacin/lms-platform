@@ -6,7 +6,7 @@ import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import { announceCourseBuilderToast, CourseBuilderToastRegion } from "@/components/course-builder-toast-region";
@@ -117,7 +117,7 @@ function TeamIcon({ className }: { className: string }) {
   );
 }
 
-export function TeamOverview() {
+export function TeamOverview({ settings }: { settings?: ReactNode } = {}) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const [teams, setTeams] = useState<TeamListItem[]>([]);
@@ -373,6 +373,7 @@ export function TeamOverview() {
         </div>
       </CourseBuilderDialog>
       <CourseBuilderToastRegion />
+      {settings}
     </div>
   );
 }

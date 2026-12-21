@@ -11,6 +11,9 @@ import { getLearnerCourseStore, type LearnerCourseStore } from "@/lib/learner-co
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import type { InterfaceLanguage } from "@/lib/interface-language";
+import { readCourseCoverOrder } from "@/lib/course-cover-order";
+import { readInterfaceAppearance } from "@/lib/interface-theme-server";
+import type { InterfaceTheme } from "@/lib/interface-theme";
 import "./courses.css";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +24,7 @@ export async function generateMetadata() {
 
 type LearnerCourse = Awaited<ReturnType<LearnerCourseStore["list"]>>[number];
 
-function CourseCard({ course, language }: { course: LearnerCourse; language: InterfaceLanguage }) {
+function CourseCard({ course, language, coverOrder, theme }: { course: LearnerCourse; language: InterfaceLanguage; coverOrder?: number; theme: InterfaceTheme }) {
   const t = interfaceText(language);
   const coursePath = `/learn/courses/${course.id}`;
   const { nextLesson, award } = course;
@@ -42,7 +45,7 @@ function CourseCard({ course, language }: { course: LearnerCourse; language: Int
 
   return (
     <li className="learner-course-card">
-      <CourseCover courseId={course.id} />
+      <CourseCover courseId={course.id} order={coverOrder} theme={theme} />
       <div>
         <h2><Link href={coursePath} prefetch={false}>{course.title}</Link></h2>
         {course.description ? <p>{course.description}</p> : null}
@@ -71,8 +74,13 @@ export default async function LearnerPage() {
   if (destination !== "/learn") redirect(destination);
 
   let courses: Awaited<ReturnType<LearnerCourseStore["list"]>>;
+  let coverOrder: Map<string, number>;
+  const { theme } = await readInterfaceAppearance();
   try {
-    courses = await (await getLearnerCourseStore()).list(access.tenant);
+    [courses, coverOrder] = await Promise.all([
+      (await getLearnerCourseStore()).list(access.tenant),
+      readCourseCoverOrder(access.tenant.organizationId),
+    ]);
   } catch {
     return <PortalAccessNotice reason="unavailable" />;
   }
@@ -85,7 +93,7 @@ export default async function LearnerPage() {
       </div>
       {courses.length ? (
         <ul className="learner-course-list learner-home-courses" aria-label={t("Mijn cursussen", "Kurslarım")}>
-          {courses.map((course) => <CourseCard key={course.id} course={course} language={language} />)}
+          {courses.map((course) => <CourseCard key={course.id} course={course} language={language} coverOrder={coverOrder.get(course.id)} theme={theme} />)}
         </ul>
       ) : (
         <section className="learner-empty" aria-labelledby="learner-empty-title">

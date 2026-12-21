@@ -1,7 +1,7 @@
 import type { Prisma } from "../generated/prisma/client.ts";
 import { computeLearnerStats, type LearnerEvents, type LearnerStats } from "./learner-trophy-core.ts";
 
-export type MemberXp = { membershipId: string; xp: number; weekXp: number };
+export type MemberXp = { membershipId: string; xp: number; weekXp: number; monthXp: number };
 export type MemberStats = LearnerStats & { membershipId: string };
 
 /**
@@ -109,5 +109,5 @@ export async function readMemberXp(
   options: { membershipId?: string; now?: Date } = {},
 ): Promise<MemberXp[]> {
   const stats = await readMemberStats(transaction, organizationId, options);
-  return stats.filter(({ xp }) => xp > 0).map(({ membershipId, xp, weekXp }) => ({ membershipId, xp, weekXp }));
+  return stats.filter(({ xp }) => xp > 0).map(({ membershipId, xp, weekXp, monthXp }) => ({ membershipId, xp, weekXp, monthXp }));
 }

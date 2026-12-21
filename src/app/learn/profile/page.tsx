@@ -12,6 +12,8 @@ import { PortalAccessNotice } from "@/components/portal-access-notice";
 import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server";
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
+import { OwnPlayfulnessSetting } from "@/components/learning-settings";
+import { readLearnerLearningSettings } from "@/lib/learning-settings-server";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -29,8 +31,12 @@ export default async function LearnerProfilePage() {
   }
   if (access.destination !== "/learn") redirect(access.destination);
   let profile;
+  let settings;
   try {
-    profile = await (await getLearnerAwardProfileStore()).getOwn(access.tenant);
+    [profile, settings] = await Promise.all([
+      (await getLearnerAwardProfileStore()).getOwn(access.tenant),
+      readLearnerLearningSettings(access.tenant.organizationId, access.tenant.userId),
+    ]);
   } catch {
     return <PortalAccessNotice reason="unavailable" />;
   }
@@ -78,6 +84,7 @@ export default async function LearnerProfilePage() {
       </section>
       <LearnerClassBadges badges={profile.classBadges} language={language} headingId="own-class-badges" />
       <LearnerTrophyCase trophies={profile.trophies} language={language} headingId="own-trophies" />
+      {settings ? <OwnPlayfulnessSetting choice={settings.choice} classDefault={settings.classDefault} /> : null}
     </LearnerShell>
   );
 }

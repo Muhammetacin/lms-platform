@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CourseCover, courseCoverFor } from "../src/components/course-cover.ts";
+import { CourseCover, courseCoverFor, themeCoverPalette } from "../src/components/course-cover.ts";
 import { courseCoverMotifs, courseCoverPalettes } from "../src/lib/design-tokens.ts";
 
 test("a course always gets the same colour and motif from its id (v1.4.7)", () => {
@@ -26,4 +26,19 @@ test("the course cover is decorative and has no text (v1.4.7)", () => {
   const { palette, motif } = courseCoverFor("abc");
   assert.match(html, new RegExp(`data-motif="${motif}"`));
   assert.match(html, new RegExp(`fill="${palette.background}"`));
+});
+
+test("with an order, courses after each other get different colours and never the theme colour (v1.4.10)", () => {
+  for (const theme of ["gece", "lacivert", "mor"] as const) {
+    const avoid = themeCoverPalette[theme];
+    const colours = Array.from({ length: 7 }, (_, order) => courseCoverFor(`course-${order}`, { order, theme }).palette.name);
+    assert.equal(new Set(colours).size, 7, theme);
+    assert.ok(!colours.includes(avoid), `${theme} ontwijkt ${avoid}`);
+    // De achtste cursus begint de rij opnieuw.
+    assert.equal(courseCoverFor("course-7", { order: 7, theme }).palette.name, colours[0]);
+  }
+  // Het motief blijft uit de id komen.
+  assert.equal(courseCoverFor("abc", { order: 3, theme: "gece" }).motif, courseCoverFor("abc").motif);
+  const html = renderToStaticMarkup(createElement(CourseCover, { courseId: "abc", order: 0, theme: "mor" }));
+  assert.match(html, /data-palette="terracotta"/);
 });

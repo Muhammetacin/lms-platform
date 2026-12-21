@@ -58,7 +58,7 @@ Een groep zonder zichtbare links valt weg. Menuregels zijn 44px hoog (`--k-tap-t
 ## Iconen en cursusbeeld (v1.4.7)
 
 - **Iconen**: `src/components/ui-icon.ts` (`UiIcon`), lijnstijl 24×24, lijndikte 1,7, altijd `aria-hidden` en altijd met een zichtbaar label ernaast. Nieuw o.a.: home, flame, award, check, quiz, puzzle, clock, layers, signal, calendar, target, bell, lock, settings, globe, sun, arrow, trend, text, link, video, file.
-- **Cursusbeeld**: `CourseCover` (`src/components/course-cover.ts`) kiest uit de cursus-id vast één kleur (`courseCoverPalettes`, 8) en één motief (`courseCoverMotifs`: treden, tegels, golven, cirkels, ruiten, stippen). Het beeld is decoratief, zonder tekst, en staat randloos bovenaan de cursuskaart (verhouding 8:3).
+- **Cursusbeeld**: `CourseCover` (`src/components/course-cover.ts`) kiest uit de cursus-id vast één kleur (`courseCoverPalettes`, 8) en één motief (`courseCoverMotifs`: treden, tegels, golven, cirkels, ruiten, stippen). Het beeld is decoratief, zonder tekst, en staat randloos bovenaan de cursuskaart (verhouding 8:3). Sinds v1.4.10 komt de kleur uit de volgorde van aanmaken binnen de school (`readCourseCoverOrder`), zonder het palet dat op het thema lijkt (Gece = groen, Lacivert = blauw, Mor = paars), zodat cursussen na elkaar nooit dezelfde kleur hebben; het motief blijft uit de id komen.
 
 ## Gedeelde onderdelen (v1.4.9)
 

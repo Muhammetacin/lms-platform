@@ -94,6 +94,8 @@ model Organization {
   feedbackTickets FeedbackTicket[]
   /// LMS-162 (#194): module Klasboek, apart verkocht; alleen de platformbeheerder zet hem aan of uit.
   classbookEnabled Boolean @default(false)
+  /// Kademe 2.0 (v1.4.10): de school zet het scorebord (per klas) aan of uit; standaard aan.
+  leaderboardEnabled Boolean @default(true)
   classSessions ClassSession[]
   classAttendance ClassAttendance[]
   archivedAt DateTime?
@@ -117,6 +119,8 @@ model OrganizationMembership {
   active         Boolean          @default(true)
   /// LMS-160 (#170): set on deactivation, cleared on reactivation; the membership is deleted 12 months later.
   deactivatedAt  DateTime?
+  /// Kademe 2.0 (v1.4.10): eigen keuze van de leerling voor rustig of feest; leeg = standaard van de klas.
+  playfulnessChoice Playfulness?
   user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invitations    EmployeeInvitation[]
@@ -173,6 +177,8 @@ model Team {
   organizationId String       @db.Uuid
   name           String
   description    String?
+  /// Kademe 2.0 (v1.4.10): standaard speelsheid van de klas (rustig of feest), gekozen door de school.
+  playfulness    Playfulness  @default(CALM)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   memberships    TeamMembership[]
   courseAssignments CourseTeamAssignment[]
@@ -636,6 +642,14 @@ enum AuditAction {
   CLASS_SESSION_UPDATED
   CLASS_SESSION_DELETED
   CLASS_ATTENDANCE_RECORDED
+  LEADERBOARD_ENABLED
+  LEADERBOARD_DISABLED
+}
+
+/// Kademe 2.0 (v1.4.10): rustig = geen confetti of feestgeluid; feest = korte viering bij een beloning.
+enum Playfulness {
+  CALM
+  FESTIVE
 }
 
 model AuditEvent {

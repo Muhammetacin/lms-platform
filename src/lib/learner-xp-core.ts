@@ -80,15 +80,17 @@ export function levelRankName(level: number, language: InterfaceLanguage) {
   return language === "tr" ? turkish : dutch;
 }
 
-export type LeaderboardPeriod = "week" | "all";
+export type LeaderboardPeriod = "week" | "month" | "all";
 
 export function parseLeaderboardPeriod(value: string | string[] | undefined): LeaderboardPeriod {
+  // v1.4.10: "maand" erbij.
+  if (value === "maand" || value === "month") return "month";
   return value === "week" ? "week" : "all";
 }
 
 export const LEADERBOARD_TOP = 10;
 
-type XpMember = { id: string; name: string; xp: number; weekXp: number };
+type XpMember = { id: string; name: string; xp: number; weekXp: number; monthXp?: number };
 export type RankedXpMember = XpMember & { rank: number; level: number; points: number };
 
 /**
@@ -97,7 +99,11 @@ export type RankedXpMember = XpMember & { rank: number; level: number; points: n
  */
 export function rankXpLeaderboard(members: XpMember[], period: LeaderboardPeriod, viewerId: string, locale: string) {
   const ranked = members
-    .map((member) => ({ ...member, points: period === "week" ? member.weekXp : member.xp, level: levelForXp(member.xp) }))
+    .map((member) => ({
+      ...member,
+      points: period === "week" ? member.weekXp : period === "month" ? member.monthXp ?? 0 : member.xp,
+      level: levelForXp(member.xp),
+    }))
     .filter((member) => member.points > 0)
     .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, locale) || a.id.localeCompare(b.id));
 

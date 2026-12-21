@@ -3,6 +3,8 @@ import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { CourseCover } from "@/components/course-cover";
+import { readCourseCoverOrder } from "@/lib/course-cover-order";
+import { readInterfaceAppearance } from "@/lib/interface-theme-server";
 import { redirect } from "next/navigation";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
@@ -28,9 +30,11 @@ export default async function CourseCatalogPage() {
   if (destination !== "/learn") redirect(destination);
 
   let courses: Awaited<ReturnType<typeof listCourseCatalog>>;
+  let coverOrder: Map<string, number>;
+  const { theme } = await readInterfaceAppearance();
   try {
     const { db } = await import("@/lib/db");
-    courses = await listCourseCatalog(db, access.tenant);
+    [courses, coverOrder] = await Promise.all([listCourseCatalog(db, access.tenant), readCourseCoverOrder(access.tenant.organizationId)]);
   } catch {
     return <PortalAccessNotice reason="unavailable" />;
   }
@@ -47,7 +51,7 @@ export default async function CourseCatalogPage() {
         <ul className="learner-course-list" aria-label={t("Cursusaanbod", "Kurs seçenekleri")}>
           {courses.map((course) => (
             <li key={course.id}>
-              <CourseCover courseId={course.id} />
+              <CourseCover courseId={course.id} order={coverOrder.get(course.id)} theme={theme} />
               <h2>{course.title}</h2>
               {course.description ? <p>{course.description}</p> : null}
               {course.accessible ? (

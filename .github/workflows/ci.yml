@@ -293,6 +293,9 @@ jobs:
       - name: Kademe 2.0 shared components unit tests
         run: pnpm test:kademe-ui
 
+      - name: Playfulness and leaderboard period unit tests
+        run: pnpm test:playfulness
+
       - name: Learner XP and level unit tests
         run: pnpm test:learner-xp
 
