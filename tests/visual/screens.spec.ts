@@ -37,7 +37,7 @@ for (const screen of visualPages) {
         await page.evaluate(() => document.fonts.ready);
 
         await expect(page).toHaveScreenshot(`${screen.name}--${combo.name}.png`, {
-          fullPage: true,
+          fullPage: !screen.viewportOnly,
           animations: "disabled",
           caret: "hide",
           stylePath: resolve("tests/visual/support/screenshot.css"),

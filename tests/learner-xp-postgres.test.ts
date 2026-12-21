@@ -111,8 +111,12 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     assert.deepEqual(own?.trophies.find(({ id }) => id === "gediplomeerd")?.earnedAt, thisWeek);
     // Best quiz score 4 of 5 (80%) puts the certificate on silver.
     assert.deepEqual(own?.awards.map(({ kind, tier }) => [kind, tier]), [["CERTIFICATE", "SILVER"]]);
+    // v1.4.15 (#212): the profile header names the class and the school, never a class of another school.
+    assert.deepEqual([own?.classNames, own?.schoolName], [["Klas A"], "XP organization"]);
+    assert.equal(own?.awards[0]?.courseId, course.id);
     const shared = await store.getShared({ organizationId: orgA, userId: peerUser }, learner.id);
     assert.equal(shared?.xp, 248);
+    assert.deepEqual(shared?.classNames, ["Klas A"]);
     assert.equal(shared?.trophies.filter((trophy) => trophy.earned).length, 5);
     assert.equal(await store.getShared({ organizationId: orgA, userId: learnerUser }, inactive.id), null);
     assert.equal(await store.getShared({ organizationId: orgA, userId: learnerUser }, coach.id), null);

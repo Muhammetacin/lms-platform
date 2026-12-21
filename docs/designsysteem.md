@@ -101,6 +101,15 @@ Elk interactief element krijgt een focusring van 3px (`--k-color-focus`, 3px afs
 - Resultaat: scorering 140, kop ("Goed gedaan!", "Bijna!", "Ingeleverd!"), één hoofdknop (Volgende les of Opnieuw proberen), "Antwoorden bekijken" als tweede knop; opnieuw proberen na slagen is een stille tekstknop. Niet geslaagd blijft neutraal, nooit rood.
 - Antwoordoverzicht: per vraag antwoord, Goed/Fout als icoon + woord, juiste antwoord alleen zonder pogingen over (REGELS 5.4).
 
+## Profiel en trofeeën (v1.4.15)
+
+- Podiumkop (`LearnerProfileHero`): foto of initialen 96px, eyebrow, naam als h1, klas · school, knop Profielfoto; rechts de levelkaart (`LearnerLevelCard`: KLevelRing, "Level 43 · Vakkundige", balk van 8px, "833 XP · nog 2 XP tot level 44").
+- Telltegels (`LearnerProfileTiles`): trofeeën "10 van 22", klasbadges, certificaten en badges; een nul blijft neutraal.
+- Trofeeënkast (`LearnerTrophyCase`): groepen per graad met kleurbolletje en "6 van 7", raster van 6 kolommen (4 op tablet, 3 op telefoon). Tegel = knop met zeshoek (KMedal hex), naam en Behaald/Niet behaald; niet behaald = stippelrand en slot. De knop opent de uitleg in een dialoog. Een klasgenoot ziet alleen behaalde trofeeën.
+- Klasbadges als schild met graad · XP · datum · leraar en een regel met icoon: Altijd geldig / Geldig tot / Herhaal dit voor (binnen 30 dagen, oranje) / Verlopen (grijs, XP blijft).
+- Certificaten en badges als kaart met cursusbeeld (zelfde kleur als in de catalogus) en lint (goud = certificaat, zilver = badge).
+- "Mijn gegevens" staat ingeklapt onderaan (details met chevron van 44px); daarin de velden, downloaden en privacy.
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

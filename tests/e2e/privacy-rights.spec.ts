@@ -14,6 +14,8 @@ async function database() {
 test("a learner downloads their own data and nobody else's", async ({ page, e2e }) => {
   await login(page, e2e.users.memberA);
   await page.goto("/learn/profile");
+  // v1.4.15 (#212): "Mijn gegevens" staat ingeklapt onderaan het profiel.
+  await page.locator(".profile-data > summary").click();
   await expect(page.getByRole("link", { name: "Mijn gegevens downloaden" })).toBeVisible();
   const own = await page.request.get("/api/learn/export");
   expect(own.status()).toBe(200);

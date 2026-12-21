@@ -187,6 +187,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ## 7. Trofeeën
 
 - Trofeeën werken zoals bij een spelconsole: brons, zilver, goud en platina. Ze worden afgeleid uit de voortgang (geen aparte tabel).
+- **Trofeeënkast** (sinds v1.4.15, #212): het eigen profiel toont alle trofeeën per graad, ook de niet behaalde (met slot), zodat een leerling ziet wat er nog te halen valt; een tik geeft de uitleg. Het profiel van een klasgenoot toont alleen de behaalde trofeeën, met de klas en de school in de kop, nooit e-mailadres of andere gegevens.
 - **Klasboektrofeeën** (sinds v1.3.4) tellen en verschijnen alleen als de school het klasboek heeft, of als de leerling al aanwezigheid heeft (ook nadat het klasboek uitging).
 - Lijst (aanpassen in `trophyCatalog` in `src/lib/learner-trophy-core.ts`):
 

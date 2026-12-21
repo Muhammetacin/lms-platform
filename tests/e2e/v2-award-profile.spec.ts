@@ -150,7 +150,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
     await expect(certificate.getByRole("button")).toHaveCount(0);
     // The only quiz was passed with 100%, so the certificate reaches gold.
     await expect(certificate.locator(".learner-award-tier")).toHaveText("Goud");
-    const trophies = learner.getByRole("region", { name: "Trofeeën" });
+    const trophies = learner.getByRole("region", { name: "Trofeeën", exact: true });
     await expect(trophies.getByRole("article", { name: "Gediplomeerd" })).toHaveAttribute("data-earned", "true");
     await expect(trophies.getByRole("article", { name: "Herkansing" })).toHaveAttribute("data-earned", "true");
     await expect(trophies.getByRole("article", { name: "Boekenwurm" })).not.toHaveAttribute("data-earned");

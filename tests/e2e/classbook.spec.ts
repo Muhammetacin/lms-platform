@@ -204,8 +204,9 @@ test("the learner sees the week of the classbook with homework and only their ow
 
     // LMS-166: the classbook trophies appear in the trophy case (XP sums are covered by the unit and database tests).
     await page.goto("/learn/profile");
-    await expect(page.getByRole("heading", { name: "Een jaar lang present" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Trouwe leerling" })).toBeVisible();
+    const trophies = page.getByRole("region", { name: "Trofeeën", exact: true });
+    await expect(trophies.getByRole("article", { name: "Een jaar lang present" })).toBeVisible();
+    await expect(trophies.getByRole("article", { name: "Trouwe leerling" })).toBeVisible();
   } finally {
     await db.query('DELETE FROM "Team" WHERE "organizationId" = $1 AND name = $2', [e2e.organizationA.id, teamName]);
     await db.query('DELETE FROM "User" WHERE email = $1', [classmateEmail]);

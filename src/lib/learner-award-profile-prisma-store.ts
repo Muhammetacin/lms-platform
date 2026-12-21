@@ -6,11 +6,24 @@ import { readMemberStats, readMemberXp, type MemberStats } from "./learner-xp-pr
 
 const colleagueNameFields = { employeeName: true, user: { select: { name: true } } } as const;
 const photoPresence = { select: { membershipId: true } } as const;
-const awardDisplay = { id: true, kind: true, courseTitle: true } as const;
+const awardDisplay = { id: true, kind: true, courseTitle: true, courseId: true, issuedAt: true } as const;
 const awardOrder = [{ issuedAt: "desc" }, { id: "asc" }] as const;
 
 function withTiers<T extends { id: string }>(awards: T[], stats: MemberStats | undefined) {
   return awards.map((award) => ({ ...award, tier: stats?.awardTiers.get(award.id) ?? null }));
+}
+
+/** v1.4.15 (#212): de klassen van een leerling en de naam van de school, voor de kop van het profiel. */
+async function readClassLine(transaction: Prisma.TransactionClient, organizationId: string, membershipId: string) {
+  const [teams, organization] = await Promise.all([
+    transaction.team.findMany({
+      where: { organizationId, memberships: { some: { organizationId, membershipId } } },
+      select: { name: true },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+    }),
+    transaction.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
+  ]);
+  return { classNames: teams.map(({ name }) => name), schoolName: organization?.name ?? "" };
 }
 
 function displayName(member: { employeeName: string | null; user: { name: string | null } }) {
@@ -23,7 +36,7 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         const member = await activeLearnerMembership(transaction, identity);
         if (!member) return null;
-        const [awards, ownProfile, [stats], classBadges] = await Promise.all([
+        const [awards, ownProfile, [stats], classBadges, classLine] = await Promise.all([
           transaction.courseAward.findMany({
             where: { organizationId: identity.organizationId, membershipId: member.id },
             select: awardDisplay,
@@ -40,8 +53,10 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
           }),
           readMemberStats(transaction, identity.organizationId, { membershipId: member.id }),
           readLearnerClassBadges(transaction, identity.organizationId, member.id),
+          readClassLine(transaction, identity.organizationId, member.id),
         ]);
         return {
+          ...classLine,
           awards: withTiers(awards, stats),
           classBadges,
           xp: stats?.xp ?? 0,
@@ -143,12 +158,14 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
           },
         });
         if (!colleague) return null;
-        const [[stats], classBadges] = await Promise.all([
+        const [[stats], classBadges, classLine] = await Promise.all([
           readMemberStats(transaction, organizationId, { membershipId }),
           readLearnerClassBadges(transaction, organizationId, membershipId),
+          readClassLine(transaction, organizationId, membershipId),
         ]);
         if (colleague.courseAwards.length === 0 && !stats?.xp) return null;
         return {
+          ...classLine,
           name: displayName(colleague),
           awards: withTiers(colleague.courseAwards, stats),
           classBadges,
