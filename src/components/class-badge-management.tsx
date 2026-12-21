@@ -458,7 +458,7 @@ export function ClassBadgeDetail({ badge, holders, learners, teams, now }: Class
         <section className="k-card class-badge-panel" aria-labelledby="class-badge-holders">
           <h2 id="class-badge-holders">{holders.length === 1 ? t("Behaald door 1 leerling", "1 öğrenci kazandı") : t(`Behaald door ${holders.length} leerlingen`, `${holders.length} öğrenci kazandı`)}<span className="k-visually-hidden">{t(" · Leerlingen met deze badge", " · Bu rozete sahip öğrenciler")}</span></h2>
           {holders.length === 0 ? <p className="k-muted">{t("Nog niemand heeft deze badge.", "Bu rozet henüz kimseye verilmedi.")}</p> : (
-            <ul className="class-badge-holders">
+            <ul className="class-badge-holders class-badge-holders--detail">
               {holders.map((holder) => {
                 const expiresAt = holder.expiresAt ? new Date(holder.expiresAt) : null;
                 const state = classBadgeValidity(expiresAt, new Date(now));
