@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.18 — 2026-12-21
+
+- Klasboek (#214): een WeekNavigator op één rij (ook op de telefoon), tabs per klas; de leerling en ouder zien eerst het huiswerk en de volgende les, dan de lessen als tijdlijn met dagtegels en de eigen aanwezigheid als tellertegels (nul blijft grijs); de leraar begint bij "Vandaag" met één knop "Aanwezigheid opnemen", per les één knop die bij de dag past en Bewerken/Verwijderen in het meer-menu; aanwezigheid opnemen met grote keuzeknoppen met icoon en woord, "Iedereen aanwezig" en een opmerking voor ouders.
+
 ## v1.4.17 — 2026-12-21
 
 - Icoon Instellingen is nu een tandwiel in plaats van een zonvormig icoon (wens Muhammet), zodat het niet meer lijkt op de knop voor licht thema.

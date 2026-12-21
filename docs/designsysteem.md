@@ -117,6 +117,13 @@ Elk interactief element krijgt een focusring van 3px (`--k-color-focus`, 3px afs
 - Tabel voor plaats 4 tot 10: zichtbare kolomkoppen (Plaats, Leerling, Level, XP deze week), avatar met initialen, levelbadge. De eigen rij krijgt een gouden rand, de chip "Jij" en "nog 16 XP tot plaats 4"; buiten de top 10 staat ze onder "Jouw plaats" en blijft ze op de telefoon vast onderaan. Op de telefoon vallen level en avatars weg.
 - Kaart "Jouw week" (rechts, op tablet en telefoon onder de tabel): totaal, per bron een icoontegel, naam, uitleg en een balk; nul blijft neutraal; één knop "Verder leren".
 
+## Klasboek (v1.4.18)
+
+- Gedeelde stukken in `src/components/classbook-ui.tsx` en `src/app/classbook-shared.css`: `ClassbookWeekNav` (vorige en volgende als knoppen van 44x44, de week met kalendericoon als kop, ook op 320px op één rij, "Deze week" eronder als je een andere week bekijkt), `ClassbookDayTile` (56px, vandaag gevuld, gepland met stippelrand) en `ClassbookAttendanceCounts` (tellers als icoon + woord, nul grijs).
+- Leerling en ouder (`/learn/klasboek`): huiswerkkaart bovenaan (accentrand, tekst 18px, "Voor zaterdag ..." als er later in de week nog een les is), dan "Volgende les", dan "Lessen deze week" als tijdlijn; rechts "Jouw aanwezigheid" als vier tellertegels. Een leerling in meer klassen krijgt tabs per klas.
+- Leraar (`/admin/klasboek`): kop met klas en aantal leerlingen, "Les toevoegen" en de WeekNavigator; tabs per klas (bij meer dan vijf klassen een keuzelijst); kaart "Vandaag" met één hoofdknop; per les één knop die bij de dag past (opnemen of aanpassen; vóór de lesdag "Gepland · aanwezigheid kan vanaf zaterdag") en Bewerken/Verwijderen in het meer-menu.
+- Aanwezigheid opnemen: paneel van rechts met "x van y ingevuld" en "Iedereen aanwezig" (vult alleen leerlingen zonder keuze), per leerling vier keuzeknoppen van 44px met icoon en woord, en een opmerking voor ouders zodra de leerling niet gewoon aanwezig is.
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

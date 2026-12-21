@@ -1,106 +1,303 @@
-/* LMS-165 (#194): weekoverzicht van het klasboek voor leerling en ouder. */
+/* Kademe 2.0 (v1.4.18, #214): weekoverzicht van het klasboek voor leerling en ouder. */
 .learner-classbook {
   display: grid;
-  gap: 18px;
+  gap: var(--k-space-5);
 }
 
 /* Lange links of woorden in notitie/huiswerk mogen de pagina niet breder maken dan het scherm. */
 .learner-classbook > *,
-.learner-classbook .classbook-session > * {
+.learner-classbook .classbook-layout > *,
+.learner-classbook .classbook-lesson > * {
   min-width: 0;
 }
 
-.learner-classbook .classbook-session h3,
-.learner-classbook .classbook-session__block p,
-.learner-classbook .classbook-session__day {
+.learner-classbook .classbook-lesson h3,
+.learner-classbook .classbook-lesson-block p,
+.learner-classbook .classbook-teacher-note p,
+.learner-classbook .classbook-homework-text,
+.learner-classbook .classbook-next-topic {
   overflow-wrap: anywhere;
 }
 
-.learner-classbook .classbook-week-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.learner-classbook .classbook-week-label {
-  padding: 0 6px;
-}
-
-.learner-classbook .classbook-muted {
-  margin: 0;
-  color: var(--k-color-muted);
-}
-
-.learner-classbook__year,
-.learner-classbook .classbook-empty {
-  padding: 16px 20px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 12px;
-  background: var(--k-color-surface);
-}
-
-.learner-classbook__year h2,
-.learner-classbook__team h2,
-.learner-classbook .classbook-empty h2 {
-  margin: 0 0 10px;
-  font-size: 18px;
-}
-
-.learner-classbook .classbook-counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.learner-classbook .classbook-sessions {
+.classbook-layout {
   display: grid;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  align-items: start;
+  gap: var(--k-space-5);
 }
 
-.learner-classbook .classbook-session {
+.classbook-main {
   display: grid;
-  gap: 8px;
+  gap: var(--k-space-4);
+}
+
+.classbook-homework-card,
+.classbook-next,
+.classbook-week-card,
+.classbook-attendance-card {
   padding: var(--k-card-padding);
   border: 2px solid var(--k-color-border);
   border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 
-.learner-classbook .classbook-session__day {
+/* Huiswerk: wat er moet gebeuren staat bovenaan, met een accentrand. */
+.classbook-homework-card {
   display: flex;
-  flex-wrap: wrap;
+  gap: var(--k-space-4);
+  border-color: var(--k-color-accent);
+  border-left-width: 6px;
+}
+
+.classbook-homework-body {
+  display: grid;
+  gap: var(--k-space-1);
+  min-width: 0;
+}
+
+.classbook-homework-body h2 {
+  margin: 0;
+  font-size: var(--k-text-xl);
+}
+
+.classbook-homework-due {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--k-space-1);
   margin: 0;
-  color: var(--k-color-muted);
-  font-size: 14px;
+  color: var(--k-color-accent-text);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
 }
 
-.learner-classbook .classbook-session h3 {
-  margin: 2px 0 0;
-  font-size: 17px;
+.classbook-homework-due .ui-icon {
+  width: 16px;
+  height: 16px;
 }
 
-.learner-classbook .classbook-session__block h4 {
-  margin: 0 0 2px;
-  font-size: 14px;
-}
-
-.learner-classbook .classbook-session__block p {
-  margin: 0;
+.classbook-homework-text {
+  margin: var(--k-space-2) 0 0;
+  font-size: var(--k-text-lg);
+  line-height: 1.55;
   white-space: pre-wrap;
 }
 
-.learner-classbook .classbook-homework {
-  padding: 8px 12px;
-  border-left: 4px solid var(--k-color-primary);
-  border-radius: 6px;
+.classbook-homework-meta {
+  margin: var(--k-space-1) 0 0;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+/* Volgende les. */
+.classbook-next {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-4);
+}
+
+.classbook-next-label {
+  margin: 0;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.classbook-next-when {
+  margin: 2px 0 0;
+  font-size: var(--k-text-md);
+  font-weight: 800;
+}
+
+.classbook-next-topic {
+  margin: 0;
+  color: var(--k-color-muted);
+}
+
+/* Lessen van de week als tijdlijn met dagtegels. */
+.classbook-week-card h2,
+.classbook-attendance-card h2 {
+  margin: 0 0 var(--k-space-4);
+  font-size: var(--k-text-xl);
+}
+
+.classbook-week-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--k-space-3);
+}
+
+.classbook-week-empty p {
+  margin: 0;
+  color: var(--k-color-muted);
+}
+
+.classbook-timeline {
+  display: grid;
+  gap: var(--k-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.classbook-timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--k-space-4);
+}
+
+.classbook-timeline-item:not(:last-child)::before {
+  position: absolute;
+  top: 64px;
+  bottom: calc(-1 * var(--k-space-5) + 8px);
+  left: 27px;
+  width: 2px;
+  background: var(--k-color-border);
+  content: "";
+}
+
+.classbook-lesson {
+  display: grid;
+  gap: var(--k-space-3);
+}
+
+.classbook-lesson-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--k-space-2) var(--k-space-4);
+}
+
+.classbook-lesson-head h3 {
+  margin: 0;
+  font-size: var(--k-text-md);
+}
+
+.classbook-lesson-when {
+  margin: 2px 0 0;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.classbook-planned {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-1);
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+}
+
+.classbook-planned .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.classbook-lesson-block h4 {
+  margin: 0 0 2px;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.classbook-lesson-block p {
+  margin: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.classbook-teacher-note {
+  display: flex;
+  gap: var(--k-space-3);
+  padding: var(--k-space-3) var(--k-space-4);
+  border-radius: var(--k-radius-md);
   background: var(--k-color-surface-2);
+}
+
+.classbook-teacher-note p {
+  margin: 0;
+}
+
+.classbook-teacher-note-label {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+}
+
+/* Eigen aanwezigheid als tellertegels; een nul blijft neutraal grijs. */
+.classbook-attendance-card h2 {
+  margin-bottom: var(--k-space-1);
+}
+
+.classbook-attendance-card > .classbook-muted {
+  margin-bottom: var(--k-space-4);
+  font-size: var(--k-text-sm);
+}
+
+.classbook-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--k-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.classbook-tile {
+  display: grid;
+  align-content: space-between;
+  gap: var(--k-space-2);
+  min-height: 96px;
+  padding: var(--k-space-3) var(--k-space-4);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+}
+
+.classbook-tile .k-status {
+  font-size: var(--k-text-sm);
+}
+
+.classbook-tile-value {
+  font-size: var(--k-text-3xl);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.classbook-tile[data-zero="true"] .classbook-tile-value {
+  color: var(--k-color-muted);
+}
+
+@media (max-width: 960px) {
+  .classbook-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .classbook-homework-card {
+    flex-direction: column;
+    gap: var(--k-space-3);
+  }
+
+  .classbook-tile {
+    min-height: 84px;
+    padding: var(--k-space-3);
+  }
+
+  .classbook-tile-value {
+    font-size: var(--k-text-2xl);
+  }
+}
+
+/* Lange labels ("Ongewettigd afwezig") lopen binnen de tegel door op twee regels. */
+.classbook-tile .k-status {
+  align-items: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.classbook-tile .k-status .ui-icon {
+  margin-top: 2px;
 }

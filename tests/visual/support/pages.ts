@@ -87,6 +87,12 @@ function lessonOfKind(kind: "lessons" | "tasks" | "quizzes") {
   };
 }
 
+/** v1.4.18: de klas met een les vandaag (Groep 3-4 in de demo-seed). */
+async function openTodayClass(page: Page) {
+  await page.locator(".classbook-tabs a").filter({ hasText: "Groep 3-4" }).click();
+  await page.locator(".classbook-today").first().waitFor();
+}
+
 /** De sleutelpagina's uit de inventaris (#206): één per paginagroep. */
 export const visualPages: VisualPage[] = [
   { name: "aanmelden", role: "publiek", path: "/login", key: true },
@@ -128,6 +134,16 @@ export const visualPages: VisualPage[] = [
   },
   // v1.4.16 (#213): "Altijd" met volledig podium, tabel 4-10 en de eigen rij van de leerling halverwege.
   { name: "scorebord-altijd", role: "leerling-halverwege", path: "/learn/leaderboard?periode=all", key: true },
+  // v1.4.18 (#214): klasboek van de leraar met de les van vandaag, en het paneel Aanwezigheid opnemen.
+  { name: "leraar-klasboek-vandaag", role: "leraar", path: "/admin/klasboek", prepare: openTodayClass },
+  {
+    name: "aanwezigheid-opnemen", role: "leraar", path: "/admin/klasboek", viewportOnly: true, key: true,
+    prepare: async (page) => {
+      await openTodayClass(page);
+      await page.locator(".classbook-today .primary-action").first().click();
+      await page.getByRole("dialog").waitFor();
+    },
+  },
   { name: "pagina-niet-gevonden", role: "leerling", path: "/bestaat-niet", status: 404 },
   { name: "ongeldige-link", role: "publiek", path: "/auth/activate?token=ongeldig" },
   { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },
