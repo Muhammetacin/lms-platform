@@ -14,6 +14,7 @@ import type { InterfaceLanguage } from "@/lib/interface-language";
 import { readCourseCoverOrder } from "@/lib/course-cover-order";
 import { readInterfaceAppearance } from "@/lib/interface-theme-server";
 import type { InterfaceTheme } from "@/lib/interface-theme";
+import { lessonHref } from "@/lib/learner-lesson-path";
 import "./courses.css";
 
 export const dynamic = "force-dynamic";
@@ -30,10 +31,9 @@ function CourseCard({ course, language, coverOrder, theme }: { course: LearnerCo
   const { nextLesson, award } = course;
   let action = { href: coursePath, label: t("Bekijk cursus", "Kursu görüntüle"), primary: false };
   if (nextLesson) {
-    const { id, type, waitingForReview } = nextLesson;
-    const href = type === "QUIZ" ? `${coursePath}/quizzes/${id}`
-      : type === "TASK" ? `${coursePath}/tasks/${id}`
-        : `${coursePath}#lesson-${id}`;
+    const { waitingForReview } = nextLesson;
+    // v1.4.11 (#210): elke les heeft een eigen scherm.
+    const href = lessonHref(course.id, nextLesson);
     action = {
       href,
       label: waitingForReview ? t("Bekijk inzending", "Gönderimi görüntüle") : course.progress.completed ? t("Verder leren", "Öğrenmeye devam et") : t("Begin met leren", "Öğrenmeye başla"),

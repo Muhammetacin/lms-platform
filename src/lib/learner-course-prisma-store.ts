@@ -80,11 +80,30 @@ export function createPrismaLearnerCourseStore(db: PrismaClient) {
         const activity = await readLessonActivity(transaction, identity.organizationId, [courseId], [member.id]);
         const { lessons, completedByMember } = activity.get(courseId)!;
         const completedLessons = completedByMember.get(member.id) ?? new Set<string>();
-        const award = record.awardKind === null ? null : await transaction.courseAward.findUnique({
-          where: { courseId_membershipId: { courseId, membershipId: member.id }, organizationId: identity.organizationId },
-          select: courseAwardDisplay,
-        });
-        return { ...toCoursePreview(record), award, completedLessons, progress: { completed: completedLessons.size, total: lessons.length } };
+        const memberScope = { organizationId: identity.organizationId, membershipId: member.id };
+        const [award, pendingTasks, pendingQuizzes] = await Promise.all([
+          record.awardKind === null ? null : transaction.courseAward.findUnique({
+            where: { courseId_membershipId: { courseId, membershipId: member.id }, organizationId: identity.organizationId },
+            select: courseAwardDisplay,
+          }),
+          // Kademe 2.0 (v1.4.11): lessen die op de leraar wachten (opdracht ingeleverd, open quizantwoord).
+          transaction.taskSubmission.findMany({
+            where: { ...memberScope, status: "PENDING", lesson: { module: { courseId } } },
+            select: { lessonId: true },
+          }),
+          transaction.quizAttempt.findMany({
+            where: { ...memberScope, pendingReview: true, quiz: { lesson: { module: { courseId } } } },
+            select: { quiz: { select: { lessonId: true } } },
+          }),
+        ]);
+        const waitingLessons = new Set([
+          ...pendingTasks.map(({ lessonId }) => lessonId),
+          ...pendingQuizzes.map(({ quiz }) => quiz.lessonId),
+        ].filter((id) => !completedLessons.has(id)));
+        return {
+          ...toCoursePreview(record), awardKind: record.awardKind, award, completedLessons, waitingLessons,
+          progress: { completed: completedLessons.size, total: lessons.length },
+        };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
 

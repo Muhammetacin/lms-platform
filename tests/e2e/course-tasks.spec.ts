@@ -31,7 +31,7 @@ test("a required task counts after approval and returned work can be resubmitted
     expect((await apiRequest(learner, submissions, "POST", { requestId: crypto.randomUUID(), text: "Niet toegewezen" })).status).toBe(404);
     expect((await apiRequest(page, `${courseApi}/assignments`, "PUT", assignment)).status).toBe(200);
     await learner.goto(`/learn/courses/${courseId}`);
-    await learner.getByRole("link", { name: "Taak openen" }).click();
+    await learner.getByRole("link", { name: "Begin met les 1" }).click();
     await expect(learner.getByText("Beschrijf je aanpak.")).toBeVisible();
     expect((await apiRequest(learner, `/api/learn/courses/${courseId}/lessons/${lessonId}/completion`, "PUT", {})).status).toBe(404);
 
@@ -66,6 +66,8 @@ test("a required task counts after approval and returned work can be resubmitted
 
     await learner.reload();
     await expect(learner.getByRole("heading", { name: "Goedgekeurd" })).toBeVisible();
+    // v1.4.11 (#210): earlier submissions are collapsed.
+    await learner.getByText("Eerdere inzendingen (1)").click();
     await expect(learner.getByRole("heading", { name: "Teruggestuurd" })).toBeVisible();
     await expect(learner.getByRole("button", { name: "Taak indienen" })).toHaveCount(0);
     await page.goto(`/admin/reports/${courseId}`);

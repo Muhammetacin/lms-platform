@@ -42,6 +42,17 @@ async function busyCourseHref(page: Page) {
   return href;
 }
 
+/** v1.4.11: de eerste les van een bepaald soort in de cursus van de leerling halverwege. */
+function lessonOfKind(kind: "lessons" | "tasks" | "quizzes") {
+  return async (page: Page) => {
+    const course = await busyCourseHref(page);
+    await page.goto(course);
+    const href = await page.locator(`main a[href*="/${kind}/"]`).first().getAttribute("href");
+    if (!href) throw new Error(`No ${kind} link found on ${course}.`);
+    return href;
+  };
+}
+
 /** De sleutelpagina's uit de inventaris (#206): één per paginagroep. */
 export const visualPages: VisualPage[] = [
   { name: "aanmelden", role: "publiek", path: "/login", key: true },
@@ -58,7 +69,9 @@ export const visualPages: VisualPage[] = [
   // v1.4.9 (Kademe 2.0, gedeelde onderdelen): staalkaart, halverwege, toestanden en platformbeheer.
   { name: "onderdelen", role: "publiek", path: "/onderdelen", key: true },
   { name: "leerling-halverwege-start", role: "leerling-halverwege", path: "/learn" },
-  { name: "cursus-halverwege", role: "leerling-halverwege", path: busyCourseHref },
+  { name: "cursus-halverwege", role: "leerling-halverwege", path: busyCourseHref, key: true },
+  { name: "lesscherm", role: "leerling-halverwege", path: lessonOfKind("lessons"), key: true },
+  { name: "opdracht", role: "leerling-halverwege", path: lessonOfKind("tasks") },
   { name: "pagina-niet-gevonden", role: "leerling", path: "/bestaat-niet", status: 404 },
   { name: "ongeldige-link", role: "publiek", path: "/auth/activate?token=ongeldig" },
   { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },

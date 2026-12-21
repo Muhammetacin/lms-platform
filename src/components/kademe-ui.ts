@@ -305,6 +305,29 @@ export function KScoreRing({ score, total, size = 112, passed, language }: { sco
   );
 }
 
+/** Voortgangsring (cursuskop): "4/6" in een ring, met "4 van 6 lessen af" als tekstalternatief. */
+export function KProgressRing({ done, total, size = 96, language }: { done: number; total: number; size?: 56 | 96; language: InterfaceLanguage }) {
+  const t = interfaceText(language);
+  const { format } = interfaceNumber(language);
+  const stroke = size >= 96 ? 8 : 6;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const share = total === 0 ? 0 : Math.min(1, Math.max(0, done / total));
+  return h("span", {
+    className: "k-score-ring k-progress-ring", role: "img", "data-passed": "true", "data-size": size, style: { width: size, height: size },
+    "aria-label": t(`${format(done)} van ${format(total)} lessen af`, `${format(total)} dersten ${format(done)} tanesi bitti`),
+  },
+    h("svg", { viewBox: `0 0 ${size} ${size}`, width: size, height: size, "aria-hidden": true, focusable: false },
+      h("circle", { className: "k-level-ring-track", cx: size / 2, cy: size / 2, r: radius, strokeWidth: stroke, fill: "none" }),
+      h("circle", {
+        className: "k-score-ring-fill", cx: size / 2, cy: size / 2, r: radius, strokeWidth: stroke, fill: "none",
+        strokeDasharray: `${(circumference * share).toFixed(2)} ${circumference.toFixed(2)}`, strokeLinecap: "round",
+        transform: `rotate(-90 ${size / 2} ${size / 2})`,
+      })),
+    h("span", { className: "k-score-ring-number", "aria-hidden": true }, `${format(done)}/${format(total)}`),
+  );
+}
+
 /** Chip zoals "+25 XP" of "Nieuwe trofee". */
 export function KChip({ icon, children, tone = "neutral" }: { icon?: UiIconName; children: ReactNode; tone?: "neutral" | "accent" | "success" }) {
   return h("span", { className: "k-chip", "data-tone": tone }, icon ? h(UiIcon, { name: icon }) : null, h("span", null, children));

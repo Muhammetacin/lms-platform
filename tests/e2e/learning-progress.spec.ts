@@ -47,23 +47,25 @@ test("learner completion and quiz attempts update the administrator's progress v
     await learner.getByRole("link", { name: title, exact: true }).click();
     expect((await apiRequest(learner, completionPath, "PUT", { membershipId: member.id })).status).toBe(400);
     expect((await apiRequest(learner, quizCompletionPath, "PUT", {})).status).toBe(404);
-    await learner.getByRole("button", { name: "Markeer als afgerond" }).click();
-    await expect(learner.getByText("1 van 2 lessen afgerond")).toBeVisible();
-    await expect(learner.getByRole("status").filter({ hasText: "Les afgerond" })).toBeVisible();
+    // v1.4.11 (#210): the lesson has its own screen; finishing it goes on to the quiz.
+    await expect(learner.getByText("0 van 2 lessen af", { exact: true })).toBeVisible();
+    await learner.getByRole("link", { name: "Begin met les 1" }).click();
+    await expect(learner.getByText("Les 1 van 2", { exact: false }).first()).toBeVisible();
+    await learner.getByRole("button", { name: "Les afronden en verder" }).click();
+    await expect(learner).toHaveURL(/\/quizzes\//);
     expect((await apiRequest(learner, completionPath, "PUT", {})).status).toBe(200);
     await page.reload();
     await expect(memberRow).toContainText("1 van 2 lessen afgerond");
     await expect(memberRow).toContainText("Bezig");
 
-    await learner.getByRole("link", { name: "Quiz maken" }).click();
     await learner.getByRole("radio", { name: "No", exact: true }).check();
     await learner.getByRole("button", { name: "Quiz indienen" }).click();
     await expect(learner.getByRole("status").filter({ hasText: "0 van 1 punten" })).toBeVisible();
     await learner.getByRole("link", { name: "Terug naar cursus" }).click();
-    await expect(learner.getByText("2 van 2 lessen afgerond")).toBeVisible();
+    await expect(learner.getByText("2 van 2 lessen af", { exact: true })).toBeVisible();
     await learner.reload();
-    await expect(learner.getByText("Les afgerond", { exact: true })).toHaveCount(2);
-    await learner.getByRole("link", { name: "← Mijn cursussen", exact: true }).click();
+    await expect(learner.locator('.k-lesson-row[data-status="done"]')).toHaveCount(2);
+    await learner.getByRole("navigation", { name: "Kruimelpad" }).getByRole("link", { name: "Mijn cursussen", exact: true }).click();
     await expect(learner.getByText("2 van 2 lessen afgerond")).toBeVisible();
     await page.reload();
     await expect(memberRow).toContainText("2 van 2 lessen afgerond");

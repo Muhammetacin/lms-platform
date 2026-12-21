@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.11 — 2026-12-21
+
+- Cursuspagina en lesscherm (#210): cursus met beeld, voortgangsring en één knop "Verder: les N", modules om open te klappen met genummerde lesregels (klaar / nu / wacht op leraar), beloning opzij; elke les heeft een eigen scherm met kruimelpad, "Les N van M" en een onderbalk "Les afronden en verder"; het opdrachtscherm toont eerst wat je moet doen, dan de status met feedback van de leraar (naam en initialen) en eerdere inzendingen ingeklapt.
+
 ## v1.4.10 — 2026-12-21
 
 - Speelsheid en scorebord per klas: elke klas staat op "rustig" of "feest" (de school kiest, de leerling mag zelf wisselen op zijn profiel), het scorebord toont alleen de eigen klas met ook "deze maand", een school kan het scorebord uitzetten, en cursusbeelden krijgen hun kleur op volgorde van aanmaken zonder de kleur van het thema.
