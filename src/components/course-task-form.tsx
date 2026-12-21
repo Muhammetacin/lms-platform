@@ -7,7 +7,14 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { TASK_FEEDBACK_LIMIT, TASK_TEXT_LIMIT, parseTaskReview, parseTaskSubmission } from "@/lib/course-task-core";
 
-export function CourseTaskForm({ endpoint, review = false }: { endpoint: string; review?: boolean }) {
+export function CourseTaskForm({ endpoint, review = false, suggestions = [], label }: {
+  endpoint: string;
+  review?: boolean;
+  /** v1.4.13 (#215a): korte feedbackzinnen (NL/TR) die de leraar met één klik invult. */
+  suggestions?: string[];
+  /** Toegankelijke naam van het formulier, bv. de naam van de leerling. */
+  label?: string;
+}) {
   const t = interfaceText(useInterfaceLanguage());
   const router = useRouter();
   const [text, setText] = useState("");
@@ -63,7 +70,15 @@ export function CourseTaskForm({ endpoint, review = false }: { endpoint: string;
   }
 
   return (
-    <form className="quiz-form" onSubmit={submit}>
+    <form className="quiz-form" onSubmit={submit} aria-label={label}>
+      {review && suggestions.length ? (
+        <div className="feedback-suggestions" role="group" aria-label={t("Snelle feedback", "Hızlı geri bildirim")}>
+          {suggestions.map((suggestion) => (
+            <button key={suggestion} type="button" className="feedback-suggestion" disabled={pending || saved}
+              aria-pressed={text === suggestion} onClick={() => setText(suggestion)}>{suggestion}</button>
+          ))}
+        </div>
+      ) : null}
       <div className="form-field">
         <label>
           {review ? t("Feedback", "Geri bildirim") : t("Jouw antwoord", "Yanıtınız")}

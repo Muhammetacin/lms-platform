@@ -33,8 +33,10 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showFeedback = true, showSchools = false, showClassbook = false }: {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showFeedback = true, showSchools = false, showClassbook = false, reviewCount }: {
   pathname: string;
+  /** v1.4.13 (#215a): menu Nakijken met teller van wat op de leraar wacht; weg als het undefined is. */
+  reviewCount?: number;
   /** LMS-164 (#194): menu Klasboek als de module aanstaat. */
   showClassbook?: boolean;
   /** v1.2.13: menu Scholen alleen voor de platformbeheerder. */
@@ -49,10 +51,11 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
   directoryOnly?: boolean;
 }) {
   const t = interfaceText(language);
-  type NavLink = { href: string; label: string; icon: UiIconName };
+  type NavLink = { href: string; label: string; icon: UiIconName; count?: number };
   // v1.4.6 (Kademe 2.0, keuze 6): de zijbalk staat in groepen: Lesgeven, Mijn school en Platform.
   const teaching: NavLink[] = [
     { href: "/admin", label: t("Dashboard", "Kontrol paneli"), icon: "dashboard" },
+    ...(reviewCount !== undefined ? [{ href: "/admin/nakijken", label: t("Nakijken", "Değerlendirme"), icon: "pencil" as const, count: reviewCount }] : []),
     { href: "/admin/courses", label: t("Cursussen", "Kurslar"), icon: "courses" },
     ...(showClassbook ? [{ href: "/admin/klasboek", label: t("Klasboek", "Sınıf defteri"), icon: "book" as const }] : []),
     { href: "/admin/badges", label: t("Klasbadges", "Sınıf rozetleri"), icon: "badge" },
@@ -81,15 +84,17 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
   return h("nav", { className: "admin-nav", "aria-label": t("Beheer", "Yönetim") },
     groups.map(({ id, label, links }) => h("div", { key: id, className: "admin-nav-group" },
       h("p", { className: "admin-nav-group-label", id: `admin-nav-group-${id}` }, label),
-      h("ul", { "aria-labelledby": `admin-nav-group-${id}` }, links.map(({ href, label: linkLabel, icon }) => {
+      h("ul", { "aria-labelledby": `admin-nav-group-${id}` }, links.map(({ href, label: linkLabel, icon, count }) => {
         const active = pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
+        const name = count ? t(`${linkLabel} (${interfaceNumber(language).format(count)} wachten)`, `${linkLabel} (${interfaceNumber(language).format(count)} bekliyor)`) : linkLabel;
         return h("li", { key: href }, h("a", {
           href,
           className: active ? "admin-nav-link is-active" : "admin-nav-link",
           "aria-current": active ? "page" : undefined,
-          "aria-label": linkLabel,
-          title: linkLabel,
-        }, h(UiIcon, { name: icon }), h("span", { className: "admin-nav-label" }, linkLabel)));
+          "aria-label": name,
+          title: name,
+        }, h(UiIcon, { name: icon }), h("span", { className: "admin-nav-label" }, linkLabel),
+        count ? h("span", { className: "admin-nav-count", "aria-hidden": true }, count > 99 ? "99+" : interfaceNumber(language).format(count)) : null));
       })),
     )),
   );
@@ -193,15 +198,18 @@ export function AdminDashboardView({
   counts,
   language = "nl",
   schoolSettings,
+  work,
 }: {
   profile: AdminPortalProfile;
   counts: AdminDashboardCounts;
   language?: InterfaceLanguage;
   /** v1.2.13: schoolnaam wijzigen, alleen voor de directeur. */
   schoolSettings?: ReactNode;
+  /** v1.4.13 (#215a): Vandaag en Te doen van de leraar, boven de cijfers. */
+  work?: ReactNode;
 }) {
   const t = interfaceText(language);
-  const displayName = profile.name?.trim() || profile.email;
+  const firstName = profile.name?.trim().split(/\s+/)[0];
   const cards: Array<[string, string | number, string]> = [
     [t("School", "Okul"), profile.organizationName, "admin-stat-organization"],
     [t("Cursussen", "Kurslar"), counts.total, ""],
@@ -210,8 +218,12 @@ export function AdminDashboardView({
   ];
 
   return h("div", { className: "admin-page dashboard-page" },
-    h(PageHeader, { title: t("Welkom terug", "Tekrar hoş geldiniz"), eyebrow: t("Dashboard", "Kontrol paneli") }),
-    h("p", { className: "admin-welcome-name" }, displayName),
+    h(PageHeader, {
+      title: firstName ? t(`Welkom terug, ${firstName}`, `Tekrar hoş geldin, ${firstName}`) : t("Welkom terug", "Tekrar hoş geldiniz"),
+      eyebrow: t("Dashboard", "Kontrol paneli"),
+    }),
+    work ?? null,
+    h("h2", { className: "admin-dashboard-section-title", id: "admin-dashboard-figures" }, t("Cijfers", "Rakamlar")),
     h("section", { className: "admin-stat-grid", "aria-label": t("Cursusoverzicht van de school", "Okulun kurs özeti") },
       cards.map(([label, value, className]) => h("article", {
         className: `admin-stat-card ${className}`.trim(),

@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.13 — 2026-12-21
+
+- Dashboard van de leraar en Nakijken (#215a): het dashboard begint met "Vandaag" (lessen van vandaag met "Aanwezigheid opnemen") en "Te doen" (inzendingen nakijken, klasbadges verlengen, cursussen in concept); de nieuwe pagina Nakijken toont alle opdrachten en open vragen die wachten, met een teller in de zijbalk, snelle feedback in NL/TR en Goedkeuren/Terugsturen op dezelfde pagina.
+
 ## v1.4.12 — 2026-12-21
 
 - Mijn cursussen en catalogus (#209): welkomstkop met voornaam, kaart "Ga verder" met de volgende les, tegels voor level, XP deze week en weken op rij, "Deze week in de klas" (volgende les en huiswerk) als het klasboek aanstaat, en nieuwe cursuskaarten met aantal lessen, quizzen en beloning; de catalogus gebruikt dezelfde kaarten met de knop "Inschrijven".

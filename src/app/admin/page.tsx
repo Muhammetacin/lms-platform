@@ -8,6 +8,10 @@ import {
 } from "@/components/admin-portal-view";
 import { SchoolNameForm } from "@/components/school-name-form";
 import { getAdminDashboardCounts, getAdminPortalAccess } from "@/lib/admin-portal-server";
+import { TeacherToDoTiles, TeacherToday } from "@/components/teacher-today";
+import { getTeacherWorkStore } from "@/lib/teacher-work-server";
+import { brusselsToday } from "@/lib/classbook-core";
+import "./dashboard.css";
 
 export async function generateMetadata() {
   return { title: interfaceText(await readInterfaceLanguage())("Dashboard | Kademe", "Kontrol paneli | Kademe") };
@@ -23,8 +27,17 @@ export default async function AdminDashboardPage() {
   if (access.kind === "unavailable") return <AdminDataUnavailableView language={language} />;
 
   let counts: Awaited<ReturnType<typeof getAdminDashboardCounts>>;
+  let work: { toDo: Awaited<ReturnType<Awaited<ReturnType<typeof getTeacherWorkStore>>["toDo"]>>; today: Awaited<ReturnType<Awaited<ReturnType<typeof getTeacherWorkStore>>["today"]>> };
+  const now = new Date();
+  const today = brusselsToday(now);
   try {
-    counts = await getAdminDashboardCounts(access.tenant.organizationId);
+    const store = await getTeacherWorkStore();
+    const { organizationId } = access.tenant;
+    const [courseCounts, toDo, sessions] = await Promise.all([
+      getAdminDashboardCounts(organizationId), store.toDo(organizationId, now), store.today(organizationId, today),
+    ]);
+    counts = courseCounts;
+    work = { toDo, today: sessions };
   } catch {
     return <AdminDataUnavailableView language={language} />;
   }
@@ -32,5 +45,11 @@ export default async function AdminDashboardPage() {
   const schoolSettings = access.tenant.role === "OWNER"
     ? <SchoolNameForm organizationId={access.tenant.organizationId} name={access.profile.organizationName} />
     : undefined;
-  return <AdminDashboardView language={language} profile={access.profile} counts={counts} schoolSettings={schoolSettings} />;
+  return (
+    <AdminDashboardView language={language} profile={access.profile} counts={counts} schoolSettings={schoolSettings}
+      work={<>
+        <TeacherToday sessions={work.today} today={today} language={language} />
+        <TeacherToDoTiles toDo={work.toDo} language={language} />
+      </>} />
+  );
 }

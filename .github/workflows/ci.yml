@@ -431,6 +431,9 @@ jobs:
       - name: PostgreSQL learner XP tests
         run: pnpm test:learner-xp:db
 
+      - name: PostgreSQL teacher work tests (Vandaag, Te doen, Nakijken)
+        run: pnpm test:teacher-work:db
+
       - name: Class badge PostgreSQL tests
         run: pnpm test:class-badge:db
 

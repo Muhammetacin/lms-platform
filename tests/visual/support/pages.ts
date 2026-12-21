@@ -64,6 +64,7 @@ export const visualPages: VisualPage[] = [
   { name: "leerling-klasboek", role: "leerling", path: "/learn/klasboek" },
   { name: "leraar-start", role: "leraar", path: "/admin", key: true },
   { name: "leraar-klasboek", role: "leraar", path: "/admin/klasboek" },
+  { name: "nakijken", role: "leraar", path: "/admin/nakijken", key: true },
   { name: "klasbadges", role: "leraar", path: "/admin/badges" },
   { name: "leerlingen-en-leraren", role: "schoolbeheerder", path: "/admin/employees" },
   // v1.4.9 (Kademe 2.0, gedeelde onderdelen): staalkaart, halverwege, toestanden en platformbeheer.

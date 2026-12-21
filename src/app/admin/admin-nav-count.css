@@ -1,0 +1,15 @@
+/* v1.4.13 (#215a): teller naast Nakijken in de zijbalk. */
+.admin-nav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 var(--k-space-2);
+  border-radius: var(--k-radius-pill);
+  background: var(--k-color-accent);
+  color: var(--k-color-on-accent);
+  font-size: var(--k-text-xs);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
