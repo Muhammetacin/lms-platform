@@ -4,6 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 import { createPrismaCoursePublishingStore } from "../src/lib/course-publishing-prisma-store.ts";
 import { createPrismaLearnerQuizStore } from "../src/lib/learner-quiz-prisma-store.ts";
+import { withoutReview } from "./quiz-store-without-review.ts";
 import { createPrismaQuizAuthorStore } from "../src/lib/quiz-author-prisma-store.ts";
 import type { AuthorQuizQuestion } from "../src/lib/quiz-core.ts";
 
@@ -19,7 +20,8 @@ test("PostgreSQL keeps toets and examen settings and enforces the attempt limit"
   const learnerId = crypto.randomUUID();
   const author = createPrismaQuizAuthorStore(db);
   const publishing = createPrismaCoursePublishingStore(db);
-  const learner = createPrismaLearnerQuizStore(db);
+  const learner = withoutReview(createPrismaLearnerQuizStore(db));
+  const learnerWithReview = createPrismaLearnerQuizStore(db);
   const questions: AuthorQuizQuestion[] = Array.from({ length: 40 }, (_, index) => ({
     prompt: `Vraag ${index + 1}?`, options: ["Juist", "Fout"], correctIndex: 0,
   }));
@@ -67,6 +69,11 @@ test("PostgreSQL keeps toets and examen settings and enforces the attempt limit"
     const first = { submissionId: crypto.randomUUID(), selections: wrong };
     assert.deepEqual(await learner.submit(identity, address, first),
       { kind: "scored", result: { score: 0, totalQuestions: 40, passed: false } });
+    // REGELS 5.4 (v1.4.14): with an attempt left the overview says wrong, without the right answer.
+    const halfway = await learnerWithReview.get(identity, address);
+    assert.equal(halfway?.review?.length, 40);
+    assert.equal(halfway?.review?.every(({ correct }) => correct === false), true);
+    assert.equal(halfway?.review?.some((item) => "correctAnswer" in item), false);
     assert.deepEqual(await learner.submit(identity, address, first),
       { kind: "scored", result: { score: 0, totalQuestions: 40, passed: false } });
     const right = { submissionId: crypto.randomUUID(), selections: Array(40).fill(0) };
@@ -78,6 +85,9 @@ test("PostgreSQL keeps toets and examen settings and enforces the attempt limit"
     assert.equal((await learner.submit(identity, address, first)).kind, "scored");
     assert.equal(await db.quizAttempt.count({ where: { membershipId: member.id } }), 2);
     assert.deepEqual((await learner.get(identity, address))?.attempts, { used: 2, max: 2 });
+    // No attempts left: now the right answer is shown.
+    const finished = await learnerWithReview.get(identity, address);
+    assert.equal(finished?.review?.[0]?.correctAnswer, 0);
   } finally {
     try {
       if (seeded) {

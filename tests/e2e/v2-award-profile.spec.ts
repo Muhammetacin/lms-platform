@@ -116,6 +116,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
     await learner.getByRole("link", { name: /Verder leren/ }).click();
     await expect(learner).toHaveURL(`${coursePath}/quizzes/${quizId}`);
     const submitQuiz = learner.getByRole("button", { name: "Quiz indienen" });
+    await learner.getByRole("button", { name: "Start de quiz" }).click();
     await learner.getByRole("radio", { name: "Nee" }).check();
     await submitQuiz.click();
     await expect(learner.getByText("Nog niet geslaagd · Slaaggrens 100%")).toBeVisible();

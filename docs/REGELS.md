@@ -150,6 +150,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Een poging met **open vragen** telt pas mee nadat een leraar die heeft nagekeken.
 - Elke poging bewaart een **kopie van de vragen** zoals de leerling ze zag (#66). Wijzigt de leraar de quiz later, dan kijkt de leraar nog na op de oorspronkelijke vraag. Pogingen van vóór v1.0.26 kregen de vragen zoals ze toen in de quiz stonden.
 - De leerling ziet nooit de juiste antwoorden vooraf.
+- **Na een poging** (sinds v1.4.14) ziet de leerling per vraag zijn eigen antwoord en of het goed of fout was. Het **juiste antwoord** ziet hij pas als er **geen poging meer over** is (beperkt aantal pogingen, alle gebruikt). Met pogingen over, of zonder grens, blijft het juiste antwoord verborgen, zodat de leerling het zelf opnieuw kan proberen. Een kruiswoordraadsel toont geen overzicht per woord.
+- De leerling maakt een quiz **één vraag per scherm** ("Vraag 3 van 8"), na een startscherm met het aantal vragen, de slaaggrens en de poging (met een waarschuwing bij de laatste poging).
 
 ### 5.5 Opdrachten
 - De leerling levert een tekst in (tot 10.000 tekens).

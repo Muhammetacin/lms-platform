@@ -117,10 +117,17 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     await expect(learnerPage.getByRole("heading", { name: quizTitle, level: 1 })).toBeVisible();
     expect(await learnerPage.content()).not.toContain("correctIndex");
 
+    // v1.4.14 (#211): a start screen, then one question per screen.
+    await expect(learnerPage.getByText("2 vragen", { exact: true })).toBeVisible();
+    await learnerPage.getByRole("button", { name: "Start de quiz" }).click();
+    await expect(learnerPage.getByRole("heading", { name: "Vraag 1 van 2" })).toBeFocused();
+    const nextQuestion = learnerPage.getByRole("button", { name: "Volgende vraag" });
+    await nextQuestion.click();
+    await expect(learnerPage.getByRole("alert").filter({ hasText: "Kies eerst een antwoord" })).toBeVisible();
     const submit = learnerPage.getByRole("button", { name: "Quiz indienen" });
-    await submit.click();
-    await expect(learnerPage.getByRole("alert").filter({ hasText: "Beantwoord alle vragen" })).toBeVisible();
     await learnerPage.getByRole("radio", { name: "Vier", exact: true }).check();
+    await nextQuestion.click();
+    await expect(learnerPage.getByRole("heading", { name: "Vraag 2 van 2" })).toBeVisible();
     await learnerPage.getByRole("radio", { name: "Nee", exact: true }).check();
     await submit.click();
     await expect(learnerPage.getByRole("status").filter({ hasText: "1 van 2 punten" })).toBeVisible();
@@ -129,15 +136,26 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     await expect(page.getByText("0 van 1 les afgerond", { exact: true })).toBeVisible();
     await learnerPage.reload();
     await expect(learnerPage.getByRole("status").filter({ hasText: "1 van 2 punten" })).toBeVisible();
+    // REGELS 5.4: with attempts left the overview shows right or wrong, never the right answer.
+    await learnerPage.getByRole("button", { name: "Antwoorden bekijken" }).click();
+    const overview = learnerPage.getByRole("region", { name: "Jouw antwoorden" });
+    await expect(overview.getByText("Fout", { exact: true })).toHaveCount(1);
+    await expect(overview.getByText("Goed", { exact: true })).toHaveCount(1);
+    await expect(overview.getByText("Juiste antwoord", { exact: true })).toHaveCount(0);
     await learnerPage.getByRole("button", { name: "Opnieuw proberen" }).click();
     await learnerPage.getByRole("radio", { name: "Vier", exact: true }).check();
+    await nextQuestion.click();
     await learnerPage.getByRole("radio", { name: "Ja", exact: true }).check();
     await submit.click();
     await expect(learnerPage.getByRole("status").filter({ hasText: "2 van 2 punten" })).toBeVisible();
     await expect(learnerPage.getByText("Geslaagd · Slaaggrens 75%", { exact: true })).toBeVisible();
-    expect((await apiRequest(learnerPage, attemptPath, "POST", {
+    await expect(learnerPage.getByRole("heading", { name: "Goed gedaan!" })).toBeVisible();
+    const retry = (await apiRequest(learnerPage, attemptPath, "POST", {
       submissionId: crypto.randomUUID(), selections: [0, 1],
-    })).body).toEqual({ result: { score: 0, totalQuestions: 2, passed: true } });
+    })).body as { result: unknown; review: Array<Record<string, unknown>> };
+    expect(retry.result).toEqual({ score: 0, totalQuestions: 2, passed: true });
+    expect(retry.review.map(({ correct }) => correct)).toEqual([false, false]);
+    expect(retry.review.some((item) => "correctAnswer" in item)).toBe(false);
     await page.reload();
     await expect(page.getByText("1 van 1 les afgerond", { exact: true })).toBeVisible();
     await learnerPage.goto(`/learn/courses/${courseId}`);
@@ -212,9 +230,12 @@ test("a teacher builds a quiz with every question type and checks the open answe
     await login(learnerPage, e2e.users.memberA);
     await learnerPage.goto(`/learn/courses/${courseId}/quizzes/${lessonId}`);
     expect(await learnerPage.content()).not.toContain("Voor fotosynthese");
+    await learnerPage.getByRole("button", { name: "Start de quiz" }).click();
     await learnerPage.getByRole("checkbox", { name: "2", exact: true }).check();
     await learnerPage.getByRole("checkbox", { name: "4", exact: true }).check();
+    await learnerPage.getByRole("button", { name: "Volgende vraag" }).click();
     await learnerPage.getByRole("radio", { name: "Waar", exact: true }).check();
+    await learnerPage.getByRole("button", { name: "Volgende vraag" }).click();
     await learnerPage.getByLabel("Jouw antwoord").fill("Om suiker te maken.");
     await learnerPage.getByRole("button", { name: "Quiz indienen" }).click();
     await expect(learnerPage.getByRole("status").filter({ hasText: "2 van 3 punten" })).toBeVisible();
@@ -286,11 +307,16 @@ test("a teacher makes a toets with a pass mark and one attempt", async ({ page, 
     await learnerPage.goto(quizPath);
     await expect(learnerPage.getByText("Toets", { exact: true })).toBeVisible();
     await expect(learnerPage.getByText(/Poging 1 van 1/)).toBeVisible();
+    await expect(learnerPage.getByText("Dit is je laatste poging. Neem rustig de tijd.")).toBeVisible();
+    await learnerPage.getByRole("button", { name: "Start de toets" }).click();
     await learnerPage.getByRole("radio", { name: "Zes", exact: true }).check();
     await learnerPage.getByRole("button", { name: "Quiz indienen" }).click();
     await expect(learnerPage.getByRole("status").filter({ hasText: "0 van 1 punten" })).toBeVisible();
     await expect(learnerPage.getByText("Je hebt 1 van 1 pogingen gebruikt.")).toBeVisible();
     await expect(learnerPage.getByRole("button", { name: "Opnieuw proberen" })).toHaveCount(0);
+    // REGELS 5.4: without attempts left the right answer is shown.
+    await learnerPage.getByRole("button", { name: "Antwoorden bekijken" }).click();
+    await expect(learnerPage.getByRole("region", { name: "Jouw antwoorden" }).getByText("Juiste antwoord", { exact: true })).toBeVisible();
     expect((await apiRequest(learnerPage, `/api${quizPath}/attempts`, "POST", {
       submissionId: crypto.randomUUID(), selections: [0],
     })).body).toEqual({ error: "quiz_attempt_limit_reached" });
@@ -346,6 +372,7 @@ test("a teacher makes a crossword from words and clues and a learner solves it",
     await learnerPage.goto(`/learn/courses/${courseId}/quizzes/${lessonId}`);
     await expect(learnerPage.getByText("Kruiswoordraadsel", { exact: true })).toBeVisible();
     expect((await learnerPage.content()).toLowerCase()).not.toContain("zuurstof");
+    await learnerPage.getByRole("button", { name: "Start het kruiswoordraadsel" }).click();
     await learnerPage.getByRole("button", { name: "Quiz indienen" }).click();
     await expect(learnerPage.getByRole("alert").filter({ hasText: "Vul eerst letters" })).toBeVisible();
     for (const [word, clue] of words) {

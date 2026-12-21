@@ -47,6 +47,7 @@ test("a learner starts an available course and their progress reaches the admin 
     await learner.getByRole("link", { name: "Begin met les 1" }).click();
     await learner.getByRole("button", { name: "Les afronden en verder" }).click();
     await expect(learner).toHaveURL(/\/quizzes\//);
+    await learner.getByRole("button", { name: "Start de quiz" }).click();
     await learner.getByRole("radio", { name: "Yes", exact: true }).check();
     await learner.getByRole("button", { name: "Quiz indienen" }).click();
     await expect(learner.getByText("1 van 1 punten")).toBeVisible();

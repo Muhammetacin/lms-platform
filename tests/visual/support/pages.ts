@@ -25,7 +25,30 @@ export type VisualPage = {
   key?: boolean;
   /** Verwachte HTTP-status (standaard onder 400), bv. 404 voor de pagina die niet bestaat. */
   status?: number;
+  /** v1.4.14: stappen na het laden, bv. een quiz starten en een antwoord kiezen. */
+  prepare?: (page: Page) => Promise<void>;
 };
+
+/** v1.4.14: de quiz die de leerling halverwege nu moet maken (lesregel met status "nu"). */
+async function currentQuizHref(page: Page) {
+  const course = await busyCourseHref(page);
+  await page.goto(course);
+  const href = await page.locator('.k-lesson-row[data-status="now"] a[href*="/quizzes/"]').first().getAttribute("href");
+  if (!href) throw new Error(`No current quiz found on ${course}.`);
+  return href;
+}
+
+/** v1.4.14: een quiz die de leerling halverwege al heeft gemaakt (toont het resultaat). */
+async function doneQuizHref(page: Page) {
+  await page.goto("/learn");
+  const courses = await page.locator('.k-course-grid a[href^="/learn/courses/"]').evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!))]);
+  for (const course of courses) {
+    await page.goto(course);
+    const href = await page.locator('.k-lesson-row[data-status="done"] a[href*="/quizzes/"]').first().getAttribute("href", { timeout: 1000 }).catch(() => null);
+    if (href) return href;
+  }
+  throw new Error("No finished quiz found for the halfway learner.");
+}
 
 async function firstCourseHref(page: Page) {
   await page.goto("/learn/catalog");
@@ -74,6 +97,16 @@ export const visualPages: VisualPage[] = [
   { name: "cursus-halverwege", role: "leerling-halverwege", path: busyCourseHref, key: true },
   { name: "lesscherm", role: "leerling-halverwege", path: lessonOfKind("lessons"), key: true },
   { name: "opdracht", role: "leerling-halverwege", path: lessonOfKind("tasks") },
+  // v1.4.14 (#211): de quiz die nu aan de beurt is: startscherm en invulstand; een afgeronde quiz toont het resultaat.
+  { name: "quiz-start", role: "leerling-halverwege", path: currentQuizHref, key: true },
+  {
+    name: "quiz-invulstand", role: "leerling-halverwege", path: currentQuizHref, key: true,
+    prepare: async (page) => {
+      await page.locator(".quiz-start-button").click();
+      await page.locator(".quiz-option").first().click();
+    },
+  },
+  { name: "quiz-resultaat", role: "leerling-halverwege", path: doneQuizHref },
   { name: "pagina-niet-gevonden", role: "leerling", path: "/bestaat-niet", status: 404 },
   { name: "ongeldige-link", role: "publiek", path: "/auth/activate?token=ongeldig" },
   { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },

@@ -4,6 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 import { createPrismaCoursePublishingStore } from "../src/lib/course-publishing-prisma-store.ts";
 import { createPrismaLearnerQuizStore } from "../src/lib/learner-quiz-prisma-store.ts";
+import { withoutReview } from "./quiz-store-without-review.ts";
 import { createPrismaQuizAuthorStore } from "../src/lib/quiz-author-prisma-store.ts";
 import type { AuthorQuizQuestion } from "../src/lib/quiz-core.ts";
 
@@ -19,7 +20,7 @@ test("PostgreSQL stores crossword words and grades the grid without showing the 
   const learnerId = crypto.randomUUID();
   const author = createPrismaQuizAuthorStore(db);
   const publishing = createPrismaCoursePublishingStore(db);
-  const learner = createPrismaLearnerQuizStore(db);
+  const learner = withoutReview(createPrismaLearnerQuizStore(db));
   const words: AuthorQuizQuestion[] = [
     { type: "WORD", prompt: "Hij geeft licht overdag", word: "zon" },
     { type: "WORD", prompt: "Groen deel van een plant", word: "blad" },

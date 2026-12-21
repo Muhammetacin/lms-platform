@@ -11,6 +11,8 @@ import {
   type QuizAnswer,
   type QuizKind,
   type QuizQuestion,
+  type QuizQuestionSnapshot,
+  type QuizQuestionType,
   type QuizResult,
 } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
@@ -34,9 +36,57 @@ export type LearnerQuiz = {
   attempts?: { used: number; max: number };
   /** LMS-135: the grid of a crossword; it holds positions and lengths, never the words. */
   crossword?: CrosswordLayout;
+  /** v1.4.14 (#211): goed/fout per vraag van de laatste poging; leeg bij een kruiswoordraadsel. */
+  review?: QuizAnswerReview[];
 };
+
+/**
+ * v1.4.14 (#211, REGELS 5.4): na een poging ziet de leerling per vraag zijn antwoord en goed of fout.
+ * Het juiste antwoord komt alleen mee als er geen poging meer over is.
+ */
+export type QuizAnswerReview = {
+  prompt: string;
+  type: QuizQuestionType;
+  options: string[];
+  answer: QuizAnswer;
+  /** null: een open vraag die nog wordt nagekeken. */
+  correct: boolean | null;
+  correctAnswer?: number | number[] | string | null;
+};
+
+/** Juiste antwoorden alleen als de pogingen begrensd en op zijn (REGELS 5.4). */
+export function revealsCorrectAnswers(maxAttempts: number | null, used: number) {
+  return maxAttempts !== null && used >= maxAttempts;
+}
+
+function storedAnswers(value: unknown): Array<{ answer: QuizAnswer; correct: boolean | null }> | null {
+  if (!Array.isArray(value)) return null;
+  const rows: Array<{ answer: QuizAnswer; correct: boolean | null }> = [];
+  for (const item of value) {
+    if (typeof item !== "object" || item === null) return null;
+    const { answer, correct } = item as { answer: unknown; correct: unknown };
+    const validAnswer = typeof answer === "string" || Number.isInteger(answer) || (Array.isArray(answer) && answer.every((entry) => Number.isInteger(entry)));
+    if (!validAnswer || !(correct === null || typeof correct === "boolean")) return null;
+    rows.push({ answer: answer as QuizAnswer, correct });
+  }
+  return rows;
+}
+
+export function answerReview(questions: readonly QuizQuestionSnapshot[], answers: unknown, revealCorrect: boolean): QuizAnswerReview[] | undefined {
+  const graded = storedAnswers(answers);
+  if (!graded || graded.length !== questions.length || questions.some(({ type }) => type === "WORD")) return undefined;
+  return questions.map((question, index) => {
+    const { answer, correct } = graded[index]!;
+    const correctAnswer = question.type === "OPEN" ? question.modelAnswer
+      : question.type === "MULTIPLE" ? [...question.correctIndexes] : question.correctIndex;
+    return {
+      prompt: question.prompt, type: question.type, options: [...question.options], answer, correct,
+      ...(revealCorrect ? { correctAnswer } : {}),
+    };
+  });
+}
 export type QuizSubmissionResult =
-  | { kind: "scored"; result: QuizResult }
+  | { kind: "scored"; result: QuizResult; review?: QuizAnswerReview[] }
   | { kind: "missing" | "invalid" | "conflict" | "limit" };
 type LearnerIdentity = Pick<TenantContext, "organizationId" | "userId">;
 
@@ -100,7 +150,7 @@ export function createLearnerQuizHandler(dependencies: {
       const submission = parseQuizSubmission(await dependencies.readBody(request));
       if (!submission) return json({ error: "invalid_quiz_submission" }, 400);
       const result = await (await dependencies.getStore()).submit(tenant, address, submission);
-      if (result.kind === "scored") return json({ result: result.result });
+      if (result.kind === "scored") return json({ result: result.result, ...(result.review ? { review: result.review } : {}) });
       if (result.kind === "missing") return json({ error: "quiz_not_found" }, 404);
       if (result.kind === "conflict") return json({ error: "quiz_submission_conflict" }, 409);
       if (result.kind === "limit") return json({ error: "quiz_attempt_limit_reached" }, 409);
