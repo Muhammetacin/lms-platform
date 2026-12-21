@@ -31,3 +31,33 @@ export function reportHref(path: string, filters: ReportFilters, page = 1) {
   const search = query.toString();
   return search ? `${path}?${search}` : path;
 }
+
+// v1.4.25 (#215d): periode voor de cijfertegels van Rapportage.
+export type ReportPeriod = "month" | "schoolYear";
+export const REPORT_WEEKS = 5;
+
+export function readReportPeriod(params: Record<string, string | string[] | undefined>): ReportPeriod {
+  return params.period === "schoolYear" ? "schoolYear" : "month";
+}
+
+/** Begin van de maand of van het schooljaar (1 september), in de tijdzone van de server. */
+export function reportPeriodStart(now: Date, period: ReportPeriod) {
+  if (period === "month") return new Date(now.getFullYear(), now.getMonth(), 1);
+  const year = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+  return new Date(year, 8, 1);
+}
+
+/** Maandag 00:00 van de laatste weken, oudste eerst; de laatste is de huidige week. */
+export function reportWeekStarts(now: Date, count = REPORT_WEEKS) {
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  return Array.from({ length: count }, (_, index) =>
+    new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - (count - 1 - index) * 7));
+}
+
+/** Een CSV-cel: tussen aanhalingstekens, en nooit als formule te lezen in een rekenblad. */
+export function csvCell(value: string | number | null) {
+  if (value === null) return "";
+  const text = String(value);
+  const safe = typeof value === "string" && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return `"${safe.replaceAll('"', '""')}"`;
+}

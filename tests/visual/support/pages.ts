@@ -135,6 +135,8 @@ export const visualPages: VisualPage[] = [
   { name: "nakijken", role: "leraar", path: "/admin/nakijken", key: true },
   { name: "klasbadges", role: "leraar", path: "/admin/badges" },
   { name: "leerlingen-en-leraren", role: "schoolbeheerder", path: "/admin/employees" },
+  // v1.4.26 (#215d): rapportage met tegels, weekgrafiek en cursuslijst.
+  { name: "rapportage", role: "schoolbeheerder", path: "/admin/reports", key: true },
   // v1.4.9 (Kademe 2.0, gedeelde onderdelen): staalkaart, halverwege, toestanden en platformbeheer.
   { name: "onderdelen", role: "publiek", path: "/onderdelen", key: true },
   { name: "leerling-halverwege-start", role: "leerling-halverwege", path: "/learn", key: true },

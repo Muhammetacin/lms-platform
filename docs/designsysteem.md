@@ -186,3 +186,10 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 - Twee kolommen (1:2, onder 960px onder elkaar): uitleg en houders. Elke houder: `KAvatar`, naam, `KStatusText` (geldig = groen vinkje, binnen 30 dagen = waarschuwing "Herhaal dit voor …", verlopen = grijs "Verlopen op …"), datum en wie toekende.
 - "Opnieuw goedkeuren" staat zichtbaar alleen als de badge verlopen is of binnen de controletermijn valt; anders in het meer-menu. Niet verlengen en Intrekken (gevaarlijk) zitten altijd in het meer-menu. De toegankelijke namen ("Badge intrekken bij X") blijven gelijk.
 - Telefoon: het meer-menu blijft rechts naast de naam, de knop "Opnieuw goedkeuren" krijgt een eigen regel.
+
+## Beheer: rapportage (v1.4.26)
+
+- Kop met eyebrow "Mijn school" en de secundaire actie "Downloaden (CSV)". De periode (Deze maand / Dit schooljaar) zijn links met `aria-current="page"` in de stijl van `k-filter-button`.
+- Vier `KStatTile`s in `k-stat-row`; een nul of een ontbrekende quizscore is grijs, nooit rood.
+- Weekgrafiek `.report-chart`: kolommen met de waarde erboven (zichtbaar als tekst) en de maandag als label; de hele grafiek is `role="img"` met alle waarden in de naam. Een lege week toont een grijze voet van 4px.
+- Cursuslijst in `KDataList` met cursusbeeld (72x28), voortgang als `KProgressBar` met "%", en de quizscore met het aantal deelnemers eronder. Onder 900px is elke cursus een kaart met de cijfers in twee kolommen.
