@@ -89,6 +89,11 @@ Elk interactief element krijgt een focusring van 3px (`--k-color-focus`, 3px afs
 - Mijn cursussen: welkomstkop "Hoi Yusuf", brede kaart "Ga verder" (cursusbeeld, "Les 5 van 5", ring 56, één knop 48px), drie `KStatTile`s (level, XP deze week, weken op rij), kaart "Deze week in de klas" en een raster `k-course-grid` met `KCourseCard`s (meta-iconen lessen/quizzen/beloning, status, volgende les, balk over de hele breedte met "4 van 6 lessen afgerond", één knop). Onderaan een gestippelde verwijzing naar de catalogus.
 - Catalogus: dezelfde `KCourseCard`, met status "Ingeschreven" of "Nieuw" en de knop "Inschrijven" / "Open cursus".
 
+## Dashboard van de leraar en Nakijken (v1.4.13)
+
+- Dashboard: "Welkom terug, Elif", dan **Vandaag** (lesregels met accentrand en één knop "Aanwezigheid opnemen"), **Te doen** (actietegels met icoontegel 56, één zin en één knop; bij 0 grijs met een vinkje: "Alles is nagekeken") en daarna de cijfers.
+- Nakijken: tabs als pillen (Te beoordelen (n) / Goedgekeurd / Teruggestuurd), per inzending een kaart met initialen, leerling, soort + cursus + les, wachttijd als status, het antwoord in een vlak, feedbackchips en Goedkeuren (primair) / Terugsturen. In de zijbalk een teller in accentkleur.
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

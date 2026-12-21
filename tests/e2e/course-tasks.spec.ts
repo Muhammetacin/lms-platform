@@ -60,8 +60,22 @@ test("a required task counts after approval and returned work can be resubmitted
     await learner.getByRole("textbox", { name: "Jouw antwoord" }).fill("Herwerkt antwoord met voorbeeld.");
     await learner.getByRole("button", { name: "Taak indienen" }).click();
     await expect(learner.getByRole("heading", { name: "Wacht op beoordeling" })).toBeVisible();
-    await page.reload();
-    await page.getByRole("button", { name: "Goedkeuren" }).click();
+    // v1.4.13 (#215a): the teacher reviews from Nakijken, with a counter in the sidebar and one-click feedback.
+    await page.goto("/admin");
+    await expect(page.getByRole("region", { name: "Te doen" })).toBeVisible();
+    await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: /^Nakijken \(\d+ wachten\)$/ }).click();
+    await expect(page).toHaveURL(/\/admin\/nakijken$/);
+    const item = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: title, exact: true }) });
+    await expect(item).toHaveCount(1);
+    await expect(item.getByText("Herwerkt antwoord met voorbeeld.")).toBeVisible();
+    await item.getByRole("button", { name: "Goed gedaan! · Aferin!" }).click();
+    await expect(item.getByRole("textbox", { name: "Feedback" })).toHaveValue("Goed gedaan! · Aferin!");
+    await item.getByRole("button", { name: "Goedkeuren" }).click();
+    // Reviewed work leaves the list Te beoordelen.
+    await expect(item).toHaveCount(0);
+    await page.getByRole("link", { name: "Goedgekeurd", exact: true }).click();
+    await expect(page.getByRole("listitem").filter({ has: page.getByRole("link", { name: title, exact: true }) }).first()).toBeVisible();
+    await page.goto(reviewPath);
     await expect(page.getByText("Goedgekeurd", { exact: true })).toBeVisible();
 
     await learner.reload();

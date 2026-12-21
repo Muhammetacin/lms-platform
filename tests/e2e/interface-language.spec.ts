@@ -22,7 +22,8 @@ test("the language choice persists across authentication and sidebar scrolling",
   await page.getByLabel("Parola").fill(e2e.users.ownerA.password);
   await page.getByRole("button", { name: "Oturum aç", exact: true }).click();
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole("heading", { name: "Tekrar hoş geldiniz" })).toBeVisible();
+  // v1.4.13 (#215a): the dashboard greets the teacher by first name.
+  await expect(page.getByRole("heading", { name: /^Tekrar hoş geldin/, level: 1 })).toBeVisible();
 
   const sidebar = page.getByRole("complementary", { name: "Yönetim alanı" });
   const menu = sidebar.locator(".admin-sidebar-scroll");

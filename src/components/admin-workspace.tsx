@@ -9,8 +9,10 @@ import { interfaceText, organizationRoleLabel, type InterfaceLanguage } from "@/
 import { readSupportEmail } from "@/lib/support-contact";
 import type { OrganizationRole } from "@/generated/prisma/enums";
 
-export function AdminWorkspace({ children, profile, role, language }: {
+export function AdminWorkspace({ children, profile, role, language, reviewCount }: {
   children: ReactNode;
+  /** v1.4.13 (#215a): teller bij Nakijken; undefined = geen menu-item. */
+  reviewCount?: number;
   profile: AdminPortalProfile;
   role?: OrganizationRole;
   language: InterfaceLanguage;
@@ -20,7 +22,7 @@ export function AdminWorkspace({ children, profile, role, language }: {
   const canViewFeedback = role === "OWNER" || profile.platformAdmin === true;
   return (
     <AdminShellView profile={profile} role={role} language={language} supportEmail={readSupportEmail(process.env.SUPPORT_EMAIL)}
-      navigation={<AdminNavigation showReports={role !== "COACH"} showAuditLog={role === "OWNER"} directoryOnly={role === undefined} showFeedbackTriage={profile.platformAdmin === true} showFeedback={canViewFeedback} showSchools={profile.platformAdmin === true} showClassbook={role !== undefined && profile.classbookEnabled === true} />}
+      navigation={<AdminNavigation showReports={role !== "COACH"} showAuditLog={role === "OWNER"} directoryOnly={role === undefined} showFeedbackTriage={profile.platformAdmin === true} showFeedback={canViewFeedback} showSchools={profile.platformAdmin === true} showClassbook={role !== undefined && profile.classbookEnabled === true} reviewCount={role ? reviewCount : undefined} />}
       feedbackControl={role ? <FeedbackReportButton variant="sidebar" canView={canViewFeedback} /> : undefined}
       userMenu={<UserMenu name={name} detail={detail} />}
       menuSettings={<MobileMenuSettings name={name} detail={detail} />}
