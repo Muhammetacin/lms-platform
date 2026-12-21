@@ -61,6 +61,16 @@ const paths = {
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
   video: "M4 6h11a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm12 4 5-3v10l-5-3",
   file: "M6 3h9l4 4v14H6zm9 0v4h4",
+  // v1.4.9 (Kademe 2.0, gedeelde onderdelen): meer-menu, meldingen en toestanden.
+  dots: "M5 12h.01M12 12h.01M19 12h.01",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-10v6m0-9.5h.01",
+  alert: "M12 3l10 18H2zm0 7v5m0 3h.01",
+  close: "M6 6l12 12M18 6L6 18",
+  refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6",
+  mail: "M3 5h18v14H3zm0 2 9 6 9-6",
+  archive: "M3 4h18v5H3zm2 5v11h14V9m-9 4h4",
+  download: "M12 4v11m-5-5 5 5 5-5M5 20h14",
+  userPlus: "M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0m2-13v6m-3-3h6",
 };
 
 export type UiIconName = keyof typeof paths;

@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.9 — 2026-12-21
+
+- Gedeelde onderdelen voor Kademe 2.0: paginakop met acties, toestandkaart, cijfertegel, cursuskaart, lesregel, voortgangsbalk met "4 van 6", levelring, trofee, klasbadge, resultaatkaart, onderbalk, lijst (tabel op desktop, kaarten op de telefoon) en meer-menu, plus een focusring van 3px overal; schermafbeeldingstests uitgebreid met een staalkaart, een leerling halverwege, de 404-pagina, een ongeldige link en platformbeheer.
+
 ## v1.4.8 — 2026-12-21
 
 - Privacyverklaring bevestigen: na het aanmelden bevestigt iedereen eerst met een vinkje dat de privacyverklaring gelezen is; zonder bevestiging opent de leeromgeving en het beheer niet. Versie en tijdstip worden bewaard, en na een wijziging van de verklaring vraagt Kademe het opnieuw (#228).

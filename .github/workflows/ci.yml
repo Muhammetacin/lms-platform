@@ -290,6 +290,9 @@ jobs:
       - name: Course cover unit tests
         run: pnpm test:course-cover
 
+      - name: Kademe 2.0 shared components unit tests
+        run: pnpm test:kademe-ui
+
       - name: Learner XP and level unit tests
         run: pnpm test:learner-xp
 

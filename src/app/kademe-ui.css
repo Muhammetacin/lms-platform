@@ -1,0 +1,998 @@
+/*
+ * Kademe 2.0 (v1.4.9): gedeelde onderdelen (src/components/kademe-ui.ts, kademe-more-menu.ts).
+ * Alleen --k-*-tokens; ruimte uit de schaal 4-64. Telefoon = tot 640px.
+ */
+
+/* ---------- toegankelijkheidsbasis ---------- */
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--k-color-focus);
+  outline-offset: 3px;
+}
+
+.k-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Titel is de link; het tikvlak beslaat de hele kaart of rij. Knoppen erin liggen erboven. */
+.k-stretched-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.k-stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.k-stretched-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.k-stretched-link:focus-visible {
+  outline: none;
+}
+
+.k-stretched-link:focus-visible::after {
+  outline: 3px solid var(--k-color-focus);
+  outline-offset: 3px;
+}
+
+/* ---------- PageHeader ---------- */
+
+.k-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--k-space-5);
+  margin-bottom: var(--k-section-gap);
+}
+
+.k-page-header-text {
+  display: grid;
+  gap: var(--k-space-2);
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.k-eyebrow {
+  margin: 0;
+  color: var(--k-color-accent-text);
+  font-size: var(--k-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: var(--k-leading-xs);
+  text-transform: uppercase;
+}
+
+.k-page-header h1 {
+  margin: 0;
+  color: var(--k-color-ink);
+  font-size: var(--k-text-2xl);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.k-page-header-description {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-md);
+  line-height: var(--k-leading-md);
+}
+
+.k-page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-button-gap);
+}
+
+@media (min-width: 900px) {
+  .k-page-header h1 {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .k-page-header {
+    align-items: stretch;
+    gap: var(--k-space-4);
+  }
+
+  .k-page-header-actions {
+    width: 100%;
+  }
+
+  .k-page-header-actions > .primary-action {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- Toestandkaart ---------- */
+
+.k-state-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--k-space-3);
+  padding: var(--k-space-6) var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
+  color: var(--k-color-ink);
+  text-align: center;
+}
+
+.k-illustration {
+  width: 120px;
+  height: 120px;
+  margin-bottom: var(--k-space-2);
+  stroke: var(--k-color-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.k-illustration .k-illustration-soft {
+  stroke: var(--k-color-control);
+}
+
+.k-illustration .k-illustration-accent {
+  fill: var(--k-color-accent);
+}
+
+.k-state-card-title {
+  margin: 0;
+  font-size: var(--k-text-xl);
+  font-weight: 800;
+  line-height: var(--k-leading-xl);
+}
+
+.k-state-card-text,
+.k-state-card-help {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-md);
+  line-height: var(--k-leading-md);
+}
+
+.k-state-card-help {
+  font-size: var(--k-text-sm);
+}
+
+.k-state-card-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--k-button-gap);
+  margin-top: var(--k-space-2);
+}
+
+/* ---------- Voortgang ---------- */
+
+.k-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-3);
+  min-width: 0;
+}
+
+.k-progress-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 8px;
+  min-width: 64px;
+  overflow: hidden;
+  border: 1px solid var(--k-color-control);
+  border-radius: var(--k-radius-pill);
+  background: var(--k-color-track);
+}
+
+.k-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--k-color-fill);
+}
+
+.k-progress-text {
+  flex: 0 0 auto;
+  color: var(--k-color-ink);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+  line-height: var(--k-leading-sm);
+  white-space: nowrap;
+}
+
+.k-progress[data-state="empty"] .k-progress-text {
+  color: var(--k-color-muted);
+}
+
+/* ---------- Status ---------- */
+
+.k-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+  line-height: var(--k-leading-sm);
+  white-space: nowrap;
+}
+
+.k-status .ui-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.k-status[data-status="done"] { color: var(--k-color-success); }
+.k-status[data-status="now"] { color: var(--k-color-primary); }
+.k-status[data-status="waiting"],
+.k-status[data-status="warning"] { color: var(--k-color-warn); }
+.k-status[data-status="error"] { color: var(--k-color-danger); }
+.k-status[data-status="info"],
+.k-status[data-status="locked"],
+.k-status[data-status="todo"] { color: var(--k-color-muted); }
+
+/* ---------- Tegels ---------- */
+
+.k-icon-tile {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--k-radius-md);
+  background: color-mix(in srgb, var(--k-color-primary) 12%, var(--k-color-surface));
+  color: var(--k-color-primary);
+}
+
+.k-icon-tile[data-size="40"] {
+  width: 40px;
+  height: 40px;
+}
+
+.k-icon-tile .ui-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.k-icon-tile[data-size="40"] .ui-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.k-icon-tile[data-tone="accent"] {
+  background: color-mix(in srgb, var(--k-color-accent) 22%, var(--k-color-surface));
+  color: var(--k-color-accent-text);
+}
+
+.k-icon-tile[data-tone="success"] {
+  background: color-mix(in srgb, var(--k-color-success) 14%, var(--k-color-surface));
+  color: var(--k-color-success);
+}
+
+.k-icon-tile[data-tone="neutral"] {
+  background: var(--k-color-surface-2);
+  color: var(--k-color-muted);
+}
+
+.k-week-tile-check {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--k-color-surface);
+  border-radius: 50%;
+  background: var(--k-color-success);
+  color: var(--k-color-surface);
+}
+
+.k-week-tile-check .ui-icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+.k-stat-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-4);
+  min-width: 0;
+  padding: var(--k-space-4) var(--k-space-5);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
+  color: var(--k-color-ink);
+}
+
+.k-stat-tile-text {
+  display: grid;
+  gap: var(--k-space-1);
+  min-width: 0;
+}
+
+.k-stat-tile-text p {
+  margin: 0;
+}
+
+.k-stat-tile-value {
+  font-size: var(--k-text-2xl);
+  font-weight: 800;
+  line-height: var(--k-leading-2xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.k-stat-tile-label {
+  color: var(--k-color-ink);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+  line-height: var(--k-leading-sm);
+}
+
+.k-stat-tile-hint {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  line-height: var(--k-leading-sm);
+}
+
+.k-stat-tile.is-neutral .k-stat-tile-value {
+  color: var(--k-color-muted);
+}
+
+/* ---------- Beloningen ---------- */
+
+.k-medal {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.k-medal svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.k-medal-shape {
+  stroke: var(--k-medal-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.k-medal[data-grade="bronze"] .k-medal-shape { fill: var(--k-medal-bronze); }
+.k-medal[data-grade="silver"] .k-medal-shape { fill: var(--k-medal-silver); }
+.k-medal[data-grade="gold"] .k-medal-shape { fill: var(--k-medal-gold); }
+.k-medal[data-grade="platinum"] .k-medal-shape { fill: var(--k-medal-platinum); }
+
+.k-medal-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46%;
+  height: 46%;
+  color: var(--k-medal-ink);
+}
+
+.k-medal-icon .ui-icon {
+  width: 100%;
+  height: 100%;
+  stroke-width: 2;
+}
+
+.k-medal[data-earned="false"] .k-medal-shape {
+  fill: var(--k-color-surface-2);
+  stroke: var(--k-color-control);
+  stroke-dasharray: 5 4;
+  stroke-width: 2;
+}
+
+.k-medal[data-earned="false"] .k-medal-icon {
+  color: var(--k-color-muted);
+}
+
+.k-medal-item {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--k-space-2);
+  margin: 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.k-medal-item figcaption {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.k-medal-item-name {
+  color: var(--k-color-ink);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+  line-height: var(--k-leading-sm);
+  overflow-wrap: anywhere;
+}
+
+.k-medal-item-grade,
+.k-medal-item-detail {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-xs);
+  line-height: var(--k-leading-xs);
+}
+
+.k-medal-item-grade {
+  font-weight: 700;
+}
+
+.k-level-ring,
+.k-score-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.k-level-ring svg,
+.k-score-ring svg {
+  position: absolute;
+  inset: 0;
+}
+
+.k-level-ring-track {
+  stroke: var(--k-color-track);
+}
+
+.k-level-ring-fill,
+.k-score-ring-fill {
+  stroke: var(--k-color-fill);
+}
+
+.k-score-ring[data-passed="false"] .k-score-ring-fill {
+  stroke: var(--k-color-control);
+}
+
+.k-level-ring-number,
+.k-score-ring-number {
+  position: relative;
+  color: var(--k-color-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.k-level-ring-number { font-size: 20px; }
+.k-level-ring[data-size="96"] .k-level-ring-number { font-size: 32px; }
+.k-level-ring[data-size="140"] .k-level-ring-number { font-size: 44px; }
+.k-score-ring-number { font-size: 28px; }
+
+.k-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  min-height: 32px;
+  padding: 0 var(--k-space-3);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-pill);
+  background: var(--k-color-surface-2);
+  color: var(--k-color-ink);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+  line-height: var(--k-leading-sm);
+}
+
+.k-chip .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.k-chip[data-tone="accent"] {
+  background: color-mix(in srgb, var(--k-color-accent) 18%, var(--k-color-surface));
+  color: var(--k-color-accent-text);
+}
+
+.k-chip[data-tone="success"] {
+  background: color-mix(in srgb, var(--k-color-success) 12%, var(--k-color-surface));
+  color: var(--k-color-success);
+}
+
+/* ---------- Cursuskaart ---------- */
+
+.k-course-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
+  color: var(--k-color-ink);
+  transition: border-color 120ms ease;
+}
+
+.k-course-card:hover {
+  border-color: var(--k-color-control);
+}
+
+.k-course-card-cover {
+  position: relative;
+  aspect-ratio: 8 / 3;
+  overflow: hidden;
+}
+
+.k-course-card-cover > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.k-course-card-award {
+  position: absolute;
+  right: var(--k-space-4);
+  bottom: calc(-1 * var(--k-space-1));
+  z-index: 2;
+}
+
+.k-course-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-space-3);
+  padding: var(--k-space-5);
+  min-width: 0;
+}
+
+.k-course-card-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--k-text-lg);
+  font-weight: 800;
+  line-height: var(--k-leading-lg);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.k-course-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-2) var(--k-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  line-height: var(--k-leading-sm);
+}
+
+.k-course-card-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.k-course-card-meta .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.k-course-card-action {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  margin-top: auto;
+  padding-top: var(--k-space-1);
+}
+
+.k-course-card-action > * {
+  flex: 1 1 auto;
+}
+
+/* ---------- Lesregel ---------- */
+
+.k-lesson-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-4);
+  min-height: 64px;
+  padding: var(--k-space-3) var(--k-space-4);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+  color: var(--k-color-ink);
+}
+
+.k-lesson-row[data-status="now"] {
+  border-color: var(--k-color-primary);
+  box-shadow: inset 4px 0 0 var(--k-color-primary);
+}
+
+.k-lesson-row-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--k-radius-md);
+  background: var(--k-lesson-tint, color-mix(in srgb, var(--k-color-primary) 12%, var(--k-color-surface)));
+  color: var(--k-color-primary);
+}
+
+.k-lesson-row-icon .ui-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.k-lesson-row-text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.k-lesson-row-text p {
+  margin: 0;
+}
+
+.k-lesson-row-title {
+  font-size: var(--k-text-md);
+  font-weight: 700;
+  line-height: var(--k-leading-md);
+  overflow-wrap: anywhere;
+}
+
+.k-lesson-row-meta {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  line-height: var(--k-leading-sm);
+}
+
+@media (max-width: 640px) {
+  .k-lesson-row {
+    flex-wrap: wrap;
+    gap: var(--k-space-3);
+  }
+
+  .k-lesson-row > .k-status {
+    flex-basis: 100%;
+    padding-left: calc(40px + var(--k-space-3));
+  }
+}
+
+/* ---------- Resultaat ---------- */
+
+.k-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--k-space-4);
+  padding: var(--k-space-6) var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
+  color: var(--k-color-ink);
+  text-align: center;
+}
+
+.k-result-card-title {
+  margin: 0;
+  font-size: var(--k-text-2xl);
+  font-weight: 800;
+  line-height: var(--k-leading-2xl);
+}
+
+.k-result-card-text {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-md);
+  line-height: var(--k-leading-md);
+}
+
+.k-result-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--k-space-2);
+}
+
+.k-result-card-actions {
+  display: grid;
+  gap: var(--k-button-gap);
+  width: 100%;
+  max-width: 360px;
+  margin-top: var(--k-space-2);
+}
+
+/* ---------- Onderbalk ---------- */
+
+.k-action-bar {
+  border-top: 2px solid var(--k-color-border);
+  background: var(--k-color-surface);
+}
+
+.k-action-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--k-button-gap);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--k-space-3) var(--k-screen-edge);
+}
+
+.k-action-bar-previous {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.k-action-bar-position {
+  margin: 0;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.k-action-bar-primary {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .k-action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+  }
+
+  .k-action-bar-position {
+    display: none;
+  }
+
+  .k-action-bar-previous {
+    flex: 0 0 auto;
+  }
+
+  .k-action-bar-primary {
+    flex: 1 1 auto;
+  }
+
+  .k-action-bar-primary > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- Lijst ---------- */
+
+.k-data-list {
+  overflow: hidden;
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
+}
+
+.k-data-list table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--k-color-ink);
+  font-size: var(--k-text-md);
+}
+
+.k-data-list thead th {
+  padding: var(--k-space-3) var(--k-space-4);
+  color: var(--k-color-muted);
+  font-size: var(--k-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.k-data-list tbody th,
+.k-data-list tbody td {
+  padding: var(--k-space-2) var(--k-space-4);
+  border-top: 2px solid var(--k-color-border);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.k-data-list tbody tr {
+  height: 64px;
+}
+
+.k-data-list [data-column="actions"] {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .k-data-list {
+    border: 0;
+    background: transparent;
+  }
+
+  .k-data-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .k-data-list table,
+  .k-data-list tbody,
+  .k-data-list tr,
+  .k-data-list tbody th,
+  .k-data-list tbody td {
+    display: block;
+  }
+
+  .k-data-list tbody {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-data-list tbody tr {
+    display: grid;
+    gap: var(--k-space-2);
+    height: auto;
+    padding: var(--k-card-padding);
+    border: 2px solid var(--k-color-border);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-color-surface);
+  }
+
+  .k-data-list tbody th,
+  .k-data-list tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .k-data-list tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--k-color-muted);
+    font-size: var(--k-text-xs);
+    font-weight: 700;
+  }
+
+  .k-data-list [data-column="actions"] {
+    text-align: left;
+    padding-top: var(--k-space-2);
+  }
+}
+
+/* ---------- Meer-menu ---------- */
+
+.k-more-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.k-more-menu-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: var(--k-tap-target);
+  height: var(--k-tap-target);
+  border: 2px solid var(--k-color-control);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+  color: var(--k-color-ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.k-more-menu-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.k-more-menu-trigger .ui-icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 3;
+}
+
+.k-more-menu[open] > .k-more-menu-trigger {
+  border-color: var(--k-color-focus);
+}
+
+.k-more-menu-items {
+  position: absolute;
+  top: calc(100% + var(--k-space-2));
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 240px;
+  padding: var(--k-space-2);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+.k-more-menu-items > a,
+.k-more-menu-items > button,
+.k-more-menu-items > form > button,
+.k-more-menu-danger > a,
+.k-more-menu-danger > button,
+.k-more-menu-danger > form > button {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-3);
+  width: 100%;
+  min-height: var(--k-tap-target);
+  padding: 0 var(--k-space-3);
+  border: 0;
+  border-radius: var(--k-radius-sm);
+  background: transparent;
+  color: var(--k-color-ink);
+  font: inherit;
+  font-size: var(--k-text-md);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.k-more-menu-items > a:hover,
+.k-more-menu-items > button:hover,
+.k-more-menu-items > form > button:hover {
+  background: var(--k-color-surface-2);
+}
+
+.k-more-menu-danger {
+  display: grid;
+  margin-top: var(--k-space-2);
+  padding-top: var(--k-space-2);
+  border-top: 2px solid var(--k-color-border);
+}
+
+.k-more-menu-danger > a,
+.k-more-menu-danger > button,
+.k-more-menu-danger > form > button {
+  color: var(--k-color-danger);
+}
+
+.k-more-menu-danger > a:hover,
+.k-more-menu-danger > button:hover,
+.k-more-menu-danger > form > button:hover {
+  background: color-mix(in srgb, var(--k-color-danger) 10%, var(--k-color-surface));
+}
+
+.k-more-menu-items .ui-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+/* ---------- beweging ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .k-course-card {
+    transition: none;
+  }
+}

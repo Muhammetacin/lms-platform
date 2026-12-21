@@ -53,6 +53,8 @@ export default defineConfig({
       NODE_ENV: "production",
       TZ: VISUAL_TIME_ZONE,
       VISUAL_FROZEN_CLOCK: "1",
+      // v1.4.9: staalkaart /onderdelen alleen in deze tests (elders 404).
+      KADEME_SHOWCASE: "1",
       VISUAL_FROZEN_TIME,
       NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${frozenClock}`.trim(),
       LOGIN_RATE_LIMIT_SECRET: "visual-test-fixture-secret-not-for-real-deployments",

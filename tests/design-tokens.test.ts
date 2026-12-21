@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { interfaceModes, interfaceThemes } from "../src/lib/interface-theme.ts";
 import {
-  contrastPairs, contrastRatio, layoutRules, medalColors, radiusScale, semanticColorNames, semanticColors, spaceScale,
+  contrastPairs, contrastRatio, layoutRules, medalColors, medalInk, radiusScale, semanticColorNames, semanticColors, spaceScale,
 } from "../src/lib/design-tokens.ts";
 
 test("every theme and mode has a complete set of colours", () => {
@@ -57,5 +57,16 @@ test("medal colours are distinct and readable as a shape on light and dark canva
     const light = contrastRatio(color, semanticColors["gece-light"].canvas);
     const dark = contrastRatio(color, semanticColors["gece-dark"].canvas);
     assert.ok(Math.max(light, dark) >= 3, color);
+  }
+});
+
+test("the medal outline and icon stay readable on every medal and every canvas (v1.4.9)", () => {
+  // Omtrek en icoon zijn grafisch (3:1); de graad staat er altijd als woord naast.
+  for (const color of Object.values(medalColors)) assert.ok(contrastRatio(medalInk, color) >= 3, `${medalInk} op ${color}`);
+  for (const colors of Object.values(semanticColors)) {
+    // De donkere omtrek scheidt de medaille van een licht canvas; op donker doet de medaillekleur dat zelf.
+    const outline = contrastRatio(medalInk, colors.canvas);
+    const fills = Object.values(medalColors).map((color) => contrastRatio(color, colors.canvas));
+    assert.ok(outline >= 3 || Math.min(...fills) >= 3, colors.canvas);
   }
 });
