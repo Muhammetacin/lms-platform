@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.32 — 2026-12-22
+
+- Mobiel (#217): nieuwe test controleert elke pagina uit de schermafbeeldingstests op 320 en 390 px: niets steekt opzij uit en elke knop, link en elk veld is minstens 24 x 24 px. Kruimelpaden, namen in lijsten, de privacylink, "Wachtwoord vergeten?", "kies een bestand" en de cursuslink bij Nakijken zijn daarvoor hoger gemaakt.
+
 ## v1.4.31 — 2026-12-22
 
 - Platformbeheer, de scholenlijst (#216): elke school als rij met schooltegel, directeur, status als icoon + woord, aantal klassen en leerlingen; zichtbaar alleen "Beheren", de rest (naam, inactief, klasboek, verwijderen) in het meer-menu. Zoeken op school of directeur. Bij verwijderen wordt de rode knop pas actief als de naam precies klopt, en de dialoog wijst op "inactief zetten" als veiliger keuze.

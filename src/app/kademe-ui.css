@@ -1998,3 +1998,16 @@ a.k-person-cell-name:hover {
     justify-content: flex-start;
   }
 }
+
+/* ---------- Mobiel (v1.4.32, #217): elke tekstlink buiten een zin is minstens 24 px hoog (WCAG 2.5.8) ---------- */
+.k-crumbs a,
+a.k-person-cell-name,
+.k-auth-inline-link,
+.k-auth-foot a,
+.learner-privacy-link,
+.fb-link,
+.review-item-heading p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
