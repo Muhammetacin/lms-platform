@@ -135,7 +135,7 @@ export const visualPages: VisualPage[] = [
   { name: "nakijken", role: "leraar", path: "/admin/nakijken", key: true },
   { name: "klasbadges", role: "leraar", path: "/admin/badges" },
   { name: "leerlingen-en-leraren", role: "schoolbeheerder", path: "/admin/employees" },
-  // v1.4.25 (#215d): rapportage met tegels, weekgrafiek en cursuslijst.
+  // v1.4.26 (#215d): rapportage met tegels, weekgrafiek en cursuslijst.
   { name: "rapportage", role: "schoolbeheerder", path: "/admin/reports", key: true },
   // v1.4.27 (#215d): AI-assistent (instellingen) en auditlog (alleen de directeur).
   { name: "ai-assistent", role: "schoolbeheerder", path: "/admin/ai" },
