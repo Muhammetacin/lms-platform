@@ -20,3 +20,7 @@ Deze ideeën stonden hier eerder en staan nu als regel in `docs/REGELS.md`:
 
 - **Wachtwoord vergeten/herstellen**: gebouwd in v1.2.6 (#162).
 - **Gegevens van een leerling bewaren**: beslist en gebouwd in v1.2.7 (#170). Alles blijft bewaard zolang de leerling actief is; 12 maanden na deactiveren wordt het automatisch verwijderd.
+
+## AI-assistent als eigen werkplek (21-12-2026)
+
+Het mockupbord "Beheer deel 2" toont op de pagina AI-assistent een formulier "Wat wil je maken?" (soort, cursus en les, onderwerp, aantal vragen, taal) met het voorstel ernaast. In v1.4.27 blijft het maken van een voorstel in de quiz-, taak- en cursuseditor, waar het al werkt; de pagina AI-assistent legt uit hoe dat gaat en bevat de instellingen. Een centrale werkplek kan later, als leraren daar om vragen.

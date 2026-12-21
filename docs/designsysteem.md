@@ -181,3 +181,8 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 - Vier `KStatTile`s in `k-stat-row`; een nul of een ontbrekende quizscore is grijs, nooit rood.
 - Weekgrafiek `.report-chart`: kolommen met de waarde erboven (zichtbaar als tekst) en de maandag als label; de hele grafiek is `role="img"` met alle waarden in de naam. Een lege week toont een grijze voet van 4px.
 - Cursuslijst in `KDataList` met cursusbeeld (72x28), voortgang als `KProgressBar` met "%", en de quizscore met het aantal deelnemers eronder. Onder 900px is elke cursus een kaart met de cijfers in twee kolommen.
+
+## Beheer: AI-assistent en auditlog (v1.4.27)
+
+- AI-assistent: kaart "Zo werkt het" met drie stappen (icoon, kop, uitleg), drie tegels (aan/uit, generaties met het model, verbruik als `KProgressBar` met "%" en een waarschuwing als het budget op is) en het instellingenformulier met de schakelaar `role="switch"` en uitleg, zoals bij een klas.
+- Auditlog: `ol.audit-events` in een kaart. Elke gebeurtenis: `KIconTile` van de soort (`auditActionCategory` in `audit-log-core.ts`; privacy in accentkleur), "**wie** · actie", waarover, en tijd · soort in klein grijs. Leeg = `KStateCard`.

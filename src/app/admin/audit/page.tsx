@@ -2,11 +2,14 @@ import Form from "next/form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
-import { PageHeader } from "@/components/page-header";
+import { KIconTile, KPageHeader, KStateCard } from "@/components/kademe-ui";
 import { UiIcon } from "@/components/ui-icon";
 import {
+  auditActionCategory,
   auditActionLabel,
   auditActions,
+  auditCategoryIcons,
+  auditCategoryLabel,
   auditHref,
   auditPartyLabel,
   readAuditFilters,
@@ -55,14 +58,17 @@ export default async function AuditLogPage({
   const days = retentionDays();
 
   return (
-    <div className="admin-page reports-page audit-page">
-      <PageHeader title={t("Auditlog", "Denetim kaydı")} eyebrow={t("Toezicht", "Denetim")} />
-      <p className="reports-context">
-        {t("Wie wat heeft gewijzigd in deze school, zoals leerlingen, klassen, cursustoegang en klasbadges. Alleen de directeur ziet dit.",
-          "Bu okulda kimin neyi değiştirdiği: öğrenciler, sınıflar, kurs erişimi ve sınıf rozetleri. Bunu yalnızca müdür görür.")}
-        {days ? <>{" "}{t(`Regels ouder dan ${interfaceNumber(language).format(days)} dagen worden automatisch verwijderd.`,
-          `${interfaceNumber(language).format(days)} günden eski kayıtlar otomatik olarak silinir.`)}</> : null}
-      </p>
+    <div className="admin-page k-admin-page reports-page audit-page">
+      <KPageHeader
+        eyebrow={t("Mijn school", "Okulum")}
+        title={t("Auditlog", "Denetim kaydı")}
+        description={<>
+          {t("Wie wat heeft gewijzigd in deze school, zoals leerlingen, klassen, cursustoegang en klasbadges. Alleen de directeur ziet dit.",
+            "Bu okulda kimin neyi değiştirdiği: öğrenciler, sınıflar, kurs erişimi ve sınıf rozetleri. Bunu yalnızca müdür görür.")}
+          {days ? <>{" "}{t(`Regels ouder dan ${interfaceNumber(language).format(days)} dagen worden automatisch verwijderd.`,
+            `${interfaceNumber(language).format(days)} günden eski kayıtlar otomatik olarak silinir.`)}</> : null}
+        </>}
+      />
       <Form action={path} className="report-filters" key={auditHref(path, filters)} aria-label={t("Auditfilters", "Denetim filtreleri")}>
         <label className="form-field">
           {t("Actie", "İşlem")}
@@ -77,36 +83,32 @@ export default async function AuditLogPage({
         </div>
       </Form>
       {result.rows.length ? (
-        <div className="report-table" role="region" aria-label={t("Auditlog", "Denetim kaydı")} tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{t("Tijdstip", "Zaman")}</th>
-                <th scope="col">{t("Door", "Yapan")}</th>
-                <th scope="col">{t("Actie", "İşlem")}</th>
-                <th scope="col">{t("Betreft", "İlgili")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.rows.map((row) => (
-                <tr key={row.id}>
-                  <td><time dateTime={row.createdAt.toISOString()}>{time.format(row.createdAt)}</time></td>
-                  <td>{auditPartyLabel(row.actor, language)}</td>
-                  <td>{auditActionLabel(row.action, language)}</td>
-                  <td>
+        <ol className="k-card audit-events" aria-label={t("Auditlog", "Denetim kaydı")}>
+          {result.rows.map((row) => {
+            const category = auditActionCategory(row.action);
+            return (
+              <li key={row.id} className="audit-event">
+                <KIconTile icon={auditCategoryIcons[category]} tone={category === "privacy" ? "accent" : "neutral"} size={40} />
+                <div className="audit-event-text">
+                  <p className="audit-event-title"><strong>{auditPartyLabel(row.actor, language)}</strong>{" · "}{auditActionLabel(row.action, language)}</p>
+                  <p className="audit-event-target">
+                    <span className="k-visually-hidden">{t("Betreft: ", "İlgili: ")}</span>
                     {auditPartyLabel(row.target, language)}
-                    {row.related && !(row.target.kind === "badge" && row.target.learner) ? <span className="report-member-email">{auditPartyLabel(row.related, language)}</span> : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    {row.related && !(row.target.kind === "badge" && row.target.learner) ? <> · {auditPartyLabel(row.related, language)}</> : null}
+                  </p>
+                  <p className="audit-event-meta">
+                    <time dateTime={row.createdAt.toISOString()}>{time.format(row.createdAt)}</time>{" · "}{auditCategoryLabel(category, language)}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       ) : (
-        <p className="report-empty">
-          {filters.page > 1 ? <>{t("Geen regels op deze pagina.", "Bu sayfada kayıt yok.")}{" "}<Link href={auditHref(path, filters)}>{t("Naar de eerste pagina", "İlk sayfaya git")}</Link></>
-            : t("Nog geen acties vastgelegd voor deze filter.", "Bu filtre için henüz kayıtlı işlem yok.")}
-        </p>
+        <KStateCard illustration="empty"
+          title={filters.page > 1 ? t("Geen regels op deze pagina.", "Bu sayfada kayıt yok.") : t("Nog geen acties vastgelegd voor deze filter.", "Bu filtre için henüz kayıtlı işlem yok.")}
+          text={filters.page > 1 ? undefined : t("Zodra iemand iets wijzigt in de school, verschijnt het hier.", "Okulda biri bir şey değiştirdiğinde burada görünür.")}
+          action={filters.page > 1 ? <Link className="secondary-action" href={auditHref(path, filters)}>{t("Naar de eerste pagina", "İlk sayfaya git")}</Link> : undefined} />
       )}
       {filters.page > 1 || result.hasNext ? (
         <nav className="report-pagination" aria-label={t("Auditpagina’s", "Denetim sayfaları")}>

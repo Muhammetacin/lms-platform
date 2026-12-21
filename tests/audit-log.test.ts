@@ -87,3 +87,22 @@ test("v1.2.13: the menu shows Scholen only for the platformbeheerder", () => {
   const platform = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/organizations", showSchools: true, directoryOnly: true }));
   assert.match(platform, /href="\/organizations"[^>]*aria-current="page"/);
 });
+
+test("every audit action has a category with an icon and a word (v1.4.27)", async () => {
+  const { auditActions, auditActionCategory, auditCategoryIcons, auditCategoryLabel } = await import("../src/lib/audit-log-core.ts");
+  assert.equal(auditActionCategory("EMPLOYEE_DATA_EXPORTED"), "privacy");
+  assert.equal(auditActionCategory("EMPLOYEE_ROLE_UPDATED"), "members");
+  assert.equal(auditActionCategory("INVITATION_CREATED"), "members");
+  assert.equal(auditActionCategory("TEAM_MEMBER_ADDED"), "classes");
+  assert.equal(auditActionCategory("COURSE_TEAM_GRANTED"), "courses");
+  assert.equal(auditActionCategory("LESSON_DELETED_WITH_HISTORY"), "courses");
+  assert.equal(auditActionCategory("CLASS_BADGE_RENEWED"), "badges");
+  assert.equal(auditActionCategory("CLASS_ATTENDANCE_RECORDED"), "classbook");
+  assert.equal(auditActionCategory("LEADERBOARD_DISABLED"), "school");
+  assert.equal(auditActionCategory("ORGANIZATION_RENAMED"), "school");
+  for (const action of auditActions) {
+    const category = auditActionCategory(action);
+    assert.ok(auditCategoryIcons[category]);
+    assert.ok(auditCategoryLabel(category, "nl").length > 0 && auditCategoryLabel(category, "tr").length > 0);
+  }
+});
