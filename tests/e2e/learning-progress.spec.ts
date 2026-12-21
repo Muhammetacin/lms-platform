@@ -62,7 +62,7 @@ test("learner completion and quiz attempts update the administrator's progress v
     await learner.getByRole("radio", { name: "No", exact: true }).check();
     await learner.getByRole("button", { name: "Quiz indienen" }).click();
     await expect(learner.getByRole("status").filter({ hasText: "0 van 1 punten" })).toBeVisible();
-    await learner.getByRole("link", { name: "Terug naar cursus" }).click();
+    await learner.getByRole("link", { name: "Terug naar de cursus" }).click();
     await expect(learner.getByText("2 van 2 lessen af", { exact: true })).toBeVisible();
     await learner.reload();
     await expect(learner.locator('.k-lesson-row[data-status="done"]')).toHaveCount(2);

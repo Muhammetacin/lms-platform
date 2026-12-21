@@ -962,6 +962,18 @@
   cursor: pointer;
 }
 
+/* The real input covers the whole option (invisible), so a click or tap anywhere hits the input itself. */
+.quiz-option-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .quiz-option:hover {
   border-color: var(--k-color-control);
 }

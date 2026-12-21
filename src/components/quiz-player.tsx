@@ -308,7 +308,7 @@ export function QuizPlayer({ address, quiz, next, coursePath }: {
                 const chosen = type === "MULTIPLE" ? (Array.isArray(value) ? value : []).includes(optionIndex) : value === optionIndex;
                 return (
                   <label className="quiz-option" key={optionIndex} data-chosen={chosen ? "true" : undefined}>
-                    <input className="k-visually-hidden" type={type === "MULTIPLE" ? "checkbox" : "radio"} name={`question-${current}`}
+                    <input className="quiz-option-input" type={type === "MULTIPLE" ? "checkbox" : "radio"} name={`question-${current}`}
                       checked={chosen} onChange={(event) => {
                         if (type !== "MULTIPLE") return setValue(optionIndex);
                         const list = Array.isArray(value) ? value : [];

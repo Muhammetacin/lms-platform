@@ -141,7 +141,7 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     const overview = learnerPage.getByRole("region", { name: "Jouw antwoorden" });
     await expect(overview.getByText("Fout", { exact: true })).toHaveCount(1);
     await expect(overview.getByText("Goed", { exact: true })).toHaveCount(1);
-    await expect(overview.getByText("Juiste antwoord")).toHaveCount(0);
+    await expect(overview.getByText("Juiste antwoord", { exact: true })).toHaveCount(0);
     await learnerPage.getByRole("button", { name: "Opnieuw proberen" }).click();
     await learnerPage.getByRole("radio", { name: "Vier", exact: true }).check();
     await nextQuestion.click();
@@ -316,7 +316,7 @@ test("a teacher makes a toets with a pass mark and one attempt", async ({ page, 
     await expect(learnerPage.getByRole("button", { name: "Opnieuw proberen" })).toHaveCount(0);
     // REGELS 5.4: without attempts left the right answer is shown.
     await learnerPage.getByRole("button", { name: "Antwoorden bekijken" }).click();
-    await expect(learnerPage.getByRole("region", { name: "Jouw antwoorden" }).getByText("Juiste antwoord")).toBeVisible();
+    await expect(learnerPage.getByRole("region", { name: "Jouw antwoorden" }).getByText("Juiste antwoord", { exact: true })).toBeVisible();
     expect((await apiRequest(learnerPage, `/api${quizPath}/attempts`, "POST", {
       submissionId: crypto.randomUUID(), selections: [0],
     })).body).toEqual({ error: "quiz_attempt_limit_reached" });
