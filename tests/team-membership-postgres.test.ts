@@ -180,6 +180,7 @@ test("PostgreSQL enforces TeamMembership tenant integrity, lifecycle, uniqueness
     assert.equal(added.status, 201);
     assert.deepEqual((await added.json() as { member: Record<string, unknown> }).member, {
       id: employeeA.id,
+      role: "MEMBER",
       email: users.employeeA.email,
       employeeName: "Alice Active",
       jobTitle: "Teacher",

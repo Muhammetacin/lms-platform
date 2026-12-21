@@ -104,7 +104,7 @@ async function firstClassHref(page: Page) {
 /** v1.4.21 (#215): de pagina van een leerling (de eerste leerling in de lijst). */
 async function firstLearnerHref(page: Page) {
   await page.goto("/admin/employees");
-  const row = page.getByRole("row").filter({ has: page.getByRole("cell", { name: /^(Leerling|Öğrenci)$/ }) }).first();
+  const row = page.getByRole("row").filter({ has: page.locator('td[data-column="role"]', { hasText: /^(Leerling|Öğrenci)$/ }) }).first();
   const href = await row.locator('a.k-person-cell-name[href^="/admin/employees/"]').first().getAttribute("href");
   if (!href) throw new Error("No learner found on the learners page.");
   return href;
