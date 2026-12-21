@@ -1,3 +1,5 @@
+import { Pool } from "pg";
+import { validateE2EDatabaseUrl } from "./support/database-url.ts";
 import { expect, test } from "./support/fixtures.ts";
 import { apiRequest, assertNoHorizontalOverflow, login } from "./support/flows.ts";
 
@@ -30,12 +32,20 @@ test("a school administrator switches the AI assistant on and saves the budget",
 test("the directeur sees who created a class in the audit list", async ({ page, e2e }) => {
   const name = `Auditklas ${crypto.randomUUID().slice(0, 8)}`;
   await login(page, e2e.users.ownerA);
-  expect((await apiRequest(page, "/api/organizations/teams", "POST", { name })).status).toBe(201);
-  await page.goto("/admin/audit?action=TEAM_CREATED");
-  const event = page.getByRole("list", { name: "Auditlog" }).getByRole("listitem").filter({ hasText: name });
-  await expect(event).toContainText("Klas aangemaakt");
-  await expect(event).toContainText("Klassen");
-  await expect(event.locator("time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}T/);
-  await page.setViewportSize({ width: 375, height: 812 });
-  await assertNoHorizontalOverflow(page);
+  const created = await apiRequest(page, "/api/organizations/teams", "POST", { name });
+  expect(created.status).toBe(201);
+  const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
+  try {
+    await page.goto("/admin/audit?action=TEAM_CREATED");
+    const event = page.getByRole("list", { name: "Auditlog" }).getByRole("listitem").filter({ hasText: name });
+    await expect(event).toContainText("Klas aangemaakt");
+    await expect(event).toContainText("Klassen");
+    await expect(event.locator("time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}T/);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await assertNoHorizontalOverflow(page);
+  } finally {
+    // Andere tests verwachten een school zonder klassen (een klas wordt in de app gearchiveerd, niet verwijderd).
+    await db.query('DELETE FROM "Team" WHERE "organizationId" = $1 AND name = $2', [e2e.organizationA.id, name]);
+    await db.end();
+  }
 });
