@@ -1,66 +1,262 @@
-/* LMS-157: privacy- en cookieverklaring. Breder dan een aanmeldkaart, kleuren volgen het thema. */
-.auth-card.privacy-card {
-  width: min(100%, 780px);
+/* LMS-157 + Kademe 2.0 (#208): privacy- en cookieverklaring met inhoudsopgave. Kleuren volgen het thema. */
+.privacy-page {
+  display: grid;
+  width: min(100%, 1040px);
+  gap: var(--k-space-6);
+  align-self: flex-start;
+}
+
+.privacy-head {
+  display: grid;
+  gap: var(--k-space-2);
+}
+
+.privacy-head h1 {
+  margin: 0;
+  font-size: var(--k-text-3xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .privacy-updated {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  margin: 0;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.privacy-updated .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.privacy-layout {
+  display: grid;
+  gap: var(--k-space-5);
+}
+
+.privacy-toc {
+  align-self: start;
+  padding: var(--k-space-4) var(--k-space-5);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
+}
+
+.privacy-toc-title {
+  margin: 0 0 var(--k-space-2);
+  color: var(--k-color-muted);
+  font-size: var(--k-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.privacy-toc ol {
+  display: grid;
+  margin: 0;
+  padding-left: var(--k-space-5);
+}
+
+.privacy-toc li::marker {
+  color: var(--k-color-muted);
+  font-weight: 700;
+}
+
+.privacy-toc a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  color: var(--k-color-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.privacy-toc a:hover {
+  color: var(--k-color-primary);
+  text-decoration: underline;
+}
+
+.privacy-body {
+  display: grid;
+  min-width: 0;
+  gap: var(--k-space-6);
 }
 
 .privacy-section {
-  margin-top: 26px;
+  display: grid;
+  gap: var(--k-space-3);
+  scroll-margin-top: var(--k-space-5);
 }
 
 .privacy-section h2 {
-  margin: 0 0 8px;
-  font-size: 19px;
-  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-3);
+  margin: 0;
+  font-size: var(--k-text-xl);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.privacy-section-icon {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface-2);
+  color: var(--k-color-primary);
+}
+
+.privacy-section-icon .ui-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .privacy-section p,
 .privacy-section li {
+  margin: 0;
   line-height: 1.65;
 }
 
 .privacy-section ul {
+  display: grid;
+  gap: var(--k-space-1);
   margin: 0;
-  padding-left: 20px;
+  padding-left: var(--k-space-5);
 }
 
 .privacy-table-wrap {
   overflow-x: auto;
-  margin-top: 12px;
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
 }
 
 .privacy-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--k-text-sm);
 }
 
 .privacy-table th,
 .privacy-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  padding: var(--k-space-3) var(--k-space-4);
+  border-top: 1px solid var(--k-color-border);
   text-align: left;
   vertical-align: top;
 }
 
+.privacy-table thead th {
+  border-top: 0;
+  background: var(--k-color-surface-2);
+  color: var(--k-color-muted);
+  font-size: var(--k-text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .privacy-table code {
   font-size: 13px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.privacy-card > .auth-link {
-  display: inline-block;
-  margin-top: 28px;
+@media (min-width: 641px) {
+  .privacy-table th[scope="row"] code {
+    white-space: nowrap;
+  }
+}
+
+.k-auth-secondary.privacy-back {
+  width: auto;
+  justify-self: start;
+}
+
+@media (min-width: 900px) {
+  .privacy-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: var(--k-space-7);
+  }
+
+  .privacy-toc {
+    position: sticky;
+    top: var(--k-space-5);
+  }
+}
+
+/* Telefoon: cookies als kaarten. */
+@media (max-width: 640px) {
+  .privacy-head h1 {
+    font-size: var(--k-text-2xl);
+  }
+
+  .privacy-table-wrap {
+    border: 0;
+    background: transparent;
+  }
+
+  .privacy-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .privacy-table,
+  .privacy-table tbody,
+  .privacy-table tr,
+  .privacy-table th,
+  .privacy-table td {
+    display: block;
+  }
+
+  .privacy-table tbody {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .privacy-table tr {
+    padding: var(--k-space-4);
+    border: 2px solid var(--k-color-border);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-color-surface);
+  }
+
+  .privacy-table th,
+  .privacy-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .privacy-table td {
+    margin-top: var(--k-space-2);
+  }
+
+  .privacy-table td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--k-color-muted);
+    font-size: var(--k-text-xs);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .k-auth-secondary.privacy-back {
+    width: 100%;
+  }
 }
 
 /* LMS-179: bevestigen dat je de verklaring gelezen hebt. */
 .privacy-consent-intro {
-  margin: 14px 0 0;
+  margin: var(--k-space-2) 0 0;
   padding: 12px 14px;
   border-left: 4px solid var(--k-color-primary);
   border-radius: var(--k-radius-md);

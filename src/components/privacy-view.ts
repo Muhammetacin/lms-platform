@@ -1,6 +1,7 @@
 import { createElement as h, type ReactNode } from "react";
 import { interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
-import { AuthCardHeader } from "./auth-card-header.ts";
+import { PublicStatePage } from "./auth-layout.ts";
+import { UiIcon, type UiIconName } from "./ui-icon.ts";
 import { PRIVACY_VERSION } from "../lib/privacy-consent-core.ts";
 
 /** LMS-157 (#167): every cookie Kademe sets. Keep in step with the code; tests/privacy.test.ts checks it. */
@@ -23,32 +24,30 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
   consent?: ReactNode;
 }) {
   const t = interfaceText(language);
-  const section = (id: string, title: string, ...body: ReactNode[]) =>
-    h("section", { className: "privacy-section", "aria-labelledby": id }, h("h2", { id }, title), ...body);
+  const toc: Array<{ id: string; title: string }> = [];
+  const icons: Record<string, UiIconName> = {
+    "privacy-who": "teams", "privacy-what": "file", "privacy-why": "target", "privacy-who-sees": "view",
+    "privacy-services": "globe", "privacy-retention": "clock", "privacy-rights": "hands", "privacy-confirm": "checkCircle", "privacy-cookies": "info",
+  };
+  const section = (id: string, title: string, ...body: ReactNode[]) => {
+    toc.push({ id, title });
+    return h("section", { className: "privacy-section", "aria-labelledby": id },
+      h("h2", { id }, h("span", { className: "privacy-section-icon" }, h(UiIcon, { name: icons[id] ?? "info" })), h("span", null, title)), ...body);
+  };
   const list = (...items: string[]) => h("ul", null, ...items.map((item, index) => h("li", { key: index }, item)));
   const contact = supportEmail
     ? h("a", { href: `mailto:${supportEmail}` }, supportEmail)
     : t("de directeur van je school", "okulunun müdürü");
 
-  return h("main", { className: "auth-page" },
-    h("article", { className: "auth-card privacy-card", "aria-labelledby": "privacy-title" },
-      h(AuthCardHeader, { languageControl }),
-      h("p", { className: "admin-eyebrow" }, t("Privacy en cookies", "Gizlilik ve çerezler")),
-      h("h1", { id: "privacy-title" }, t("Hoe Kademe met je gegevens omgaat", "Kademe verilerini nasıl kullanır")),
-      h("p", { className: "privacy-updated" }, t("Laatst bijgewerkt op 21 december 2026.", "Son güncelleme: 21 Aralık 2026.")),
-      consent ? h("p", { className: "privacy-consent-intro" }, t(
-        "Lees eerst hoe Kademe met je gegevens omgaat. Onderaan bevestig je dat je dit gelezen hebt; daarna kun je verder.",
-        "Önce Kademe'nin verilerini nasıl kullandığını oku. En altta bunu okuduğunu onaylarsın; sonra devam edebilirsin.",
-      )) : null,
-
-      section("privacy-who", t("Wie is verantwoordelijk?", "Kim sorumlu?"),
+  const sections = [
+    section("privacy-who", t("Wie is verantwoordelijk?", "Kim sorumlu?"),
         h("p", null, t(
           "Je school beslist welke gegevens in Kademe komen en waarvoor. De school is daarom verantwoordelijk voor je gegevens (verwerkingsverantwoordelijke). Kademe bouwt en beheert het platform in opdracht van de school (verwerker) en gebruikt je gegevens nooit voor iets anders.",
           "Hangi verilerin Kademe'ye girdiğine ve ne için kullanıldığına okulun karar verir. Bu yüzden verilerinden okul sorumludur (veri sorumlusu). Kademe platformu okul adına geliştirir ve yönetir (veri işleyen) ve verilerini asla başka bir amaçla kullanmaz.",
         )),
       ),
 
-      section("privacy-what", t("Welke gegevens?", "Hangi veriler?"),
+    section("privacy-what", t("Welke gegevens?", "Hangi veriler?"),
         list(
           t("Je naam, e-mailadres, rol en klas.", "Adın, e-posta adresin, rolün ve sınıfın."),
           t("Wat je leert: voltooide lessen, quizantwoorden en scores, opdrachten en de feedback van je leraar.", "Öğrendiklerin: tamamlanan dersler, sınav cevapları ve puanlar, ödevler ve öğretmeninin geri bildirimi."),
@@ -59,14 +58,14 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
         ),
       ),
 
-      section("privacy-why", t("Waarvoor?", "Ne için?"),
+    section("privacy-why", t("Waarvoor?", "Ne için?"),
         h("p", null, t(
           "Alleen om lessen te geven, je voortgang te volgen, beloningen toe te kennen en het platform veilig te houden. Geen reclame, geen verkoop van gegevens en geen profilering.",
           "Sadece ders vermek, ilerlemeni takip etmek, ödül vermek ve platformu güvende tutmak için. Reklam yok, veri satışı yok, profil oluşturma yok.",
         )),
       ),
 
-      section("privacy-who-sees", t("Wie ziet wat?", "Kim neyi görür?"),
+    section("privacy-who-sees", t("Wie ziet wat?", "Kim neyi görür?"),
         list(
           t("Je leraren, de schoolbeheerder en de directeur van je eigen school zien je voortgang.", "Kendi okulundaki öğretmenlerin, okul yöneticisi ve müdür ilerlemeni görür."),
           t("Andere leerlingen van je school zien je naam, je profielfoto als je er een kiest, en op het scorebord je XP. Je kiest zelf of je beloningen zichtbaar zijn. Je e-mailadres zien ze niet.", "Okulundaki diğer öğrenciler adını, seçtiysen profil fotoğrafını ve skor tablosunda XP'ni görür. Ödüllerinin görünüp görünmeyeceğini sen seçersin. E-posta adresini göremezler."),
@@ -74,7 +73,7 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
         ),
       ),
 
-      section("privacy-services", t("Welke diensten gebruiken we?", "Hangi hizmetleri kullanıyoruz?"),
+    section("privacy-services", t("Welke diensten gebruiken we?", "Hangi hizmetleri kullanıyoruz?"),
         list(
           t("Railway: de server en de database waar Kademe op draait.", "Railway: Kademe'nin çalıştığı sunucu ve veritabanı."),
           t("Een e-maildienst: voor uitnodigingen en het herstellen van je wachtwoord.", "Bir e-posta hizmeti: davetler ve parola sıfırlama için."),
@@ -82,7 +81,7 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
         ),
       ),
 
-      section("privacy-retention", t("Hoe lang?", "Ne kadar süre?"),
+    section("privacy-retention", t("Hoe lang?", "Ne kadar süre?"),
         list(
           t("Je leergegevens blijven bewaard zolang je bij de school bent ingeschreven, tot de school je account verwijdert.", "Öğrenme verilerin okula kayıtlı olduğun sürece, okul hesabını silene kadar saklanır."),
           t("Het auditlog: 1 jaar.", "Denetim kaydı: 1 yıl."),
@@ -90,7 +89,7 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
         ),
       ),
 
-      section("privacy-rights", t("Jouw rechten", "Hakların"),
+    section("privacy-rights", t("Jouw rechten", "Hakların"),
         h("p", null, t(
           "Je mag je gegevens inzien, laten verbeteren of laten verwijderen, en een kopie vragen. Ben je jonger dan 13 jaar, dan doen je ouders dat voor jou. Vraag het aan ",
           "Verilerini görme, düzelttirme, sildirme ve bir kopyasını isteme hakkın var. 13 yaşından küçüksen bunu ailen senin için yapar. Şuraya sor: ",
@@ -100,7 +99,7 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
         )),
       ),
 
-      section("privacy-confirm", t("Bevestigen dat je dit gelezen hebt", "Okuduğunu onaylamak"),
+    section("privacy-confirm", t("Bevestigen dat je dit gelezen hebt", "Okuduğunu onaylamak"),
         h("p", null, t(
           "Bij je eerste aanmelding bevestig je dat je deze verklaring gelezen hebt. Zonder die bevestiging kun je Kademe niet gebruiken. We bewaren welke versie je bevestigde en wanneer. Passen we deze verklaring aan, dan vragen we het opnieuw.",
           "İlk kez giriş yapan herkes önce bu açıklamayı okuduğunu onaylar. Bu onay olmadan Kademe'yi kullanamazsın. Hangi sürümü ne zaman onayladığını saklarız. Bu açıklamayı değiştirirsek tekrar sorarız.",
@@ -111,7 +110,7 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
         )),
       ),
 
-      section("privacy-cookies", t("Cookies", "Çerezler"),
+    section("privacy-cookies", t("Cookies", "Çerezler"),
         h("p", null, t(
           "Kademe gebruikt alleen cookies die nodig zijn om het platform te laten werken. Er zijn geen cookies voor statistieken, reclame of sociale media. Daarom vragen we geen toestemming.",
           "Kademe sadece platformun çalışması için gerekli çerezleri kullanır. İstatistik, reklam veya sosyal medya çerezi yoktur. Bu yüzden izin istemiyoruz.",
@@ -125,14 +124,36 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
             )),
             h("tbody", null, ...privacyCookies.map((cookie) => h("tr", { key: cookie.name },
               h("th", { scope: "row" }, h("code", null, cookie.name)),
-              h("td", null, language === "tr" ? cookie.tr : cookie.nl),
-              h("td", null, cookie.lifetime[language]),
+              h("td", { "data-label": t("Waarvoor", "Ne için") }, language === "tr" ? cookie.tr : cookie.nl),
+              h("td", { "data-label": t("Hoe lang", "Ne kadar") }, cookie.lifetime[language]),
             ))),
           ),
         ),
       ),
 
-      consent ?? h("a", { className: "auth-link", href: "/login" }, t("Terug naar aanmelden", "Oturum açmaya dön")),
+  ];
+
+  return h(PublicStatePage, { language, languageControl, showLogin: !consent },
+    h("article", { className: "privacy-page", "aria-labelledby": "privacy-title" },
+      h("header", { className: "privacy-head" },
+        h("p", { className: "admin-eyebrow" }, t("Privacy en cookies", "Gizlilik ve çerezler")),
+        h("h1", { id: "privacy-title" }, t("Hoe Kademe met je gegevens omgaat", "Kademe verilerini nasıl kullanır")),
+        h("p", { className: "privacy-updated" }, h(UiIcon, { name: "calendar" }), t("Laatst bijgewerkt op 21 december 2026.", "Son güncelleme: 21 Aralık 2026.")),
+        consent ? h("p", { className: "privacy-consent-intro" }, t(
+          "Lees eerst hoe Kademe met je gegevens omgaat. Onderaan bevestig je dat je dit gelezen hebt; daarna kun je verder.",
+          "Önce Kademe'nin verilerini nasıl kullandığını oku. En altta bunu okuduğunu onaylarsın; sonra devam edebilirsin.",
+        )) : null,
+      ),
+      h("div", { className: "privacy-layout" },
+        h("nav", { className: "privacy-toc", "aria-label": t("Inhoud", "İçindekiler") },
+          h("p", { className: "privacy-toc-title" }, t("Inhoud", "İçindekiler")),
+          h("ol", null, ...toc.map((item) => h("li", { key: item.id }, h("a", { href: `#${item.id}` }, item.title)))),
+        ),
+        h("div", { className: "privacy-body" },
+          ...sections,
+          consent ?? h("a", { className: "k-auth-secondary privacy-back", href: "/login" }, h(UiIcon, { name: "previous" }), h("span", null, t("Terug naar aanmelden", "Oturum açmaya dön"))),
+        ),
+      ),
     ),
   );
 }

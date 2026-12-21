@@ -11,6 +11,7 @@ export function LoginForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [errorCode, setErrorCode] = useState<unknown>(undefined);
+  const [passwordVisible, setPasswordVisible] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,5 +52,6 @@ export function LoginForm() {
     }
   }
 
-  return <LoginFormView pending={pending} language={language} languageControl={<LanguagePicker />} errorMessage={errorCode === undefined ? null : loginErrorMessage(errorCode, language)} onSubmit={handleSubmit} />;
+  return <LoginFormView pending={pending} language={language} languageControl={<LanguagePicker />} errorMessage={errorCode === undefined ? null : loginErrorMessage(errorCode, language)} onSubmit={handleSubmit}
+    passwordVisible={passwordVisible} onTogglePassword={() => setPasswordVisible((visible) => !visible)} />;
 }

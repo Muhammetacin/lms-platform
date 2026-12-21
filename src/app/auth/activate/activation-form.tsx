@@ -3,7 +3,9 @@
 import { LanguagePicker, useInterfaceLanguage } from "@/components/interface-language";
 import { interfaceText } from "@/lib/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AuthCardHeader } from "@/components/auth-card-header";
+import { AuthAlert, AuthHeading, AuthLayout } from "@/components/auth-layout";
+import { KIllustration } from "@/components/kademe-ui";
+import { UiIcon } from "@/components/ui-icon";
 
 type ViewState =
   | "loading"
@@ -38,9 +40,11 @@ const stateCopy: Record<Exclude<ViewState, "loading" | "ready" | "complete">, [s
 };
 
 export default function ActivationForm() {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const tokenRef = useRef<string | null>(null);
   const [state, setState] = useState<ViewState>("loading");
+  const linkProblem = state === "invalid" || state === "expired" || state === "used";
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -113,18 +117,14 @@ export default function ActivationForm() {
   }
 
   return (
-    <main className="page-shell">
-      <section className="welcome-card activation-card" aria-labelledby="activation-title">
-        <AuthCardHeader languageControl={<LanguagePicker />} />
-        <p className="admin-eyebrow">{t("Account activeren", "Hesabı etkinleştirme")}</p>
-        <h1 id="activation-title">
-          {state === "complete" ? t("Je bent klaar.", "Hazırsınız.") : t("Kies je wachtwoord.", "Parolanızı belirleyin.")}
-        </h1>
+    <AuthLayout language={language} languageControl={<LanguagePicker />} centered={linkProblem} labelledBy="activation-title">
+        {linkProblem && <KIllustration kind="link" />}
+        <AuthHeading id="activation-title" title={state === "complete" ? t("Je bent klaar.", "Hazırsınız.") : linkProblem ? t("Deze link werkt niet meer", "Bu bağlantı artık çalışmıyor") : t("Kies je wachtwoord.", "Parolanızı belirleyin.")} />
 
-        {state === "loading" && <p className="welcome-copy" role="status">{t("Uitnodiging controleren…", "Davetiniz kontrol ediliyor…")}</p>}
+        {state === "loading" && <p className="k-auth-lead" role="status">{t("Uitnodiging controleren…", "Davetiniz kontrol ediliyor…")}</p>}
 
         {state === "ready" && (
-          <form className="activation-form" onSubmit={activate}>
+          <form className="auth-form k-auth-form activation-form" onSubmit={activate}>
             <label htmlFor="activation-password">{t("Wachtwoord", "Parola")}</label>
             <input
               id="activation-password"
@@ -164,18 +164,21 @@ export default function ActivationForm() {
         )}
 
         {state === "complete" && (
-          <p className="welcome-copy" role="status">
+          <p className="k-auth-lead" role="status">
             {t("Je account is actief. Meld je aan met je e-mailadres en je nieuwe wachtwoord.", "Hesabınız etkin. E-posta adresiniz ve yeni parolanızla oturum açabilirsiniz.")}
           </p>
         )}
 
         {state !== "loading" && state !== "ready" && state !== "complete" && (
-          <p className="activation-error" role="alert">{t(...stateCopy[state])}</p>
+          (linkProblem
+            ? <p className="k-auth-lead" role="alert">{t(...stateCopy[state])}</p>
+            : <AuthAlert title={t("Dat lukte niet", "Bu olmadı")} text={t(...stateCopy[state])} />)
         )}
 
-        {state === "ready" && submitting && <p className="welcome-copy" role="status">{t("Je account activeren…", "Hesabınız etkinleştiriliyor…")}</p>}
-      </section>
-      <footer className="page-footer">{t("Kademe · Gemaakt om te leren", "Kademe · Öğrenmek için tasarlandı")}</footer>
-    </main>
+        {state === "complete" && <a className="k-auth-primary" href="/login">{t("Naar aanmelden", "Oturum aç")}</a>}
+        {linkProblem && <a className="k-auth-primary" href="/auth/first-login"><UiIcon name="mail" /><span>{t("Nieuwe link aanvragen", "Yeni bağlantı iste")}</span></a>}
+        {linkProblem && <p className="k-auth-help">{t("Lukt het niet? Vraag je leraar of schoolbeheerder om een nieuwe uitnodiging.", "Olmuyor mu? Öğretmeninden veya okul yöneticinden yeni bir davet iste.")}</p>}
+        {state === "ready" && submitting && <p className="k-auth-lead" role="status">{t("Je account activeren…", "Hesabınız etkinleştiriliyor…")}</p>}
+    </AuthLayout>
   );
 }

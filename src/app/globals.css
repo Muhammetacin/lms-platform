@@ -3832,10 +3832,6 @@ input[type="checkbox"]:focus-visible {
   }
 }
 
-.auth-card > .language-picker {
-  margin-bottom: 16px;
-}
-
 @media (max-width: 640px) {
   .admin-sidebar {
     top: 0;
@@ -4472,44 +4468,6 @@ p + .quiz-form {
   }
 }
 
-/* UI-audit 2026-12 (L6): kop van aanmeldkaarten. */
-.auth-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 26px;
-}
-
-.auth-card-brand {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-}
-
-.auth-card-header .auth-brand-mark {
-  width: 40px;
-  height: 40px;
-  margin: 0;
-}
-
-.auth-card-header .auth-brand {
-  margin: 0;
-  color: var(--ink);
-  font-size: 17px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.auth-card-header > .language-picker {
-  margin: 0;
-}
-
-.activation-card .auth-card-header {
-  margin-bottom: 22px;
-}
-
 /* Gebruikersmenu in de kop (alle rollen): taal, kleur, modus en Uitloggen achter een klein driehoekje. */
 .user-menu {
   position: relative;
@@ -4723,12 +4681,6 @@ p + .quiz-form {
   }
 }
 
-.auth-privacy-link {
-  display: block;
-  margin-top: 8px;
-  font-weight: 500;
-}
-
 .user-menu .admin-logout button {
   min-height: 40px;
   justify-content: flex-start;
@@ -4799,11 +4751,6 @@ a.secondary-action {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
-}
-
-/* LMS-152: "Wachtwoord vergeten?" staat boven "Eerste keer aanmelden?". */
-.auth-forgot-link {
-  display: block;
 }
 
 /* LMS-160: leerlingen die binnenkort automatisch verwijderd worden (12 maanden inactief). */

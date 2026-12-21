@@ -3,7 +3,9 @@
 import { LanguagePicker, useInterfaceLanguage } from "@/components/interface-language";
 import { interfaceText } from "@/lib/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AuthCardHeader } from "@/components/auth-card-header";
+import { AuthAlert, AuthHeading, AuthLayout } from "@/components/auth-layout";
+import { KIllustration } from "@/components/kademe-ui";
+import { UiIcon } from "@/components/ui-icon";
 
 type ViewState = "loading" | "ready" | "invalid" | "expired" | "used" | "complete" | "error";
 
@@ -26,9 +28,11 @@ const stateCopy: Record<Exclude<ViewState, "loading" | "ready" | "complete">, [s
 
 /** LMS-152 (#162): choose a new password with a one-time reset link (token in the URL fragment). */
 export default function ResetPasswordForm() {
-  const t = interfaceText(useInterfaceLanguage());
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
   const tokenRef = useRef<string | null>(null);
   const [state, setState] = useState<ViewState>("loading");
+  const linkProblem = state === "invalid" || state === "expired" || state === "used";
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -101,18 +105,14 @@ export default function ResetPasswordForm() {
   }
 
   return (
-    <main className="page-shell">
-      <section className="welcome-card activation-card" aria-labelledby="reset-title">
-        <AuthCardHeader languageControl={<LanguagePicker />} />
-        <p className="admin-eyebrow">{t("Wachtwoord herstellen", "Parola sıfırlama")}</p>
-        <h1 id="reset-title">
-          {state === "complete" ? t("Je bent klaar.", "Hazırsınız.") : t("Kies een nieuw wachtwoord.", "Yeni bir parola belirle.")}
-        </h1>
+    <AuthLayout language={language} languageControl={<LanguagePicker />} centered={linkProblem} labelledBy="reset-title">
+        {linkProblem && <KIllustration kind="link" />}
+        <AuthHeading id="reset-title" title={state === "complete" ? t("Je bent klaar.", "Hazırsınız.") : linkProblem ? t("Deze link werkt niet meer", "Bu bağlantı artık çalışmıyor") : t("Kies een nieuw wachtwoord.", "Yeni bir parola belirle.")} />
 
-        {state === "loading" && <p className="welcome-copy" role="status">{t("Link controleren…", "Bağlantı kontrol ediliyor…")}</p>}
+        {state === "loading" && <p className="k-auth-lead" role="status">{t("Link controleren…", "Bağlantı kontrol ediliyor…")}</p>}
 
         {state === "ready" && (
-          <form className="activation-form" onSubmit={submit}>
+          <form className="auth-form k-auth-form activation-form" onSubmit={submit}>
             <label htmlFor="reset-password">{t("Nieuw wachtwoord", "Yeni parola")}</label>
             <input
               id="reset-password"
@@ -152,19 +152,20 @@ export default function ResetPasswordForm() {
         )}
 
         {state === "complete" && (
-          <p className="welcome-copy" role="status">
+          <p className="k-auth-lead" role="status">
             {t("Je wachtwoord is gewijzigd. Overal waar je nog aangemeld was, ben je nu afgemeld. Meld je aan met je nieuwe wachtwoord.", "Parolan değiştirildi. Açık olan tüm oturumların kapatıldı. Yeni parolanla oturum aç.")}
           </p>
         )}
 
         {state !== "loading" && state !== "ready" && state !== "complete" && (
-          <p className="activation-error" role="alert">{t(...stateCopy[state])}</p>
+          (linkProblem
+            ? <p className="k-auth-lead" role="alert">{t(...stateCopy[state])}</p>
+            : <AuthAlert title={t("Dat lukte niet", "Bu olmadı")} text={t(...stateCopy[state])} />)
         )}
 
-        {state === "ready" && submitting && <p className="welcome-copy" role="status">{t("Wachtwoord opslaan…", "Parola kaydediliyor…")}</p>}
-        {state !== "loading" && state !== "ready" && <a className="auth-link" href={state === "complete" ? "/login" : "/auth/forgot-password"}>{state === "complete" ? t("Naar aanmelden", "Oturum aç") : t("Nieuwe link aanvragen", "Yeni bağlantı iste")}</a>}
-      </section>
-      <footer className="page-footer">{t("Kademe · Gemaakt om te leren", "Kademe · Öğrenmek için tasarlandı")}</footer>
-    </main>
+        {state === "ready" && submitting && <p className="k-auth-lead" role="status">{t("Wachtwoord opslaan…", "Parola kaydediliyor…")}</p>}
+        {state === "complete" && <a className="k-auth-primary" href="/login">{t("Naar aanmelden", "Oturum aç")}</a>}
+        {state !== "loading" && state !== "ready" && state !== "complete" && <a className="k-auth-primary" href="/auth/forgot-password"><UiIcon name="mail" /><span>{t("Nieuwe herstellink aanvragen", "Yeni sıfırlama bağlantısı iste")}</span></a>}
+    </AuthLayout>
   );
 }

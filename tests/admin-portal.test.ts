@@ -58,7 +58,9 @@ test("login form has labelled email and password fields without echoing credenti
   }));
 
   assert.match(markup, /Kademe/);
-  assert.match(markup, /Meld je aan bij je school/);
+  assert.match(markup, /Meld je aan met het account van je school/);
+  assert.match(markup, /aria-invalid="true"/);
+  assert.match(markup, /href="\/auth\/first-login"/);
   assert.match(markup, /<label for="email">E-mailadres<\/label>/);
   assert.match(markup, /<input[^>]*type="email"[^>]*autocomplete="username"/i);
   assert.match(markup, /<label for="password">Wachtwoord<\/label>/);

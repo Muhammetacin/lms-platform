@@ -22,7 +22,7 @@ import {
 test("001 authentication, protected pages, and credential handling", async ({ page, e2e }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { name: "Meld je aan bij je school" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aanmelden" })).toBeVisible();
   await page.getByLabel("E-mailadres").fill(e2e.users.ownerA.email);
   await page.getByLabel("Wachtwoord").fill("incorrect-e2e-password");
   await page.getByRole("button", { name: "Aanmelden" }).click();
@@ -502,11 +502,15 @@ test("012 mobile layout, keyboard navigation, labels, and error visibility", asy
   await expect(page.locator(".language-picker summary")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("E-mailadres")).toBeFocused();
+  // v1.4.19: "Wachtwoord vergeten?" staat naast het label, dus tussen de twee velden.
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Wachtwoord")).toBeFocused();
+  await expect(page.getByRole("link", { name: "Wachtwoord vergeten?" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Wachtwoord", { exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Toon wat je typt" })).toBeFocused();
   await page.getByLabel("E-mailadres").fill("nobody@example.test");
-  await page.getByLabel("Wachtwoord").fill("wrong-password-e2e");
-  await page.keyboard.press("Tab");
+  await page.getByLabel("Wachtwoord", { exact: true }).fill("wrong-password-e2e");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("alert")).toBeVisible();
   await login(page, e2e.users.ownerA);

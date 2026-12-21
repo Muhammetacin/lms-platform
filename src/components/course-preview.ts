@@ -4,6 +4,9 @@ import { createElement as h, type ReactNode } from "react";
 import type { CoursePreview, CoursePreviewLesson } from "../lib/course-preview-core.ts";
 import { isTextLesson, parseLessonUrl } from "../lib/lesson-core.ts";
 import { LessonUploadView } from "./lesson-upload-view.ts";
+import { PublicStatePage } from "./auth-layout.ts";
+import { KStateCard } from "./kademe-ui.ts";
+import { UiIcon } from "./ui-icon.ts";
 
 type PreviewLanguage = InterfaceLanguage | "en";
 
@@ -71,12 +74,16 @@ export function LessonContentBody({ lesson, courseId, language }: { lesson: Cour
 
 export function CoursePreviewUnavailable({ language = "en" }: { language?: PreviewLanguage } = {}) {
   const t = previewText(language);
-  return h("main", { className: "preview-shell" },
-    h("section", { className: "preview-unavailable", "aria-labelledby": "preview-unavailable-title" },
-      h("p", { className: "preview-eyebrow" }, t("Course preview", "Cursusvoorbeeld", "Kurs önizlemesi")),
-      h("h1", { id: "preview-unavailable-title" }, t("Preview unavailable", "Voorbeeld niet beschikbaar", "Önizleme kullanılamıyor")),
-      h("p", null, t("This preview is not available for your account.", "Dit voorbeeld is niet beschikbaar voor je account.", "Bu önizleme hesabınız için kullanılamıyor.")),
-    ),
+  return h(PublicStatePage, { language: language === "tr" ? "tr" : "nl", showLogin: false },
+    h(KStateCard, {
+      illustration: "locked",
+      headingLevel: 1,
+      titleId: "preview-unavailable-title",
+      title: t("Preview unavailable", "Voorbeeld niet beschikbaar", "Önizleme kullanılamıyor"),
+      text: t("This preview is not available for your account.", "Dit voorbeeld is niet beschikbaar voor je account.", "Bu önizleme hesabınız için kullanılamıyor."),
+      action: h("a", { className: "k-auth-primary", href: "/" }, h(UiIcon, { name: "home" }), h("span", null, t("Go to the start page", "Naar de startpagina", "Ana sayfaya dön"))),
+      help: t("Is this your course? Sign in with the account of your school.", "Is het jouw cursus? Meld je aan met het account van je school.", "Bu senin kursun mu? Okulunun hesabıyla oturum aç."),
+    }),
   );
 }
 
