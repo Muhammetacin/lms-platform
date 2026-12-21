@@ -4,6 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 import { createPrismaLearnerCourseStore } from "../src/lib/learner-course-prisma-store.ts";
 import { createPrismaLearnerQuizStore } from "../src/lib/learner-quiz-prisma-store.ts";
+import { withoutReview } from "./quiz-store-without-review.ts";
 import { readAssignedCourseProgress } from "../src/lib/learning-progress-prisma-store.ts";
 
 const dbUrl = process.env.TEST_DATABASE_URL;
@@ -20,7 +21,7 @@ test("PostgreSQL calculates progress for current assignees and retains activity 
   const teamUserId = crypto.randomUUID();
   const foreignUserId = crypto.randomUUID();
   const learner = createPrismaLearnerCourseStore(db);
-  const learnerQuiz = createPrismaLearnerQuizStore(db);
+  const learnerQuiz = withoutReview(createPrismaLearnerQuizStore(db));
   const identity = { organizationId, userId };
   const foreignIdentity = { organizationId: foreignOrgId, userId: foreignUserId };
   let seeded = false;

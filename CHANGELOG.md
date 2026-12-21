@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.14 — 2026-12-21
+
+- Quizscherm (#211): startscherm met aantal vragen, slaaggrens en poging (waarschuwing bij de laatste), één vraag per scherm met lettertegels, een resultaatkaart met scorering en "Volgende les", en een antwoordoverzicht met goed/fout per vraag; het juiste antwoord verschijnt pas als er geen poging meer over is (nieuwe regel REGELS 5.4).
+
 ## v1.4.13 — 2026-12-21
 
 - Dashboard van de leraar en Nakijken (#215a): het dashboard begint met "Vandaag" (lessen van vandaag met "Aanwezigheid opnemen") en "Te doen" (inzendingen nakijken, klasbadges verlengen, cursussen in concept); de nieuwe pagina Nakijken toont alle opdrachten en open vragen die wachten, met een teller in de zijbalk, snelle feedback in NL/TR en Goedkeuren/Terugsturen op dezelfde pagina.

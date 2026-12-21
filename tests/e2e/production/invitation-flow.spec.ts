@@ -123,6 +123,7 @@ test("a newly invited employee activates once and completes a course visible in 
     await learner.getByRole("button", { name: "Markeer als afgerond" }).click();
     await expect(learner.getByText("1 van 2 lessen afgerond")).toBeVisible();
     await learner.getByRole("link", { name: "Quiz maken" }).click();
+    await learner.getByRole("button", { name: "Start de quiz" }).click();
     await learner.getByRole("radio", { name: "Take the quiz" }).check();
     await learner.getByRole("button", { name: "Quiz indienen" }).click();
     await expect(learner.getByRole("status").filter({ hasText: /1 van 1/ })).toBeVisible();

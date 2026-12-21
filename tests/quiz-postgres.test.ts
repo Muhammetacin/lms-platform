@@ -4,6 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 import { createPrismaCoursePublishingStore } from "../src/lib/course-publishing-prisma-store.ts";
 import { createPrismaLearnerQuizStore } from "../src/lib/learner-quiz-prisma-store.ts";
+import { withoutReview } from "./quiz-store-without-review.ts";
 import { createPrismaLessonStore } from "../src/lib/lesson-prisma-store.ts";
 import { createPrismaQuizAuthorStore } from "../src/lib/quiz-author-prisma-store.ts";
 
@@ -24,7 +25,7 @@ test("PostgreSQL protects quiz authoring, publishing and scored attempts", {
   const learnerB = { organizationId: orgA, userId: userB };
   const author = createPrismaQuizAuthorStore(db);
   const publishing = createPrismaCoursePublishingStore(db);
-  const learner = createPrismaLearnerQuizStore(db);
+  const learner = withoutReview(createPrismaLearnerQuizStore(db));
   const lessons = createPrismaLessonStore(db);
   const correct = { score: 2, totalQuestions: 2 };
   const questions = [

@@ -6,6 +6,7 @@ import { createCourseTaskStore } from "../src/lib/course-task-prisma-store.ts";
 import { setCourseAwardKind } from "../src/lib/course-award-prisma-store.ts";
 import { createPrismaLearnerCourseStore } from "../src/lib/learner-course-prisma-store.ts";
 import { createPrismaLearnerQuizStore } from "../src/lib/learner-quiz-prisma-store.ts";
+import { withoutReview } from "./quiz-store-without-review.ts";
 
 const dbUrl = process.env.TEST_DATABASE_URL;
 
@@ -20,7 +21,7 @@ test("concurrent completions issue a single certificate with a preserved title",
   const reviewerId = crypto.randomUUID();
   const identity = { organizationId, userId };
   const learners = createPrismaLearnerCourseStore(db);
-  const quizzes = createPrismaLearnerQuizStore(db);
+  const quizzes = withoutReview(createPrismaLearnerQuizStore(db));
   const tasks = createCourseTaskStore(db);
   let seeded = false;
   try {

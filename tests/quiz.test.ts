@@ -3,7 +3,7 @@ import test from "node:test";
 import { AuthorizationError } from "../src/lib/authorization-core.ts";
 import { createQuizAuthorHandlers, loadAuthorQuiz, type QuizAuthorStore } from "../src/lib/quiz-author-core.ts";
 import { parseQuizDefinition } from "../src/lib/quiz-core.ts";
-import { createLearnerQuizHandler, parseQuizSubmission, scoreQuiz } from "../src/lib/learner-quiz-core.ts";
+import { answerReview, createLearnerQuizHandler, parseQuizSubmission, revealsCorrectAnswers, scoreQuiz } from "../src/lib/learner-quiz-core.ts";
 
 const organizationId = "dc14fd7e-dd80-4c69-8b61-b1816c6627c6";
 const userId = "2b2dfe4b-2712-4f08-bb54-51c1f0df1d47";
@@ -143,4 +143,28 @@ test("issue #66: kopie van quizvragen per poging", async () => {
   for (const broken of [null, {}, [{ ...rows[0], type: "ESSAY" }], [{ ...rows[0], options: [1] }], [{ ...rows[1], modelAnswer: 3 }]]) {
     assert.equal(parseQuizQuestionSnapshot(broken), null);
   }
+});
+
+test("v1.4.14 (REGELS 5.4): the answer overview shows right or wrong, and the right answer only without attempts left", () => {
+  const questions = [
+    { type: "SINGLE" as const, prompt: "2 + 2?", options: ["3", "4"], correctIndex: 1, correctIndexes: [], modelAnswer: null },
+    { type: "MULTIPLE" as const, prompt: "Even?", options: ["1", "2", "4"], correctIndex: 0, correctIndexes: [1, 2], modelAnswer: null },
+    { type: "OPEN" as const, prompt: "Waarom?", options: [], correctIndex: 0, correctIndexes: [], modelAnswer: "Omdat." },
+  ];
+  const answers = [{ answer: 0, correct: false }, { answer: [1, 2], correct: true }, { answer: "Zo.", correct: null }];
+  assert.equal(revealsCorrectAnswers(null, 5), false);
+  assert.equal(revealsCorrectAnswers(2, 1), false);
+  assert.equal(revealsCorrectAnswers(2, 2), true);
+
+  const hidden = answerReview(questions, answers, false)!;
+  assert.deepEqual(hidden.map(({ correct }) => correct), [false, true, null]);
+  assert.equal(hidden.some((item) => "correctAnswer" in item), false);
+  const shown = answerReview(questions, answers, true)!;
+  assert.deepEqual(shown.map(({ correctAnswer }) => correctAnswer), [1, [1, 2], "Omdat."]);
+
+  // Broken or mismatched stored answers and crosswords give no overview.
+  assert.equal(answerReview(questions, [{ answer: 0, correct: false }], false), undefined);
+  assert.equal(answerReview(questions, "kapot", false), undefined);
+  assert.equal(answerReview([{ type: "WORD", prompt: "Gas", options: [], correctIndex: 0, correctIndexes: [], modelAnswer: "zuurstof" }],
+    [{ answer: "zuurstof", correct: true }], true), undefined);
 });

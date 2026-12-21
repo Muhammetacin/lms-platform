@@ -5,6 +5,7 @@ import { Prisma, PrismaClient } from "../src/generated/prisma/client.ts";
 import { createPrismaCoursePublishingStore } from "../src/lib/course-publishing-prisma-store.ts";
 import { readMemberXp } from "../src/lib/learner-xp-prisma-store.ts";
 import { createPrismaLearnerQuizStore } from "../src/lib/learner-quiz-prisma-store.ts";
+import { withoutReview } from "./quiz-store-without-review.ts";
 import { createPrismaQuizAuthorStore } from "../src/lib/quiz-author-prisma-store.ts";
 import { createPrismaQuizReviewStore } from "../src/lib/quiz-review-prisma-store.ts";
 import type { AuthorQuizQuestion } from "../src/lib/quiz-core.ts";
@@ -23,7 +24,7 @@ test("PostgreSQL stores question types and lets teachers check open answers", {
   const teacherId = crypto.randomUUID();
   const author = createPrismaQuizAuthorStore(db);
   const publishing = createPrismaCoursePublishingStore(db);
-  const learner = createPrismaLearnerQuizStore(db);
+  const learner = withoutReview(createPrismaLearnerQuizStore(db));
   const review = createPrismaQuizReviewStore(db);
   const questions: AuthorQuizQuestion[] = [
     { prompt: "Hoofdstad?", options: ["Brussel", "Gent"], correctIndex: 0 },

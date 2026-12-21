@@ -58,6 +58,7 @@ test("learner completion and quiz attempts update the administrator's progress v
     await expect(memberRow).toContainText("1 van 2 lessen afgerond");
     await expect(memberRow).toContainText("Bezig");
 
+    await learner.getByRole("button", { name: "Start de quiz" }).click();
     await learner.getByRole("radio", { name: "No", exact: true }).check();
     await learner.getByRole("button", { name: "Quiz indienen" }).click();
     await expect(learner.getByRole("status").filter({ hasText: "0 van 1 punten" })).toBeVisible();

@@ -94,6 +94,13 @@ Elk interactief element krijgt een focusring van 3px (`--k-color-focus`, 3px afs
 - Dashboard: "Welkom terug, Elif", dan **Vandaag** (lesregels met accentrand en één knop "Aanwezigheid opnemen"), **Te doen** (actietegels met icoontegel 56, één zin en één knop; bij 0 grijs met een vinkje: "Alles is nagekeken") en daarna de cijfers.
 - Nakijken: tabs als pillen (Te beoordelen (n) / Goedgekeurd / Teruggestuurd), per inzending een kaart met initialen, leerling, soort + cursus + les, wachttijd als status, het antwoord in een vlak, feedbackchips en Goedkeuren (primair) / Terugsturen. In de zijbalk een teller in accentkleur.
 
+## Quizscherm (v1.4.14)
+
+- Startscherm: icoontegel, "Klaar om te beginnen?", feiten met iconen (vragen, slaaggrens, poging), waarschuwing bij de laatste poging, één knop "Start de quiz/toets".
+- Eén vraag per scherm: kop "Vraag 3 van 8" (krijgt de focus), voortgangsbalk, antwoordrijen van 56px met lettertegel A/B/C en vinkje bij de keuze (rand + achtergrond), onderaan Vorige vraag / Volgende vraag of Quiz indienen.
+- Resultaat: scorering 140, kop ("Goed gedaan!", "Bijna!", "Ingeleverd!"), één hoofdknop (Volgende les of Opnieuw proberen), "Antwoorden bekijken" als tweede knop; opnieuw proberen na slagen is een stille tekstknop. Niet geslaagd blijft neutraal, nooit rood.
+- Antwoordoverzicht: per vraag antwoord, Goed/Fout als icoon + woord, juiste antwoord alleen zonder pogingen over (REGELS 5.4).
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { accessibleCourseWhere, activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
-import { submissionAnswers, validQuizAddress, type LearnerQuizStore } from "./learner-quiz-core.ts";
-import { authorQuizQuestion, gradeQuizAnswers, quizQuestionSnapshot, quizScore } from "./quiz-core.ts";
+import { answerReview, revealsCorrectAnswers, submissionAnswers, validQuizAddress, type LearnerQuizStore } from "./learner-quiz-core.ts";
+import { authorQuizQuestion, gradeQuizAnswers, parseQuizQuestionSnapshot, quizQuestionSnapshot, quizScore } from "./quiz-core.ts";
 import { layoutCrossword } from "./crossword-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
 
@@ -47,12 +47,13 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
             maxAttempts: true,
             lesson: { select: { title: true } },
             // modelAnswer holds a crossword word: only used for the grid, never sent to the learner.
-            questions: { orderBy: { position: "asc" }, select: { type: true, prompt: true, options: true, modelAnswer: true } },
+            // correctIndex/correctIndexes only feed the answer review, and only once no attempt is left (REGELS 5.4).
+            questions: { orderBy: { position: "asc" }, select: { type: true, prompt: true, options: true, modelAnswer: true, correctIndex: true, correctIndexes: true } },
             attempts: {
               where: { organizationId: identity.organizationId, membershipId: member.id },
               orderBy: [{ createdAt: "desc" }, { id: "desc" }],
               take: 1,
-              select: { score: true, totalQuestions: true, pendingReview: true },
+              select: { score: true, totalQuestions: true, pendingReview: true, answers: true, questions: true },
             },
           },
         });
@@ -61,6 +62,9 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
         const used = quiz.maxAttempts === null ? 0 : await transaction.quizAttempt.count({
           where: { organizationId: identity.organizationId, quizId: quiz.id, membershipId: member.id },
         });
+        const review = attempt && quiz.kind !== "CROSSWORD"
+          ? answerReview(parseQuizQuestionSnapshot(attempt.questions) ?? quizQuestionSnapshot(quiz.questions), attempt.answers, revealsCorrectAnswers(quiz.maxAttempts, used))
+          : undefined;
         const latest = attempt && {
           score: attempt.score,
           totalQuestions: attempt.totalQuestions,
@@ -73,6 +77,7 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
           ...(quiz.minimumScore === null ? {} : { minimumScore: quiz.minimumScore }),
           ...(quiz.kind === "QUIZ" ? {} : { kind: quiz.kind }),
           ...(quiz.maxAttempts === null ? {} : { attempts: { used, max: quiz.maxAttempts } }),
+          ...(review ? { review } : {}),
           latestResult: latest && quiz.minimumScore !== null
             ? { ...latest, passed: await quizPassed(transaction, identity.organizationId, quiz.id, member.id) }
             : latest,
@@ -142,8 +147,13 @@ export function createPrismaLearnerQuizStore(db: PrismaClient): LearnerQuizStore
           JSON.stringify(graded.map((item) => item.answer));
         if (!sameAnswers) return { kind: "conflict" };
         await issueCourseAward(transaction, award);
+        const usedAfter = quiz.maxAttempts === null ? 0 : await transaction.quizAttempt.count({
+          where: { organizationId: identity.organizationId, quizId: quiz.id, membershipId: member.id },
+        });
+        const review = answerReview(quizQuestionSnapshot(quiz.questions), saved.answers, revealsCorrectAnswers(quiz.maxAttempts, usedAfter));
         return {
           kind: "scored",
+          ...(review ? { review } : {}),
           result: {
             score: saved.score,
             totalQuestions: saved.totalQuestions,
