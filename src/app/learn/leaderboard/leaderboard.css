@@ -466,14 +466,18 @@
 }
 
 @media (max-width: 640px) {
+  /* Kolommen naar inhoud: "Deze week" met vinkje blijft op één regel. */
   .ranking-segment {
     display: grid;
+    grid-auto-columns: auto;
     width: 100%;
   }
 
   .ranking-segment a {
+    gap: var(--k-space-1);
     padding-inline: var(--k-space-2);
     font-size: var(--k-text-sm);
+    white-space: nowrap;
   }
 
   .ranking-podium {
