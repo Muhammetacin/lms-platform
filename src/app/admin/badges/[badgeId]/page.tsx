@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { ClassBadgeDetail } from "@/components/class-badge-management";
-import { PageHeader } from "@/components/page-header";
+import { KCrumbs } from "@/components/kademe-ui";
 import { classBadgeTitle, type ClassBadgeDetail as Detail } from "@/lib/class-badge-core";
 import { getClassBadgeStore, requireClassBadgeManager } from "@/lib/class-badge-server";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
@@ -35,9 +34,11 @@ export default async function ClassBadgeDetailPage({ params }: { params: Promise
   if (!detail) notFound();
 
   return (
-    <div className="admin-page class-badge-page">
-      <Link className="back-link" href="/admin/badges">{t("← Klasbadges", "← Sınıf rozetleri")}</Link>
-      <PageHeader title={classBadgeTitle(detail.badge, language)} eyebrow={t("Klasbadge", "Sınıf rozeti")} />
+    <div className="admin-page k-admin-page class-badge-page">
+      <KCrumbs label={t("Kruimelpad", "Konum")} items={[
+        { label: t("Klasbadges", "Sınıf rozetleri"), href: "/admin/badges" },
+        { label: classBadgeTitle(detail.badge, language) },
+      ]} />
       <ClassBadgeDetail
         badge={detail.badge}
         holders={detail.holders.map((holder) => ({

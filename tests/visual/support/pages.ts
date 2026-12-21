@@ -94,13 +94,13 @@ async function openTodayClass(page: Page) {
 }
 
 /** v1.4.22 (#215c): een pagina onder de eerste gepubliceerde cursus in beheer (de demo-seed publiceert alle cursussen). */
-function adminCourseSubpage(subpage: "progress" | "assignments") {
+function adminCourseSubpage(subpage: "progress" | "assignments" | "") {
   return async (page: Page) => {
     await page.goto("/admin/courses");
     const hrefs = await page.locator('main a[href^="/admin/courses/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
     const href = hrefs.map((value) => value.match(/^\/admin\/courses\/[0-9a-f-]{36}/)?.[0]).find(Boolean);
     if (!href) throw new Error("No course found in the course overview.");
-    return `${href}/${subpage}`;
+    return subpage ? `${href}/${subpage}` : href;
   };
 }
 
@@ -193,6 +193,19 @@ export const visualPages: VisualPage[] = [
   { name: "klassen", role: "schoolbeheerder", path: "/admin/teams", key: true },
   { name: "klasdetail", role: "schoolbeheerder", path: firstClassHref, key: true },
   { name: "persoon", role: "schoolbeheerder", path: firstLearnerHref, key: true },
+  // v1.4.25 (#215d): de eerste klasbadge met houders.
+  {
+    name: "klasbadge-detail", role: "leraar", key: true,
+    path: async (page) => {
+      await page.goto("/admin/badges");
+      const href = await page.locator('main a[href^="/admin/badges/"]').first().getAttribute("href");
+      if (!href) throw new Error("No class badge found.");
+      return href;
+    },
+  },
+  // v1.4.24 (#215c): nieuwe cursus en de kop van een cursus in beheer.
+  { name: "nieuwe-cursus", role: "schoolbeheerder", path: "/admin/courses/new", key: true },
+  { name: "cursus-beheer", role: "schoolbeheerder", path: adminCourseSubpage("") },
   // v1.4.22 (#215c): cursusvoortgang en toewijzen.
   { name: "cursusvoortgang", role: "schoolbeheerder", path: adminCourseSubpage("progress"), key: true },
   {

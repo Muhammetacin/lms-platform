@@ -1535,3 +1535,98 @@ a.k-person-cell-name:hover {
   width: 20px;
   height: 20px;
 }
+
+/* ---------- Nieuwe cursus en cursuskop (v1.4.24, #215c) ---------- */
+
+.course-create-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: var(--k-space-6);
+  align-items: start;
+}
+
+.course-create-page .course-form-card {
+  margin: 0;
+}
+
+.course-create-cover {
+  display: grid;
+  gap: var(--k-space-3);
+}
+
+.course-create-cover h2 {
+  margin: 0;
+  font-size: var(--k-text-xl);
+}
+
+.course-create-cover p {
+  margin: 0;
+  font-size: var(--k-text-sm);
+}
+
+.course-create-cover-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 3;
+  border-radius: var(--k-radius-md);
+}
+
+.course-form-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-2);
+  margin: 0;
+  padding: var(--k-space-3) var(--k-space-4);
+  border: 2px solid color-mix(in srgb, var(--k-color-primary) 45%, var(--k-color-border));
+  border-radius: var(--k-radius-md);
+  background: color-mix(in srgb, var(--k-color-primary) 6%, var(--k-color-surface));
+}
+
+.course-form-note .ui-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--k-color-primary);
+}
+
+.course-detail-hero {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--k-space-6);
+  align-items: center;
+}
+
+.course-detail-cover {
+  display: block;
+  width: 160px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--k-radius-lg);
+}
+
+.course-detail-hero .k-page-header-description {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-2) var(--k-space-4);
+}
+
+@media (max-width: 960px) {
+  .course-create-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .course-detail-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-4);
+  }
+
+  .course-detail-cover {
+    width: 100%;
+    aspect-ratio: 8 / 3;
+  }
+}

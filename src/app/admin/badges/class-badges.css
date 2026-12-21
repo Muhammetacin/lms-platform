@@ -290,3 +290,153 @@
     margin-left: 0;
   }
 }
+
+/* ---------- v1.4.25 (#215d): klasbadge-detail in Kademe 2.0-stijl ---------- */
+.class-badge-page .class-badge-panel {
+  margin: 0;
+}
+
+.class-badge-page .class-badge-panel h2 {
+  margin: 0 0 var(--k-space-4);
+  font-size: var(--k-text-xl);
+}
+
+.class-badge-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--k-space-6);
+}
+
+.class-badge-hero-text h1 {
+  margin: var(--k-space-1) 0 var(--k-space-2);
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.class-badge-hero-text .k-eyebrow {
+  margin: 0;
+}
+
+.class-badge-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-2) var(--k-space-5, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--k-color-muted);
+  font-weight: 700;
+}
+
+.class-badge-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-1);
+}
+
+.class-badge-facts .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.class-badge-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-3);
+}
+
+.class-badge-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--k-space-6);
+  align-items: start;
+}
+
+.class-badge-columns .class-badge-panel > p {
+  margin: 0;
+}
+
+.class-badge-page .class-badge-holders {
+  display: grid;
+  gap: var(--k-space-2);
+}
+
+.class-badge-page .class-badge-holders li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--k-space-3);
+  padding: var(--k-space-3);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+}
+
+.class-badge-page .class-badge-holders li:first-child {
+  border-top: 2px solid var(--k-color-border);
+}
+
+.class-badge-holder-text {
+  display: grid;
+  gap: var(--k-space-1);
+  min-width: 0;
+}
+
+.class-badge-holder-text .k-status {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.class-badge-holder-text strong {
+  overflow-wrap: anywhere;
+}
+
+.class-badge-page .class-badge-holders .class-badge-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  margin: 0;
+}
+
+.class-badge-page .class-badge-state[data-state] {
+  color: inherit;
+  font-weight: inherit;
+}
+
+@media (max-width: 960px) {
+  .class-badge-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .class-badge-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--k-space-4);
+  }
+
+  .class-badge-hero-actions {
+    grid-column: 1 / -1;
+  }
+
+  .class-badge-hero-actions .primary-action {
+    flex: 1 1 auto;
+  }
+
+  /* Het meer-menu blijft rechts naast de naam; alleen "Opnieuw goedkeuren" krijgt een eigen regel. */
+  .class-badge-page .class-badge-holders .class-badge-actions {
+    display: contents;
+  }
+
+  .class-badge-page .class-badge-holders .class-badge-actions > .k-more-menu {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .class-badge-page .class-badge-holders .class-badge-actions > button {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
