@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useInterfaceLanguage } from "@/components/interface-language";
+import { UiIcon } from "@/components/ui-icon";
 import { aiSettingsLimits, parseAiSettingsUpdate, type AiSettings } from "@/lib/ai-generation-core";
 import { interfaceText } from "@/lib/interface-language";
 import { tenantFetch } from "@/lib/tenant-fetch";
@@ -54,31 +55,40 @@ export function AiSettingsForm({ settings }: { settings: AiSettings }) {
   }
 
   return (
-    <form className="ai-settings-form" onSubmit={submit}>
-      <label className="ai-settings-toggle">
-        <input type="checkbox" checked={enabled} disabled={pending}
-          onChange={(event) => { setEnabled(event.currentTarget.checked); setSaved(false); }} />
-        {t("AI-assistent inschakelen voor leraren", "Öğretmenler için yapay zekâ asistanını etkinleştir")}
-      </label>
-      <div className="form-field">
-        <label>
-          {t("Maandbudget voor de school (in dollar)", "Okul için aylık bütçe (dolar)")}
-          <input type="number" inputMode="decimal" min={0} max={aiSettingsLimits.maxMonthlyBudgetCents / 100} step="0.01"
-            value={budget} disabled={pending} onChange={(event) => { setBudget(event.currentTarget.value); setSaved(false); }} required />
-        </label>
+    <form className="k-card ai-settings-form" onSubmit={submit} aria-labelledby="ai-settings-title">
+      <h2 id="ai-settings-title">{t("Instellingen voor de school", "Okul ayarları")}</h2>
+      {/* v1.4.27 (#215d): schakelaar met uitleg, zoals de instellingen van een klas. */}
+      <div className="team-switch-row">
+        <button type="button" role="switch" aria-checked={enabled} aria-describedby="ai-enabled-hint" className="learning-settings-switch team-switch"
+          disabled={pending} onClick={() => { setEnabled((value) => !value); setSaved(false); }}>
+          <span aria-hidden="true" className="learning-settings-switch-track"><span /></span>
+          <span>{t("AI-assistent inschakelen voor leraren", "Öğretmenler için yapay zekâ asistanını etkinleştir")}</span>
+        </button>
+        <p className="k-muted" id="ai-enabled-hint">{t(
+          "Aan: leraren zien in de quiz-, taak- en cursuseditor een knop om een voorstel te laten maken. Uit: alles blijft met de hand mogelijk.",
+          "Açık: öğretmenler test, ödev ve kurs düzenleyicisinde öneri oluşturma düğmesini görür. Kapalı: her şey elle yapılabilir.")}</p>
       </div>
-      <div className="form-field">
-        <label>
-          {t("Maximum aantal generaties per leraar per dag", "Öğretmen başına günlük en fazla üretim sayısı")}
-          <input type="number" inputMode="numeric" min={1} max={aiSettingsLimits.maxDailyLimitPerMember} step={1}
-            value={limit} disabled={pending} onChange={(event) => { setLimit(event.currentTarget.value); setSaved(false); }} required />
-        </label>
+      <div className="ai-settings-fields">
+        <div className="form-field">
+          <label>
+            {t("Maandbudget voor de school (in dollar)", "Okul için aylık bütçe (dolar)")}
+            <input type="number" inputMode="decimal" min={0} max={aiSettingsLimits.maxMonthlyBudgetCents / 100} step="0.01"
+              value={budget} disabled={pending} onChange={(event) => { setBudget(event.currentTarget.value); setSaved(false); }} required />
+          </label>
+        </div>
+        <div className="form-field">
+          <label>
+            {t("Maximum aantal generaties per leraar per dag", "Öğretmen başına günlük en fazla üretim sayısı")}
+            <input type="number" inputMode="numeric" min={1} max={aiSettingsLimits.maxDailyLimitPerMember} step={1}
+              value={limit} disabled={pending} onChange={(event) => { setLimit(event.currentTarget.value); setSaved(false); }} required />
+          </label>
+        </div>
       </div>
       {error ? <p className="error-message" role="alert">{error}</p> : null}
-      {saved ? <p role="status">{t("Instellingen opgeslagen.", "Ayarlar kaydedildi.")}</p> : null}
+      <p className="k-inline-success" role="status">{saved ? <><UiIcon name="checkCircle" />{t("Instellingen opgeslagen.", "Ayarlar kaydedildi.")}</> : null}</p>
       <div>
-        <button type="submit" className="primary-action" disabled={pending}>
-          {pending ? t("Opslaan…", "Kaydediliyor…") : t("Opslaan", "Kaydet")}
+        <button type="submit" className="primary-action ui-action-with-icon" disabled={pending}>
+          <UiIcon name="check" />{pending ? t("Opslaan…", "Kaydediliyor…") : t("Opslaan", "Kaydet")}
         </button>
       </div>
     </form>

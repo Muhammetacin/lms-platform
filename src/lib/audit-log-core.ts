@@ -101,6 +101,31 @@ export function auditActionLabel(action: AuditAction, language: InterfaceLanguag
   return labels[action];
 }
 
+// v1.4.27 (#215d): elke actie hoort bij een soort met een eigen icoon in de lijst.
+export type AuditCategory = "members" | "privacy" | "classes" | "courses" | "badges" | "classbook" | "school";
+
+export function auditActionCategory(action: AuditAction): AuditCategory {
+  if (action === "EMPLOYEE_DATA_EXPORTED" || action === "EMPLOYEE_RETENTION_DELETED") return "privacy";
+  if (action.startsWith("EMPLOYEE") || action.startsWith("INVITATION") || action.startsWith("PASSWORD")) return "members";
+  if (action.startsWith("TEAM")) return "classes";
+  if (action.startsWith("COURSE") || action.startsWith("LESSON") || action.startsWith("MODULE")) return "courses";
+  if (action.startsWith("CLASS_BADGE")) return "badges";
+  if (action.startsWith("CLASSBOOK") || action.startsWith("CLASS_SESSION") || action.startsWith("CLASS_ATTENDANCE")) return "classbook";
+  return "school";
+}
+
+export const auditCategoryIcons = {
+  members: "employees", privacy: "lock", classes: "teams", courses: "courses", badges: "badge", classbook: "calendar", school: "organizations",
+} as const satisfies Record<AuditCategory, string>;
+
+export function auditCategoryLabel(category: AuditCategory, language: InterfaceLanguage) {
+  const t = interfaceText(language);
+  return {
+    members: t("Leden", "Üyeler"), privacy: t("Privacy", "Gizlilik"), classes: t("Klassen", "Sınıflar"), courses: t("Cursussen", "Kurslar"),
+    badges: t("Klasbadges", "Sınıf rozetleri"), classbook: t("Klasboek", "Sınıf defteri"), school: t("School", "Okul"),
+  }[category];
+}
+
 export type AuditFilters = { action: AuditAction | ""; page: number };
 
 export function readAuditFilters(params: Record<string, string | string[] | undefined>): AuditFilters {

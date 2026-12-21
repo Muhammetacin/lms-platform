@@ -62,3 +62,99 @@
   width: 20px;
   height: 20px;
 }
+
+/* ---------- v1.4.27 (#215d): AI-assistent in Kademe 2.0-stijl ---------- */
+.ai-settings-page.k-admin-page {
+  display: grid;
+  gap: var(--k-space-6);
+}
+
+.ai-settings-page.k-admin-page > * {
+  margin: 0;
+}
+
+.ai-settings-page .ai-settings-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-3);
+  border-color: color-mix(in srgb, var(--k-color-warn) 45%, var(--k-color-surface));
+  background: color-mix(in srgb, var(--k-color-warn) 10%, var(--k-color-surface));
+  color: var(--k-color-ink);
+}
+
+.ai-settings-page .ai-settings-warning .ui-icon {
+  flex: none;
+  color: var(--k-color-warn);
+}
+
+.ai-steps h2,
+.ai-settings-form h2 {
+  margin: 0;
+  font-size: var(--k-text-xl);
+}
+
+.ai-steps ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--k-space-5, 20px);
+  margin: var(--k-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--k-space-3);
+  align-items: start;
+}
+
+.ai-steps h3 {
+  margin: 0 0 var(--k-space-1);
+  font-size: var(--k-text-md);
+}
+
+.ai-steps p {
+  margin: 0;
+}
+
+.ai-budget {
+  display: grid;
+  gap: var(--k-space-2);
+  align-content: center;
+}
+
+.ai-budget p {
+  margin: 0;
+}
+
+.ai-budget-label {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+}
+
+.ai-budget-value {
+  font-size: var(--k-text-xl);
+  font-weight: 800;
+}
+
+.ai-budget-value .k-muted {
+  font-size: var(--k-text-md);
+  font-weight: 600;
+}
+
+.ai-settings-page .ai-settings-form {
+  display: grid;
+  gap: var(--k-space-4);
+}
+
+.ai-settings-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 var(--k-space-4);
+}
+
+.ai-settings-fields .form-field {
+  margin: 0;
+}

@@ -114,6 +114,8 @@ export type DemoPlan = {
   /** LMS-166: Klasboek lessons and attendance. */
   classSessions: Prisma.ClassSessionCreateManyInput[];
   classAttendance: Prisma.ClassAttendanceCreateManyInput[];
+  /** v1.4.27: een korte geschiedenis in de auditlog (klassen, cursustoegang, klasbadges). */
+  auditEvents: Prisma.AuditEventCreateManyInput[];
 };
 
 type PlannedLesson = { id: string; courseIndex: number; lesson: DemoLesson; quizId?: string };
@@ -143,7 +145,7 @@ export function buildDemoPlan(now: Date): DemoPlan {
     organization: { id: organizationId, name: DEMO_SCHOOL.name, slug: DEMO_SCHOOL.slug, classbookEnabled: true, createdAt: new Date(now.getTime() - (DEMO_SEED_WEEKS + 2) * 7 * DAY) },
     users: [], memberships: [], teams: [], teamMemberships: [], courses: [], modules: [], lessons: [], quizzes: [], questions: [],
     teamAssignments: [], enrollments: [], completions: [], attempts: [], submissions: [], awards: [], classBadges: [], classBadgeAwards: [],
-    classSessions: [], classAttendance: [],
+    classSessions: [], classAttendance: [], auditEvents: [],
   };
 
   const userIdByKey = new Map<string, string>();
@@ -235,6 +237,7 @@ export function buildDemoPlan(now: Date): DemoPlan {
   simulateProgress(plan, now, learners, lessonsByCourse, quizById, userIdByKey);
   planClassBadges(plan, now, learners, userIdByKey);
   planClassbook(plan, now, learners, userIdByKey);
+  planAuditEvents(plan, userIdByKey.get("directeur")!);
   return plan;
 }
 
@@ -316,6 +319,32 @@ function planClassBadges(plan: DemoPlan, now: Date, learners: Array<Learner & { 
         note: badge.notes ? badge.notes[index % badge.notes.length]! : null, awardedAt, approvedAt, expiresAt,
       });
     }
+  }
+}
+
+/**
+ * v1.4.27 (#215d): de auditlog vertelt hoe de school is opgezet, zoals de echte acties het vastleggen.
+ * Elke gebeurtenis krijgt een eigen minuut, zodat de volgorde vast is (de id's wisselen per seed).
+ */
+function planAuditEvents(plan: DemoPlan, directorUserId: string) {
+  const organizationId = plan.organization.id!;
+  const start = new Date(plan.organization.createdAt!).getTime();
+  const minute = 60_000;
+  for (const [index, team] of plan.teams.entries()) {
+    plan.auditEvents.push({ id: randomUUID(), organizationId, actorUserId: directorUserId, action: "TEAM_CREATED", targetId: team.id!, createdAt: new Date(start + (index + 1) * minute) });
+  }
+  for (const [index, assignment] of plan.teamAssignments.entries()) {
+    plan.auditEvents.push({
+      id: randomUUID(), organizationId, actorUserId: directorUserId, action: "COURSE_TEAM_GRANTED", targetId: assignment.courseId, relatedId: assignment.teamId,
+      createdAt: new Date(new Date(assignment.createdAt!).getTime() + (index + 1) * minute),
+    });
+  }
+  // Een greep uit de klasbadges, zodat de lijst kort en leesbaar blijft.
+  for (const [index, award] of plan.classBadgeAwards.slice(0, 8).entries()) {
+    plan.auditEvents.push({
+      id: randomUUID(), organizationId, actorUserId: award.awardedById, action: "CLASS_BADGE_AWARDED", targetId: award.id!, relatedId: award.membershipId,
+      createdAt: new Date(new Date(award.awardedAt!).getTime() + (index + 1) * minute),
+    });
   }
 }
 
