@@ -3,6 +3,7 @@ import { readLearnerClassBadges } from "./class-badge-prisma-store.ts";
 import { isCourseId } from "./course-core.ts";
 import { activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
 import { readMemberStats, readMemberXp, type MemberStats } from "./learner-xp-prisma-store.ts";
+import { emptyXpSources } from "./learner-trophy-core.ts";
 
 const colleagueNameFields = { employeeName: true, user: { select: { name: true } } } as const;
 const photoPresence = { select: { membershipId: true } } as const;
@@ -116,7 +117,10 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
           orderBy: [{ name: "asc" }, { id: "asc" }],
         });
         if (teams.length === 0) return { viewerId: viewer.id, enabled: true, classes: [] };
-        const xp = await readMemberXp(transaction, organizationId, { now });
+        const [xp, [viewerStats]] = await Promise.all([
+          readMemberXp(transaction, organizationId, { now }),
+          readMemberStats(transaction, organizationId, { membershipId: viewer.id, now }),
+        ]);
         const xpById = new Map(xp.map((entry) => [entry.membershipId, entry]));
         const classmateIds = [...new Set(teams.flatMap((team) => team.memberships.map(({ membershipId }) => membershipId)))]
           .filter((id) => xpById.has(id));
@@ -128,6 +132,8 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
         return {
           viewerId: viewer.id,
           enabled: true,
+          /** v1.4.16 (#213): XP van de kijker deze week, per bron (kaart "Jouw week"). */
+          viewerWeek: { xp: viewerStats?.weekXp ?? 0, sources: viewerStats?.weekSources ?? emptyXpSources() },
           classes: teams.map((team) => ({
             id: team.id,
             name: team.name,

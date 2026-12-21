@@ -25,7 +25,7 @@ test("months follow Brussels time (v1.4.10)", () => {
 test("the leaderboard can rank this month (v1.4.10)", () => {
   assert.equal(parseLeaderboardPeriod("maand"), "month");
   assert.equal(parseLeaderboardPeriod("week"), "week");
-  assert.equal(parseLeaderboardPeriod(undefined), "all");
+  assert.equal(parseLeaderboardPeriod(undefined), "week");
   const members = [
     { id: "a", name: "Ada", xp: 300, weekXp: 0, monthXp: 20 },
     { id: "b", name: "Bo", xp: 100, weekXp: 10, monthXp: 60 },

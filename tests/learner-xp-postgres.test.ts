@@ -87,6 +87,9 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     assert.ok(board);
     assert.equal(board.viewerId, learner.id);
     assert.equal(board.enabled, true);
+    // v1.4.16 (#213): "Jouw week" adds up to the viewer's XP this week, split by source.
+    assert.equal(board.viewerWeek?.xp, 173);
+    assert.equal(Object.values(board.viewerWeek?.sources ?? {}).reduce((sum, { xp }) => sum + xp, 0), 173);
     assert.deepEqual(board.classes.map(({ id, name }) => [id, name]), [[classA.id, "Klas A"]]);
     const byId = new Map(board.classes[0]!.members.map((member) => [member.id, member]));
     // Inactive members and staff in the class never appear.

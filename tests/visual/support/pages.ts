@@ -126,6 +126,8 @@ export const visualPages: VisualPage[] = [
       await page.getByRole("dialog").waitFor();
     },
   },
+  // v1.4.16 (#213): "Altijd" met volledig podium, tabel 4-10 en de eigen rij van de leerling halverwege.
+  { name: "scorebord-altijd", role: "leerling-halverwege", path: "/learn/leaderboard?periode=all", key: true },
   { name: "pagina-niet-gevonden", role: "leerling", path: "/bestaat-niet", status: 404 },
   { name: "ongeldige-link", role: "publiek", path: "/auth/activate?token=ongeldig" },
   { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },

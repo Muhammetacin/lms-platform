@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.16 — 2026-12-21
+
+- Scorebord in Kademe 2.0-stijl (#213): segment Deze week / Deze maand / Altijd met "Deze week" als standaard en de datums erbij, podium voor de top 3 (goud in het midden), tabel voor plaats 4 tot 10 met zichtbare kolomkoppen, eigen rij met chip "Jij" en "nog X XP tot plaats N" (op de telefoon vast onderaan), en de kaart "Jouw week" met de XP van deze week per bron.
+
 ## v1.4.15 — 2026-12-21
 
 - Profiel in Kademe 2.0-stijl (#212): podiumkop met foto of initialen, naam, klas en school en een levelkaart met ring en XP-balk; telltegels voor trofeeën, klasbadges en beloningen; trofeeënkast als zeshoeken per graad (niet behaald = stippelrand en slot, een tik geeft uitleg); klasbadges als schilden met "Herhaal dit voor"; certificaten en badges als kaart met cursusbeeld en lint; "Mijn gegevens" ingeklapt onderaan. Het profiel van een klasgenoot toont alleen wat behaald is.
