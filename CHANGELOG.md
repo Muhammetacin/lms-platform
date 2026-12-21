@@ -5,6 +5,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 ## v1.4.30 — 2026-12-22
 
 - Overige pagina's, het cursusvoorbeeld (#216): een vaste balk bovenaan zegt dat dit een voorbeeld is (met de knop terug naar cursusbeheer), de kop toont het cursusbeeld, het aantal modules en lessen en de status, en elke module is een kaart met een icoon per lessoort.
+- De twee klastests op de database draaien na elkaar: ze telden elkaars klassen mee en faalden soms in CI.
 
 ## v1.4.29 — 2026-12-22
 
