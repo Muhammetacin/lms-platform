@@ -198,3 +198,9 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 
 - AI-assistent: kaart "Zo werkt het" met drie stappen (icoon, kop, uitleg), drie tegels (aan/uit, generaties met het model, verbruik als `KProgressBar` met "%" en een waarschuwing als het budget op is) en het instellingenformulier met de schakelaar `role="switch"` en uitleg, zoals bij een klas.
 - Auditlog: `ol.audit-events` in een kaart. Elke gebeurtenis: `KIconTile` van de soort (`auditActionCategory` in `audit-log-core.ts`; privacy in accentkleur), "**wie** · actie", waarover, en tijd · soort in klein grijs. Leeg = `KStateCard`.
+
+## Melden (v1.4.28)
+
+- Uitlegkader `.k-note` (gedeeld): icoon + zin, `data-tone="info"` (primaire rand) of `"warning"` (oranje rand, oranje icoon); de tekst blijft altijd inktkleur.
+- Meldvenster: kop met `KIconTile` vlag, titel "Bug, idee of vraag melden" en sluitknop van 44px. De soort is een `fieldset` met zes radiotegels (icoon, woord, uitleg; gekozen = groene rand + lichte vulling, niet alleen kleur). De waarschuwing over leerlinggegevens staat vast onderaan, boven Annuleren en Melding versturen.
+- Bevestiging: groen vinkje in een tegel van 64px, het meldingsnummer (breekt niet af), "Wat gebeurt er nu?" als vier genummerde stappen (de eerste afgevinkt) en een info-kader.

@@ -1630,3 +1630,33 @@ a.k-person-cell-name:hover {
     aspect-ratio: 8 / 3;
   }
 }
+
+/* ---------- Uitlegkader (v1.4.28): icoon + zin; info = primaire kleur, warning = oranje rand, tekst blijft inkt ---------- */
+.k-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-2);
+  margin: 0;
+  padding: var(--k-space-3) var(--k-space-4);
+  border: 2px solid color-mix(in srgb, var(--k-color-primary) 45%, var(--k-color-border));
+  border-radius: var(--k-radius-md);
+  background: color-mix(in srgb, var(--k-color-primary) 6%, var(--k-color-surface));
+  color: var(--k-color-ink);
+}
+
+.k-note[data-tone="warning"] {
+  border-color: color-mix(in srgb, var(--k-color-warn) 55%, var(--k-color-border));
+  background: color-mix(in srgb, var(--k-color-warn) 8%, var(--k-color-surface));
+}
+
+.k-note .ui-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--k-color-primary);
+}
+
+.k-note[data-tone="warning"] .ui-icon {
+  color: var(--k-color-warn);
+}
