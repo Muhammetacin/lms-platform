@@ -1374,7 +1374,8 @@
   background: var(--k-color-surface-2);
 }
 
-.k-filter-button[aria-pressed="true"] {
+.k-filter-button[aria-pressed="true"],
+.k-filter-button[aria-current="page"] {
   border-color: var(--k-color-primary);
   background: var(--k-color-surface);
   color: var(--k-color-primary);

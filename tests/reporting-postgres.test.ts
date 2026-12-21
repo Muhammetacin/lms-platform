@@ -4,7 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 import { readAssignedCourseProgress } from "../src/lib/learning-progress-prisma-store.ts";
 import { readReportFilters, REPORT_PAGE_SIZE } from "../src/lib/reporting-core.ts";
-import { listCourseReports, readCourseReport } from "../src/lib/reporting-prisma-store.ts";
+import { listCourseReports, readCourseReport, readReportSummary } from "../src/lib/reporting-prisma-store.ts";
 
 const dbUrl = process.env.TEST_DATABASE_URL;
 
@@ -77,12 +77,36 @@ test("course reports match current progress and show only the latest result per 
     const all = readReportFilters({});
     const { rows } = await listCourseReports(db, organizationId, all);
     assert.deepEqual(rows, [
-      { id: empty.id, title: empty.title, assigned: 0, notStarted: 0, inProgress: 0, completed: 0, quizParticipants: 0 },
-      { id: courseId, title: course.title, assigned: 3, notStarted: 1, inProgress: 1, completed: 1, quizParticipants: 2 },
+      { id: empty.id, title: empty.title, assigned: 0, notStarted: 0, inProgress: 0, completed: 0, quizParticipants: 0, averageProgress: null, averageQuizScore: null },
+      // (3/3 + 1/3 + 0/3) / 3 = 44 %; beste score per leerling en quiz: 100, 100, 100.
+      { id: courseId, title: course.title, assigned: 3, notStarted: 1, inProgress: 1, completed: 1, quizParticipants: 2, averageProgress: 44, averageQuizScore: 100 },
     ]);
+    assert.deepEqual((await listCourseReports(db, organizationId, all, { all: true })).rows.map(({ title }) => title), [empty.title, course.title]);
+
+    // v1.4.25 (#215d): tegels en weekgrafiek. Inactieve leerlingen en personeel tellen niet mee.
+    await db.courseAward.create({ data: {
+      organizationId, courseId, membershipId: partial.id, kind: "BADGE", courseTitle: course.title,
+      organizationName: "Reports organization", recipientName: "b-partial", issuedAt: new Date(Date.UTC(2026, 0, 4)),
+    } });
+    const summary = await readReportSummary(db, organizationId, {
+      from: new Date(Date.UTC(2026, 0, 1)), to: new Date(Date.now() + 86_400_000),
+      weekStarts: [new Date(Date.UTC(2025, 11, 29)), new Date(Date.UTC(2026, 0, 5))],
+    });
+    assert.deepEqual(summary, {
+      totalLearners: 3, activeLearners: 2, lessonsCompleted: 4, averageQuizScore: 75, rewards: 1,
+      weeks: [
+        { start: new Date(Date.UTC(2025, 11, 29)).toISOString(), lessonsCompleted: 3 },
+        { start: new Date(Date.UTC(2026, 0, 5)).toISOString(), lessonsCompleted: 0 },
+      ],
+    });
+    const later = await readReportSummary(db, organizationId, {
+      from: new Date(Date.UTC(2026, 0, 4)), to: new Date(Date.UTC(2026, 0, 10)), weekStarts: [new Date(Date.UTC(2026, 0, 5))],
+    });
+    assert.deepEqual({ ...later, weeks: later.weeks.map(({ lessonsCompleted }) => lessonsCompleted) },
+      { totalLearners: 3, activeLearners: 0, lessonsCompleted: 0, averageQuizScore: null, rewards: 1, weeks: [0] });
     const teamFiltered = readReportFilters({ course: "SAFETY", team: "North %" });
     assert.deepEqual((await listCourseReports(db, organizationId, teamFiltered)).rows, [
-      { id: courseId, title: course.title, assigned: 2, notStarted: 1, inProgress: 0, completed: 1, quizParticipants: 1 },
+      { id: courseId, title: course.title, assigned: 2, notStarted: 1, inProgress: 0, completed: 1, quizParticipants: 1, averageProgress: 50, averageQuizScore: 100 },
     ]);
     assert.deepEqual((await listCourseReports(db, organizationId, readReportFilters({ team: "Team_" }))).rows, []);
     assert.deepEqual((await listCourseReports(db, organizationId, { ...teamFiltered, status: "inProgress" })).rows, []);

@@ -12,6 +12,19 @@ type CourseReportRow = {
   inProgress: number;
   completed: number;
   quizParticipants: number;
+  /** Gemiddeld percentage afgeronde lessen van de leerlingen met toegang; null zonder leerlingen. */
+  averageProgress: number | null;
+  /** Gemiddelde van de beste quizscore per leerling en quiz; null zonder pogingen. */
+  averageQuizScore: number | null;
+};
+
+export type ReportSummary = {
+  totalLearners: number;
+  activeLearners: number;
+  lessonsCompleted: number;
+  averageQuizScore: number | null;
+  rewards: number;
+  weeks: { start: string; lessonsCompleted: number }[];
 };
 
 type LearnerReportRow = {
@@ -137,7 +150,9 @@ function reportProgress(organizationId: string, filters: ReportFilters, courseId
   `;
 }
 
-export async function listCourseReports(db: PrismaClient, organizationId: string, filters: ReportFilters) {
+export async function listCourseReports(db: PrismaClient, organizationId: string, filters: ReportFilters, options: { all?: boolean } = {}) {
+  const limit = options.all ? REPORT_EXPORT_LIMIT : REPORT_PAGE_SIZE + 1;
+  const offset = options.all ? BigInt(0) : BigInt(filters.page - 1) * BigInt(REPORT_PAGE_SIZE);
   const matchingOnly = filters.team || filters.status || filters.statuses?.length ? Prisma.sql`HAVING count(progress."membershipId") > 0` : Prisma.empty;
   const rows = await db.$queryRaw<CourseReportRow[]>`
     ${reportProgress(organizationId, filters)}
@@ -145,15 +160,114 @@ export async function listCourseReports(db: PrismaClient, organizationId: string
       (count(*) FILTER (WHERE progress.status = 'notStarted'))::int AS "notStarted",
       (count(*) FILTER (WHERE progress.status = 'inProgress'))::int AS "inProgress",
       (count(*) FILTER (WHERE progress.status = 'completed'))::int AS completed,
-      (count(*) FILTER (WHERE progress."hasQuiz"))::int AS "quizParticipants"
+      (count(*) FILTER (WHERE progress."hasQuiz"))::int AS "quizParticipants",
+      round(avg(CASE WHEN progress.total > 0 THEN progress.completed * 100.0 / progress.total END))::int AS "averageProgress",
+      (
+        SELECT round(avg(best.score))::int
+        FROM (
+          SELECT max(attempt.score * 100.0 / attempt."totalQuestions") AS score
+          FROM "QuizAttempt" attempt
+          JOIN "Quiz" quiz ON quiz.id = attempt."quizId" AND quiz."organizationId" = attempt."organizationId"
+          JOIN lessons lesson ON lesson.id = quiz."lessonId" AND lesson.type = 'QUIZ' AND lesson."courseId" = course.id
+          JOIN matching_progress learner ON learner."courseId" = course.id AND learner."membershipId" = attempt."membershipId"
+          WHERE attempt."organizationId" = ${organizationId}::uuid AND NOT attempt."pendingReview" AND attempt."totalQuestions" > 0
+          GROUP BY attempt."membershipId", quiz.id
+        ) best
+      ) AS "averageQuizScore"
     FROM published_courses course
     LEFT JOIN matching_progress progress ON progress."courseId" = course.id
     GROUP BY course.id, course.title
     ${matchingOnly}
     ORDER BY course.title, course.id
-    LIMIT ${REPORT_PAGE_SIZE + 1}::int OFFSET ${BigInt(filters.page - 1) * BigInt(REPORT_PAGE_SIZE)}::bigint
+    LIMIT ${limit}::int OFFSET ${offset}::bigint
   `;
+  if (options.all) return { rows, hasNext: false };
   return { rows: rows.slice(0, REPORT_PAGE_SIZE), hasNext: rows.length > REPORT_PAGE_SIZE };
+}
+
+/** Bovengrens voor het downloaden als CSV (alle cursussen in één bestand). */
+export const REPORT_EXPORT_LIMIT = 2000;
+
+/**
+ * v1.4.25 (#215d): cijfers voor de tegels en de weekgrafiek van Rapportage.
+ * Een afgeronde les = een gewone les afgevinkt, een goedgekeurde taak, of de eerste geslaagde poging van een quiz.
+ */
+export async function readReportSummary(db: PrismaClient, organizationId: string, { from, to, weekStarts }: { from: Date; to: Date; weekStarts: Date[] }): Promise<ReportSummary> {
+  const org = Prisma.sql`${organizationId}::uuid`;
+  const weekFrom = weekStarts[0] ?? from;
+  const first = from < weekFrom ? from : weekFrom;
+  const [row] = await db.$queryRaw<{
+    totalLearners: number; activeLearners: number; lessonsCompleted: number; averageQuizScore: number | null; rewards: number; weeks: number[];
+  }[]>`
+    WITH learners AS (
+      SELECT member.id FROM "OrganizationMembership" member
+      WHERE member."organizationId" = ${org} AND member.active AND member.role = 'MEMBER'
+    ),
+    completions AS (
+      SELECT completion."membershipId", completion."completedAt" AS at
+      FROM "LessonCompletion" completion
+      JOIN "Lesson" lesson ON lesson.id = completion."lessonId" AND lesson."organizationId" = completion."organizationId"
+      JOIN learners ON learners.id = completion."membershipId"
+      WHERE completion."organizationId" = ${org} AND lesson.type NOT IN ('QUIZ', 'TASK')
+        AND completion."completedAt" >= ${first} AND completion."completedAt" < ${to}
+      UNION ALL
+      SELECT task."membershipId", task."reviewedAt"
+      FROM "TaskSubmission" task
+      JOIN learners ON learners.id = task."membershipId"
+      WHERE task."organizationId" = ${org} AND task.status = 'APPROVED' AND task."reviewedAt" >= ${first} AND task."reviewedAt" < ${to}
+      UNION ALL
+      SELECT passed."membershipId", passed.at
+      FROM (
+        SELECT attempt."membershipId", min(attempt."createdAt") AS at
+        FROM "QuizAttempt" attempt
+        JOIN "Quiz" quiz ON quiz.id = attempt."quizId" AND quiz."organizationId" = attempt."organizationId"
+        JOIN learners ON learners.id = attempt."membershipId"
+        WHERE attempt."organizationId" = ${org} AND ${qualifyingQuizAttempt}
+        GROUP BY attempt."membershipId", quiz.id
+      ) passed
+      WHERE passed.at >= ${first} AND passed.at < ${to}
+    ),
+    attempts AS (
+      SELECT attempt."membershipId", attempt.score * 100.0 / attempt."totalQuestions" AS score
+      FROM "QuizAttempt" attempt
+      JOIN learners ON learners.id = attempt."membershipId"
+      WHERE attempt."organizationId" = ${org} AND NOT attempt."pendingReview" AND attempt."totalQuestions" > 0
+        AND attempt."createdAt" >= ${from} AND attempt."createdAt" < ${to}
+    ),
+    submissions AS (
+      SELECT task."membershipId" FROM "TaskSubmission" task
+      JOIN learners ON learners.id = task."membershipId"
+      WHERE task."organizationId" = ${org} AND task."createdAt" >= ${from} AND task."createdAt" < ${to}
+    )
+    SELECT
+      (SELECT count(*) FROM learners)::int AS "totalLearners",
+      (SELECT count(DISTINCT active."membershipId") FROM (
+        SELECT "membershipId" FROM completions WHERE at >= ${from}
+        UNION SELECT "membershipId" FROM attempts
+        UNION SELECT "membershipId" FROM submissions
+      ) active)::int AS "activeLearners",
+      (SELECT count(*) FROM completions WHERE at >= ${from})::int AS "lessonsCompleted",
+      (SELECT round(avg(score))::int FROM attempts) AS "averageQuizScore",
+      (
+        (SELECT count(*) FROM "CourseAward" award JOIN learners ON learners.id = award."membershipId"
+          WHERE award."organizationId" = ${org} AND award."issuedAt" >= ${from} AND award."issuedAt" < ${to})
+        + (SELECT count(*) FROM "ClassBadgeAward" badge JOIN learners ON learners.id = badge."membershipId"
+          WHERE badge."organizationId" = ${org} AND badge."revokedAt" IS NULL AND badge."awardedAt" >= ${from} AND badge."awardedAt" < ${to})
+      )::int AS rewards,
+      ARRAY(
+        SELECT (SELECT count(*) FROM completions WHERE at >= week.start AND at < week.start + interval '7 days')::int
+        FROM unnest(${weekStarts}::timestamptz[]) WITH ORDINALITY AS week(start, position)
+        ORDER BY week.position
+      ) AS weeks
+  `;
+  return {
+    totalLearners: row.totalLearners,
+    activeLearners: row.activeLearners,
+    lessonsCompleted: row.lessonsCompleted,
+    averageQuizScore: row.averageQuizScore,
+    rewards: row.rewards,
+    weeks: weekStarts.map((start, index) => ({ start: start.toISOString(), lessonsCompleted: row.weeks[index] ?? 0 })),
+  };
 }
 
 export async function readCourseReport(db: PrismaClient, organizationId: string, courseId: string, filters: ReportFilters) {

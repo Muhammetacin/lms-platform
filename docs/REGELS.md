@@ -48,7 +48,7 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 | Klasbadges maken en uitreiken | ✅ | ✅ | ✅ | ❌ |
 | AI-assistent gebruiken (als die aanstaat) | ✅ | ✅ | ✅ | ❌ |
 | AI-instellingen en budget, AI-inhoud goedkeuren | ✅ | ✅ | ❌ | ❌ |
-| Rapporten bekijken | ✅ | ✅ | ❌ | ❌ |
+| Rapporten bekijken en downloaden (CSV) | ✅ | ✅ | ❌ | ❌ |
 | Auditlog bekijken | ✅ | ❌ | ❌ | ❌ |
 | Herstellink voor wachtwoord sturen | ✅ (niet naar directeur) | ✅ (leerling, leraar) | ❌ | ❌ |
 | Directeur aanstellen of wijzigen | alleen platformbeheerder | | | |
@@ -58,6 +58,8 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 **Privacy tussen leerlingen** (sinds v1.2.2, #166): een leerling ziet in de ledenlijst van de school alleen zichzelf en kan het profiel van een ander lid niet openen. In de lijst van een klas ziet een leerling van klasgenoten alleen de naam, nooit het e-mailadres. Een vaste rolproef (`tests/e2e/role-matrix.spec.ts`) controleert de tabel hierboven per rol. Daarnaast probeert `tests/e2e/pentest-matrix.spec.ts` elke API-route met elke rol, zonder sessie, vanuit een andere school en vanaf een vreemde site (sinds v1.2.11).
 
 **Schoolbeheerder en ander personeel** (sinds v1.2.11): een schoolbeheerder wijzigt, (de)activeert, verwijdert of exporteert alleen leerlingen en leraren, en daarnaast alleen het eigen profiel. De directeur en andere schoolbeheerders blijven buiten bereik.
+
+**Rapportage** (sinds v1.4.26, #215): bovenaan staan vier cijfers voor deze maand of dit schooljaar (vanaf 1 september): actieve leerlingen (iets afgevinkt, een quiz gemaakt of een taak ingediend), afgeronde lessen (gewone les afgevinkt, taak goedgekeurd of quiz voor het eerst gehaald), de gemiddelde quizscore van alle pogingen en het aantal beloningen (cursusbadges, certificaten en klasbadges). Daaronder de afgeronde lessen per week van de laatste vijf weken. Per cursus tonen we de gemiddelde voortgang en de gemiddelde beste quizscore per leerling en quiz. Alleen actieve leerlingen tellen mee. Downloaden als CSV geeft de cijfers per cursus met dezelfde filters, zonder namen van leerlingen.
 
 ### 1.3 Wie komt waar terecht
 - Een **leerling** komt na het aanmelden in de leeromgeving (`/learn`).

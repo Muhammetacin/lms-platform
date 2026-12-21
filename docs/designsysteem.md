@@ -174,3 +174,10 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 - Twee kolommen: links een overzicht van de vragen met omhoog/omlaag (44px, uitgeschakeld = gestippelde rand) en de instellingen, rechts de vraagkaarten. Op een smal scherm staan de instellingen onderaan, na de vragen.
 - Een antwoord is een rij met de letter (A, B, C), het tekstveld, de keuze "Juist antwoord" (icoon + woord; gekozen = groene rand, niet alleen kleur) en een prullenbak met een naam voor schermlezers. Slepen is niet nodig: volgorde gaat met knoppen.
 - Een kruiswoordraadsel toont per woord de richting in het rooster en een voorbeeld van het rooster dat vanzelf gemaakt wordt.
+
+## Beheer: rapportage (v1.4.26)
+
+- Kop met eyebrow "Mijn school" en de secundaire actie "Downloaden (CSV)". De periode (Deze maand / Dit schooljaar) zijn links met `aria-current="page"` in de stijl van `k-filter-button`.
+- Vier `KStatTile`s in `k-stat-row`; een nul of een ontbrekende quizscore is grijs, nooit rood.
+- Weekgrafiek `.report-chart`: kolommen met de waarde erboven (zichtbaar als tekst) en de maandag als label; de hele grafiek is `role="img"` met alle waarden in de naam. Een lege week toont een grijze voet van 4px.
+- Cursuslijst in `KDataList` met cursusbeeld (72x28), voortgang als `KProgressBar` met "%", en de quizscore met het aantal deelnemers eronder. Onder 900px is elke cursus een kaart met de cijfers in twee kolommen.

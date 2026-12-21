@@ -38,7 +38,8 @@ test("administrators filter course reports and see the latest quiz score for cur
     const apply = page.getByRole("button", { name: "Filters toepassen" });
     await apply.click();
     await expect(page).toHaveURL((url) => url.searchParams.get("course") === title.toUpperCase());
-    await expect(courseRow.getByRole("cell")).toHaveText(["1", "1", "0", "0", "0"]);
+    // v1.4.25 (#215d): leerlingen, gem. voortgang, nog niet gestart, bezig, afgerond, quizscore.
+    await expect(courseRow.getByRole("cell")).toHaveText(["1", "0 %", "1", "0", "0", /Nog geen quizpogingen/]);
     await page.getByLabel("Klasnaam").fill(teamName);
     const status = page.locator(".filter-picker summary").filter({ hasText: "Voortgangsstatus" });
     const filterBoxes = await page.locator(".report-filters").locator("input[name='course'], input[name='team'], .filter-picker-value, .report-filter-actions a, .report-filter-actions button")
@@ -82,16 +83,27 @@ test("administrators filter course reports and see the latest quiz score for cur
     }
 
     await page.reload();
-    await expect(courseRow.getByRole("cell")).toHaveText(["1", "0", "0", "1", "1"]);
+    await expect(courseRow.getByRole("cell")).toHaveText(["1", "100 %", "0", "0", "1", /^100 %\s*1 deelnemer$/]);
+    // v1.4.25 (#215d): downloaden als CSV met dezelfde filters; een leerling krijgt geen bestand.
+    const download = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Downloaden (CSV)" }).click();
+    const csv = await (await download).createReadStream().then(async (stream) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+      return Buffer.concat(chunks).toString("utf8");
+    });
+    expect(csv.startsWith("\uFEFF\"Cursus\";")).toBe(true);
+    expect(csv).toContain(`"${title}";"1";"0";"0";"1";"100";"100";"1"`);
+    expect((await viewer.request.get(`/admin/reports/export`)).status()).toBe(403);
     const courseDetail = courseRow.getByRole("link", { name: title });
     for (const width of [320, 375, 768]) {
       await page.setViewportSize({ width, height: 812 });
       await assertNoHorizontalOverflow(page);
       await expect(courseRow).toHaveCSS("display", "grid");
-      const completed = courseRow.getByRole("cell").nth(3);
+      const completed = courseRow.locator('td[data-column="completed"]');
       await completed.scrollIntoViewIfNeeded();
       await expect(completed).toBeInViewport();
-      await expect(completed.locator("[data-report-label]")).toHaveAttribute("data-report-label", "Afgerond");
+      await expect(completed).toHaveAttribute("data-label", "Afgerond");
     }
     await courseDetail.focus();
     await courseDetail.press("Enter");
