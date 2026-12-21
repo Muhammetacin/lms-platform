@@ -74,7 +74,8 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
               approvedAt: true, expiresAt: true, renewalDeclinedAt: true,
               membership: { select: { employeeName: true, user: { select: { name: true, email: true } } } },
             },
-            orderBy: [{ awardedAt: "desc" }, { id: "asc" }],
+            // v1.4.25: bij gelijke datum op e-mail, zodat de volgorde vast is (id's wisselen per demo-seed).
+            orderBy: [{ awardedAt: "desc" }, { membership: { user: { email: "asc" } } }, { id: "asc" }],
           }),
           transaction.organizationMembership.findMany({
             where: { organizationId, active: true, role: "MEMBER" },

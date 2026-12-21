@@ -134,7 +134,7 @@ test("draft detail has editable metadata and explicit delete confirmation; publi
   }));
   assert.match(draft, /Fire safety basics/);
   assert.match(draft, /Concept/);
-  assert.match(draft, /href="\/courses\/12345678-1234-4234-8234-123456789abc\/preview"[^>]*>Voorbeeld bekijken/);
+  assert.match(draft, /href="\/courses\/12345678-1234-4234-8234-123456789abc\/preview">(<svg[^]*?<\/svg>)?Voorbeeld bekijken/);
   assert.match(draft, /Instellingen/);
   assert.match(draft, /Wijzigingen opslaan/);
   assert.match(draft, /Cursus verwijderen/);

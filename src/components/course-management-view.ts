@@ -1,5 +1,7 @@
 import { StatusBadge } from "./status-badge.ts";
-import { PageHeader } from "./page-header.ts";
+import { KCrumbs, KPageHeader, KStatusText } from "./kademe-ui.ts";
+import { CourseCover } from "./course-cover.ts";
+import { UiIcon } from "./ui-icon.ts";
 import { CourseSectionTabs } from "./course-section-tabs.ts";
 import { interfaceLocale, interfaceText, type InterfaceLanguage } from "../lib/interface-language.ts";
 import { createElement as h, Fragment, type ReactNode } from "react";
@@ -16,12 +18,24 @@ export function CourseStatusBadge({ status, language = "nl" }: { status: Course[
 
 export function CreateCoursePageView({ form, aiPanel = null, language = "nl" }: { form: ReactNode; aiPanel?: ReactNode; language?: InterfaceLanguage }) {
   const t = interfaceText(language);
-  return h("div", { className: "admin-page course-create-page" },
-    h("a", { className: "back-link", href: "/admin/courses" }, t("← Terug naar cursussen", "← Kurslara dön")),
-    h(PageHeader, { title: t("Cursus aanmaken", "Kurs oluştur"), eyebrow: t("Cursussen", "Kurslar") }),
+  return h("div", { className: "admin-page k-admin-page course-create-page" },
+    h(KCrumbs, { label: t("Kruimelpad", "Konum"), items: [{ label: t("Cursussen", "Kurslar"), href: "/admin/courses" }, { label: t("Nieuwe cursus", "Yeni kurs") }] }),
+    h(KPageHeader, {
+      eyebrow: t("Cursus maken", "Kurs oluştur"),
+      title: t("Nieuwe cursus", "Yeni kurs"),
+      description: t("Vul de basis in. Modules en lessen voeg je daarna toe in de cursusbouwer.", "Temel bilgileri girin. Modülleri ve dersleri ardından kurs oluşturucuda eklersiniz."),
+    }),
     aiPanel,
     aiPanel ? h("h2", { className: "course-create-manual-title" }, t("Of begin met een lege cursus", "Veya boş bir kursla başlayın")) : null,
-    h("section", { className: "course-form-card", "aria-label": t("Cursusgegevens invoeren", "Kurs bilgilerini girin") }, form),
+    h("div", { className: "course-create-grid" },
+      h("section", { className: "k-card course-form-card", "aria-label": t("Cursusgegevens invoeren", "Kurs bilgilerini girin") }, form),
+      // v1.4.24 (#215c): het cursusbeeld komt vanzelf; dit is een voorbeeld van hoe het eruitziet.
+      h("aside", { className: "k-card course-create-cover", "aria-labelledby": "course-create-cover-title" },
+        h("h2", { id: "course-create-cover-title" }, t("Cursusbeeld", "Kurs görseli")),
+        h(CourseCover, { courseId: "nieuwe-cursus", className: "course-create-cover-image" }),
+        h("p", { className: "k-muted" }, t("Kleur en motief komen vanzelf uit de volgorde van je cursussen, zodat elke cursus herkenbaar is.", "Renk ve motif kurslarınızın sırasından kendiliğinden gelir; böylece her kurs tanınır.")),
+      ),
+    ),
   );
 }
 
@@ -45,22 +59,22 @@ export function CourseManagementDetailView({
   const t = interfaceText(language);
   const publishedAt = course.publishedAt?.toISOString() ?? null;
   const published = course.status === "PUBLISHED";
-  return h("div", { className: "admin-page course-detail-page" },
-    h("a", { className: "back-link", href: "/admin/courses" }, t("← Terug naar cursussen", "← Kurslara dön")),
-    h("header", { className: "course-detail-header" },
-      h("div", { className: "course-detail-title" },
-        h("p", { className: "admin-eyebrow" }, t("Cursusbeheer", "Kurs yönetimi")),
-        h("h1", null, course.title),
-        h(CourseStatusBadge, { status: course.status, language }),
-        course.description ? h("p", { className: "course-description-text" }, course.description) : null,
-      ),
-      h("div", { className: "course-actions" },
-        h("a", {
-          className: "secondary-action",
-          href: `/courses/${encodeURIComponent(course.id)}/preview`,
-        }, t("Voorbeeld bekijken", "Önizlemeyi aç")),
-        !published && builder ? h("a", { className: "primary-action", href: "#course-publishing-heading" }, t("Naar publicatie", "Yayımlamaya git")) : null,
-      ),
+  return h("div", { className: "admin-page k-admin-page course-detail-page" },
+    h(KCrumbs, { label: t("Kruimelpad", "Konum"), items: [{ label: t("Cursussen", "Kurslar"), href: "/admin/courses" }, { label: course.title }] }),
+    h("div", { className: "course-detail-hero" },
+      h(CourseCover, { courseId: course.id, className: "course-detail-cover" }),
+      h(KPageHeader, {
+        eyebrow: t("Cursus", "Kurs"),
+        title: course.title,
+        description: h(Fragment, null,
+          h(KStatusText, { status: published ? "done" : "todo", icon: published ? undefined : "pencil" }, published ? t("Gepubliceerd", "Yayımlandı") : t("Concept", "Taslak")),
+          course.description ? h("span", { className: "course-description-text" }, course.description) : null,
+        ),
+        actions: h(Fragment, null,
+          h("a", { className: "secondary-action ui-action-with-icon", href: `/courses/${encodeURIComponent(course.id)}/preview` }, h(UiIcon, { name: "view" }), t("Voorbeeld bekijken", "Önizlemeyi aç")),
+          !published && builder ? h("a", { className: "primary-action", href: "#course-publishing-heading" }, t("Naar publicatie", "Yayımlamaya git")) : null,
+        ),
+      }),
     ),
     h(CourseSectionTabs, {
       label: t("Cursusbeheer", "Kurs yönetimi"),
