@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.24 — 2026-12-21
+
+- Beheer deel 2, nieuwe cursus en cursuskop (#215): Nieuwe cursus met kruimelpad, uitleg, het formulier naast een voorbeeld van het cursusbeeld en een kader "De cursus start als concept"; de cursus in beheer krijgt een kop met cursusbeeld, status als icoon + woord en Voorbeeld bekijken.
+
 ## v1.4.23 — 2026-12-21
 
 - Beheer deel 2, quiz- en kruiswoordeditor (#215): kruimelpad en kop met soort en aantal vragen; links de vragen (of woorden) met knoppen omhoog/omlaag van 44px en de instellingen met een uitleg bij regel 5.4; rechts elke vraag als kaart met antwoorden A, B, C, het juiste antwoord als icoon + woord en verwijderen als prullenbak; een kruiswoordraadsel toont per woord horizontaal of verticaal en een voorbeeld van het rooster.

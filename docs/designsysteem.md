@@ -174,3 +174,8 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 - Twee kolommen: links een overzicht van de vragen met omhoog/omlaag (44px, uitgeschakeld = gestippelde rand) en de instellingen, rechts de vraagkaarten. Op een smal scherm staan de instellingen onderaan, na de vragen.
 - Een antwoord is een rij met de letter (A, B, C), het tekstveld, de keuze "Juist antwoord" (icoon + woord; gekozen = groene rand, niet alleen kleur) en een prullenbak met een naam voor schermlezers. Slepen is niet nodig: volgorde gaat met knoppen.
 - Een kruiswoordraadsel toont per woord de richting in het rooster en een voorbeeld van het rooster dat vanzelf gemaakt wordt.
+
+## Beheer: nieuwe cursus en cursuskop (v1.4.24)
+
+- Nieuwe cursus vraagt alleen de basis (titel, beschrijving). Naast het formulier staat een voorbeeld van het cursusbeeld met de uitleg dat kleur en motief vanzelf komen; onder het formulier een kader dat de cursus als concept start.
+- De kop van een cursus in beheer: kruimelpad, cursusbeeld links (160px, op de telefoon over de hele breedte), status als icoon + woord en de beschrijving.
