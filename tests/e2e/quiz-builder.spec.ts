@@ -113,7 +113,7 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     expect((await apiRequest(page, `${courseApi}/assignments`, "PUT", target)).status).toBe(200);
     await learnerPage.goto("/learn");
     await learnerPage.getByRole("link", { name: title, exact: true }).click();
-    await learnerPage.getByRole("link", { name: "Quiz maken" }).click();
+    await learnerPage.getByRole("link", { name: quizTitle, exact: true }).click();
     await expect(learnerPage.getByRole("heading", { name: quizTitle, level: 1 })).toBeVisible();
     expect(await learnerPage.content()).not.toContain("correctIndex");
 
@@ -141,7 +141,9 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     await page.reload();
     await expect(page.getByText("1 van 1 les afgerond", { exact: true })).toBeVisible();
     await learnerPage.goto(`/learn/courses/${courseId}`);
-    await expect(learnerPage.getByRole("heading", { name: "Badge behaald" })).toBeVisible();
+    // v1.4.11 (#210): the reward card on the course page names the badge and when it was earned.
+    const reward = learnerPage.getByRole("complementary", { name: "Cursusbadge" });
+    await expect(reward).toContainText("Behaald op");
 
 
     expect((await apiRequest(page, `${courseApi}/assignments`, "DELETE", target)).status).toBe(200);

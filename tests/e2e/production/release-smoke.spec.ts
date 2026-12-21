@@ -42,8 +42,10 @@ test("production sessions and course activity survive a PostgreSQL restore", asy
   expect((await apiRequest(page, "/api/auth/logout", "POST", {})).status).toBe(200);
   await login(page, e2e.users.memberA);
   await page.getByRole("link", { name: title, exact: true }).click();
-  await page.getByRole("button", { name: "Markeer als afgerond" }).click();
-  await expect(page.getByText("1 van 1 les afgerond")).toBeVisible();
+  // v1.4.11 (#210): the lesson has its own screen; finishing the last lesson returns to the course page.
+  await page.getByRole("link", { name: "Begin met les 1" }).click();
+  await page.getByRole("button", { name: "Les afronden" }).click();
+  await expect(page.getByText(/^1 van 1 lessen? af$/)).toBeVisible();
   expect((await apiRequest(page, "/api/organizations/courses", "GET")).status).toBe(403);
 
   await test.step("Restore the populated backup to an empty database and compare rows", verifyBackupAndRestore);

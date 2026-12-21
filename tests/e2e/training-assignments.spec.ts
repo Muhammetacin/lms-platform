@@ -83,6 +83,8 @@ test("assignment management grants direct and team access and revokes the last p
     await expect(courseLink).toHaveCount(1);
     await courseLink.click();
     await expect(learner.getByRole("heading", { name: courseTitle, level: 1 })).toBeVisible();
+    // v1.4.11 (#210): the lesson text is on the lesson's own screen.
+    await learner.getByRole("link", { name: "First exercise", exact: true }).click();
     await expect(learner.getByText(lessonContent, { exact: true })).toBeVisible();
     expect((await apiRequest(learner, assignmentsPath, "GET")).status).toBe(403);
 

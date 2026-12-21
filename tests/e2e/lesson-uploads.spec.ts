@@ -19,9 +19,11 @@ test("a course serves uploaded images, playable video and private document downl
     { type: "PDF", title: "Word-les", filename: "handout.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", bytes: await readFile(resolve(fixtures, "handout.docx")) },
   ] as const;
   const assets: string[] = [];
+  const lessonIds: string[] = [];
   for (const asset of uploads) {
     const id = await addLesson(page, "Lesbestanden", asset.title, asset.type);
     assets.push(`/api/courses/${courseId}/lesson-files/${id}`);
+    lessonIds.push(id);
     const lesson = lessonCard(page, asset.title);
     await expect(lesson.getByText("Lesbestand uploaden", { exact: true })).toHaveCount(0);
     await lesson.getByRole("button", { name: "Inhoud bewerken" }).click();
@@ -62,18 +64,24 @@ test("a course serves uploaded images, playable video and private document downl
     const employees = (list.body as { employees: { id: string; email: string }[] }).employees;
     const member = employees.find(({ email }) => email === e2e.users.memberA.email)!;
     expect((await apiRequest(page, `${courseApi}/assignments`, "PUT", { type: "member", targetId: member.id })).status).toBe(200);
-    await learner.goto(`/learn/courses/${courseId}`);
+    // v1.4.11 (#210): every lesson has its own screen.
+    const lessonPath = (index: number) => `/learn/courses/${courseId}/lessons/${lessonIds[index]}`;
+    await learner.goto(lessonPath(0));
     await expect.poll(() => learner.getByRole("img", { name: "Demobeeld" }).evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1);
+    await learner.goto(lessonPath(1));
     const video = learner.locator("video");
     await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState)).toBeGreaterThan(0);
     const partial = await learner.request.get(assets[1]!, { headers: { Range: "bytes=0-17" } });
     expect(partial.status()).toBe(206);
     expect(await partial.body()).toEqual(uploads[1].bytes.subarray(0, 18));
+    await learner.goto(lessonPath(2));
     await expect(learner.locator("object[type='application/pdf']")).toBeVisible();
+    await expect(learner.getByRole("link", { name: "Document downloaden" })).toHaveCount(1);
+    await learner.goto(lessonPath(3));
     const downloads = learner.getByRole("link", { name: "Document downloaden" });
-    await expect(downloads).toHaveCount(2);
+    await expect(downloads).toHaveCount(1);
     const downloadPromise = learner.waitForEvent("download");
-    await downloads.last().click();
+    await downloads.click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe("handout.docx");
     expect(await readFile((await download.path())!)).toEqual(uploads[3].bytes);
