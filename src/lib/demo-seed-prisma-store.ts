@@ -78,6 +78,8 @@ export async function writeDemoSchool(db: PrismaClient, plan: DemoPlan, password
     await transaction.classBadgeAward.createMany({ data: plan.classBadgeAwards.map((row) => ({ ...row, awardedById: userId(row.awardedById) })) });
     await transaction.classSession.createMany({ data: plan.classSessions.map((row) => ({ ...row, createdById: userId(row.createdById) })) });
     await transaction.classAttendance.createMany({ data: plan.classAttendance.map((row) => ({ ...row, recordedById: userId(row.recordedById) })) });
+    await transaction.feedbackTicket.createMany({ data: plan.feedbackTickets.map((row) => ({ ...row, authorUserId: row.authorUserId ? userId(row.authorUserId) : null })) });
+    await transaction.feedbackComment.createMany({ data: plan.feedbackComments.map((row) => ({ ...row, authorUserId: row.authorUserId ? userId(row.authorUserId) : null })) });
     await transaction.auditEvent.createMany({ data: plan.auditEvents.map((row) => ({ ...row, actorUserId: userId(row.actorUserId) })) });
 
     return {

@@ -9,6 +9,7 @@
 - **Voortgang** over de laatste tien weken, vooral op weekenddagen: lessen, quizpogingen (met herkansingen), open antwoorden en opdrachten die door een leraar zijn nagekeken, een paar die nog wachten op nakijken, een opdracht die werd teruggestuurd, en badges/certificaten volgens dezelfde regels als in de app. XP, levels en trofeeën volgen daar vanzelf uit.
 - **Klasbadges** (LMS-140): o.a. Surah Al-Fatiha (altijd geldig), Ayat al-Kursi en de dua voor het eten (jaarlijks), Gebedsdua's (elke drie maanden, staat binnenkort bij Te controleren) en Surah Al-Ikhlas en Al-Falaq (elke twee maanden, deels verlopen en deels al opnieuw goedgekeurd), plus Behulpzaam in de klas met een notitie. Ze worden uitgereikt door een leraar van de klas.
 - **Auditlog** (v1.4.27): de klassen die de directeur aanmaakte, welke cursus aan welke klas is toegewezen en de eerste acht uitgereikte klasbadges, elk met een eigen tijdstip.
+- **Melding** (v1.4.29): Elif Kaya meldt dat een quiz een goed antwoord fout rekent (bug, In beoordeling), met een statuswijziging en een reactie in de tijdlijn.
 
 ## Uitvoeren
 ```bash

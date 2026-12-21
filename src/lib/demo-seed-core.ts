@@ -116,6 +116,9 @@ export type DemoPlan = {
   classAttendance: Prisma.ClassAttendanceCreateManyInput[];
   /** v1.4.27: een korte geschiedenis in de auditlog (klassen, cursustoegang, klasbadges). */
   auditEvents: Prisma.AuditEventCreateManyInput[];
+  /** v1.4.29: een melding van een leraar, met tijdlijn, om "een melding openen" te tonen. */
+  feedbackTickets: Prisma.FeedbackTicketCreateManyInput[];
+  feedbackComments: Prisma.FeedbackCommentCreateManyInput[];
 };
 
 type PlannedLesson = { id: string; courseIndex: number; lesson: DemoLesson; quizId?: string };
@@ -145,7 +148,7 @@ export function buildDemoPlan(now: Date): DemoPlan {
     organization: { id: organizationId, name: DEMO_SCHOOL.name, slug: DEMO_SCHOOL.slug, classbookEnabled: true, createdAt: new Date(now.getTime() - (DEMO_SEED_WEEKS + 2) * 7 * DAY) },
     users: [], memberships: [], teams: [], teamMemberships: [], courses: [], modules: [], lessons: [], quizzes: [], questions: [],
     teamAssignments: [], enrollments: [], completions: [], attempts: [], submissions: [], awards: [], classBadges: [], classBadgeAwards: [],
-    classSessions: [], classAttendance: [], auditEvents: [],
+    classSessions: [], classAttendance: [], auditEvents: [], feedbackTickets: [], feedbackComments: [],
   };
 
   const userIdByKey = new Map<string, string>();
@@ -238,6 +241,7 @@ export function buildDemoPlan(now: Date): DemoPlan {
   planClassBadges(plan, now, learners, userIdByKey);
   planClassbook(plan, now, learners, userIdByKey);
   planAuditEvents(plan, userIdByKey.get("directeur")!);
+  planFeedback(plan, now, userIdByKey);
   return plan;
 }
 
@@ -346,6 +350,27 @@ function planAuditEvents(plan: DemoPlan, directorUserId: string) {
       createdAt: new Date(new Date(award.awardedAt!).getTime() + (index + 1) * minute),
     });
   }
+}
+
+/** v1.4.29 (#216): Elif meldt een fout in een quiz; de status staat op In beoordeling. */
+function planFeedback(plan: DemoPlan, now: Date, userIdByKey: Map<string, string>) {
+  const organizationId = plan.organization.id!;
+  const course = plan.courses.find(({ status }) => status === "PUBLISHED")!;
+  const reportedAt = new Date(now.getTime() - 2 * DAY);
+  const ticketId = randomUUID();
+  plan.feedbackTickets.push({
+    id: ticketId, organizationId, authorUserId: userIdByKey.get("elif")!, authorRole: "COACH", category: "BUG", status: "IN_REVIEW", priority: "HIGH",
+    title: "Quiz telt een goed antwoord als fout",
+    description: "In de quiz na de les kiest een leerling het juiste antwoord, maar de quiz zegt \"Niet juist\".",
+    stepsToReproduce: "1. Open de quiz in de les.\n2. Beantwoord vraag 1 en 2.\n3. Kies bij vraag 3 het juiste antwoord.",
+    expected: "Dat het antwoord goed gerekend wordt.", actual: "De quiz zegt \"Niet juist\" en de leerling krijgt geen punt.",
+    courseId: course.id, courseTitleSnapshot: course.title, pagePath: "/learn/courses", viewport: "390 x 844", appVersion: "demo", language: "nl",
+    createdAt: reportedAt,
+  });
+  plan.feedbackComments.push(
+    { id: randomUUID(), ticketId, authorUserId: userIdByKey.get("directeur")!, kind: "STATUS_CHANGE", fromValue: "NEW", toValue: "IN_REVIEW", createdAt: new Date(reportedAt.getTime() + DAY) },
+    { id: randomUUID(), ticketId, authorUserId: userIdByKey.get("elif")!, kind: "COMMENT", body: "Het gebeurt ook in Groep 5-6, bij twee leerlingen.", createdAt: new Date(reportedAt.getTime() + DAY + 3_600_000) },
+  );
 }
 
 /** Walks every learner through their courses on the weekends before `now`. */

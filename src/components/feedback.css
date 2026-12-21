@@ -675,3 +675,159 @@
   color: var(--k-color-ink);
   white-space: nowrap;
 }
+
+/* ---------- v1.4.29 (#216): een melding openen in Kademe 2.0-stijl ---------- */
+.fb-ticket-page.k-admin-page {
+  display: grid;
+  gap: var(--k-space-6);
+}
+
+.fb-ticket-page.k-admin-page > * {
+  margin: 0;
+}
+
+.fb-ticket-head .k-eyebrow {
+  margin: 0;
+}
+
+.fb-ticket-head h1 {
+  margin: var(--k-space-1) 0 var(--k-space-3);
+  font-size: clamp(28px, 3.2vw, 36px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.fb-ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-2) var(--k-space-4);
+}
+
+.fb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-1);
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+}
+
+.fb-chip .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.fb-ticket-page .fb-detail {
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--k-space-6);
+  align-items: start;
+}
+
+.fb-ticket-main {
+  display: grid;
+  gap: var(--k-space-6);
+  min-width: 0;
+}
+
+.fb-ticket-card {
+  display: grid;
+  gap: var(--k-space-3);
+  min-width: 0;
+}
+
+.fb-ticket-card h2 {
+  margin: 0;
+  font-size: var(--k-text-xl);
+}
+
+.fb-ticket-card h3 {
+  margin: var(--k-space-2) 0 0;
+  font-size: var(--k-text-md);
+}
+
+.fb-ticket-cardhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--k-space-3);
+}
+
+.fb-text {
+  margin: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fb-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-2);
+  margin: 0;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.fb-privacy .ui-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.fb-ticket-page .fb-gallery {
+  padding: 0;
+}
+
+.fb-ticket-timeline {
+  display: grid;
+  gap: var(--k-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fb-ticket-timeline li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--k-space-3);
+  align-items: start;
+}
+
+.fb-ticket-line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.fb-ticket-timeline time {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.fb-bubble {
+  margin: var(--k-space-2) 0 0;
+  padding: var(--k-space-3) var(--k-space-4);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fb-ticket-page .fb-facts {
+  margin: 0;
+  padding: 0;
+}
+
+.fb-ticket-page .fb-comment button.fb-primary {
+  min-height: var(--k-tap-target);
+  padding-inline: var(--k-space-4);
+  border-radius: var(--k-radius-sm);
+}
+
+@media (max-width: 960px) {
+  .fb-ticket-page .fb-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
