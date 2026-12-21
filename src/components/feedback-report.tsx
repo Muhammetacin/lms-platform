@@ -209,7 +209,7 @@ export function FeedbackReportDialog({ onClose, canView = false }: { onClose(): 
               <h2 id={titleId}>{t("Bedankt voor je melding", "Bildiriminiz için teşekkürler")}</h2>
               <p className="fb-sent">
                 {t("Je melding staat geregistreerd als ", "Bildiriminiz ")}
-                <strong className="fb-code">{feedbackTicketCode(sent.number)}</strong>
+                <strong className="fb-ticket-code">{feedbackTicketCode(sent.number)}</strong>
                 {t(". Bewaar dit nummer als je erover wilt praten.", " olarak kaydedildi. Konuşmak isterseniz bu numarayı saklayın.")}
               </p>
             </div>
