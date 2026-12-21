@@ -1505,3 +1505,32 @@ a.k-person-cell-name:hover {
     display: flex;
   }
 }
+
+/* ---------- Rij met tegels (v1.4.22) ---------- */
+
+.k-stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--k-space-4);
+}
+
+/* Bevestiging na een actie (v1.4.22): icoon + zin, leeg = niets zichtbaar maar de status blijft voorleesbaar. */
+.k-inline-success {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  margin: 0;
+  color: var(--k-color-success);
+  font-weight: 700;
+}
+
+.k-inline-success[data-empty] {
+  display: block;
+  height: 0;
+  overflow: hidden;
+}
+
+.k-inline-success .ui-icon {
+  width: 20px;
+  height: 20px;
+}

@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.22 — 2026-12-21
+
+- Beheer deel 2, cursusvoortgang en toewijzen (#215): Voortgang met kruimelpad, drie tegels (Afgerond, Bezig, Nog niet gestart, over alle leerlingen) en per leerling een balk, de cursusmedaille (brons, zilver, goud) en de stand; Toewijzingen met klassen om aan te vinken (aantal leerlingen erbij, uitleg wat er gebeurt, knop "Toewijzen aan N klassen"), één leerling apart toewijzen en de huidige toewijzingen met avatar of klastegel. Nieuw idee in IDEEEN.md: online betalen.
+
 ## v1.4.21 — 2026-12-21
 
 - Beheer deel 2, pagina's (#215): Klassen als lijst met klastegel, aantal leerlingen, leraren, viering en scorebord (icoon + woord), filter Actief/Gearchiveerd en Bewerken, Archiveren en Verwijderen in het meer-menu; het klasdetail met kruimelpad, tabs Leerlingen en Leraren en een kaart met de instellingen van de klas (viering, scorebord, archiveren); Leerlingen als lijst met avatar, rol, klassen en status; de pagina van een persoon met een kopkaart (klassen, level, lid sinds), Gegevens en Cursusvoortgang naast elkaar en minder gebruikte acties in het meer-menu.

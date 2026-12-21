@@ -99,6 +99,16 @@ test("PostgreSQL calculates progress for current assignees and retains activity 
     assert.equal(progress?.members.length, 2);
     assert.deepEqual(progress?.members.find(({ id }) => id === member.id)?.progress, { completed: 2, total: 2 });
     assert.deepEqual(progress?.members.find(({ id }) => id === teamMember.id)?.progress, { completed: 0, total: 2 });
+    // v1.4.22 (#215c): totals over every learner with access, and the course badge tier from the best quiz scores.
+    assert.equal(progress?.totalMembers, 2);
+    assert.deepEqual(progress?.totals, { completed: 1, inProgress: 0, notStarted: 1 });
+    assert.equal(progress?.members.find(({ id }) => id === teamMember.id)?.tier, null);
+    if (!(await db.courseAward.findFirst({ where: { courseId, membershipId: member.id, kind: "BADGE" } }))) {
+      await db.courseAward.create({
+        data: { organizationId, courseId, membershipId: member.id, kind: "BADGE", courseTitle: "Published course", organizationName: "Progress organization", recipientName: "Learner" },
+      });
+    }
+    assert.equal((await readAssignedCourseProgress(db, organizationId, courseId, 1))?.members.find(({ id }) => id === member.id)?.tier, "GOLD");
 
     await db.courseMemberAssignment.deleteMany({ where: direct });
     assert.deepEqual((await learner.get(identity, courseId))?.progress, { completed: 2, total: 2 });

@@ -8,6 +8,8 @@ export type CourseAssignmentEntry = CourseAssignmentTarget & {
   name: string;
   email?: string;
   active: boolean;
+  /** Classes only: active learners in the class. */
+  learnerCount?: number;
 };
 
 export interface CourseAssignmentStore {

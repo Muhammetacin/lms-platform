@@ -2,6 +2,7 @@ import { Prisma, type LessonType, type PrismaClient } from "../generated/prisma/
 import { isCourseId } from "./course-core.ts";
 
 import { qualifyingQuizAttempt } from "./quiz-passing-sql.ts";
+import { courseAwardTier, type CourseAwardTier } from "./learner-trophy-core.ts";
 
 type CourseActivity = {
   lessons: Array<{ id: string; title: string; type: LessonType }>;
@@ -70,6 +71,48 @@ export async function readLessonActivity(
 
 export const PROGRESS_PAGE_SIZE = 25;
 
+export type CourseProgressTotals = { completed: number; inProgress: number; notStarted: number };
+
+/**
+ * v1.4.22 (#215c): the tier of each course badge on the Voortgang page, worked out the same way as on the
+ * learner's profile: the average of the best score per quiz in the course; a quiz without a checked attempt counts as 0.
+ */
+async function readBadgeTiers(transaction: Prisma.TransactionClient, organizationId: string, courseId: string, membershipIds: string[]) {
+  const tiers = new Map<string, CourseAwardTier>();
+  if (membershipIds.length === 0) return tiers;
+  const [awards, quizzes] = await Promise.all([
+    transaction.courseAward.findMany({
+      where: { organizationId, courseId, kind: "BADGE", membershipId: { in: membershipIds } },
+      select: { membershipId: true },
+    }),
+    transaction.quiz.findMany({
+      where: { organizationId, lesson: { organizationId, module: { courseId } } },
+      select: { id: true },
+    }),
+  ]);
+  if (awards.length === 0 || quizzes.length === 0) return tiers;
+  const attempts = await transaction.quizAttempt.findMany({
+    where: {
+      organizationId,
+      pendingReview: false,
+      quizId: { in: quizzes.map(({ id }) => id) },
+      membershipId: { in: awards.map(({ membershipId }) => membershipId) },
+    },
+    select: { membershipId: true, quizId: true, score: true, totalQuestions: true },
+  });
+  const best = new Map<string, number>();
+  for (const attempt of attempts) {
+    if (attempt.totalQuestions <= 0) continue;
+    const key = `${attempt.membershipId}:${attempt.quizId}`;
+    best.set(key, Math.max(best.get(key) ?? 0, (attempt.score * 100) / attempt.totalQuestions));
+  }
+  for (const { membershipId } of awards) {
+    const sum = quizzes.reduce((total, { id }) => total + (best.get(`${membershipId}:${id}`) ?? 0), 0);
+    tiers.set(membershipId, courseAwardTier(Math.round((sum / quizzes.length) * 100) / 100));
+  }
+  return tiers;
+}
+
 export function readAssignedCourseProgress(db: PrismaClient, organizationId: string, courseId: string, requestedPage: number) {
   if (!isCourseId(courseId)) return Promise.resolve(null);
 
@@ -91,7 +134,9 @@ export function readAssignedCourseProgress(db: PrismaClient, organizationId: str
         { courseEnrollments: { some: assignment } },
       ],
     };
-    const totalMembers = await transaction.organizationMembership.count({ where });
+    // v1.4.22: the totals at the top count every learner with access, not only this page.
+    const allMembers = await transaction.organizationMembership.findMany({ where, select: { id: true } });
+    const totalMembers = allMembers.length;
     const pageCount = Math.max(1, Math.ceil(totalMembers / PROGRESS_PAGE_SIZE));
     const page = Math.min(requestedPage, pageCount);
     const members = await transaction.organizationMembership.findMany({
@@ -101,18 +146,29 @@ export function readAssignedCourseProgress(db: PrismaClient, organizationId: str
       take: PROGRESS_PAGE_SIZE,
       select: { id: true, employeeName: true, user: { select: { email: true, name: true } } },
     });
-    const activity = await readLessonActivity(transaction, organizationId, [courseId], members.map(({ id }) => id));
+    const activity = await readLessonActivity(transaction, organizationId, [courseId], allMembers.map(({ id }) => id));
     const { lessons, completedByMember } = activity.get(courseId)!;
     const total = lessons.length;
+    const totals: CourseProgressTotals = { completed: 0, inProgress: 0, notStarted: 0 };
+    for (const { id } of allMembers) {
+      const done = completedByMember.get(id)?.size ?? 0;
+      if (done === 0) totals.notStarted += 1;
+      else if (done >= total) totals.completed += 1;
+      else totals.inProgress += 1;
+    }
+    const tiers = await readBadgeTiers(transaction, organizationId, courseId, members.map(({ id }) => id));
     return {
       course,
       page,
       pageCount,
+      totalMembers,
+      totals,
       members: members.map(({ id, employeeName, user }) => ({
         id,
         name: employeeName ?? user.name ?? user.email,
         email: user.email,
         progress: { completed: completedByMember.get(id)?.size ?? 0, total },
+        tier: tiers.get(id) ?? null,
       })),
     };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });

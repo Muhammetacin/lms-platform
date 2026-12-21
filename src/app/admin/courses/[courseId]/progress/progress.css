@@ -1,99 +1,25 @@
-.course-progress-page {
-  container-type: inline-size;
+/* v1.4.22 (#215c): Voortgang in Kademe 2.0-stijl. Tegels en lijst komen uit kademe-ui.css. */
+.course-progress-page .k-progress {
+  min-width: 180px;
 }
 
-.course-progress-page h1 {
-  margin: 16px 0 0;
-}
-
-.course-progress-page > p {
-  margin: 8px 0 24px;
-  color: var(--k-color-muted);
-  overflow-wrap: anywhere;
-}
-
-.course-progress-table {
-  overflow-x: auto;
-  border: 1px solid var(--k-color-border);
-  border-radius: 12px;
-  background: var(--k-color-surface);
-}
-
-.course-progress-table table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.course-progress-table th,
-.course-progress-table td {
-  padding: 12px 16px;
-  overflow-wrap: anywhere;
-}
-
-.course-progress-table thead {
-  background: var(--k-color-surface-2);
-}
-
-.course-progress-table tbody tr {
-  border-top: 1px solid var(--k-color-border);
-}
-
-.course-progress-table th span {
-  display: block;
-  font-weight: normal;
-  color: var(--k-color-muted);
+.course-progress-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  font-weight: 700;
 }
 
 .course-progress-pages {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
-  gap: 16px;
-  margin-top: 16px;
+  gap: var(--k-space-4);
 }
 
-.course-progress-pages a {
-  color: var(--green-dark);
-}
-
-
-@container (max-width: 500px) {
-  .course-progress-table :is(table, tbody) {
-    display: block;
-  }
-
-  .course-progress-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .course-progress-table tbody tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 16px;
-    padding: 14px;
-  }
-
-  .course-progress-table tbody :is(th, td) {
-    display: block;
+@media (max-width: 640px) {
+  .course-progress-page .k-progress {
     min-width: 0;
-    padding: 0;
-  }
-
-  .course-progress-table tbody th {
-    grid-column: 1 / -1;
-  }
-
-  .course-progress-table [data-progress-label]::before {
-    content: attr(data-progress-label);
-    display: block;
-    margin-bottom: 4px;
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 650;
   }
 }

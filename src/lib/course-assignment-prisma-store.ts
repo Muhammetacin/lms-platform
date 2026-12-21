@@ -22,8 +22,15 @@ function memberEntry(member: Member): CourseAssignmentEntry {
   };
 }
 
-function teamEntry(team: { id: string; name: string }): CourseAssignmentEntry {
-  return { type: "team", targetId: team.id, name: team.name, active: true };
+/** v1.4.22: active learners per class, for the class checkboxes on the Toewijzingen page. */
+const teamSelect = {
+  id: true,
+  name: true,
+  _count: { select: { memberships: { where: { membership: { active: true, role: "MEMBER" } } } } },
+} satisfies Prisma.TeamSelect;
+
+function teamEntry(team: Prisma.TeamGetPayload<{ select: typeof teamSelect }>): CourseAssignmentEntry {
+  return { type: "team", targetId: team.id, name: team.name, active: true, learnerCount: team._count.memberships };
 }
 
 export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssignmentStore {
@@ -47,7 +54,7 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
         db.courseTeamAssignment.findMany({
           where,
           orderBy: [{ team: { name: "asc" } }, { teamId: "asc" }],
-          select: { team: { select: { id: true, name: true } } },
+          select: { team: { select: teamSelect } },
         }),
       ]);
       return [...members.map(({ membership }) => memberEntry(membership)), ...teams.map(({ team }) => teamEntry(team))];
@@ -58,7 +65,7 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
       if (type === "team") {
         const teams = await db.team.findMany({
           where: { organizationId, archivedAt: null, name: match },
-          select: { id: true, name: true },
+          select: teamSelect,
           orderBy: [{ name: "asc" }, { id: "asc" }],
           take: 50,
         });
