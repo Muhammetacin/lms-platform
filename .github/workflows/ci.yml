@@ -296,6 +296,9 @@ jobs:
       - name: Playfulness and leaderboard period unit tests
         run: pnpm test:playfulness
 
+      - name: Learner lesson path unit tests
+        run: pnpm test:learner-lesson-path
+
       - name: Learner XP and level unit tests
         run: pnpm test:learner-xp
 

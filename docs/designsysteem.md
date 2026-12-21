@@ -78,6 +78,12 @@ Een groep zonder zichtbare links valt weg. Menuregels zijn 44px hoog (`--k-tap-t
 
 Elk interactief element krijgt een focusring van 3px (`--k-color-focus`, 3px afstand). De staalkaart staat op `/onderdelen` (alleen met `KADEME_SHOWCASE=1`).
 
+## Cursuspagina en lesscherm (v1.4.11)
+
+- Cursuspagina: kruimelpad, kop met cursusbeeld, voortgangsring (`KProgressRing`) en één hoofdknop "Verder: les N". Modules zijn `<details>`; de module met de volgende les staat open. Lessen zijn `KLessonRow` met nummer, soort, XP en status.
+- Lesscherm: kruimelpad (op de telefoon alleen de stap terug), "Les N van M · module", tekst links uitgelijnd tot 760px, en een onderbalk (`k-action-bar`) met Vorige/Cursus en "Les afronden en verder". Op de telefoon kleeft de onderbalk onderaan.
+- Opdrachtscherm: "Wat moet je doen?", daarna de status als kop met icoon, feedback van de leraar met initialen, en eerdere inzendingen ingeklapt.
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

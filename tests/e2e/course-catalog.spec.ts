@@ -42,10 +42,11 @@ test("a learner starts an available course and their progress reaches the admin 
     await learner.goto("/learn/catalog");
     await card.getByRole("button", { name: "Start cursus" }).click();
     await expect(learner).toHaveURL(new RegExp(`${lessonPath}$`));
-    await expect(learner.getByText("0 van 2 lessen afgerond")).toBeVisible();
-    await learner.getByRole("button", { name: "Markeer als afgerond" }).click();
-    await expect(learner.getByText("1 van 2 lessen afgerond")).toBeVisible();
-    await learner.getByRole("link", { name: "Quiz maken" }).click();
+    // v1.4.11 (#210): the course page is an overview; each lesson has its own screen.
+    await expect(learner.getByText("0 van 2 lessen af", { exact: true })).toBeVisible();
+    await learner.getByRole("link", { name: "Begin met les 1" }).click();
+    await learner.getByRole("button", { name: "Les afronden en verder" }).click();
+    await expect(learner).toHaveURL(/\/quizzes\//);
     await learner.getByRole("radio", { name: "Yes", exact: true }).check();
     await learner.getByRole("button", { name: "Quiz indienen" }).click();
     await expect(learner.getByText("1 van 1 punten")).toBeVisible();

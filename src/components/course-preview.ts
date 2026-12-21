@@ -64,6 +64,11 @@ function lessonContent(lesson: CoursePreviewLesson, language: PreviewLanguage, q
   );
 }
 
+/** Kademe 2.0 (v1.4.11): de inhoud van één les voor het lesscherm (tekst, upload of link). */
+export function LessonContentBody({ lesson, courseId, language }: { lesson: CoursePreviewLesson; courseId: string; language: InterfaceLanguage }) {
+  return lessonContent(lesson, language, courseId, courseId);
+}
+
 export function CoursePreviewUnavailable({ language = "en" }: { language?: PreviewLanguage } = {}) {
   const t = previewText(language);
   return h("main", { className: "preview-shell" },

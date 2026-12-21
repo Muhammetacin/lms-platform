@@ -17,7 +17,7 @@ export function createCourseTaskStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         const member = await activeLearnerMembership(transaction, identity);
         if (!member) return null;
-        return transaction.lesson.findFirst({
+        const task = await transaction.lesson.findFirst({
           where: { ...publishedTask(identity.organizationId, address), AND: { module: { course: accessibleCourseWhere(identity) } } },
           select: {
             title: true,
@@ -25,10 +25,22 @@ export function createCourseTaskStore(db: PrismaClient) {
             taskSubmissions: {
               where: { membershipId: member.id, organizationId: identity.organizationId },
               orderBy: [{ status: "asc" }, { createdAt: "desc" }, { id: "desc" }],
-              select: attemptFields,
+              select: { ...attemptFields, reviewerId: true, reviewedAt: true },
             },
           },
         });
+        if (!task) return null;
+        // Kademe 2.0 (v1.4.11): de naam van de leraar die nakeek, bij de feedback.
+        const reviewerIds = [...new Set(task.taskSubmissions.flatMap(({ reviewerId }) => reviewerId ? [reviewerId] : []))];
+        const reviewers = reviewerIds.length === 0 ? [] : await transaction.organizationMembership.findMany({
+          where: { organizationId: identity.organizationId, userId: { in: reviewerIds } },
+          select: { userId: true, employeeName: true, user: { select: { name: true } } },
+        });
+        const names = new Map(reviewers.map((reviewer) => [reviewer.userId, reviewer.employeeName || reviewer.user.name || null]));
+        return {
+          ...task,
+          taskSubmissions: task.taskSubmissions.map(({ reviewerId, ...attempt }) => ({ ...attempt, reviewerName: reviewerId ? names.get(reviewerId) ?? null : null })),
+        };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
 

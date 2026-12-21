@@ -99,11 +99,10 @@ test("an enrolled learner earns a certificate that appears automatically within 
       .getByRole("link", { name: /Mijn cursussen/ });
     await myCourses.click();
     await learner.getByRole("link", { name: /Begin met leren/ }).click();
-    await expect(learner).toHaveURL(`/learn/courses/${courseId}#lesson-${theoryId}`);
-    await expect(learner.locator(`#lesson-${theoryId}`)).toBeInViewport();
-    await learner.getByRole("button", { name: "Markeer als afgerond" }).press("Enter");
-    await expect(learner.getByRole("status").filter({ hasText: "Les afgerond" })).toBeFocused();
-    await expect(learner.getByText("1 van 3 lessen afgerond")).toBeVisible();
+    // v1.4.11 (#210): the next lesson opens on its own lesson screen; finishing it goes on to the quiz.
+    await expect(learner).toHaveURL(`/learn/courses/${courseId}/lessons/${theoryId}`);
+    await learner.getByRole("button", { name: "Les afronden en verder" }).press("Enter");
+    await expect(learner).toHaveURL(`${coursePath}/quizzes/${quizId}`);
 
     await myCourses.click();
     await expect(entry.getByText("Eindtoets", { exact: true })).toBeVisible();

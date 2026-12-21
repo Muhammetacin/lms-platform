@@ -1144,3 +1144,68 @@
     transition: none;
   }
 }
+
+.k-progress-ring .k-score-ring-number { font-size: 24px; }
+.k-progress-ring[data-size="56"] .k-score-ring-number { font-size: 15px; }
+
+/* ---------- Kruimelpad (v1.4.11) ---------- */
+
+.k-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-1) var(--k-space-2);
+  margin: 0 0 var(--k-space-5);
+  padding: 0;
+  list-style: none;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  line-height: var(--k-leading-sm);
+}
+
+.k-breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  min-width: 0;
+}
+
+.k-breadcrumb li + li::before {
+  content: "›";
+  color: var(--k-color-control);
+}
+
+.k-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--k-tap-target);
+  color: var(--k-color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.k-breadcrumb [aria-current="page"] {
+  overflow: hidden;
+  max-width: 40ch;
+  color: var(--k-color-ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Telefoon: alleen de stap terug, met een pijl ervoor. */
+@media (max-width: 640px) {
+  .k-breadcrumb li {
+    display: none;
+  }
+
+  .k-breadcrumb li:nth-last-child(2) {
+    display: inline-flex;
+  }
+
+  .k-breadcrumb li:nth-last-child(2)::before {
+    content: "‹";
+    font-size: var(--k-text-lg);
+  }
+}
