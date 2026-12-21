@@ -6,6 +6,8 @@ import { TenantContextError, type TenantContext } from "./tenant-context-core.ts
 export type QuizAddress = { courseId: string; lessonId: string };
 export type AuthorQuiz = {
   title: string;
+  /** v1.4.23: for the breadcrumb above the editor. */
+  courseTitle?: string;
   editable: boolean;
   minimumScore?: number | null;
   questions: AuthorQuizQuestion[];

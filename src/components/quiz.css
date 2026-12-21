@@ -371,3 +371,371 @@ fieldset.quiz-card > legend + * {
   border-color: var(--green-dark);
   background: var(--green-dark);
 }
+
+/* ---------- v1.4.23 (#215c): quizeditor in Kademe 2.0-stijl ---------- */
+/* Links de vragen (omhoog/omlaag, 44px) en de instellingen, rechts de vragen met hun antwoorden. */
+.quiz-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: var(--k-space-6);
+  align-items: start;
+}
+
+.quiz-editor-side {
+  position: sticky;
+  top: var(--k-space-6);
+  display: grid;
+  gap: var(--k-space-4);
+  min-width: 0;
+}
+
+.quiz-editor-main {
+  display: grid;
+  gap: var(--k-space-4);
+  min-width: 0;
+}
+
+.quiz-outline ol {
+  display: grid;
+  gap: var(--k-space-2);
+  margin: 0 0 var(--k-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-outline-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--k-space-3);
+  padding: var(--k-space-2) var(--k-space-2) var(--k-space-2) var(--k-space-3);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+}
+
+.quiz-outline-item a {
+  color: var(--k-color-ink);
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.quiz-outline-item a:hover {
+  color: var(--k-color-primary);
+  text-decoration: underline;
+}
+
+.quiz-outline-moves {
+  display: inline-flex;
+  gap: var(--k-space-1);
+}
+
+.quiz-editor .ui-icon-action.quiz-move,
+.quiz-editor .ui-icon-action.quiz-remove {
+  width: var(--k-tap-target);
+  height: var(--k-tap-target);
+  min-height: var(--k-tap-target);
+  padding: 0;
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+  color: var(--k-color-ink);
+}
+
+.quiz-editor .ui-icon-action.quiz-move:disabled {
+  border-style: dashed;
+  color: var(--k-color-muted);
+}
+
+.quiz-editor .ui-icon-action.quiz-remove:hover {
+  border-color: var(--k-color-danger);
+  color: var(--k-color-danger);
+}
+
+.quiz-outline > .secondary-action {
+  width: 100%;
+}
+
+.quiz-number {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--k-color-ink);
+  border-radius: var(--k-radius-sm, 8px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-settings {
+  display: grid;
+  gap: var(--k-space-4);
+}
+
+.quiz-settings h2,
+.quiz-preview h2 {
+  margin: 0;
+  font-size: var(--k-text-xl);
+}
+
+.quiz-settings-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--k-space-3);
+}
+
+.quiz-rule-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-2);
+  margin: 0;
+  padding: var(--k-space-3) var(--k-space-4);
+  border: 2px solid color-mix(in srgb, var(--k-color-primary) 45%, var(--k-color-border));
+  border-radius: var(--k-radius-md);
+  background: color-mix(in srgb, var(--k-color-primary) 6%, var(--k-color-surface));
+  font-size: var(--k-text-sm);
+}
+
+.quiz-rule-note .ui-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--k-color-primary);
+}
+
+.quiz-editor fieldset.quiz-card {
+  gap: var(--k-space-4);
+  border-width: 2px;
+}
+
+.quiz-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-3);
+}
+
+.quiz-card-head h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--k-text-xl);
+}
+
+.quiz-direction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-1);
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+}
+
+.quiz-direction .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.quiz-word-card:has(.quiz-direction) .quiz-direction:has(+ *) {
+  margin-right: var(--k-space-2);
+}
+
+.quiz-word-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--k-space-3);
+}
+
+.quiz-answers {
+  display: grid;
+  gap: var(--k-space-2);
+}
+
+.quiz-answers-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.quiz-editor .quiz-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--k-space-3);
+  margin: 0;
+  padding: var(--k-space-2) var(--k-space-2) var(--k-space-2) var(--k-space-3);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+}
+
+.quiz-editor .quiz-option[data-correct] {
+  border-color: var(--k-color-success);
+  background: color-mix(in srgb, var(--k-color-success) 6%, var(--k-color-surface));
+}
+
+.quiz-letter {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--k-color-ink);
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+.quiz-editor .quiz-option > input {
+  min-width: 0;
+  min-height: var(--k-tap-target);
+}
+
+.quiz-correct {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  min-height: var(--k-tap-target);
+  padding: 0 var(--k-space-3);
+  border: 2px dashed var(--k-color-border);
+  border-radius: 999px;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.quiz-correct input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.quiz-correct .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.quiz-correct:has(input:checked) {
+  border-style: solid;
+  border-color: var(--k-color-success);
+  color: var(--k-color-success);
+}
+
+.quiz-correct:not(:has(input:checked)) .ui-icon {
+  opacity: 0.35;
+}
+
+.quiz-correct:has(input:focus-visible) {
+  outline: 3px solid var(--k-color-focus);
+  outline-offset: 2px;
+}
+
+.quiz-add-option {
+  justify-self: start;
+}
+
+.quiz-preview {
+  display: grid;
+  gap: var(--k-space-3);
+  --quiz-cell: 32px;
+}
+
+.quiz-preview p {
+  margin: 0;
+}
+
+.quiz-preview-grid {
+  display: grid;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.quiz-preview-cell,
+.quiz-preview-empty {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--quiz-cell);
+  height: var(--quiz-cell);
+}
+
+.quiz-preview-cell {
+  border: 2px solid var(--k-color-ink);
+  border-radius: 4px;
+  background: var(--k-color-surface);
+  font-weight: 800;
+}
+
+.quiz-preview-cell small {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.quiz-save-bar {
+  justify-content: flex-end;
+}
+
+@media (max-width: 960px) {
+  .quiz-editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Op een smal scherm: vragen, dan de vraagkaarten, en de instellingen onderaan. */
+  .quiz-editor-side {
+    display: contents;
+  }
+
+  .quiz-editor-main {
+    order: 1;
+  }
+
+  .quiz-settings {
+    order: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .quiz-editor .quiz-option {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .quiz-editor .quiz-option .quiz-correct {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .quiz-editor .quiz-option .quiz-remove {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .quiz-word-fields,
+  .quiz-settings-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quiz-save-bar > * {
+    width: 100%;
+  }
+}
+
+/* De legend is alleen voor schermlezers; de oude zwevende legend-regel mag hem niet breed maken. */
+.quiz-editor fieldset.quiz-card > legend.k-visually-hidden {
+  float: none;
+  width: 1px;
+  margin: -1px;
+}
+
+.quiz-settings-pair .form-field {
+  align-content: start;
+}

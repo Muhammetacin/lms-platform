@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.23 — 2026-12-21
+
+- Beheer deel 2, quiz- en kruiswoordeditor (#215): kruimelpad en kop met soort en aantal vragen; links de vragen (of woorden) met knoppen omhoog/omlaag van 44px en de instellingen met een uitleg bij regel 5.4; rechts elke vraag als kaart met antwoorden A, B, C, het juiste antwoord als icoon + woord en verwijderen als prullenbak; een kruiswoordraadsel toont per woord horizontaal of verticaal en een voorbeeld van het rooster.
+
 ## v1.4.22 — 2026-12-21
 
 - Beheer deel 2, cursusvoortgang en toewijzen (#215): Voortgang met kruimelpad, drie tegels (Afgerond, Bezig, Nog niet gestart, over alle leerlingen) en per leerling een balk, de cursusmedaille (brons, zilver, goud) en de stand; Toewijzingen met klassen om aan te vinken (aantal leerlingen erbij, uitleg wat er gebeurt, knop "Toewijzen aan N klassen"), één leerling apart toewijzen en de huidige toewijzingen met avatar of klastegel. Nieuw idee in IDEEEN.md: online betalen.

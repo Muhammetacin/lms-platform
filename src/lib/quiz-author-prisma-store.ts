@@ -14,7 +14,7 @@ export function createPrismaQuizAuthorStore(db: PrismaClient): QuizAuthorStore {
         where: lessonWhere(organizationId, address),
         select: {
           title: true,
-          module: { select: { course: { select: { status: true } } } },
+          module: { select: { course: { select: { status: true, title: true } } } },
           quiz: {
             select: {
               minimumScore: true,
@@ -30,6 +30,7 @@ export function createPrismaQuizAuthorStore(db: PrismaClient): QuizAuthorStore {
       });
       return lesson ? {
         title: lesson.title,
+        courseTitle: lesson.module.course.title,
         editable: lesson.module.course.status === "DRAFT",
         ...(lesson.quiz?.minimumScore != null ? { minimumScore: lesson.quiz.minimumScore } : {}),
         questions: (lesson.quiz?.questions ?? []).map(authorQuizQuestion),

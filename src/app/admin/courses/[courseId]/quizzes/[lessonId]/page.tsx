@@ -1,7 +1,7 @@
-import { PageHeader } from "@/components/page-header";
-import { interfaceText } from "@/lib/interface-language";
+import { KCrumbs, KPageHeader } from "@/components/kademe-ui";
+import { quizKindLabel } from "@/components/quiz-kind";
+import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { AiQuizAuthoring } from "@/components/ai-quiz-authoring";
@@ -34,11 +34,22 @@ export default async function AuthorQuizPage({ params }: { params: Promise<QuizA
     return <AdminDataUnavailableView language={language} />;
   }
   if (!quiz) notFound();
+  const { format } = interfaceNumber(language);
+  const kind = quiz.settings?.kind ?? "QUIZ";
+  const kindName = quizKindLabel(kind, t);
+  const crossword = kind === "CROSSWORD";
+  const count = quiz.questions.length;
 
   return (
-    <div className="admin-page quiz-page">
-      <Link className="back-link" href={`/admin/courses/${address.courseId}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
-      <PageHeader title={quiz.title} eyebrow={t("Quizbewerking", "Test düzenleme")} />
+    <div className="admin-page k-admin-page quiz-page">
+      <KCrumbs label={t("Kruimelpad", "Konum")} items={[
+        { label: t("Cursussen", "Kurslar"), href: "/admin/courses" },
+        { label: quiz.courseTitle ?? t("Cursus", "Kurs"), href: `/admin/courses/${address.courseId}` },
+        { label: quiz.title },
+      ]} />
+      <KPageHeader eyebrow={quiz.editable ? t(`${kindName} bewerken`, `${kindName} düzenle`) : kindName} title={quiz.title}
+        description={crossword ? t(`${kindName} · ${format(count)} ${count === 1 ? "woord" : "woorden"}`, `${kindName} · ${format(count)} kelime`)
+          : t(`${kindName} · ${format(count)} ${count === 1 ? "vraag" : "vragen"}`, `${kindName} · ${format(count)} soru`)} />
       {review && review.attempts.length > 0 ? (
         <QuizReviewList address={address}
           attempts={review.attempts.map((attempt) => ({ ...attempt, submittedAt: attempt.submittedAt.toISOString() }))} />
