@@ -37,6 +37,8 @@ test("the school exports a member's data, which is audited, and a foreign school
     const { employees } = (await apiRequest(page, "/api/organizations/employees", "GET")).body as { employees: Array<{ id: string; email: string }> };
     const member = employees.find(({ email }) => email === e2e.users.memberA.email)!;
     await page.goto(`/admin/employees/${member.id}`);
+    // v1.4.21 (#215): downloaden staat in het meer-menu van de persoon.
+    await page.locator(".person-hero summary").click();
     await expect(page.getByRole("link", { name: "Gegevens downloaden" })).toHaveAttribute("href", `/api/organizations/employees/${member.id}/export`);
     const response = await page.request.get(`/api/organizations/employees/${member.id}/export`);
     expect(response.status()).toBe(200);

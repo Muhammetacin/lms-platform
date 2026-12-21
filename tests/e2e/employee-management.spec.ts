@@ -49,7 +49,7 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   const created = await createEmployeeThroughUI(page, employeeName, employeeEmail);
   expect(created.status()).toBe(201);
   await expect(page.getByRole("status").filter({ hasText: "Leerling toegevoegd" })).toBeVisible();
-  const employeeCard = page.locator(".employee-card").filter({ hasText: employeeEmail });
+  const employeeCard = page.getByRole("row").filter({ hasText: employeeEmail });
   await expect(employeeCard.getByText("Leerling", { exact: true })).toBeVisible();
   await expect(employeeCard.getByText("Actief", { exact: true })).toBeVisible();
   await employeeCard.getByRole("link", { name: "Profiel bekijken" }).click();
@@ -93,7 +93,7 @@ test("activation invitation UI prevents duplicate submissions and distinguishes 
   const email = `lms052-${suffix}@example.test`;
   const created = await createEmployeeThroughUI(page, `LMS-052 ${suffix}`, email);
   expect(created.status()).toBe(201);
-  const employeeCard = page.locator(".employee-card").filter({ hasText: email });
+  const employeeCard = page.getByRole("row").filter({ hasText: email });
   await employeeCard.getByRole("link", { name: "Profiel bekijken" }).click();
   // The accessible name changes while the request is pending; keep the locator
   // matched across that state so the disabled assertion observes the same button.
@@ -138,11 +138,12 @@ test("CSV import succeeds atomically and reports row validation failures", async
   const imported = await importResponse;
   expect(imported.status()).toBe(200);
   await expect(page.getByRole("status").filter({ hasText: "Leerlingen geïmporteerd" })).toBeVisible();
-  const importedCard = page.locator(".employee-card").filter({ hasText: `import-${suffix}@example.test` });
+  const importedCard = page.getByRole("row").filter({ hasText: `import-${suffix}@example.test` });
   await expect(importedCard).toBeVisible();
-  await expect(importedCard.getByText("Instructor", { exact: true })).toBeVisible();
-  await expect(importedCard.getByText("Training", { exact: true })).toBeVisible();
+  // v1.4.21 (#215): functie en groep staan op de pagina van de persoon, niet meer in de lijst.
   await importedCard.getByRole("link", { name: "Profiel bekijken" }).click();
+  await expect(page.getByText("Instructor", { exact: true })).toBeVisible();
+  await expect(page.getByText("Training", { exact: true })).toBeVisible();
   await expect(page.getByText(`IMP-${suffix}`, { exact: true })).toBeVisible();
 
   await page.goto("/admin/employees");
@@ -277,20 +278,22 @@ test("an employee can be deactivated, reactivated, and permanently deleted while
   const email = `deactivate-${suffix}@example.test`;
   const response = await createEmployeeThroughUI(page, `Deactivate ${suffix}`, email);
   expect(response.status()).toBe(201);
-  const card = page.locator(".employee-card").filter({ hasText: email });
-  await card.getByRole("button", { name: "Deactiveren" }).click();
+  const card = page.getByRole("row").filter({ hasText: email });
+  await card.locator("summary").click();
+  await card.getByRole("button", { name: "Deactiveren…" }).click();
   const confirmation = page.getByRole("dialog", { name: "Leerling deactiveren?" });
   await expect(confirmation).toBeVisible();
   await confirmation.getByRole("button", { name: "Annuleren" }).click();
   await expect(card.getByText("Actief", { exact: true })).toBeVisible();
 
-  await card.getByRole("button", { name: "Deactiveren" }).click();
+  await card.locator("summary").click();
+  await card.getByRole("button", { name: "Deactiveren…" }).click();
   const finalConfirmation = page.getByRole("dialog", { name: "Leerling deactiveren?" });
   const deactivateResponse = page.waitForResponse((candidate) => candidate.request().method() === "POST" && candidate.url().endsWith("/deactivate"));
   await finalConfirmation.getByRole("button", { name: "Leerling deactiveren", exact: true }).click();
   expect((await deactivateResponse).status()).toBe(200);
   await expect(card.getByText("Inactief", { exact: true })).toBeVisible();
-  await expect(card.getByRole("button", { name: "Deactiveren" })).toHaveCount(0);
+  await expect(card.getByRole("button", { name: "Deactiveren…" })).toHaveCount(0);
   // LMS-160 (#170): an inactive member shows the automatic deletion date, 12 months after deactivation.
   const deletionYear = String(new Date().getUTCFullYear() + 1);
   await expect(card.getByText("Verwijderd op", { exact: true })).toBeVisible();
@@ -310,16 +313,18 @@ test("an employee can be deactivated, reactivated, and permanently deleted while
   await expect(reactivate).toBeVisible();
   await expect(deleteEmployee).toBeVisible();
   await reactivate.click();
-  await expect(access.getByText("Deze leerling heeft toegang tot de school.")).toBeVisible();
-  await expect(access.getByText(/Wordt automatisch verwijderd op/)).toHaveCount(0);
+  // v1.4.21 (#215): een actieve leerling heeft geen toegangsblok meer; Deactiveren staat in het meer-menu.
+  await expect(access).toHaveCount(0);
   await expect(deleteEmployee).toHaveCount(0);
   await page.reload();
-  await expect(access.getByRole("button", { name: "Leerling deactiveren" })).toBeVisible();
+  const moreActions = page.locator(".person-hero summary");
+  await moreActions.click();
+  await expect(page.getByRole("button", { name: "Deactiveren…" })).toBeVisible();
 
   const employeePath = `${employeesPath}/${new URL(page.url()).pathname.split("/").at(-1)}`;
   const activeDelete = await apiRequest(page, employeePath, "DELETE", {});
   expect(activeDelete).toEqual({ status: 409, body: { error: "employee_must_be_inactive" } });
-  await access.getByRole("button", { name: "Leerling deactiveren" }).click();
+  await page.getByRole("button", { name: "Deactiveren…" }).click();
   await confirmation.getByRole("button", { name: "Leerling deactiveren", exact: true }).click();
   await expect(access.getByText(/Wordt automatisch verwijderd op .*\d{4}, tenzij je de leerling heractiveert\./)).toBeVisible();
   await deleteEmployee.click();
@@ -330,7 +335,7 @@ test("an employee can be deactivated, reactivated, and permanently deleted while
   await deleteEmployee.click();
   await deleteDialog.getByRole("button", { name: "Leerling definitief verwijderen", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/employees$/);
-  await expect(page.getByRole("heading", { name: "Leerlingen van de school" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Leerlingen", exact: true })).toBeVisible();
   await expect(card).toHaveCount(0);
   expect((await apiRequest(page, employeePath, "GET")).status).toBe(404);
 });

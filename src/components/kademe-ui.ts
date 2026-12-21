@@ -98,6 +98,8 @@ export function KStateCard({
   help,
   headingLevel = 2,
   titleId,
+  className,
+  role,
 }: {
   illustration: StateIllustration;
   title: ReactNode;
@@ -108,8 +110,12 @@ export function KStateCard({
   help?: ReactNode;
   headingLevel?: 1 | 2 | 3;
   titleId?: string;
+  /** Extra klasse, bv. om de toestand in een test terug te vinden. */
+  className?: string;
+  /** "alert" voor een foutmelding die direct voorgelezen moet worden. */
+  role?: "alert" | "status";
 }) {
-  return h("section", { className: "k-state-card", "aria-labelledby": titleId },
+  return h("section", { className: cx("k-state-card", className), "aria-labelledby": titleId, role },
     h(KIllustration, { kind: illustration }),
     h(`h${headingLevel}`, { id: titleId, className: "k-state-card-title" }, title),
     h("p", { className: "k-state-card-text" }, text),
@@ -163,8 +169,58 @@ const statusIcons: Record<KStatus, UiIconName> = {
 };
 
 /** Status als icoon + woord, nooit alleen kleur. */
-export function KStatusText({ status, children }: { status: KStatus; children?: ReactNode }) {
-  return h("span", { className: "k-status", "data-status": status }, h(UiIcon, { name: statusIcons[status] }), h("span", null, children));
+export function KStatusText({ status, children, icon }: { status: KStatus; children?: ReactNode; /** Ander icoon dan het standaardicoon van de status (bv. ster bij Feest). */ icon?: UiIconName }) {
+  return h("span", { className: "k-status", "data-status": status }, h(UiIcon, { name: icon ?? statusIcons[status] }), h("span", null, children));
+}
+
+/* ---------- Avatar (v1.4.21) ---------- */
+
+const avatarColors = ["#C8553D", "#2F6FB5", "#2E7D5B", "#7A4E2D", "#6D4BA8", "#1F7A80", "#A8710F", "#A8344F"] as const;
+
+/** Initialen van een naam (hoogstens twee letters). */
+export function initialsFor(name: string) {
+  // Alleen woorden die met een letter of cijfer beginnen ("Brugklas · 12-13" wordt "B1", niet "B·").
+  const words = name.trim().split(/\s+/u).filter((part) => /^[\p{L}\p{N}]/u.test(part));
+  return words.slice(0, 2).map((part) => [...part][0] ?? "").join("").toLocaleUpperCase("nl-BE") || "?";
+}
+
+/** Vaste kleur per persoon of klas (uit het id), wit op een kleur uit het cursusbeeldpalet (contrast >= 4.5:1). */
+export function avatarColorFor(seed: string) {
+  let hash = 0;
+  for (const character of seed) hash = (hash * 31 + character.codePointAt(0)!) >>> 0;
+  return avatarColors[hash % avatarColors.length]!;
+}
+
+export function KAvatar({ name, seed, size = 40, shape = "circle" }: { name: string; seed: string; size?: 32 | 40 | 56 | 72; shape?: "circle" | "tile" }) {
+  return h("span", {
+    className: "k-avatar", "data-size": size, "data-shape": shape, "aria-hidden": true,
+    style: { backgroundColor: avatarColorFor(seed) },
+  }, initialsFor(name));
+}
+
+/* ---------- Kruimelpad (v1.4.21) ---------- */
+
+export function KCrumbs({ label, items }: { label: string; items: Array<{ label: ReactNode; href?: string }> }) {
+  return h("nav", { className: "k-crumbs", "aria-label": label },
+    h("ol", null, ...items.map((item, index) => h("li", { key: index },
+      item.href ? h("a", { href: item.href }, item.label) : h("span", { "aria-current": "page" }, item.label),
+      index < items.length - 1 ? h(UiIcon, { name: "next" }) : null))));
+}
+
+/* ---------- Filterknoppen (v1.4.21) ---------- */
+
+/** Een rij filterknoppen boven een lijst; de gekozen knop heeft aria-pressed. */
+export function KFilterBar({ label, options, value, onChange }: {
+  label: string;
+  options: Array<{ value: string; label: ReactNode; count?: number }>;
+  value: string;
+  onChange(value: string): void;
+}) {
+  return h("div", { className: "k-filter-bar", role: "group", "aria-label": label },
+    ...options.map((option) => h("button", {
+      key: option.value, type: "button", className: "k-filter-button", "aria-pressed": option.value === value,
+      onClick: () => onChange(option.value),
+    }, option.label, option.count === undefined ? null : h("span", { className: "k-filter-count" }, option.count))));
 }
 
 /* ---------- Tegels ---------- */

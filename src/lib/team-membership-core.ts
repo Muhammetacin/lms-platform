@@ -5,6 +5,8 @@ import { isTeamId } from "./team-core.ts";
 
 export type TeamMember = {
   id: string;
+  /** v1.4.21: rol in de school (personeel ziet zo wie leerling en wie leraar is); een leerling krijgt het niet. */
+  role?: "OWNER" | "ADMIN" | "COACH" | "MEMBER";
   email: string;
   employeeName: string | null;
   jobTitle: string | null;

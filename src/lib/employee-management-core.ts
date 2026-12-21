@@ -16,6 +16,8 @@ export type Employee = {
   /** Profile values are included in list responses only for authorized memberships. */
   jobTitle?: string | null;
   department?: string | null;
+  /** v1.4.21: namen van de (niet gearchiveerde) klassen. */
+  classNames?: string[];
 };
 
 /** Internal list record; userId is used for field-level authorization, never returned. */
