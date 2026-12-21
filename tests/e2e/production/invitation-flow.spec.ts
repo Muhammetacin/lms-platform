@@ -204,6 +204,7 @@ test("a learner resets a forgotten password once, and the school can send a rese
 
     // Sent by the school.
     await page.goto(`/admin/employees/${employeeId}`);
+    await page.locator(".person-hero summary").click();
     await page.getByRole("button", { name: "Herstellink sturen" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Herstellink verstuurd" })).toBeVisible();
     expect(new URL(await nextLink()).pathname).toBe("/auth/reset-password");

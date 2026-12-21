@@ -18,6 +18,8 @@ test("only the schoolbeheerder and directeur can send a reset link", async ({ pa
   const member = employees.find(({ email }) => email === e2e.users.memberA.email)!;
   const owner = employees.find(({ email }) => email === e2e.users.ownerA.email)!;
   await page.goto(`/admin/employees/${member.id}`);
+  // v1.4.21 (#215): de herstellink staat in het meer-menu van de persoon.
+  await page.locator(".person-hero summary").click();
   await expect(page.getByRole("button", { name: "Herstellink sturen" })).toBeVisible();
   await page.goto(`/admin/employees/${owner.id}`);
   await expect(page.getByRole("button", { name: "Herstellink sturen" })).toHaveCount(0);

@@ -72,9 +72,11 @@ export function createPrismaEmployeeManagementStore(
           deactivatedAt: true,
           role: true,
           user: { select: { email: true } },
+          // v1.4.21: klassen (zonder gearchiveerde) voor de kolom Klassen.
+          teamMemberships: { where: { team: { archivedAt: null } }, select: { team: { select: { name: true } } } },
         },
       });
-      return rows.map(({ id, userId, employeeName, jobTitle, department, active, deactivatedAt, role, user }) => ({
+      return rows.map(({ id, userId, employeeName, jobTitle, department, active, deactivatedAt, role, user, teamMemberships }) => ({
         id,
         userId,
         email: user.email,
@@ -84,6 +86,7 @@ export function createPrismaEmployeeManagementStore(
         active,
         scheduledDeletionAt: deletionDate(active, deactivatedAt),
         role,
+        classNames: teamMemberships.map(({ team }) => team.name).sort((left, right) => left.localeCompare(right, "nl")),
       }));
     },
 

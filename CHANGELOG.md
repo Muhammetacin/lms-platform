@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.21 — 2026-12-21
+
+- Beheer deel 2, pagina's (#215): Klassen als lijst met klastegel, aantal leerlingen, leraren, viering en scorebord (icoon + woord), filter Actief/Gearchiveerd en Bewerken, Archiveren en Verwijderen in het meer-menu; het klasdetail met kruimelpad, tabs Leerlingen en Leraren en een kaart met de instellingen van de klas (viering, scorebord, archiveren); Leerlingen als lijst met avatar, rol, klassen en status; de pagina van een persoon met een kopkaart (klassen, level, lid sinds), Gegevens en Cursusvoortgang naast elkaar en minder gebruikte acties in het meer-menu.
+
 ## v1.4.20 — 2026-12-21
 
 - Beheer deel 2, database en server (#215): een klas kan gearchiveerd en teruggezet worden (lessen, aanwezigheid, indeling en XP blijven bewaard), de school zet het scorebord ook per klas aan of uit, de lijst Klassen krijgt per klas het aantal leerlingen, de leraren, de viering en het scorebord, en de pagina van een persoon krijgt klassen, lid sinds, level en cursusvoortgang.

@@ -4,10 +4,34 @@ export type TeamListItem = {
   id: string;
   name: string;
   description: string | null;
+  /** v1.4.21: overzicht voor de pagina Klassen (ontbreekt bij oudere antwoorden). */
+  playfulness?: "CALM" | "FESTIVE";
+  leaderboardEnabled?: boolean;
+  archived?: boolean;
+  learnerCount?: number;
+  teacherNames?: string[];
 };
+
+/** Leest een klas uit een API-antwoord; onbekende of ongeldige velden vallen weg. */
+export function teamListItemFrom(value: unknown): TeamListItem | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const team = value as Record<string, unknown>;
+  if (typeof team.id !== "string" || typeof team.name !== "string") return null;
+  return {
+    id: team.id,
+    name: team.name,
+    description: typeof team.description === "string" ? team.description : null,
+    ...(team.playfulness === "CALM" || team.playfulness === "FESTIVE" ? { playfulness: team.playfulness } : {}),
+    ...(typeof team.leaderboardEnabled === "boolean" ? { leaderboardEnabled: team.leaderboardEnabled } : {}),
+    ...(team.archivedAt === null || typeof team.archivedAt === "string" ? { archived: team.archivedAt !== null } : {}),
+    ...(typeof team.learnerCount === "number" && Number.isInteger(team.learnerCount) && team.learnerCount >= 0 ? { learnerCount: team.learnerCount } : {}),
+    ...(Array.isArray(team.teacherNames) && team.teacherNames.every((name) => typeof name === "string") ? { teacherNames: team.teacherNames as string[] } : {}),
+  };
+}
 
 export type TeamMemberItem = {
   id: string;
+  role?: "OWNER" | "ADMIN" | "COACH" | "MEMBER";
   email: string;
   employeeName: string | null;
   jobTitle?: string | null;

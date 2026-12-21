@@ -3,10 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { AuthorizationError } from "@/lib/authorization-core";
 import { requireOrganizationPermission } from "@/lib/authorization";
-import { updateClassPlayfulness, updateLeaderboardEnabled, updateOwnPlayfulness } from "@/lib/learning-settings-server";
+import { updateLeaderboardEnabled, updateOwnPlayfulness } from "@/lib/learning-settings-server";
 import { parsePlayfulness } from "@/lib/playfulness-core";
 import { getTenantContext } from "@/lib/tenant-context";
-import { isOrganizationId } from "@/lib/organization-selection";
 
 export type LearningSettingsResult = "saved" | "unchanged" | "invalid" | "forbidden" | "unauthenticated" | "unavailable";
 
@@ -34,23 +33,6 @@ export async function saveLeaderboardSetting(form: FormData): Promise<LearningSe
     if (result === "not_found") return "forbidden";
     revalidatePath("/admin/teams");
     revalidatePath("/learn/leaderboard");
-    return result;
-  } catch (error) {
-    return failure(error);
-  }
-}
-
-/** v1.4.10 (keuze 3): standaard speelsheid van een klas. */
-export async function saveClassPlayfulness(form: FormData): Promise<LearningSettingsResult> {
-  const teamId = form.get("teamId");
-  const playfulness = parsePlayfulness(form.get("playfulness"));
-  if (typeof teamId !== "string" || !isOrganizationId(teamId) || !playfulness) return "invalid";
-  try {
-    const tenant = await schoolAdmin();
-    if (!tenant) return "unauthenticated";
-    const result = await updateClassPlayfulness(tenant.organizationId, tenant.userId, teamId, playfulness);
-    if (result === "not_found") return "invalid";
-    revalidatePath("/admin/teams");
     return result;
   } catch (error) {
     return failure(error);

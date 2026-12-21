@@ -30,6 +30,7 @@ export function createPrismaTeamMembershipStore(db: PrismaClient): TeamMembershi
                 select: {
                   id: true,
                   userId: true,
+                  role: true,
                   employeeName: true,
                   jobTitle: true,
                   department: true,
@@ -63,6 +64,7 @@ export function createPrismaTeamMembershipStore(db: PrismaClient): TeamMembershi
               where: { id: employeeId, organizationId, active: true },
               select: {
                 id: true,
+                role: true,
                 employeeName: true,
                 jobTitle: true,
                 department: true,
@@ -130,6 +132,7 @@ function isPrismaCode(error: unknown, code: string): boolean {
 
 function toTeamMember(row: {
   id: string;
+  role: TeamMember["role"];
   employeeName: string | null;
   jobTitle: string | null;
   department: string | null;
@@ -137,6 +140,7 @@ function toTeamMember(row: {
 }): TeamMember {
   return {
     id: row.id,
+    role: row.role,
     email: row.user.email,
     employeeName: row.employeeName,
     jobTitle: row.jobTitle,

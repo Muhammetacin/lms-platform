@@ -93,6 +93,23 @@ async function openTodayClass(page: Page) {
   await page.locator(".classbook-today").first().waitFor();
 }
 
+/** v1.4.21 (#215): het klasdetail van de eerste klas (Groep 3-4 in de demo-seed). */
+async function firstClassHref(page: Page) {
+  await page.goto("/admin/teams");
+  const href = await page.locator('.k-data-list a.k-person-cell-name[href^="/admin/teams/"]').first().getAttribute("href");
+  if (!href) throw new Error("No class found on the classes page.");
+  return href;
+}
+
+/** v1.4.21 (#215): de pagina van een leerling (de eerste leerling in de lijst). */
+async function firstLearnerHref(page: Page) {
+  await page.goto("/admin/employees");
+  const row = page.getByRole("row").filter({ has: page.locator('td[data-column="role"]', { hasText: /^(Leerling|Öğrenci)$/ }) }).first();
+  const href = await row.locator('a.k-person-cell-name[href^="/admin/employees/"]').first().getAttribute("href");
+  if (!href) throw new Error("No learner found on the learners page.");
+  return href;
+}
+
 /** De sleutelpagina's uit de inventaris (#206): één per paginagroep. */
 export const visualPages: VisualPage[] = [
   { name: "aanmelden", role: "publiek", path: "/login", key: true },
@@ -159,6 +176,10 @@ export const visualPages: VisualPage[] = [
   { name: "wachtwoord-vergeten", role: "publiek", path: "/auth/forgot-password" },
   { name: "privacy", role: "publiek", path: "/privacy" },
   { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },
+  // v1.4.21 (#215): beheer deel 2.
+  { name: "klassen", role: "schoolbeheerder", path: "/admin/teams", key: true },
+  { name: "klasdetail", role: "schoolbeheerder", path: firstClassHref, key: true },
+  { name: "persoon", role: "schoolbeheerder", path: firstLearnerHref, key: true },
 ];
 
 export type VisualCombo = {
