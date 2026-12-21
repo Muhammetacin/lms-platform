@@ -281,7 +281,7 @@ export function TeamOverview({ settings }: { settings?: ReactNode } = {}) {
       key: team.id,
       cells: {
         name: <span className="k-person-cell">
-          <KAvatar name={team.name} seed={team.id} shape="tile" />
+          <KAvatar name={team.name} shape="tile" />
           <span className="k-person-cell-text">
             <Link className="k-person-cell-name" href={"/admin/teams/" + encodeURIComponent(team.id)}>{team.name}</Link>
             {team.description ? <span className="k-person-cell-meta">{team.description}</span> : null}
@@ -712,7 +712,7 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
                 const name = readName(member.employeeName, member.email);
                 return (
                   <li key={member.id} className="team-member-card">
-                    <KAvatar name={name} seed={member.id} />
+                    <KAvatar name={name} />
                     <span className="k-person-cell-text">
                       <Link className="k-person-cell-name" href={"/admin/employees/" + encodeURIComponent(member.id)}>{name}</Link>
                       <span className="k-person-cell-meta">{member.role && member.role !== "MEMBER" ? `${organizationRoleLabel(member.role, language)} · ${member.email}` : member.email}</span>
