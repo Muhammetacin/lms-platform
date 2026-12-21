@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.17 — 2026-12-21
+
+- Icoon Instellingen is nu een tandwiel in plaats van een zonvormig icoon (wens Muhammet), zodat het niet meer lijkt op de knop voor licht thema.
+
 ## v1.4.16 — 2026-12-21
 
 - Scorebord in Kademe 2.0-stijl (#213): segment Deze week / Deze maand / Altijd met "Deze week" als standaard en de datums erbij, podium voor de top 3 (goud in het midden), tabel voor plaats 4 tot 10 met zichtbare kolomkoppen, eigen rij met chip "Jij" en "nog X XP tot plaats N" (op de telefoon vast onderaan), en de kaart "Jouw week" met de XP van deze week per bron.
