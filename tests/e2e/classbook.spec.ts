@@ -74,10 +74,9 @@ test("staff add a lesson with a note and homework and take attendance", async ({
     await expect(page.getByRole("link", { name: "Klasboek" })).toBeVisible();
     await page.goto(`/admin/klasboek?klas=${teamId}`);
     await expect(page.getByRole("heading", { name: "Klasboek", level: 1 })).toBeVisible();
-    await expect(page.getByRole("combobox", { name: "Klas", exact: true })).toHaveValue(teamId);
-    await expect(page.getByText("1 leerling in deze klas")).toBeVisible();
+    await expect(page.getByText(`${teamName} · 1 leerling`, { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Les toevoegen" }).click();
+    await page.getByRole("button", { name: "Les toevoegen" }).first().click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Beginuur (optioneel)").fill("10:00");
     await dialog.getByLabel("Onderwerp").fill(topic);
@@ -87,15 +86,18 @@ test("staff add a lesson with a note and homework and take attendance", async ({
     const lesson = page.getByRole("article", { name: topic });
     await expect(lesson).toBeVisible();
     await expect(lesson.getByText("Vers 1 tot 3 herhalen.")).toBeVisible();
-    await expect(lesson.getByText("Aanwezigheid nog niet opgenomen.")).toBeVisible();
+    await expect(lesson.getByText("Vandaag · Aanwezigheid nog niet opgenomen")).toBeVisible();
+    // The lesson of today also gets the "Vandaag" card with one main button.
+    await expect(page.getByRole("region", { name: topic }).getByRole("button", { name: "Aanwezigheid opnemen" })).toBeVisible();
 
-    await lesson.getByRole("button", { name: `Aanwezigheid: ${topic}` }).click();
+    await lesson.getByRole("button", { name: `Aanwezigheid opnemen: ${topic}` }).click();
     const drawer = page.getByRole("dialog");
     const learner = drawer.getByRole("group", { name: "MEMBER" });
     await learner.getByText("Te laat", { exact: true }).click();
     await learner.getByLabel("Opmerking voor MEMBER").fill("10 minuten te laat");
     await drawer.getByRole("button", { name: "Aanwezigheid opslaan", exact: true }).click();
-    await expect(lesson.getByText("1 × Te laat")).toBeVisible();
+    await expect(lesson.getByText("1 te laat", { exact: true })).toBeVisible();
+    await expect(lesson.getByRole("button", { name: `Aanwezigheid aanpassen: ${topic}` })).toBeVisible();
     const saved = await db.query(
       `SELECT a.status, a.note FROM "ClassAttendance" a JOIN "ClassSession" s ON s.id = a."sessionId" WHERE s."teamId" = $1`,
       [teamId],
@@ -103,7 +105,9 @@ test("staff add a lesson with a note and homework and take attendance", async ({
     expect(saved.rows).toEqual([{ status: "LATE", note: "10 minuten te laat" }]);
 
     // A school administrator (adminA) may delete a lesson with attendance, after a warning.
-    await lesson.getByRole("button", { name: `Verwijderen: ${topic}` }).click();
+    // Deleting sits in the more menu, under a separator.
+    await lesson.locator("summary").click();
+    await lesson.getByRole("button", { name: "Les verwijderen…" }).click();
     await expect(page.getByRole("dialog").getByText(/Verwijderen wist ook de aanwezigheid/)).toBeVisible();
     await page.getByRole("dialog").getByRole("button", { name: "Verwijderen", exact: true }).click();
     await expect(page.getByRole("article", { name: topic })).toHaveCount(0);
@@ -180,7 +184,9 @@ test("the learner sees the week of the classbook with homework and only their ow
     await expect(thisWeek.getByText("Te laat", { exact: true })).toBeVisible();
     await expect(thisWeek.getByText(/10 minuten te laat/)).toBeVisible();
     await expect(page.getByText("Geheime opmerking klasgenoot")).toHaveCount(0);
-    await expect(page.getByRole("region", { name: "Mijn aanwezigheid dit schooljaar" }).getByText("1 × Te laat")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Jouw aanwezigheid" }).locator(".classbook-tile").filter({ hasText: "Te laat" })).toContainText("1");
+    // Homework of the week stands on top of the page.
+    await expect(page.getByRole("region", { name: "Huiswerk" })).toContainText("Vers 1 tot 4 herhalen.");
 
     // With Klasboek as fifth item the header stays on one line, and a long link never widens a phone screen.
     for (const width of [1280, 1024, 800, 700, 641]) {

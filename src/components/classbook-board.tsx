@@ -6,7 +6,11 @@ import { useMemo, useState, type FormEvent } from "react";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import { CourseBuilderToastRegion, announceCourseBuilderToast } from "@/components/course-builder-toast-region";
 import { useInterfaceLanguage } from "@/components/interface-language";
-import { StatusBadge } from "@/components/status-badge";
+import {
+  ClassbookAttendanceCounts, ClassbookDayTile, ClassbookWeekNav, attendanceStatusIcon, classbookDay, classbookWeekday, initialsOf,
+} from "@/components/classbook-ui";
+import { KPageHeader, KStateCard, KStatusText } from "@/components/kademe-ui";
+import { KMoreMenu } from "@/components/kademe-more-menu";
 import { UiIcon } from "@/components/ui-icon";
 import {
   CLASSBOOK_LIMITS,
@@ -21,10 +25,6 @@ import {
 import type { ClassAttendanceStatus } from "@/generated/prisma/enums";
 import { interfaceLocale, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import { tenantFetch } from "@/lib/tenant-fetch";
-
-const tone: Record<ClassAttendanceStatus, "positive" | "warning" | "neutral" | "negative"> = {
-  PRESENT: "positive", LATE: "warning", EXCUSED: "neutral", ABSENT: "negative",
-};
 
 async function send(path: string, method: string, body?: unknown) {
   return tenantFetch(path, {
@@ -45,11 +45,6 @@ export function formatClassbookDay(date: string, language: InterfaceLanguage, st
     : { day: "numeric", month: "short", timeZone: "UTC" }).format(dateFromIso(date));
 }
 
-export function formatClassbookWeek(start: string, end: string, language: InterfaceLanguage) {
-  const format = new Intl.DateTimeFormat(interfaceLocale(language), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  return format.formatRange(dateFromIso(start), dateFromIso(end));
-}
-
 type SessionForm = { date: string; startTime: string; topic: string; summary: string; homework: string };
 
 function emptyForm(data: ClassbookTeamWeek, today: string): SessionForm {
@@ -67,7 +62,7 @@ type Dialog =
   | { kind: "delete"; session: ClassSessionView }
   | { kind: "attendance"; session: ClassSessionView };
 
-/** LMS-164 (#194): het klasboek van één klas in één week. */
+/** LMS-164 (#194), Kademe 2.0 (v1.4.18, #214): het klasboek van één klas in één week. */
 export function ClassbookBoard({ teams, data, today, canDeleteRecorded }: {
   teams: ClassbookTeam[];
   data: ClassbookTeamWeek;
@@ -80,55 +75,90 @@ export function ClassbookBoard({ teams, data, today, canDeleteRecorded }: {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const href = (teamId: string, week: string) => `/admin/klasboek?klas=${encodeURIComponent(teamId)}&week=${week}`;
   const isThisWeek = today >= data.week.start && today <= data.week.end;
+  const todays = data.sessions.filter((session) => session.date === today);
+  const learnerCount = data.learners.length === 1
+    ? t("1 leerling", "1 öğrenci")
+    : t(`${data.learners.length} leerlingen`, `${data.learners.length} öğrenci`);
 
   return (
     <>
       <CourseBuilderToastRegion />
-      <div className="classbook-toolbar">
+      <div className="classbook-head">
+        <KPageHeader title={t("Klasboek", "Sınıf defteri")} eyebrow={t("Lesgeven", "Ders verme")}
+          description={`${data.team.name} · ${learnerCount}`}
+          actions={(
+            <button className="secondary-action ui-action-with-icon" type="button" onClick={() => setDialog({ kind: "create" })}>
+              <UiIcon name="plus" />{t("Les toevoegen", "Ders ekle")}
+            </button>
+          )} />
+        <ClassbookWeekNav start={data.week.start} end={data.week.end} language={language}
+          previousHref={href(data.team.id, addDays(data.week.start, -7))} nextHref={href(data.team.id, addDays(data.week.start, 7))}
+          thisWeekHref={isThisWeek ? null : href(data.team.id, today)} />
+      </div>
+
+      {teams.length > 1 && teams.length <= 5 ? (
+        <nav className="classbook-tabs" aria-label={t("Klas kiezen", "Sınıf seç")}>
+          {teams.map((team) => (
+            <Link key={team.id} href={href(team.id, data.week.start)} aria-current={team.id === data.team.id ? "page" : undefined}>
+              <UiIcon name="employees" />{team.name}
+            </Link>
+          ))}
+        </nav>
+      ) : teams.length > 5 ? (
         <div className="classbook-team-picker">
           <label htmlFor="classbook-team">{t("Klas", "Sınıf")}</label>
           <select id="classbook-team" value={data.team.id} onChange={(event) => router.push(href(event.currentTarget.value, data.week.start))}>
             {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
           </select>
         </div>
-        <nav className="classbook-week-nav" aria-label={t("Week kiezen", "Hafta seç")}>
-          <Link className="secondary-action ui-action-with-icon" href={href(data.team.id, addDays(data.week.start, -7))}>
-            <UiIcon name="previous" />{t("Vorige week", "Önceki hafta")}
-          </Link>
-          <strong className="classbook-week-label" aria-live="polite">{formatClassbookWeek(data.week.start, data.week.end, language)}</strong>
-          {!isThisWeek && <Link className="secondary-action" href={href(data.team.id, today)}>{t("Deze week", "Bu hafta")}</Link>}
-          <Link className="secondary-action ui-action-with-icon" href={href(data.team.id, addDays(data.week.start, 7))}>
-            {t("Volgende week", "Sonraki hafta")}<UiIcon name="next" />
-          </Link>
-        </nav>
-        <button className="primary-action ui-action-with-icon" type="button" onClick={() => setDialog({ kind: "create" })}>
-          <UiIcon name="plus" />{t("Les toevoegen", "Ders ekle")}
-        </button>
-      </div>
+      ) : null}
 
-      <p className="classbook-learner-count">
-        {data.learners.length === 1
-          ? t("1 leerling in deze klas", "Bu sınıfta 1 öğrenci")
-          : t(`${data.learners.length} leerlingen in deze klas`, `Bu sınıfta ${data.learners.length} öğrenci`)}
-      </p>
-
-      {data.sessions.length === 0 ? (
-        <section className="classbook-empty" role="status">
-          <h2>{t("Geen lessen deze week", "Bu hafta ders yok")}</h2>
-          <p>{t("Voeg een les toe, ook vooruit: leerlingen en ouders zien geplande lessen al in hun weekoverzicht.", "Ders ekleyin, önceden de olabilir: öğrenciler ve veliler planlanan dersleri haftalık özetlerinde görür.")}</p>
+      {todays.map((session) => (
+        <section key={session.id} className="classbook-today" aria-labelledby={`vandaag-${session.id}`}>
+          <ClassbookDayTile date={session.date} today={today} language={language} />
+          <div className="classbook-today-text">
+            <p className="classbook-today-eyebrow">{t("Vandaag", "Bugün")}{session.startTime ? ` · ${session.startTime}` : ""}</p>
+            <h2 id={`vandaag-${session.id}`}>{session.topic}</h2>
+            <p className="classbook-today-meta">
+              <UiIcon name="employees" />
+              <span>
+                {data.team.name} · {learnerCount}
+                {" · "}{session.attendanceTakenAt ? t("aanwezigheid opgenomen", "yoklama alındı") : t("aanwezigheid nog niet opgenomen", "yoklama henüz alınmadı")}
+              </span>
+            </p>
+          </div>
+          {data.learners.length > 0 || session.attendance.length > 0 ? (
+            <button className="primary-action ui-action-with-icon" type="button" onClick={() => setDialog({ kind: "attendance", session })}>
+              <UiIcon name={session.attendanceTakenAt ? "pencil" : "checkCircle"} />
+              {session.attendanceTakenAt ? t("Aanwezigheid aanpassen", "Yoklamayı düzenle") : t("Aanwezigheid opnemen", "Yoklama al")}
+            </button>
+          ) : null}
         </section>
-      ) : (
-        <ol className="classbook-sessions">
-          {data.sessions.map((session) => (
-            <li key={session.id}>
-              <SessionCard session={session} learners={data.learners.length} today={today}
-                onAttendance={() => setDialog({ kind: "attendance", session })}
-                onEdit={() => setDialog({ kind: "edit", session })}
-                onDelete={() => setDialog({ kind: "delete", session })} />
-            </li>
-          ))}
-        </ol>
-      )}
+      ))}
+
+      <section className="classbook-week-card" aria-labelledby="classbook-week-title">
+        <h2 id="classbook-week-title">{t("Lessen deze week", "Bu haftanın dersleri")}</h2>
+        {data.sessions.length === 0 ? (
+          <KStateCard illustration="empty" headingLevel={3} title={t("Geen lessen deze week", "Bu hafta ders yok")}
+            text={t("Voeg een les toe, ook vooruit: leerlingen en ouders zien geplande lessen al in hun weekoverzicht.", "Ders ekleyin, önceden de olabilir: öğrenciler ve veliler planlanan dersleri haftalık özetlerinde görür.")}
+            action={(
+              <button className="primary-action ui-action-with-icon" type="button" onClick={() => setDialog({ kind: "create" })}>
+                <UiIcon name="plus" />{t("Les toevoegen", "Ders ekle")}
+              </button>
+            )} />
+        ) : (
+          <ol className="classbook-rows">
+            {data.sessions.map((session) => (
+              <li key={session.id}>
+                <SessionRow session={session} learners={data.learners.length} today={today}
+                  onAttendance={() => setDialog({ kind: "attendance", session })}
+                  onEdit={() => setDialog({ kind: "edit", session })}
+                  onDelete={() => setDialog({ kind: "delete", session })} />
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
       {dialog && (dialog.kind === "create" || dialog.kind === "edit") && (
         <SessionDialog key={dialog.kind === "edit" ? dialog.session.id : "new"} teamId={data.team.id}
@@ -151,7 +181,7 @@ export function ClassbookBoard({ teams, data, today, canDeleteRecorded }: {
           }} />
       )}
       {dialog?.kind === "attendance" && (
-        <AttendanceDialog session={dialog.session} learners={data.learners} today={today} onClose={() => setDialog(null)}
+        <AttendanceDialog session={dialog.session} team={data.team} learners={data.learners} today={today} onClose={() => setDialog(null)}
           onSaved={() => {
             setDialog(null);
             announceCourseBuilderToast({ title: t("Aanwezigheid opgeslagen", "Yoklama kaydedildi"), message: dialog.session.topic });
@@ -162,7 +192,7 @@ export function ClassbookBoard({ teams, data, today, canDeleteRecorded }: {
   );
 }
 
-function SessionCard({ session, learners, today, onAttendance, onEdit, onDelete }: {
+function SessionRow({ session, learners, today, onAttendance, onEdit, onDelete }: {
   session: ClassSessionView;
   learners: number;
   today: string;
@@ -173,58 +203,60 @@ function SessionCard({ session, learners, today, onAttendance, onEdit, onDelete 
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const future = session.date > today;
-  const counts = classAttendanceStatuses
-    .map((status) => [status, session.attendance.filter((entry) => entry.status === status).length] as const)
-    .filter(([, count]) => count > 0);
+  const counts = Object.fromEntries(classAttendanceStatuses.map((status) => [status, session.attendance.filter((entry) => entry.status === status).length])) as Record<ClassAttendanceStatus, number>;
+  const canTake = !future && (learners > 0 || session.attendance.length > 0);
   return (
-    <article className="classbook-session" aria-labelledby={`les-${session.id}`}>
-      <header className="classbook-session__head">
-        <p className="classbook-session__day">
-          {formatClassbookDay(session.date, language)}{session.startTime ? ` · ${session.startTime}` : ""}
-          {future && <StatusBadge tone="info">{t("Gepland", "Planlandı")}</StatusBadge>}
-        </p>
+    <article className="classbook-row" aria-labelledby={`les-${session.id}`}>
+      <ClassbookDayTile date={session.date} today={today} language={language} />
+      <div className="classbook-row-text">
         <h3 id={`les-${session.id}`}>{session.topic}</h3>
-      </header>
-      {session.summary && (
-        <div className="classbook-session__block">
-          <h4>{t("Wat we gedaan hebben", "Neler yaptık")}</h4>
-          <p>{session.summary}</p>
+        <p className="classbook-row-when">{classbookDay(session.date, language)}{session.startTime ? ` · ${session.startTime}` : ""}</p>
+        <div className="classbook-row-status">
+          {session.attendanceTakenAt ? (
+            <ClassbookAttendanceCounts counts={counts} language={language} label={t("Aanwezigheid", "Yoklama")} />
+          ) : future ? (
+            <KStatusText status="info">
+              {t(`Gepland · aanwezigheid kan vanaf ${classbookWeekday(session.date, language)}`, `Planlandı · yoklama ${classbookWeekday(session.date, language)} gününden itibaren`)}
+            </KStatusText>
+          ) : learners === 0 ? (
+            <KStatusText status="info">{t("Nog geen leerlingen in deze klas.", "Bu sınıfta henüz öğrenci yok.")}</KStatusText>
+          ) : (
+            <KStatusText status="waiting">
+              {session.date === today ? t("Vandaag · ", "Bugün · ") : ""}{t("Aanwezigheid nog niet opgenomen", "Yoklama henüz alınmadı")}
+            </KStatusText>
+          )}
         </div>
-      )}
-      {session.homework && (
-        <div className="classbook-session__block">
-          <h4>{t("Huiswerk", "Ödev")}</h4>
-          <p>{session.homework}</p>
-        </div>
-      )}
-      <div className="classbook-session__attendance">
-        {session.attendanceTakenAt ? (
-          <ul className="classbook-counts" aria-label={t("Aanwezigheid", "Yoklama")}>
-            {counts.map(([status, count]) => (
-              <li key={status}><StatusBadge tone={tone[status]}>{count} × {classAttendanceStatusLabel(status, language)}</StatusBadge></li>
-            ))}
-          </ul>
-        ) : (
-          <p className="classbook-muted">
-            {future ? t("Aanwezigheid kan vanaf de lesdag.", "Yoklama ders gününden itibaren alınabilir.")
-              : learners === 0 ? t("Nog geen leerlingen in deze klas.", "Bu sınıfta henüz öğrenci yok.")
-              : t("Aanwezigheid nog niet opgenomen.", "Yoklama henüz alınmadı.")}
-          </p>
+        {session.summary && (
+          <div className="classbook-row-block">
+            <h4>{t("Wat we deden", "Neler yaptık")}</h4>
+            <p>{session.summary}</p>
+          </div>
+        )}
+        {session.homework && (
+          <div className="classbook-row-block">
+            <h4>{t("Huiswerk", "Ödev")}</h4>
+            <p>{session.homework}</p>
+          </div>
         )}
       </div>
-      <div className="classbook-session__actions">
-        <button className="primary-action ui-action-with-icon" type="button" onClick={onAttendance} disabled={future}
-          aria-label={`${t("Aanwezigheid", "Yoklama")}: ${session.topic}`}>
-          <UiIcon name="employees" />{t("Aanwezigheid", "Yoklama")}
-        </button>
-        <button className="secondary-action ui-action-with-icon" type="button" onClick={onEdit}
-          aria-label={`${t("Bewerken", "Düzenle")}: ${session.topic}`}>
-          <UiIcon name="pencil" />{t("Bewerken", "Düzenle")}
-        </button>
-        <button className="secondary-action ui-action-with-icon" type="button" onClick={onDelete}
-          aria-label={`${t("Verwijderen", "Sil")}: ${session.topic}`}>
-          <UiIcon name="trash" />{t("Verwijderen", "Sil")}
-        </button>
+      <div className="classbook-row-actions">
+        {canTake ? (
+          <button className="secondary-action ui-action-with-icon" type="button" onClick={onAttendance}
+            aria-label={`${session.attendanceTakenAt ? t("Aanwezigheid aanpassen", "Yoklamayı düzenle") : t("Aanwezigheid opnemen", "Yoklama al")}: ${session.topic}`}>
+            <UiIcon name={session.attendanceTakenAt ? "pencil" : "checkCircle"} />
+            {session.attendanceTakenAt ? t("Aanwezigheid aanpassen", "Yoklamayı düzenle") : t("Aanwezigheid opnemen", "Yoklama al")}
+          </button>
+        ) : null}
+        <KMoreMenu label={`${t("Meer acties", "Diğer işlemler")}: ${session.topic}`}
+          danger={(
+            <button type="button" onClick={onDelete}>
+              <UiIcon name="trash" />{t("Les verwijderen…", "Dersi sil…")}
+            </button>
+          )}>
+          <button type="button" onClick={onEdit}>
+            <UiIcon name="pencil" />{t("Les bewerken", "Dersi düzenle")}
+          </button>
+        </KMoreMenu>
       </div>
     </article>
   );
@@ -384,8 +416,9 @@ function DeleteDialog({ session, canDeleteRecorded, onClose, onDeleted }: {
 
 type Row = { membershipId: string; name: string; status: ClassAttendanceStatus | null; note: string; inClass: boolean };
 
-function AttendanceDialog({ session, learners, today, onClose, onSaved }: {
+function AttendanceDialog({ session, team, learners, today, onClose, onSaved }: {
   session: ClassSessionView;
+  team: ClassbookTeam;
   learners: ClassbookTeamWeek["learners"];
   today: string;
   onClose(): void;
@@ -411,6 +444,7 @@ function AttendanceDialog({ session, learners, today, onClose, onSaved }: {
   const [error, setError] = useState("");
   const dirty = JSON.stringify(rows) !== JSON.stringify(initial);
   const missing = rows.filter((row) => row.status === null).length;
+  const filled = rows.length - missing;
   const update = (membershipId: string, change: Partial<Row>) =>
     setRows((current) => current.map((row) => row.membershipId === membershipId ? { ...row, ...change } : row));
 
@@ -445,8 +479,8 @@ function AttendanceDialog({ session, learners, today, onClose, onSaved }: {
   }
 
   return (
-    <CourseBuilderDialog open size="drawer" title={t("Aanwezigheid", "Yoklama")}
-      description={`${session.topic} · ${formatClassbookDay(session.date, language)}`} pending={pending} dirty={dirty} onClose={onClose}>
+    <CourseBuilderDialog open size="drawer" title={t("Aanwezigheid opnemen", "Yoklama al")}
+      description={`${team.name} · ${classbookDay(session.date, language)} · ${session.topic}`} pending={pending} dirty={dirty} onClose={onClose}>
       {(close) => (
         <form className="course-form classbook-attendance" onSubmit={submit}>
           {session.date > today ? (
@@ -455,44 +489,63 @@ function AttendanceDialog({ session, learners, today, onClose, onSaved }: {
             <p>{t("Er zitten nog geen leerlingen in deze klas.", "Bu sınıfta henüz öğrenci yok.")}</p>
           ) : (
             <>
-              <div className="classbook-attendance__bar">
-                <button className="secondary-action" type="button" disabled={pending || missing === 0}
+              <div className="classbook-attendance-summary">
+                <div>
+                  <p className="classbook-attendance-filled" aria-live="polite">
+                    {t(`${filled} van ${rows.length} ingevuld`, `${rows.length} öğrenciden ${filled} tanesi dolduruldu`)}
+                  </p>
+                  <p className="classbook-muted">{t("Vult alleen leerlingen zonder keuze in.", "Yalnızca seçimi olmayan öğrencileri doldurur.")}</p>
+                </div>
+                <button className="secondary-action ui-action-with-icon" type="button" disabled={pending || missing === 0}
                   onClick={() => setRows((current) => current.map((row) => row.status ? row : { ...row, status: "PRESENT" }))}>
-                  {t("Iedereen zonder stand aanwezig", "Durumu olmayan herkes var")}
+                  <UiIcon name="checkCircle" />{t("Iedereen aanwezig", "Herkes derste")}
                 </button>
-                <span className="classbook-muted" aria-live="polite">
-                  {missing === 0 ? t("Iedereen heeft een stand.", "Herkesin bir durumu var.") : t(`${missing} zonder stand`, `${missing} öğrencinin durumu yok`)}
-                </span>
               </div>
-              <ul className="classbook-attendance__list">
-                {rows.map((row) => (
-                  <li key={row.membershipId} className="classbook-attendance__row">
-                    <fieldset disabled={pending}>
-                      <legend>{row.name}{!row.inClass && <span className="classbook-muted"> · {t("niet meer in de klas", "artık sınıfta değil")}</span>}</legend>
-                      <div className="classbook-status-choice">
-                        {classAttendanceStatuses.map((status) => (
-                          <label key={status} data-status={status}>
-                            <input type="radio" name={`status-${row.membershipId}`} value={status} checked={row.status === status}
-                              onChange={() => update(row.membershipId, { status })} />
-                            <span>{classAttendanceStatusLabel(status, language)}</span>
+              <ul className="classbook-attendance-list">
+                {rows.map((row) => {
+                  const showNote = (row.status !== null && row.status !== "PRESENT") || row.note !== "";
+                  return (
+                    <li key={row.membershipId} className="classbook-attendance-row">
+                      <fieldset disabled={pending}>
+                        <legend>
+                          <span className="classbook-avatar" aria-hidden="true">{initialsOf(row.name)}</span>
+                          <span className="classbook-attendance-name">{row.name}</span>
+                          {!row.inClass && <span className="classbook-muted"> · {t("niet meer in de klas", "artık sınıfta değil")}</span>}
+                          {row.status === null && <span className="classbook-attendance-open"><UiIcon name="clock" />{t("Nog geen keuze", "Henüz seçim yok")}</span>}
+                        </legend>
+                        <div className="classbook-status-choice">
+                          {classAttendanceStatuses.map((status) => (
+                            <label key={status} data-status={status}>
+                              <input type="radio" name={`status-${row.membershipId}`} value={status} checked={row.status === status}
+                                onChange={() => update(row.membershipId, { status })} />
+                              <UiIcon name={attendanceStatusIcon[status]} />
+                              <span>{classAttendanceStatusLabel(status, language)}</span>
+                            </label>
+                          ))}
+                        </div>
+                        {showNote && (
+                          <label className="classbook-note">
+                            <span className="classbook-note-label">{t("Opmerking (zichtbaar voor ouders)", "Not (veliler görür)")}</span>
+                            <input value={row.note} maxLength={CLASSBOOK_LIMITS.noteMax} aria-label={t(`Opmerking voor ${row.name}`, `${row.name} için not`)}
+                              onChange={(event) => update(row.membershipId, { note: event.currentTarget.value })} />
+                            <span className="classbook-note-count">
+                              {t(`${row.note.length} van ${CLASSBOOK_LIMITS.noteMax} tekens`, `${CLASSBOOK_LIMITS.noteMax} karakterden ${row.note.length}`)}
+                            </span>
                           </label>
-                        ))}
-                      </div>
-                      <label className="classbook-note">
-                        <span className="visually-hidden">{t(`Opmerking voor ${row.name}`, `${row.name} için not`)}</span>
-                        <input value={row.note} maxLength={CLASSBOOK_LIMITS.noteMax} placeholder={t("Opmerking (optioneel, zichtbaar voor ouders)", "Not (isteğe bağlı, veliler görür)")}
-                          onChange={(event) => update(row.membershipId, { note: event.currentTarget.value })} />
-                      </label>
-                    </fieldset>
-                  </li>
-                ))}
+                        )}
+                      </fieldset>
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}
           {error && <p role="alert" className="field-error">{error}</p>}
-          <div className="form-actions">
+          <div className="form-actions classbook-attendance-actions">
             <button className="secondary-action" type="button" onClick={close} disabled={pending}>{t("Annuleren", "İptal")}</button>
-            <button className="primary-action" type="submit" disabled={pending || rows.length === 0 || session.date > today}>{t("Aanwezigheid opslaan", "Yoklamayı kaydet")}</button>
+            <button className="primary-action ui-action-with-icon" type="submit" disabled={pending || rows.length === 0 || session.date > today}>
+              <UiIcon name="check" />{t("Aanwezigheid opslaan", "Yoklamayı kaydet")}
+            </button>
           </div>
         </form>
       )}

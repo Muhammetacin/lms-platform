@@ -1,228 +1,362 @@
-/* LMS-164 (#194): klasboek van de leraar. */
+/* LMS-164 (#194), Kademe 2.0 (v1.4.18, #214): klasboek van de leraar. */
 .classbook-page {
+  display: grid;
+  gap: var(--k-space-5);
   max-width: none;
 }
 
-.classbook-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px 16px;
-  margin: 8px 0 12px;
+.classbook-page > * {
+  min-width: 0;
 }
 
 .classbook-team-picker {
   display: grid;
-  gap: 4px;
-  font-weight: 600;
+  justify-self: start;
+  gap: var(--k-space-1);
+  font-weight: 700;
 }
 
 .classbook-team-picker select {
-  min-width: 200px;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 8px;
+  min-width: 220px;
+  min-height: var(--k-tap-target-admin);
+  padding: var(--k-space-2) var(--k-space-3);
+  border: 2px solid var(--k-color-control);
+  border-radius: var(--k-radius-sm);
   background: var(--k-color-surface);
 }
 
-.classbook-week-nav {
+/* Vandaag: de les van vandaag met één hoofdknop. */
+.classbook-today {
   display: flex;
-  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-}
-
-.classbook-week-label {
-  padding: 0 6px;
-}
-
-.classbook-learner-count,
-.classbook-muted {
-  margin: 0 0 12px;
-  color: var(--k-color-muted);
-}
-
-.classbook-empty {
+  gap: var(--k-space-4) var(--k-space-5);
   padding: var(--k-card-padding);
-  border: 2px dashed var(--k-color-border);
+  border: 2px solid var(--k-color-primary);
+  border-left-width: 6px;
   border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 
-.classbook-empty h2 {
-  margin: 0 0 6px;
-  font-size: 18px;
+.classbook-today-text {
+  flex: 1 1 260px;
+  min-width: 0;
 }
 
-.classbook-sessions {
-  display: grid;
-  gap: 16px;
+.classbook-today-eyebrow {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  color: var(--k-color-primary);
+  font-size: var(--k-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.classbook-session {
-  display: grid;
-  gap: 10px;
+.classbook-today h2 {
+  margin: 2px 0;
+  font-size: var(--k-text-xl);
+  overflow-wrap: anywhere;
+}
+
+.classbook-today-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-1);
+  margin: 0;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.classbook-today-meta .ui-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+/* Lessen deze week: rijen met dagtegel, status als icoon + woord, één knop en het meer-menu. */
+.classbook-week-card {
   padding: var(--k-card-padding);
   border: 2px solid var(--k-color-border);
   border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 
-.classbook-session__day {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--k-color-muted);
-  font-size: 14px;
+.classbook-week-card > h2 {
+  margin: 0 0 var(--k-space-2);
+  font-size: var(--k-text-xl);
 }
 
-.classbook-session__day::first-letter {
-  text-transform: uppercase;
+.classbook-week-card .k-state-card {
+  border: 0;
+  padding-inline: 0;
 }
 
-.classbook-session h3 {
-  margin: 2px 0 0;
-  font-size: 18px;
-}
-
-.classbook-session__block h4 {
-  margin: 0 0 2px;
-  font-size: 14px;
-}
-
-.classbook-session__block p {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.classbook-counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.classbook-rows {
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.classbook-session__attendance .classbook-muted {
+.classbook-rows > li + li {
+  border-top: 1px solid var(--k-color-border);
+}
+
+.classbook-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--k-space-4);
+  padding: var(--k-space-4) 0;
+}
+
+.classbook-row-text {
+  display: grid;
+  gap: var(--k-space-1);
+  min-width: 0;
+}
+
+.classbook-row-text h3 {
   margin: 0;
+  font-size: var(--k-text-md);
+  overflow-wrap: anywhere;
 }
 
-.classbook-session__actions {
+.classbook-row-when {
+  margin: 0;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.classbook-row-status {
+  font-size: var(--k-text-sm);
+}
+
+.classbook-row-block {
+  margin-top: var(--k-space-2);
+}
+
+.classbook-row-block h4 {
+  margin: 0 0 2px;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.classbook-row-block p {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.classbook-row-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--k-button-gap);
+  align-items: center;
+  gap: var(--k-space-2);
 }
 
+/* Les toevoegen/bewerken. */
 .classbook-form-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: 0 16px;
+  gap: 0 var(--k-space-4);
 }
 
 .classbook-form textarea {
   resize: vertical;
 }
 
+/* Aanwezigheid opnemen: paneel van rechts, op de telefoon volledig scherm. */
 .course-builder-dialog--drawer .course-builder-dialog__body > .classbook-attendance {
-  padding: 20px 24px 24px;
+  padding: var(--k-space-5);
 }
 
-.classbook-attendance .form-actions {
-  position: sticky;
-  bottom: 0;
-  padding-top: 12px;
-  background: var(--k-color-surface);
-}
-
-.classbook-attendance__bar {
+.classbook-attendance-summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  justify-content: space-between;
+  gap: var(--k-space-3) var(--k-space-4);
+  margin-bottom: var(--k-space-4);
+  padding: var(--k-space-4);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface-2);
 }
 
-.classbook-attendance__list {
+.classbook-attendance-filled {
+  margin: 0;
+  font-weight: 800;
+}
+
+.classbook-attendance-summary .classbook-muted {
+  font-size: var(--k-text-sm);
+}
+
+.classbook-attendance-list {
   display: grid;
-  gap: 10px;
-  margin: 0 0 12px;
+  margin: 0 0 var(--k-space-4);
   padding: 0;
   list-style: none;
 }
 
-.classbook-attendance__row fieldset {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 10px;
+.classbook-attendance-row + .classbook-attendance-row {
+  border-top: 1px solid var(--k-color-border);
 }
 
-.classbook-attendance__row legend {
-  padding: 0 4px;
+.classbook-attendance-row fieldset {
+  display: grid;
+  gap: var(--k-space-3);
+  margin: 0;
+  padding: var(--k-space-4) 0;
+  border: 0;
+}
+
+.classbook-attendance-row legend {
+  display: flex;
+  float: left;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-3);
+  width: 100%;
+  padding: 0;
+  font-weight: 700;
+}
+
+.classbook-attendance-row legend + * {
+  clear: both;
+}
+
+.classbook-attendance-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-1);
+  margin-left: auto;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
   font-weight: 600;
 }
 
+.classbook-attendance-open .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
 .classbook-status-choice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--k-space-2);
 }
 
 .classbook-status-choice label {
-  position: relative;
-  display: inline-flex;
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  min-height: var(--k-tap-target);
+  padding: var(--k-space-1) var(--k-space-3);
+  border: 2px solid var(--k-color-control);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+  cursor: pointer;
+  font-size: var(--k-text-sm);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .classbook-status-choice input {
-  position: absolute;
-  opacity: 0;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--k-color-primary);
 }
 
-.classbook-status-choice span {
-  padding: 6px 10px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 999px;
-  background: var(--k-color-surface);
-  cursor: pointer;
-  font-size: 14px;
+.classbook-status-choice .ui-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
 }
 
-.classbook-status-choice input:focus-visible + span {
-  outline: 3px solid var(--k-color-primary);
+.classbook-status-choice label[data-status="PRESENT"] .ui-icon { color: var(--k-color-success); }
+.classbook-status-choice label[data-status="LATE"] .ui-icon { color: var(--k-color-warn); }
+.classbook-status-choice label[data-status="EXCUSED"] .ui-icon { color: var(--k-color-muted); }
+.classbook-status-choice label[data-status="ABSENT"] .ui-icon { color: var(--k-color-danger); }
+
+.classbook-status-choice label:has(input:focus-visible) {
+  outline: 3px solid var(--k-color-focus);
   outline-offset: 2px;
 }
 
-.classbook-status-choice label[data-status="PRESENT"] input:checked + span { border-color: var(--k-color-primary); background: var(--k-color-surface-2); color: var(--k-color-primary); font-weight: 600; }
-.classbook-status-choice label[data-status="LATE"] input:checked + span { border-color: var(--k-color-warn); background: color-mix(in srgb, var(--k-color-warn) 10%, var(--k-color-surface)); color: var(--k-color-warn); font-weight: 600; }
-.classbook-status-choice label[data-status="EXCUSED"] input:checked + span { border-color: var(--k-color-control); background: var(--k-color-surface-2); color: var(--k-color-ink); font-weight: 600; }
-.classbook-status-choice label[data-status="ABSENT"] input:checked + span { border-color: var(--k-color-danger); background: color-mix(in srgb, var(--k-color-danger) 10%, var(--k-color-surface)); color: var(--k-color-danger); font-weight: 600; }
+.classbook-status-choice label:has(input:checked) {
+  font-weight: 800;
+}
+
+.classbook-status-choice label[data-status="PRESENT"]:has(input:checked) { border-color: var(--k-color-success); background: color-mix(in srgb, var(--k-color-success) 10%, var(--k-color-surface)); }
+.classbook-status-choice label[data-status="LATE"]:has(input:checked) { border-color: var(--k-color-warn); background: color-mix(in srgb, var(--k-color-warn) 10%, var(--k-color-surface)); }
+.classbook-status-choice label[data-status="EXCUSED"]:has(input:checked) { border-color: var(--k-color-ink); background: var(--k-color-surface-2); }
+.classbook-status-choice label[data-status="ABSENT"]:has(input:checked) { border-color: var(--k-color-danger); background: color-mix(in srgb, var(--k-color-danger) 10%, var(--k-color-surface)); }
+
+.classbook-note {
+  display: grid;
+  gap: var(--k-space-1);
+}
+
+.classbook-note-label {
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+}
 
 .classbook-note input {
   width: 100%;
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 8px;
+  min-height: var(--k-tap-target);
+  padding: var(--k-space-2) var(--k-space-3);
+  border: 2px solid var(--k-color-control);
+  border-radius: var(--k-radius-sm);
+  background: var(--k-color-surface);
+}
+
+.classbook-note-count {
+  justify-self: end;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-xs);
+}
+
+.classbook-attendance-actions {
+  position: sticky;
+  bottom: 0;
+  padding-top: var(--k-space-3);
+  border-top: 1px solid var(--k-color-border);
+  background: var(--k-color-surface);
+}
+
+@media (max-width: 760px) {
+  .classbook-status-choice {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
-  .classbook-week-nav {
-    order: 3;
-    width: 100%;
+  .classbook-row {
+    grid-template-columns: 56px minmax(0, 1fr);
   }
 
-  .classbook-session {
-    padding: 14px;
+  .classbook-row-actions {
+    grid-column: 1 / -1;
   }
+
+  .classbook-row-actions > .secondary-action {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .classbook-today .primary-action {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.classbook-row-status .k-status,
+.classbook-countline .k-status {
+  white-space: normal;
 }

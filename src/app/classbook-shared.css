@@ -1,0 +1,212 @@
+/* Kademe 2.0 (v1.4.18, #214): gedeelde stukken van het klasboek (leraar en leerling). */
+
+/* Kop met WeekNavigator rechts; op smalle schermen eronder. */
+.classbook-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--k-space-4) var(--k-space-5);
+}
+
+.classbook-head .k-page-header {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+/* WeekNavigator: één rij, ook in het Turks op 320px. */
+.classbook-weeknav {
+  display: grid;
+  justify-items: center;
+  gap: var(--k-space-1);
+}
+
+.classbook-weeknav-row {
+  display: grid;
+  grid-template-columns: var(--k-tap-target) minmax(0, auto) var(--k-tap-target);
+  align-items: center;
+  gap: var(--k-space-3);
+}
+
+.classbook-weeknav-step {
+  display: inline-grid;
+  place-items: center;
+  width: var(--k-tap-target);
+  height: var(--k-tap-target);
+  border: 2px solid var(--k-color-control);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+  color: var(--k-color-ink);
+}
+
+span.classbook-weeknav-step {
+  visibility: hidden;
+}
+
+.classbook-weeknav-step:hover {
+  background: var(--k-color-surface-2);
+}
+
+.classbook-weeknav-step:focus-visible,
+.classbook-weeknav-today:focus-visible,
+.classbook-tabs a:focus-visible {
+  outline: 3px solid var(--k-color-focus);
+  outline-offset: 2px;
+}
+
+.classbook-weeknav-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k-space-2);
+  margin: 0;
+  font-size: var(--k-text-lg);
+  white-space: nowrap;
+}
+
+.classbook-weeknav-label .ui-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: var(--k-color-primary);
+}
+
+.classbook-weeknav-today {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--k-color-primary);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+}
+
+/* Klas-tabs: per klas een tab met onderstreping voor de gekozen klas. */
+.classbook-tabs {
+  display: flex;
+  gap: var(--k-space-2);
+  overflow-x: auto;
+  border-bottom: 2px solid var(--k-color-border);
+}
+
+.classbook-tabs a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--k-space-2);
+  min-height: var(--k-tap-target);
+  margin-bottom: -2px;
+  padding: var(--k-space-2) var(--k-space-4);
+  border-bottom: 3px solid transparent;
+  color: var(--k-color-muted);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.classbook-tabs a[aria-current="page"] {
+  border-bottom-color: var(--k-color-primary);
+  color: var(--k-color-ink);
+}
+
+.classbook-tabs .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Dagtegel van 56px; vandaag gevuld, gepland met stippelrand. */
+.classbook-daytile {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-content: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface-2);
+  color: var(--k-color-ink);
+  line-height: 1;
+  text-align: center;
+}
+
+.classbook-daytile[data-planned="true"] {
+  border-style: dashed;
+  background: var(--k-color-surface);
+}
+
+.classbook-daytile[data-today="true"] {
+  border-color: var(--k-color-primary);
+  background: var(--k-color-primary);
+  color: var(--k-color-on-primary);
+}
+
+.classbook-daytile-weekday {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.classbook-daytile-number {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* Tellers in een zin: icoon + woord, nul grijs. */
+.classbook-countline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-1) var(--k-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--k-text-sm);
+}
+
+.classbook-avatar {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--k-color-border);
+  border-radius: 50%;
+  background: var(--k-color-surface);
+  color: var(--k-color-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.classbook-avatar .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.classbook-muted {
+  margin: 0;
+  color: var(--k-color-muted);
+}
+
+@media (max-width: 640px) {
+  .classbook-head {
+    display: grid;
+  }
+
+  .classbook-weeknav {
+    justify-items: stretch;
+    width: 100%;
+  }
+
+  .classbook-weeknav-row {
+    width: 100%;
+  }
+
+  .classbook-weeknav-row {
+    grid-template-columns: var(--k-tap-target) minmax(0, 1fr) var(--k-tap-target);
+    gap: var(--k-space-2);
+  }
+
+  .classbook-weeknav-label {
+    font-size: var(--k-text-md);
+  }
+}
