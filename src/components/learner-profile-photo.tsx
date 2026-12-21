@@ -6,10 +6,11 @@ import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { LearnerAvatar } from "./learner-award-card";
 
-export function LearnerProfilePhoto({ name, photoUrl }: { name: string; photoUrl?: string }) {
+/** v1.4.15 (#212): in de kop van het profiel; `children` (naam en klas) staan tussen de foto en de knop. */
+export function LearnerProfilePhoto({ name, photoUrl, children }: { name: string; photoUrl?: string; children?: ReactNode }) {
   const t = interfaceText(useInterfaceLanguage());
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -76,9 +77,12 @@ export function LearnerProfilePhoto({ name, photoUrl }: { name: string; photoUrl
   return (
     <div className="learner-photo-summary">
       {avatar}
-      <button className="secondary-action ui-action-with-icon" type="button" onClick={() => setOpen(true)}>
-        <UiIcon name="pencil" />{t("Profielfoto", "Profil fotoğrafı")}
-      </button>
+      <div className="learner-photo-text">
+        {children}
+        <button className="secondary-action ui-action-with-icon" type="button" onClick={() => setOpen(true)}>
+          <UiIcon name="person" />{t("Profielfoto", "Profil fotoğrafı")}
+        </button>
+      </div>
       <CourseBuilderDialog open={open} pending={pending} title={t("Profielfoto", "Profil fotoğrafı")} onClose={close}>
         <form className="learner-photo-form" onSubmit={upload} aria-busy={pending}>
           {avatar}

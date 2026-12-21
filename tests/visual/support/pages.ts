@@ -27,6 +27,8 @@ export type VisualPage = {
   status?: number;
   /** v1.4.14: stappen na het laden, bv. een quiz starten en een antwoord kiezen. */
   prepare?: (page: Page) => Promise<void>;
+  /** v1.4.15: alleen het zichtbare deel vastleggen, bv. een dialoog (de achtergrond dekt alleen het venster). */
+  viewportOnly?: boolean;
 };
 
 /** v1.4.14: de quiz die de leerling halverwege nu moet maken (lesregel met status "nu"). */
@@ -48,6 +50,14 @@ async function doneQuizHref(page: Page) {
     if (href) return href;
   }
   throw new Error("No finished quiz found for the halfway learner.");
+}
+
+/** v1.4.15 (#212): het profiel van een klasgenoot, via het scorebord. */
+async function classmateHref(page: Page) {
+  await page.goto("/learn/leaderboard");
+  const href = await page.locator('a[href^="/learn/profiles/"]').first().getAttribute("href");
+  if (!href) throw new Error("No classmate found on the leaderboard.");
+  return href;
 }
 
 async function firstCourseHref(page: Page) {
@@ -107,6 +117,15 @@ export const visualPages: VisualPage[] = [
     },
   },
   { name: "quiz-resultaat", role: "leerling-halverwege", path: doneQuizHref },
+  // v1.4.15 (#212): profiel van een klasgenoot en de uitleg van een behaalde trofee.
+  { name: "klasgenoot-profiel", role: "leerling", path: classmateHref },
+  {
+    name: "trofee-uitleg", role: "leerling", path: "/learn/profile", viewportOnly: true,
+    prepare: async (page) => {
+      await page.locator(".profile-trophy[data-earned] .profile-trophy-button").first().click();
+      await page.getByRole("dialog").waitFor();
+    },
+  },
   { name: "pagina-niet-gevonden", role: "leerling", path: "/bestaat-niet", status: 404 },
   { name: "ongeldige-link", role: "publiek", path: "/auth/activate?token=ongeldig" },
   { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },

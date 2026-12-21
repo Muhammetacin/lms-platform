@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.15 — 2026-12-21
+
+- Profiel in Kademe 2.0-stijl (#212): podiumkop met foto of initialen, naam, klas en school en een levelkaart met ring en XP-balk; telltegels voor trofeeën, klasbadges en beloningen; trofeeënkast als zeshoeken per graad (niet behaald = stippelrand en slot, een tik geeft uitleg); klasbadges als schilden met "Herhaal dit voor"; certificaten en badges als kaart met cursusbeeld en lint; "Mijn gegevens" ingeklapt onderaan. Het profiel van een klasgenoot toont alleen wat behaald is.
+
 ## v1.4.14 — 2026-12-21
 
 - Quizscherm (#211): startscherm met aantal vragen, slaaggrens en poging (waarschuwing bij de laatste), één vraag per scherm met lettertegels, een resultaatkaart met scorering en "Volgende les", en een antwoordoverzicht met goed/fout per vraag; het juiste antwoord verschijnt pas als er geen poging meer over is (nieuwe regel REGELS 5.4).

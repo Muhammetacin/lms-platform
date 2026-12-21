@@ -1,20 +1,21 @@
-import { PageHeader } from "@/components/page-header";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { LearnerAwardCard } from "@/components/learner-award-card";
 import { LearnerClassBadges } from "@/components/learner-class-badges";
-import { LearnerLevelCard } from "@/components/learner-level";
+import { LearnerAwardList, LearnerProfileHero, classLine } from "@/components/learner-profile";
 import { LearnerTrophyCase } from "@/components/learner-trophy-case";
 import { LearnerShell } from "@/components/learner-shell";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
+import { readCourseCoverOrder } from "@/lib/course-cover-order";
 import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server";
+import { readInterfaceAppearance } from "@/lib/interface-theme-server";
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 
 export const dynamic = "force-dynamic";
 
+/** v1.4.15 (#212): profiel van een klasgenoot (via het scorebord): kop, behaalde trofeeën, klasbadges en beloningen. */
 export default async function SharedLearnerProfilePage({ params }: { params: Promise<{ membershipId: string }> }) {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
@@ -24,9 +25,14 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
   }
   if (access.destination !== "/learn") redirect(access.destination);
   const { membershipId } = await params;
+  const { theme } = await readInterfaceAppearance();
   let profile;
+  let coverOrder;
   try {
-    profile = await (await getLearnerAwardProfileStore()).getShared(access.tenant, membershipId);
+    [profile, coverOrder] = await Promise.all([
+      (await getLearnerAwardProfileStore()).getShared(access.tenant, membershipId),
+      readCourseCoverOrder(access.tenant.organizationId),
+    ]);
   } catch {
     return <PortalAccessNotice reason="unavailable" />;
   }
@@ -34,19 +40,21 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
 
   return (
     <LearnerShell>
-      <Link href="/learn/leaderboard" className="back-link" prefetch={false}>{t("← Scorebord", "← Liderlik tablosu")}</Link>
-      <PageHeader title={profile.name} eyebrow={t("Leerling", "Öğrenci")} />
-      <LearnerLevelCard xp={profile.xp} language={language} headingId="shared-level" />
-      <section className="learner-achievements" aria-labelledby="shared-awards">
-        <h2 id="shared-awards">{t("Prestaties", "Başarılar")}</h2>
-        {profile.awards.length === 0 ? <p>{t("Nog geen badges of certificaten behaald.", "Henüz rozet veya sertifika kazanılmadı.")}</p> : (
-          <ul className="learner-award-list">
-            {profile.awards.map((award) => <LearnerAwardCard language={language} key={award.id} award={award} />)}
-          </ul>
-        )}
-      </section>
+      <div className="learner-profile">
+      <nav className="k-breadcrumb" aria-label={t("Kruimelpad", "İçerik yolu")}>
+        <ol>
+          <li><Link href="/learn/leaderboard" prefetch={false}>{t("Scorebord", "Liderlik tablosu")}</Link></li>
+          <li aria-current="page">{profile.name}</li>
+        </ol>
+      </nav>
+      <LearnerProfileHero eyebrow={t("Klasgenoot", "Sınıf arkadaşı")} name={profile.name} classLine={classLine(profile)} xp={profile.xp}
+        language={language} levelId="shared-level" />
+      <LearnerTrophyCase trophies={profile.trophies} language={language} headingId="shared-trophies" showLocked={false} />
       <LearnerClassBadges badges={profile.classBadges} language={language} headingId="shared-class-badges" />
-      <LearnerTrophyCase trophies={profile.trophies} language={language} headingId="shared-trophies" />
+      <LearnerAwardList awards={profile.awards} language={language} coverOrder={coverOrder} theme={theme} headingId="shared-awards"
+        title={t("Certificaten en badges", "Sertifikalar ve rozetler")}
+        empty={t("Nog geen badges of certificaten behaald.", "Henüz rozet veya sertifika kazanılmadı.")} />
+      </div>
     </LearnerShell>
   );
 }
