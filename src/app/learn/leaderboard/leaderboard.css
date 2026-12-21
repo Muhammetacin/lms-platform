@@ -1,54 +1,265 @@
+/* Kademe 2.0 (v1.4.16, #213): scorebord per klas: segment, podium, tabel 4-10 met eigen rij, kaart "Jouw week". */
+
+.learner-ranking-page {
+  display: grid;
+  gap: var(--k-space-5);
+  min-width: 0;
+}
+
+.learner-ranking-page .k-page-header {
+  margin: 0;
+}
+
+.ranking-range {
+  margin: calc(var(--k-space-3) * -1) 0 0;
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+/* Segment Deze week / Deze maand / Altijd */
+
+.ranking-segment {
+  display: inline-grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--k-space-1);
+  padding: var(--k-space-1);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+}
+
+.ranking-segment a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k-space-2);
+  min-height: var(--k-tap-target);
+  padding: var(--k-space-2) var(--k-space-4);
+  border-radius: calc(var(--k-radius-md) - 4px);
+  color: var(--k-color-ink);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.ranking-segment a:hover {
+  background: var(--k-color-surface-2);
+}
+
+.ranking-segment a[aria-current="page"] {
+  background: var(--k-color-primary);
+  color: var(--k-color-on-primary);
+}
+
+.ranking-segment a .ui-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.ranking-segment a:focus-visible,
+.ranking-classes a:focus-visible {
+  outline: 3px solid var(--k-color-focus);
+  outline-offset: 2px;
+}
+
+.ranking-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-2);
+}
+
+.ranking-classes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--k-tap-target);
+  padding: var(--k-space-2) var(--k-space-4);
+  border: 2px solid var(--k-color-border);
+  border-radius: 999px;
+  color: var(--k-color-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ranking-classes a[aria-current="page"] {
+  border-color: var(--k-color-primary);
+  background: var(--k-color-surface-2);
+}
+
+/* Indeling: links podium en tabel, rechts Jouw week */
+
+.ranking-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  align-items: start;
+  gap: var(--k-space-5);
+}
+
+.ranking-main {
+  display: grid;
+  gap: var(--k-space-4);
+  min-width: 0;
+}
+
+/* Podium: in de DOM 1, 2, 3; op het scherm 2, 1, 3 */
+
+.ranking-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--k-space-4);
+  margin: 0;
+  padding: var(--k-space-6) var(--k-space-6) 0;
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
+  list-style: none;
+}
+
+.ranking-podium li {
+  display: grid;
+  justify-items: center;
+  gap: var(--k-space-2);
+  min-width: 0;
+  text-align: center;
+}
+
+.ranking-podium li[data-place="1"] { grid-column: 2; grid-row: 1; }
+.ranking-podium li[data-place="2"] { grid-column: 1; grid-row: 1; }
+.ranking-podium li[data-place="3"] { grid-column: 3; grid-row: 1; }
+
+.ranking-podium .learner-avatar {
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--k-color-border);
+  font-size: var(--k-text-md);
+}
+
+.ranking-podium li[data-place="1"] .learner-avatar {
+  width: 64px;
+  height: 64px;
+}
+
+.ranking-podium-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k-space-1) var(--k-space-2);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.ranking-podium-name a {
+  color: var(--k-color-ink);
+  text-decoration: none;
+}
+
+.ranking-podium-name a:hover {
+  text-decoration: underline;
+}
+
+.ranking-podium-xp {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-podium-block {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: 100%;
+  padding: var(--k-space-3) var(--k-space-2);
+  border: 2px solid var(--k-medal-ink);
+  border-bottom: 0;
+  border-radius: var(--k-radius-md) var(--k-radius-md) 0 0;
+  color: var(--k-medal-ink);
+}
+
+.ranking-podium-block strong {
+  font-size: var(--k-text-2xl);
+  line-height: var(--k-leading-2xl);
+}
+
+.ranking-podium-block span {
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+}
+
+.ranking-podium-block[data-grade="gold"] { min-height: 136px; background: var(--k-medal-gold); }
+.ranking-podium-block[data-grade="silver"] { min-height: 104px; background: var(--k-medal-silver); }
+.ranking-podium-block[data-grade="bronze"] { min-height: 80px; background: var(--k-medal-bronze); }
+
+/* Chip "Jij" en de eigen rij */
+
+.ranking-you {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--k-space-2);
+  border: 2px solid var(--k-medal-ink);
+  border-radius: 999px;
+  background: var(--k-medal-gold);
+  color: var(--k-medal-ink);
+  font-size: var(--k-text-xs);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+/* Tabel plaats 4-10 */
+
 .learner-ranking {
-  margin-top: 20px;
-  overflow: hidden;
-  border: 1px solid var(--k-color-border);
-  border-radius: 14px;
+  padding: var(--k-space-2) var(--k-space-4);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
 }
 
 .learner-ranking table {
   width: 100%;
   table-layout: fixed;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 var(--k-space-1);
 }
 
-.learner-ranking thead {
-  color: var(--green-dark);
-  background: var(--k-color-surface-2);
+.learner-ranking thead th {
+  padding: var(--k-space-3) var(--k-space-3) var(--k-space-2);
+  color: var(--k-color-muted);
+  font-size: var(--k-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.learner-ranking th,
-.learner-ranking td {
-  padding: 10px clamp(4px, 1.5vw, 16px);
-  overflow-wrap: anywhere;
+.learner-ranking td,
+.learner-ranking tbody th {
+  padding: var(--k-space-2) var(--k-space-3);
+  border-block: 2px solid transparent;
+  font-weight: 600;
 }
 
-.learner-ranking tbody tr {
-  border-top: 1px solid var(--k-color-border);
+.learner-ranking tbody th {
+  font-weight: 700;
 }
 
-.learner-ranking tbody tr[data-own],
-.learner-ranking tbody tr:hover {
-  background: var(--k-color-surface-2);
+.learner-ranking tr[data-own] > * {
+  border-color: var(--k-medal-gold);
+  background: color-mix(in srgb, var(--k-medal-gold) 14%, var(--k-color-surface));
 }
 
-.ranking-column-icon {
-  display: inline-grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: 8px;
-  background: var(--k-color-surface);
+.learner-ranking tr[data-own] > :first-child {
+  border-left: 2px solid var(--k-medal-gold);
+  border-radius: var(--k-radius-md) 0 0 var(--k-radius-md);
+}
+
+.learner-ranking tr[data-own] > :last-child {
+  border-right: 2px solid var(--k-medal-gold);
+  border-radius: 0 var(--k-radius-md) var(--k-radius-md) 0;
 }
 
 .learner-ranking .ranking-identity {
   text-align: left;
-}
-
-.ranking-own {
-  color: var(--muted);
-  font-size: 0.85em;
-  font-weight: 500;
 }
 
 .ranking-place,
@@ -58,97 +269,268 @@
 }
 
 .ranking-place {
-  width: clamp(32px, 11vw, 84px);
+  width: 72px;
 }
 
-.ranking-count {
-  width: clamp(39px, 16vw, 140px);
-  font-weight: 600;
-}
-
-.ranking-place [data-rank] {
-  display: inline-grid;
-  place-items: center;
-  min-width: 25px;
-  min-height: 25px;
-  padding-inline: 3px;
-  border-radius: 7px;
-  background: var(--k-color-surface-2);
-  color: var(--green-dark);
-  font-size: 0.85em;
-  font-weight: 700;
-}
-
-.ranking-place [data-rank="1"] {
-  background: color-mix(in srgb, var(--k-medal-gold) 18%, var(--k-color-surface));
-  color: color-mix(in srgb, var(--k-medal-gold) 45%, var(--k-color-ink));
-}
-
-.ranking-combined {
-  color: var(--green-dark);
-  background: color-mix(in srgb, var(--k-color-primary) 7%, transparent);
+.learner-ranking td.ranking-place {
+  font-size: var(--k-text-lg);
   font-weight: 800;
 }
 
-.ranking-periods {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+.ranking-count {
+  width: 112px;
 }
 
-.ranking-periods a {
-  padding: 7px 14px;
-  border: 1px solid var(--k-color-border);
-  border-radius: 999px;
-  color: var(--green-dark);
-  font-weight: 600;
+.learner-ranking thead .ranking-combined {
+  width: 128px;
+  text-align: right;
+}
+
+.learner-ranking td.ranking-combined {
+  font-size: var(--k-text-md);
+  font-weight: 800;
+  text-align: right;
+}
+
+.ranking-person {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-3);
+  min-width: 0;
+}
+
+.ranking-person .learner-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: var(--k-text-sm);
+}
+
+.ranking-person-text {
+  display: grid;
+  min-width: 0;
+}
+
+.ranking-person-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-1) var(--k-space-2);
+  overflow-wrap: anywhere;
+}
+
+.ranking-person-name a {
+  color: var(--k-color-ink);
   text-decoration: none;
 }
 
-.ranking-periods a[aria-current="page"] {
-  border-color: var(--green-dark);
-  background: var(--green-dark);
-  color: var(--k-color-on-primary);
+.ranking-person-name a:hover {
+  text-decoration: underline;
 }
 
-.ranking-periods a:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
+.ranking-ahead {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 600;
 }
 
-.learner-ranking tbody.ranking-own-section {
-  border-top: 3px double var(--k-color-border);
+.ranking-level .learner-level-badge {
+  min-width: 36px;
+  min-height: 36px;
+  font-size: var(--k-text-sm);
+}
+
+.learner-ranking .ranking-own-heading th {
+  padding: var(--k-space-4) var(--k-space-3) var(--k-space-1);
+  border-top: 2px dashed var(--k-color-border);
+  color: var(--k-color-muted);
+  font-size: var(--k-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
 }
 
 .ranking-own-note {
-  margin-top: 12px;
-  color: var(--muted);
+  margin: 0;
+  color: var(--k-color-muted);
 }
 
-/* UI-audit 2026-12: kolomkoppen met icoon én tekst. */
-.ranking-column-heading {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
+/* Jouw week */
+
+.ranking-week {
+  display: grid;
+  gap: var(--k-space-3);
+  padding: var(--k-card-padding);
+  border: 2px solid var(--k-color-border);
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface);
+}
+
+.ranking-week h2 {
+  margin: 0;
+  font-size: var(--k-text-lg);
+  line-height: var(--k-leading-lg);
+}
+
+.ranking-week p {
+  margin: 0;
+}
+
+.ranking-week-total {
+  color: var(--k-color-muted);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
-.ranking-count .ranking-column-heading {
+.ranking-week-total strong {
+  color: var(--k-color-ink);
+  font-size: var(--k-text-3xl);
+  line-height: var(--k-leading-3xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-week-hint {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.ranking-week-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-week-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-3);
+  padding: var(--k-space-3) 0;
+  border-top: 2px solid var(--k-color-border);
+}
+
+.ranking-week-body {
+  display: grid;
+  flex: 1;
+  gap: var(--k-space-1);
+  min-width: 0;
+}
+
+.ranking-week-name {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--k-space-2);
+  font-weight: 700;
+}
+
+.ranking-week-xp {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-week-list li[data-empty] .ranking-week-xp {
+  color: var(--k-color-muted);
+}
+
+.ranking-week-detail {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+}
+
+.ranking-week-bar {
+  display: block;
+  height: 6px;
+  margin-top: var(--k-space-1);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--k-color-track);
+}
+
+.ranking-week-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--k-color-fill);
+}
+
+.ranking-week-action {
   justify-content: center;
+  width: 100%;
 }
 
-@media (max-width: 480px) {
-  .ranking-column-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+/* Tablet en telefoon */
+
+@media (max-width: 960px) {
+  .ranking-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
-.ranking-class { margin: 0 0 var(--k-space-3); color: var(--k-color-muted); font-size: var(--k-text-md); font-weight: 700; }
+
+@media (max-width: 640px) {
+  .ranking-segment {
+    display: grid;
+    width: 100%;
+  }
+
+  .ranking-segment a {
+    padding-inline: var(--k-space-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .ranking-podium {
+    gap: var(--k-space-2);
+    padding: var(--k-space-4) var(--k-space-3) 0;
+  }
+
+  .ranking-podium .learner-avatar,
+  .ranking-podium li[data-place="1"] .learner-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: var(--k-text-sm);
+  }
+
+  .ranking-podium-name {
+    font-size: var(--k-text-sm);
+  }
+
+  .ranking-podium-block strong {
+    font-size: var(--k-text-xl);
+    line-height: var(--k-leading-xl);
+  }
+
+  .ranking-podium-block[data-grade="gold"] { min-height: 104px; }
+  .ranking-podium-block[data-grade="silver"] { min-height: 80px; }
+  .ranking-podium-block[data-grade="bronze"] { min-height: 64px; }
+
+  .learner-ranking {
+    padding: var(--k-space-1) var(--k-space-2);
+  }
+
+  /* Op de telefoon vallen de levelkolom en de avatars weg; plaats, naam en XP blijven. */
+  .learner-ranking .ranking-level {
+    display: none;
+  }
+
+  .ranking-person .learner-avatar {
+    display: none;
+  }
+
+  .ranking-place {
+    width: 64px;
+  }
+
+  .learner-ranking td,
+  .learner-ranking tbody th,
+  .learner-ranking thead th {
+    padding-inline: var(--k-space-2);
+  }
+
+  .learner-ranking thead .ranking-combined {
+    width: 96px;
+  }
+
+  /* De eigen rij buiten de top 10 blijft vast onderaan het scherm. */
+  .learner-ranking .ranking-own-section tr[data-own] {
+    position: sticky;
+    bottom: var(--k-space-2);
+  }
+}

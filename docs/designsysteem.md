@@ -110,6 +110,13 @@ Elk interactief element krijgt een focusring van 3px (`--k-color-focus`, 3px afs
 - Certificaten en badges als kaart met cursusbeeld (zelfde kleur als in de catalogus) en lint (goud = certificaat, zilver = badge).
 - "Mijn gegevens" staat ingeklapt onderaan (details met chevron van 44px); daarin de velden, downloaden en privacy.
 
+## Scorebord (v1.4.16)
+
+- Kop met klasnaam als beschrijving en rechts het segment (nav "Periode", drie links van 44px, gekozen = primaire kleur + vinkje); eronder de periode in woorden ("14 – 20 december · telt van maandag tot en met zondag").
+- Podium: lijst "Podium" in volgorde 1, 2, 3; op het scherm 2, 1, 3 met sokkels goud (136px), zilver (104px) en brons (80px), donkere omtrek, "1e" en het woord van de graad.
+- Tabel voor plaats 4 tot 10: zichtbare kolomkoppen (Plaats, Leerling, Level, XP deze week), avatar met initialen, levelbadge. De eigen rij krijgt een gouden rand, de chip "Jij" en "nog 16 XP tot plaats 4"; buiten de top 10 staat ze onder "Jouw plaats" en blijft ze op de telefoon vast onderaan. Op de telefoon vallen level en avatars weg.
+- Kaart "Jouw week" (rechts, op tablet en telefoon onder de tabel): totaal, per bron een icoontegel, naam, uitleg en een balk; nul blijft neutraal; één knop "Verder leren".
+
 ## Keuzes van de designtafel (20 december 2026)
 
 1. Richting A "Tegel + Podium".

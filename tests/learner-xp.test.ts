@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   LEADERBOARD_TOP, MAX_LEVEL, levelForXp, levelProgress, levelRank, levelRankName, parseLeaderboardPeriod,
-  rankXpLeaderboard, xpForLevel,
+  leaderboardPeriodRange, rankXpLeaderboard, xpForLevel,
 } from "../src/lib/learner-xp-core.ts";
 
 test("the level curve starts low, rises steadily and ends at level 99 with 10.923 XP", () => {
@@ -54,10 +54,12 @@ test("ranks group ten levels and have Dutch and Turkish names", () => {
 });
 
 test("the leaderboard period defaults to all time", () => {
-  assert.equal(parseLeaderboardPeriod(undefined), "all");
+  // v1.4.16 (#213): "Deze week" is the default.
+  assert.equal(parseLeaderboardPeriod(undefined), "week");
   assert.equal(parseLeaderboardPeriod("week"), "week");
-  assert.equal(parseLeaderboardPeriod(["week"]), "all");
-  assert.equal(parseLeaderboardPeriod("other"), "all");
+  assert.equal(parseLeaderboardPeriod("all"), "all");
+  assert.equal(parseLeaderboardPeriod(["all"]), "week");
+  assert.equal(parseLeaderboardPeriod("other"), "week");
 });
 
 test("the leaderboard shares places on equal XP, shows the top ten and adds the viewer below it", () => {
@@ -74,10 +76,13 @@ test("the leaderboard shares places on equal XP, shows the top ten and adds the 
   assert.deepEqual(all.top.slice(0, 3).map(({ id, rank }) => [id, rank]), [["m00", 1], ["m01", 1], ["m02", 3]]);
   assert.equal(all.top[0]!.level, levelForXp(1000));
   assert.deepEqual(all.own && [all.own.id, all.own.rank, all.own.points], ["m13", 14, 350]);
+  // v1.4.16 (#213): 50 XP more and the viewer shares place 13.
+  assert.deepEqual(all.ahead, { rank: 13, xp: 50 });
 
   const week = rankXpLeaderboard(members, "week", "m13", "nl-BE");
   assert.equal(week.top[0]!.id, "m13");
   assert.equal(week.own, null);
+  assert.equal(week.ahead, null);
   assert.ok(week.top.every((entry) => entry.points > 0));
   assert.equal(week.top[1]!.rank, 2);
   assert.ok(week.top.slice(1).every((entry) => entry.rank === 2));
@@ -85,4 +90,17 @@ test("the leaderboard shares places on equal XP, shows the top ten and adds the 
   const absent = rankXpLeaderboard(members, "week", "m03", "nl-BE");
   assert.equal(absent.own, null);
   assert.ok(!absent.top.some((entry) => entry.id === "m03"));
+  assert.equal(absent.ahead, null);
+});
+
+test("the leaderboard names its week and month in Brussels time", () => {
+  // Saturday 19 December 2026, 23:30 in Brussels (22:30 UTC).
+  const saturday = new Date("2026-12-19T22:30:00Z");
+  assert.equal(leaderboardPeriodRange("week", saturday, "nl-BE"), "14 – 20 december");
+  assert.equal(leaderboardPeriodRange("month", saturday, "nl-BE"), "december 2026");
+  assert.equal(leaderboardPeriodRange("all", saturday, "nl-BE"), null);
+  // Sunday 3 January 2027 23:30 in Brussels is still the week of 28 December.
+  assert.equal(leaderboardPeriodRange("week", new Date("2027-01-03T22:30:00Z"), "nl-BE"), "28 december – 3 januari");
+  // Monday 0:30 in Brussels is Sunday in UTC, but already the new week.
+  assert.equal(leaderboardPeriodRange("week", new Date("2026-12-20T23:30:00Z"), "nl-BE"), "21 – 27 december");
 });

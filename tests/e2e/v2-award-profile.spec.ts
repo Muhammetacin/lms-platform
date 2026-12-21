@@ -196,13 +196,16 @@ test("an enrolled learner earns a certificate that appears automatically within 
     const peer = await colleagueContext.newPage();
     await login(peer, colleague);
     await peer.getByRole("link", { name: "Scorebord", exact: true }).click();
-    const peerTable = peer.getByRole("table", { name: "Scorebord" });
+    // v1.4.16 (#213): the top three stand on the podium; "Altijd" counts every XP (Dat ben ik has no date for "Deze week").
+    await peer.getByRole("navigation", { name: "Periode" }).getByRole("link", { name: "Altijd" }).click();
+    await expect(peer).toHaveURL(/periode=all$/);
+    const peerPodium = peer.getByRole("list", { name: "Podium" });
     const participant = peer.getByRole("link", { name: "Voorbeelddeelnemer", exact: true });
-    const colleagueLink = peerTable.getByRole("link", { name: "Voorbeelddeelnemer", exact: true });
-    const participantRow = peerTable.getByRole("row").filter({ has: participant });
+    const colleagueLink = peerPodium.getByRole("link", { name: "Voorbeelddeelnemer", exact: true });
+    const participantPlace = peerPodium.getByRole("listitem").filter({ has: participant });
     // Theory lesson (10) + best quiz attempt 1 × 2 (2) + approved task (20) + certificate (100) = 132, plus trophies:
     // Eerste stap, Quizstarter, Aan de slag, Eerste badge, Dat ben ik (5 × 15) + Gediplomeerd, Herkansing (2 × 40) = 287.
-    await expect(participantRow.locator(".ranking-count")).toHaveText(["25", "287"]);
+    await expect(participantPlace.locator(".ranking-podium-xp")).toHaveText("287 XP");
     await colleagueLink.press("Enter");
     await expect(peer).toHaveURL(new RegExp(`${sharedPath}$`));
     await expect(peer.getByRole("article", { name: title })).toBeVisible();
@@ -328,33 +331,35 @@ test("the leaderboard ranks XP from badges and certificates within the own class
     await page.setViewportSize({ width: 375, height: 812 });
     await page.getByRole("button", { name: "Menu openen" }).click();
     await page.getByRole("navigation", { name: "Leeromgeving" }).getByRole("link", { name: "Scorebord" }).click();
-    const board = page.getByRole("table", { name: "Scorebord", exact: true });
+    // v1.4.16 (#213): "Deze week" is the default; the top three stand on the podium (gold in the middle on screen).
+    const podium = page.getByRole("list", { name: "Podium" });
     const periods = page.getByRole("navigation", { name: "Periode" });
-    await expect(periods.getByRole("link", { name: "Altijd" })).toHaveAttribute("aria-current", "page");
-    await expect(board.getByRole("columnheader")).toHaveText(["#Plaats", "Naam", "Level", "XP"]);
-    await expect(board.getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
-    for (const [name, values] of [
-      // Awards plus the trophies Eerste badge (15) and, with a certificate, Gediplomeerd (40).
-      ["Adam", ["1", "23", "255"]],
-      ["Cleo", ["2", "20", "205"]],
-      ["Bo", ["3", "14", "115"]],
-    ] as const) {
-      const row = board.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });
-      await expect(row.getByRole("cell")).toHaveText(values);
-    }
-    await expect(page.getByText("Je hebt nog geen XP verdiend.")).toBeVisible();
-    await expect(board.getByText(/Inactieve collega|Andere organisatie|Andere klas/)).toHaveCount(0);
-    await expect(page.getByText("Groep 5", { exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    await periods.getByRole("link", { name: "Deze week" }).click();
-    await expect(page).toHaveURL(/\/learn\/leaderboard\?periode=week$/);
     await expect(periods.getByRole("link", { name: "Deze week" })).toHaveAttribute("aria-current", "page");
-    await expect(board.getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
+    await expect(podium.getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
+    for (const [name, xp] of [
+      // Awards plus the trophies Eerste badge (15) and, with a certificate, Gediplomeerd (40), all earned this week.
+      ["Adam", "255 XP"],
+      ["Cleo", "205 XP"],
+      ["Bo", "115 XP"],
+    ] as const) {
+      await expect(podium.getByRole("listitem").filter({ has: page.getByRole("link", { name, exact: true }) }).locator(".ranking-podium-xp")).toHaveText(xp);
+    }
+    // Places 4-10 go in the table; with three classmates there is none.
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await expect(page.getByText("Je hebt deze week nog geen XP verdiend.")).toBeVisible();
+    await expect(page.getByText(/Inactieve collega|Andere organisatie|Andere klas/)).toHaveCount(0);
+    await expect(page.getByText("Groep 5", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Jouw week" })).toContainText("0 XP deze week");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    await periods.getByRole("link", { name: "Altijd" }).click();
+    await expect(page).toHaveURL(/\/learn\/leaderboard\?periode=all$/);
+    await expect(periods.getByRole("link", { name: "Altijd" })).toHaveAttribute("aria-current", "page");
+    await expect(podium.getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
+    await expect(page.getByText("Je hebt nog geen XP verdiend.")).toBeVisible();
     await page.context().addCookies([{ name: "lms-interface-language", value: "tr", url: page.url() }]);
     await page.reload();
-    const turkishBoard = page.getByRole("table", { name: "Liderlik tablosu" });
-    await expect(turkishBoard.getByRole("columnheader")).toHaveText(["#Sıra", "Ad soyad", "Seviye", "XP"]);
-    await expect(page.getByRole("navigation", { name: "Dönem" }).getByRole("link", { name: "Bu hafta" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("list", { name: "Kürsü" }).getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
+    await expect(page.getByRole("navigation", { name: "Dönem" }).getByRole("link", { name: "Tüm zamanlar" })).toHaveAttribute("aria-current", "page");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   } finally {
     if (verified) {

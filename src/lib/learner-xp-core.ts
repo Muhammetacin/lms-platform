@@ -83,9 +83,25 @@ export function levelRankName(level: number, language: InterfaceLanguage) {
 export type LeaderboardPeriod = "week" | "month" | "all";
 
 export function parseLeaderboardPeriod(value: string | string[] | undefined): LeaderboardPeriod {
-  // v1.4.10: "maand" erbij.
+  // v1.4.10: "maand" erbij. v1.4.16 (#213, designtafel): standaard "Deze week", zodat iedereen elke week opnieuw kans maakt.
   if (value === "maand" || value === "month") return "month";
-  return value === "week" ? "week" : "all";
+  return value === "all" || value === "altijd" ? "all" : "week";
+}
+
+/** v1.4.16: de periode van het scorebord in woorden, in de tijd van Brussel: "14 – 20 december", "december 2026". */
+export function leaderboardPeriodRange(period: LeaderboardPeriod, now: Date, locale: string) {
+  if (period === "all") return null;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short" })
+    .formatToParts(now).map(({ type, value }) => [type, value]));
+  const today = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+  if (period === "month") return new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", year: "numeric" }).format(today);
+  const weekday = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(String(parts.weekday));
+  const monday = new Date(today.getTime() - weekday * 86_400_000);
+  const sunday = new Date(monday.getTime() + 6 * 86_400_000);
+  const day = new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric" });
+  const dayMonth = new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", month: "long" });
+  const first = monday.getUTCMonth() === sunday.getUTCMonth() ? day.format(monday) : dayMonth.format(monday);
+  return `${first} – ${dayMonth.format(sunday)}`;
 }
 
 export const LEADERBOARD_TOP = 10;
@@ -114,5 +130,9 @@ export function rankXpLeaderboard(members: XpMember[], period: LeaderboardPeriod
   });
   const top = entries.slice(0, LEADERBOARD_TOP);
   const own = top.some((entry) => entry.id === viewerId) ? null : entries.find((entry) => entry.id === viewerId) ?? null;
-  return { top, own };
+  // v1.4.16 (#213): "nog 16 XP tot plaats 4": de plaats net boven de kijker (bij gelijke XP deel je de plaats).
+  const viewer = entries.find((entry) => entry.id === viewerId);
+  const above = viewer ? entries.filter((entry) => entry.points > viewer.points).at(-1) : undefined;
+  const ahead = viewer && above ? { rank: above.rank, xp: above.points - viewer.points } : null;
+  return { top, own, ahead };
 }

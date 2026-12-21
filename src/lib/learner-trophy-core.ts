@@ -57,7 +57,7 @@ type Derived = {
   activity: Date[];
   /** LMS-166: recorded attendance in lesson order. */
   attendance: Array<{ status: AttendanceStatus; at: Date; startTime?: string | null }>;
-  baseXpEvents: Array<{ xp: number; at: Date }>;
+  baseXpEvents: XpEvent[];
 };
 
 type TrophyDefinition = {
@@ -251,6 +251,16 @@ export const platinumTrophy = {
   description: ["Behaal alle trofeeën van brons, zilver en goud.", "Tüm bronz, gümüş ve altın kupaları kazan."],
 } as const;
 
+/** v1.4.16 (#213): de bronnen van XP, voor de kaart "Jouw week". */
+export const xpSourceOrder = ["lesson", "quiz", "task", "attendance", "classBadge", "award", "trophy"] as const;
+export type XpSource = typeof xpSourceOrder[number];
+export type XpSources = Record<XpSource, { xp: number; count: number }>;
+type XpEvent = { source: Exclude<XpSource, "trophy">; xp: number; at: Date };
+
+export function emptyXpSources(): XpSources {
+  return Object.fromEntries(xpSourceOrder.map((source) => [source, { xp: 0, count: 0 }])) as XpSources;
+}
+
 export type TrophyStatus = {
   id: string;
   grade: TrophyGrade;
@@ -268,6 +278,8 @@ export type LearnerStats = {
   monthXp: number;
   /** v1.4.12: weken op rij met leeractiviteit, tot en met deze week (of vorige week als deze week nog leeg is). */
   activeWeeks: number;
+  /** v1.4.16: XP van deze week per bron; `count` = lessen, goede antwoorden, opdrachten, beloningen, keren aanwezig of trofeeën. */
+  weekSources: XpSources;
   level: number;
   trophies: TrophyStatus[];
   /** Tier per course award id; absent when the course has no quiz. */
@@ -394,14 +406,14 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
     .sort((a, b) => a.at.getTime() - b.at.getTime() || (a.startTime ?? "").localeCompare(b.startTime ?? ""));
   const classbookTrophies = Boolean(events.classbookEnabled) || attendance.length > 0;
 
-  const baseXpEvents: Array<{ xp: number; at: Date }> = [
-    ...events.lessons.map((at) => ({ xp: xpRewards.lesson, at })),
-    ...[...best.values()].map((attempt) => ({ xp: attempt.score * xpRewards.quizCorrectAnswer, at: attempt.at })),
-    ...[...approvedByLesson.values()].map((at) => ({ xp: xpRewards.approvedTask, at })),
-    ...events.awards.map((award) => ({ xp: award.kind === "CERTIFICATE" ? xpRewards.certificate : xpRewards.badge, at: award.at })),
-    ...(events.classBadges ?? []).map((badge) => ({ xp: classBadgeXp[badge.grade], at: badge.at })),
-    ...attendance.flatMap((entry): Array<{ xp: number; at: Date }> => (entry.status === "PRESENT" ? [{ xp: xpRewards.attendedPresent, at: entry.at }]
-      : entry.status === "LATE" ? [{ xp: xpRewards.attendedLate, at: entry.at }] : [])),
+  const baseXpEvents: XpEvent[] = [
+    ...events.lessons.map((at) => ({ source: "lesson" as const, xp: xpRewards.lesson, at })),
+    ...[...best.values()].map((attempt) => ({ source: "quiz" as const, xp: attempt.score * xpRewards.quizCorrectAnswer, at: attempt.at })),
+    ...[...approvedByLesson.values()].map((at) => ({ source: "task" as const, xp: xpRewards.approvedTask, at })),
+    ...events.awards.map((award) => ({ source: "award" as const, xp: award.kind === "CERTIFICATE" ? xpRewards.certificate : xpRewards.badge, at: award.at })),
+    ...(events.classBadges ?? []).map((badge) => ({ source: "classBadge" as const, xp: classBadgeXp[badge.grade], at: badge.at })),
+    ...attendance.flatMap((entry): XpEvent[] => (entry.status === "PRESENT" ? [{ source: "attendance", xp: xpRewards.attendedPresent, at: entry.at }]
+      : entry.status === "LATE" ? [{ source: "attendance", xp: xpRewards.attendedLate, at: entry.at }] : [])),
   ];
 
   const derived: Derived = {
@@ -455,7 +467,20 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
 
   const activeWeeks = currentWeekStreak(derived.activity, now);
 
-  return { baseXp, xp, weekXp, monthXp, activeWeeks, level: levelForXp(xp), trophies, awardTiers };
+  // v1.4.16 (#213): waar de XP van deze week vandaan komt (kaart "Jouw week" op het scorebord).
+  const weekSources = emptyXpSources();
+  for (const event of baseXpEvents) {
+    if (!inThisWeek(event.at)) continue;
+    weekSources[event.source].xp += event.xp;
+    weekSources[event.source].count += event.source === "quiz" ? event.xp / xpRewards.quizCorrectAnswer : 1;
+  }
+  for (const trophy of earnedTrophies) {
+    if (!inThisWeek(trophy.earnedAt)) continue;
+    weekSources.trophy.xp += trophyXp[trophy.grade];
+    weekSources.trophy.count += 1;
+  }
+
+  return { baseXp, xp, weekXp, monthXp, activeWeeks, weekSources, level: levelForXp(xp), trophies, awardTiers };
 }
 
 const gradeNames: Record<TrophyGrade, readonly [string, string]> = {
