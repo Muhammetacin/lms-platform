@@ -184,17 +184,17 @@ export function initialsFor(name: string) {
   return words.slice(0, 2).map((part) => [...part][0] ?? "").join("").toLocaleUpperCase("nl-BE") || "?";
 }
 
-/** Vaste kleur per persoon of klas (uit het id), wit op een kleur uit het cursusbeeldpalet (contrast >= 4.5:1). */
+/** Vaste kleur per persoon of klas (uit de naam, zodat de kleur na een nieuwe seed of import gelijk blijft), wit op een kleur uit het cursusbeeldpalet (contrast >= 4.5:1). */
 export function avatarColorFor(seed: string) {
   let hash = 0;
   for (const character of seed) hash = (hash * 31 + character.codePointAt(0)!) >>> 0;
   return avatarColors[hash % avatarColors.length]!;
 }
 
-export function KAvatar({ name, seed, size = 40, shape = "circle" }: { name: string; seed: string; size?: 32 | 40 | 56 | 72; shape?: "circle" | "tile" }) {
+export function KAvatar({ name, seed, size = 40, shape = "circle" }: { name: string; /** Standaard de naam. */ seed?: string; size?: 32 | 40 | 56 | 72; shape?: "circle" | "tile" }) {
   return h("span", {
     className: "k-avatar", "data-size": size, "data-shape": shape, "aria-hidden": true,
-    style: { backgroundColor: avatarColorFor(seed) },
+    style: { backgroundColor: avatarColorFor(seed ?? name) },
   }, initialsFor(name));
 }
 

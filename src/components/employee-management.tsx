@@ -370,7 +370,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
                 key: employee.id,
                 cells: {
                   name: <span className="k-person-cell">
-                    <KAvatar name={name} seed={employee.id} />
+                    <KAvatar name={name} />
                     <span className="k-person-cell-text">
                       {canOpen ? <Link className="k-person-cell-name" href={profileHref}>{name}</Link> : <span className="k-person-cell-name">{name}</span>}
                       <span className="k-person-cell-meta">{employee.email}</span>
@@ -744,7 +744,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
     <div className="admin-page employee-profile-page k-admin-page">
       <KCrumbs label={t("Kruimelpad", "Gezinti yolu")} items={[{ href: "/admin/employees", label: t("Leerlingen", "Öğrenciler") }, { label: displayName }]} />
       <header className="k-card person-hero">
-        <KAvatar name={displayName} seed={profile.id} size={72} />
+        <KAvatar name={displayName} size={72} />
         <div className="person-hero-text">
           <p className="k-eyebrow">{organizationRoleLabel(profile.role, language)}</p>
           <h1 className={displayName === profile.email ? "employee-profile-heading--email" : undefined}>{displayName}</h1>
