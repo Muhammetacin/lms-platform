@@ -51,7 +51,11 @@ test("the demo seed builds a lively school, can run again and never touches anot
     const stats = await db.$transaction((transaction) => readMemberStats(transaction, organizationId, { now }));
     assert.ok(stats.filter(({ xp }) => xp > 0).length >= learners.length - 2);
     assert.ok(stats.some(({ level }) => level >= 10));
-    assert.ok(stats.some(({ weekXp }) => weekXp > 0) || ![0, 1, 6].includes(now.getUTCDay()));
+    // The week starts on Monday (Brussels). Only once this weekend's Saturday lesson (09:00 UTC) has passed,
+    // and before Monday starts in Brussels (Sunday 23:00 UTC), must this week have XP. On Monday it never does.
+    const day = now.getUTCDay(), hour = now.getUTCHours();
+    const weekendLessonPassed = (day === 6 && hour >= 10) || (day === 0 && hour < 22);
+    assert.ok(stats.some(({ weekXp }) => weekXp > 0) || !weekendLessonPassed);
     assert.ok(stats.some(({ trophies }) => trophies.filter(({ earned }) => earned).length >= 5));
 
     // Class badges: stored with the stored teacher account and counted in the review list.

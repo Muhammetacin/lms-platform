@@ -9,12 +9,14 @@ import { listOrganizations } from "@/lib/organization-directory";
 import { canManageOrganizationSettings } from "@/lib/organization-directory-policy";
 import { getTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { OrganizationTable } from "./organization-table";
+import { requirePrivacyConsent } from "@/lib/privacy-consent-server";
 
 export default async function OrganizationsPage({ searchParams }: {
   searchParams: Promise<{ status?: string }>;
 }) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
+  await requirePrivacyConsent();
 
   const [language, directory, tenant, access, { status }] = await Promise.all([
     readInterfaceLanguage(),

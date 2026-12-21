@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.8 — 2026-12-21
+
+- Privacyverklaring bevestigen: na het aanmelden bevestigt iedereen eerst met een vinkje dat de privacyverklaring gelezen is; zonder bevestiging opent de leeromgeving en het beheer niet. Versie en tijdstip worden bewaard, en na een wijziging van de verklaring vraagt Kademe het opnieuw (#228).
+
 ## v1.4.7 — 2026-12-20
 
 - Cursusbeeld: elke cursus krijgt vast een eigen beeld uit kleur en geometrisch motief (8 kleuren × 6 motieven) op Mijn cursussen en in de catalogus (demo-cursussen houden een vaste id); iconenset uitgebreid tot 59 iconen.

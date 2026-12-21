@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Pool } from "pg";
 import { hashPassword } from "../../src/lib/auth-core.ts";
+import { PRIVACY_VERSION } from "../../src/lib/privacy-consent-core.ts";
 import { assertCurrentDatabase, validateE2EDatabaseUrl } from "./support/database-url.ts";
 import type { E2EData } from "./support/fixtures.ts";
 
@@ -50,9 +51,10 @@ export default async function globalSetup() {
       );
       for (const { user, organizationId, active, passwordHash } of seedUsers) {
         const userId = randomUUID();
+        // Seeded accounts already confirmed the privacy statement (LMS-179); privacy-consent.spec.ts covers the screen.
         await db.query(
-          'INSERT INTO "User" ("id", "email", "name", "createdAt", "updatedAt") VALUES ($1, $2, $3, NOW(), NOW())',
-          [userId, user.email, user.role],
+          'INSERT INTO "User" ("id", "email", "name", "privacyAcceptedVersion", "privacyAcceptedAt", "createdAt", "updatedAt") VALUES ($1, $2, $3, $4, NOW(), NOW(), NOW())',
+          [userId, user.email, user.role, PRIVACY_VERSION],
         );
         await db.query(
           'INSERT INTO "PasswordCredential" ("id", "userId", "passwordHash", "createdAt", "updatedAt") VALUES ($1, $2, $3, NOW(), NOW())',

@@ -7,6 +7,7 @@ import { FeedbackReportButton } from "@/components/feedback-report";
 import { loadCoursePreview } from "@/lib/course-preview-core";
 import { coursePreviewStore } from "@/lib/course-preview-store";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { requirePrivacyConsent } from "@/lib/privacy-consent-server";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -14,6 +15,7 @@ export const revalidate = 0;
 export default async function CoursePreviewPage({
   params,
 }: { params: Promise<{ courseId: string }> }) {
+  await requirePrivacyConsent();
   const language = await readInterfaceLanguage();
   const { courseId } = await params;
   let organizationId: string;

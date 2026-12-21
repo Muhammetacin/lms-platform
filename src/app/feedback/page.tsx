@@ -21,6 +21,7 @@ import { interfaceText, type InterfaceLanguage } from "@/lib/interface-language"
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { RELEASE_VERSION } from "@/lib/release-version";
 import "@/components/feedback.css";
+import { requirePrivacyConsent } from "@/lib/privacy-consent-server";
 import "./triage.css";
 
 export const dynamic = "force-dynamic";
@@ -99,6 +100,7 @@ function FeedbackFilterBar({ language, filters, schools, epics }: {
 }
 
 export default async function FeedbackTriagePage({ searchParams }: { searchParams: SearchParams }) {
+  await requirePrivacyConsent();
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
   const filters = parseFeedbackQueueFilters(toParams(await searchParams));
