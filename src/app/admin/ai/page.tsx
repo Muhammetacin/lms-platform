@@ -70,6 +70,7 @@ export default async function AiSettingsPage() {
       {view.canManage ? <PlatformAiSettings view={view} language={language} /> : (
         <section className="k-stat-row" aria-label={t("AI voor deze school", "Bu okul için yapay zekâ")}>
           <AiStatusTile enabled={view.enabled} language={language} />
+          {view.enabled ? <AiUsageCard percent={view.usagePercent} language={language} /> : null}
           <p className="k-note" data-tone="info">
             <UiIcon name="info" />
             <span>{view.enabled
@@ -79,6 +80,25 @@ export default async function AiSettingsPage() {
           </p>
         </section>
       )}
+    </div>
+  );
+}
+
+/** v1.6.0: the school sees its usage only as a percentage of the month's limit, never an amount or model. */
+function AiUsageCard({ percent, language }: { percent: number; language: InterfaceLanguage }) {
+  const t = interfaceText(language);
+  const nextMonth = new Date();
+  nextMonth.setUTCDate(1);
+  nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
+  const month = new Intl.DateTimeFormat(language === "tr" ? "tr-TR" : "nl-BE", { day: "numeric", month: "long", timeZone: "Europe/Brussels" }).format(nextMonth);
+  return (
+    <div className="k-card ai-budget">
+      <p className="ai-budget-label">{t("Gebruik deze maand", "Bu ayki kullanım")}</p>
+      <p className="ai-budget-value">{percent} %</p>
+      <KProgressBar done={percent} total={100} language={language} label={t("Gebruik van de maandlimiet van de school", "Okulun aylık sınırının kullanımı")} text={`${percent} %`} />
+      <p className="k-muted">{percent >= 100
+        ? t(`De limiet van deze maand is bereikt. Op ${month} kan het weer.`, `Bu ayın sınırına ulaşıldı. ${month} tarihinde yeniden kullanılabilir.`)
+        : t(`Van de gebruikslimiet van jullie school. Op ${month} begint een nieuwe maand.`, `Okulunuzun kullanım sınırından. ${month} tarihinde yeni ay başlar.`)}</p>
     </div>
   );
 }
@@ -113,7 +133,7 @@ function PlatformAiSettings({ view, language }: { view: AiPlatformView; language
           {overBudget ? <KStatusText status="warning">{t("Budget op: nieuwe voorstellen kunnen pas volgende maand.", "Bütçe doldu: yeni öneriler gelecek ay.")}</KStatusText> : null}
         </div>
       </section>
-      <AiSettingsForm settings={settings} />
+      <AiSettingsForm settings={settings} defaultModel={view.defaultModel} />
     </>
   );
 }

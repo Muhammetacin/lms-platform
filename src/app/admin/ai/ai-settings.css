@@ -158,3 +158,9 @@
 .ai-settings-fields .form-field {
   margin: 0;
 }
+
+/* v1.6.0: the model select never makes a 320px screen wider. */
+.ai-settings-fields select {
+  width: 100%;
+  max-width: 100%;
+}

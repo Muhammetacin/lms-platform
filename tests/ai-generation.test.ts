@@ -4,6 +4,7 @@ import { AuthorizationError, type OrganizationPermission } from "../src/lib/auth
 import {
   AiGeneratorError,
   aiBudgetExhausted,
+  aiUsagePercent,
   aiCostMicroUsd,
   createAiSettingsHandlers,
   defaultAiModel,
@@ -36,15 +37,20 @@ class MemoryAiStore implements AiGenerationStore {
   async saveSettings(id: string, settings: AiSettings) { this.settings.set(id, settings); return settings; }
   async usage(id: string, monthStart: Date) {
     const rows = this.rows.filter((row) => row.organizationId === id && row.createdAt >= monthStart);
-    return { monthCostMicroUsd: rows.reduce((sum, row) => sum + row.costMicroUsd, 0), monthGenerations: rows.length };
+    const cost = (list: Row[]) => list.reduce((sum, row) => sum + row.costMicroUsd, 0);
+    return {
+      monthCostMicroUsd: cost(rows),
+      monthGenerations: rows.length,
+      limitCostMicroUsd: cost(rows.filter((row) => row.status !== "FAILED")),
+    };
   }
   async reserve(id: string, reservation: AiReservation) {
     const settings = await this.getSettings(id);
     if (!settings.enabled) return { kind: "disabled" as const };
-    if (aiBudgetExhausted(settings, (await this.usage(id, reservation.monthStart)).monthCostMicroUsd)) {
+    if (aiBudgetExhausted(settings, (await this.usage(id, reservation.monthStart)).limitCostMicroUsd)) {
       return { kind: "budget_exhausted" as const };
     }
-    const today = this.rows.filter((row) => row.organizationId === id && row.userId === reservation.userId && row.createdAt >= reservation.dayStart);
+    const today = this.rows.filter((row) => row.organizationId === id && row.userId === reservation.userId && row.createdAt >= reservation.dayStart && row.status !== "FAILED");
     if (today.length >= settings.dailyLimitPerMember) return { kind: "daily_limit" as const };
     const row = { ...reservation, id: crypto.randomUUID(), organizationId: id, status: "PENDING", costMicroUsd: 0, createdAt: now };
     this.rows.push(row);
@@ -102,12 +108,12 @@ const request: AiGenerationRequest = {
 };
 
 test("AI settings accept only complete, bounded values", () => {
-  assert.deepEqual(parseAiSettingsUpdate({ enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 30 }),
-    { enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 30 });
-  assert.equal(parseAiSettingsUpdate({ enabled: true, monthlyBudgetCents: -1, dailyLimitPerMember: 30 }), null);
-  assert.equal(parseAiSettingsUpdate({ enabled: true, monthlyBudgetCents: 1.5, dailyLimitPerMember: 30 }), null);
-  assert.equal(parseAiSettingsUpdate({ enabled: true, monthlyBudgetCents: 100, dailyLimitPerMember: 0 }), null);
-  assert.equal(parseAiSettingsUpdate({ enabled: "yes", monthlyBudgetCents: 100, dailyLimitPerMember: 1 }), null);
+  assert.deepEqual(parseAiSettingsUpdate({ enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 30, model: null }),
+    { enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 30, model: null });
+  assert.equal(parseAiSettingsUpdate({ enabled: true, monthlyBudgetCents: -1, dailyLimitPerMember: 30, model: null }), null);
+  assert.equal(parseAiSettingsUpdate({ enabled: true, monthlyBudgetCents: 1.5, dailyLimitPerMember: 30, model: null }), null);
+  assert.equal(parseAiSettingsUpdate({ enabled: true, monthlyBudgetCents: 100, dailyLimitPerMember: 0, model: null }), null);
+  assert.equal(parseAiSettingsUpdate({ enabled: "yes", monthlyBudgetCents: 100, dailyLimitPerMember: 1, model: null }), null);
   assert.equal(parseAiSettingsUpdate({ enabled: true, monthlyBudgetCents: 100, dailyLimitPerMember: 1, apiKey: "x" }), null);
   assert.equal(parseAiSettingsUpdate([]), null);
 });
@@ -140,13 +146,13 @@ test("generation is refused when AI is not configured or disabled", async () => 
 
 test("learners cannot generate", async () => {
   const store = new MemoryAiStore();
-  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 5 });
+  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 5, model: null });
   await assert.rejects(runAiGeneration(dependencies(store, fakeGenerator(), "MEMBER"), request), AuthorizationError);
 });
 
 test("a successful generation is stored as a draft with tokens and cost", async () => {
   const store = new MemoryAiStore();
-  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 5 });
+  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 5, model: null });
   const result = await runAiGeneration(dependencies(store, fakeGenerator()), request);
   assert.equal(result.kind, "ok");
   const [row] = store.rows;
@@ -159,7 +165,7 @@ test("a successful generation is stored as a draft with tokens and cost", async 
 
 test("invalid output, refusals and outages are logged as failures", async () => {
   const store = new MemoryAiStore();
-  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 10 });
+  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 10, model: null });
   const invalid = await runAiGeneration(dependencies(store, fakeGenerator("invalid")), request);
   assert.equal(invalid.kind === "error" && invalid.code, "ai_invalid_output");
   const refused = await runAiGeneration(dependencies(store, fakeGenerator("refused")), request);
@@ -175,7 +181,7 @@ test("invalid output, refusals and outages are logged as failures", async () => 
 
 test("the daily limit per teacher and the monthly budget stop new generations", async () => {
   const store = new MemoryAiStore();
-  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 2 });
+  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 2, model: null });
   const generator = fakeGenerator();
   await runAiGeneration(dependencies(store, generator), request);
   await runAiGeneration(dependencies(store, generator), request);
@@ -183,10 +189,41 @@ test("the daily limit per teacher and the monthly budget stop new generations", 
 
   const budgetStore = new MemoryAiStore();
   // Budget of 4 cents = exactly one Sonnet quiz.
-  budgetStore.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 4, dailyLimitPerMember: 20 });
+  budgetStore.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 4, dailyLimitPerMember: 20, model: null });
   assert.equal((await runAiGeneration(dependencies(budgetStore, generator), request)).kind, "ok");
   assert.deepEqual(await runAiGeneration(dependencies(budgetStore, generator), request), { kind: "error", code: "ai_paused" });
   assert.equal(generator.calls, 3);
+});
+
+function usageRow(): Row {
+  return {
+    id: crypto.randomUUID(), organizationId, userId, kind: "QUIZ", model: defaultAiModel, sourceLessonIds: [], request: {},
+    monthStart: now, dayStart: now, status: "DRAFT", costMicroUsd: 0, createdAt: now,
+  };
+}
+
+test("the school's usage is a whole percentage, 100 once nothing more can be made", () => {
+  assert.equal(aiUsagePercent({ monthlyBudgetCents: 1_000 }, 0), 0);
+  assert.equal(aiUsagePercent({ monthlyBudgetCents: 1_000 }, 4_099_999), 40);
+  assert.equal(aiUsagePercent({ monthlyBudgetCents: 1_000 }, 9_999_999), 99);
+  assert.equal(aiUsagePercent({ monthlyBudgetCents: 1_000 }, 10_000_000), 100);
+  assert.equal(aiUsagePercent({ monthlyBudgetCents: 0 }, 0), 100);
+});
+
+test("a failed attempt does not count for the daily limit or the school's limit", async () => {
+  const store = new MemoryAiStore();
+  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 4, dailyLimitPerMember: 1, model: null });
+  assert.equal((await runAiGeneration(dependencies(store, fakeGenerator("invalid")), request)).kind, "error");
+  assert.equal((await runAiGeneration(dependencies(store, fakeGenerator()), request)).kind, "ok");
+});
+
+test("the generator uses the model the platform administrator chose for the school", async () => {
+  const store = new MemoryAiStore();
+  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 5, model: "claude-haiku-5-5" });
+  const asked: Array<string | null | undefined> = [];
+  const generator = fakeGenerator();
+  await runAiGeneration({ ...dependencies(store, generator), getGenerator: (model) => { asked.push(model); return generator; } }, request);
+  assert.deepEqual(asked, ["claude-haiku-5-5"]);
 });
 
 function jsonRequest(body: unknown) {
@@ -208,7 +245,7 @@ function settingsHandlers(store: MemoryAiStore, role: TenantContext["role"], { c
 test("only the platform administrator manages AI settings and sees budget, usage and model", async () => {
   const store = new MemoryAiStore();
   const platform = settingsHandlers(store, "OWNER", { platformAdmin: true });
-  const update = { enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 25 };
+  const update = { enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 25, model: "claude-haiku-5-5" };
   const saved = await platform.PUT(jsonRequest(update));
   assert.equal(saved.status, 200);
   assert.deepEqual(await saved.json(), { settings: update });
@@ -216,21 +253,29 @@ test("only the platform administrator manages AI settings and sees budget, usage
   assert.deepEqual(await (await platform.GET()).json(), {
     canManage: true,
     settings: update,
-    usage: { monthCostCents: 0, monthGenerations: 0 },
+    usage: { monthCostCents: 0, monthGenerations: 0, usagePercent: 0 },
     configured: true,
-    model: defaultAiModel,
+    // The school's own choice wins over the server default.
+    model: "claude-haiku-5-5",
+    defaultModel: defaultAiModel,
   });
 });
 
-test("nobody of the school changes AI settings or sees more than on or off", async () => {
+test("nobody of the school changes AI settings or sees more than on or off and the usage percentage", async () => {
   const store = new MemoryAiStore();
-  const settings = { enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 25 };
+  const settings = { enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 25, model: "claude-opus-5-5" };
+  // $20.48 of $50 = 40.96 % → 40 %; a failed attempt does not count.
+  store.rows.push(
+    { ...usageRow(), costMicroUsd: 20_480_000, status: "DRAFT" },
+    { ...usageRow(), costMicroUsd: 9_000_000, status: "FAILED" },
+  );
   store.settings.set(organizationId, settings);
   for (const role of ["COACH", "ADMIN", "OWNER"] as const) {
     const handlers = settingsHandlers(store, role);
     assert.equal((await handlers.PUT(jsonRequest({ ...settings, enabled: false }))).status, 403, role);
-    assert.deepEqual(await (await handlers.GET()).json(), { canManage: false, enabled: true }, role);
-    assert.deepEqual(await (await settingsHandlers(store, role, { configured: false }).GET()).json(), { canManage: false, enabled: false }, role);
+    assert.deepEqual(await (await handlers.GET()).json(), { canManage: false, enabled: true, usagePercent: 40 }, role);
+    assert.deepEqual(await (await settingsHandlers(store, role, { configured: false }).GET()).json(),
+      { canManage: false, enabled: false, usagePercent: 0 }, role);
   }
   assert.equal((await settingsHandlers(store, "MEMBER").GET()).status, 403);
   assert.equal((await settingsHandlers(store, "MEMBER").PUT(jsonRequest(settings))).status, 403);
@@ -247,6 +292,6 @@ test("untrusted settings requests are rejected", async () => {
     isTrustedRequest: () => false,
     readBody: (request) => request.json(),
   });
-  assert.equal((await handlers.PUT(jsonRequest({ enabled: true, monthlyBudgetCents: 1, dailyLimitPerMember: 1 }))).status, 403);
+  assert.equal((await handlers.PUT(jsonRequest({ enabled: true, monthlyBudgetCents: 1, dailyLimitPerMember: 1, model: null }))).status, 403);
   assert.equal(store.settings.size, 0);
 });

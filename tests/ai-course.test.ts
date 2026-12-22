@@ -108,9 +108,9 @@ function generationStore(enabled = true): AiGenerationStore & { completions: unk
   return {
     completions: [],
     requests: [],
-    async getSettings() { return { enabled, monthlyBudgetCents: 1_000, dailyLimitPerMember: 20 }; },
+    async getSettings() { return { enabled, monthlyBudgetCents: 1_000, dailyLimitPerMember: 20, model: null }; },
     async saveSettings(_org, settings) { return settings; },
-    async usage() { return { monthCostMicroUsd: 0, monthGenerations: 0 }; },
+    async usage() { return { monthCostMicroUsd: 0, monthGenerations: 0, limitCostMicroUsd: 0 }; },
     async reserve(_org, reservation) {
       this.requests.push(reservation);
       return enabled ? { kind: "reserved" as const, id: generationId } : { kind: "disabled" as const };

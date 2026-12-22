@@ -94,7 +94,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Het e-mailadres is het inlogadres voor het hele platform en kan niet gewijzigd worden.
 - Een **uitnodiging** kan alleen voor een actieve leerling zonder wachtwoord. De link is **72 uur** geldig en werkt één keer. Een nieuwe uitnodiging maakt de vorige ongeldig. Deactiveren maakt openstaande uitnodigingen ongeldig.
 - Bij het activeren kiest de leerling een wachtwoord van **minstens 12 tekens**. Daarna meldt hij zich gewoon aan.
-- Een sessie blijft **7 dagen** geldig na het **laatste bezoek** (sinds v1.5.8, #267): wie Kademe gebruikt, wordt niet midden in een les afgemeld. Uiterlijk **30 dagen** na het aanmelden meld je opnieuw aan.
+- Een sessie blijft **7 dagen** geldig na het **laatste bezoek** (sinds v1.6.2, #267): wie Kademe gebruikt, wordt niet midden in een les afgemeld. Uiterlijk **30 dagen** na het aanmelden meld je opnieuw aan.
 - Te veel mislukte aanmeldpogingen worden afgeremd: meer dan 10 per account of 150 per netwerkadres binnen 5 minuten geeft een wachttijd van 5 minuten. Alleen **mislukte** pogingen tellen (sinds v1.5.7, #266): een hele klas of school kan tegelijk vanaf hetzelfde netwerk aanmelden.
 - **Wachtwoord vergeten** (sinds v1.2.6, #162): via "Wachtwoord vergeten?" op het aanmeldscherm vraagt iemand een herstellink aan. Het scherm zegt altijd hetzelfde, ook als het adres niet bestaat. Alleen wie al een wachtwoord heeft en actief lid is van een actieve school (of de platformbeheerder) krijgt een mail. Afremmen: hoogstens 3 aanvragen per e-mailadres en 10 per netwerkadres per 5 minuten.
 - De **herstellink** werkt één keer en is **1 uur** geldig; een nieuwe link maakt de vorige ongeldig. Het nieuwe wachtwoord heeft minstens 12 tekens. Na het wijzigen is de persoon **overal afgemeld** (alle sessies gewist).
@@ -159,8 +159,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - De leerling ziet nooit de juiste antwoorden vooraf.
 - **Na een poging** (sinds v1.4.14) ziet de leerling per vraag zijn eigen antwoord en of het goed of fout was. Het **juiste antwoord** ziet hij pas als er **geen poging meer over** is (beperkt aantal pogingen, alle gebruikt). Met pogingen over, of zonder grens, blijft het juiste antwoord verborgen, zodat de leerling het zelf opnieuw kan proberen. Een kruiswoordraadsel toont geen overzicht per woord.
 - De leerling maakt een quiz **één vraag per scherm** ("Vraag 3 van 8"), na een startscherm met het aantal vragen, de slaaggrens en de poging (met een waarschuwing bij de laatste poging).
-- **Antwoorden bewaren** (sinds v1.5.8, #267): de antwoorden van een lopende poging blijven in het tabblad van de leerling staan bij verversen, wegvallen van internet of opnieuw aanmelden, tot hij indient of het tabblad sluit. Een andere leerling op dezelfde computer ziet ze niet. Wijzigt de leraar de vragen, dan vervallen ze. Opnieuw indienen na een verbroken verbinding telt niet dubbel.
-- **Foutscherm** (sinds v1.5.8): gaat een pagina stuk, dan leest de gebruiker in NL of TR dat het niet aan hem ligt, met een knop om opnieuw te proberen en een foutcode voor een melding.
+- **Antwoorden bewaren** (sinds v1.6.2, #267): de antwoorden van een lopende poging blijven in het tabblad van de leerling staan bij verversen, wegvallen van internet of opnieuw aanmelden, tot hij indient of het tabblad sluit. Een andere leerling op dezelfde computer ziet ze niet. Wijzigt de leraar de vragen, dan vervallen ze. Opnieuw indienen na een verbroken verbinding telt niet dubbel.
+- **Foutscherm** (sinds v1.6.2): gaat een pagina stuk, dan leest de gebruiker in NL of TR dat het niet aan hem ligt, met een knop om opnieuw te proberen en een foutcode voor een melding.
 
 ### 5.5 Opdrachten
 - De leerling levert een tekst in (tot 10.000 tekens).
@@ -254,8 +254,10 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ## 10. AI-cursusassistent
 
 - Vaste regel: alles wat de AI maakt, moet ook **handmatig** kunnen. De AI is een extra knop, nooit de enige weg.
-- De AI staat per school standaard **uit**. Alleen de **platformbeheerder** zet hem per school aan of uit (open de school en ga naar AI-assistent, `/admin/ai`) en stelt een maandbudget in dollar (tot $ 10.000, standaard 0) en een daglimiet per persoon (tot 500, standaard 20) in (sinds v1.4.34, besluit Muhammet 22 december 2026).
-- **De school ziet het budget, het verbruik en het AI-model nooit**, ook de directeur niet: niet op de pagina, niet via de API en niet in het auditlog. Leraren, schoolbeheerders en de directeur zien op de AI-pagina alleen de uitleg en of de AI aan of uit staat.
+- De AI staat per school standaard **uit**. Alleen de **platformbeheerder** zet hem per school aan of uit (open de school en ga naar AI-assistent, `/admin/ai`) en stelt een maandbudget in dollar (tot $ 10.000, standaard 0) en een daglimiet per persoon (tot 500, standaard 20) in (sinds v1.4.34, besluit Muhammet 22 december 2026). Sinds v1.6.0 kiest hij per school ook het **AI-model** (Snel en zuinig, Standaard of Sterkst); zonder keuze geldt het standaardmodel van de server.
+- **De school ziet het budget, het bedrag en het AI-model nooit**, ook de directeur niet: niet op de pagina, niet via de API en niet in het auditlog. Leraren, schoolbeheerders en de directeur zien op de AI-pagina de uitleg, of de AI aan of uit staat en, als hij aan staat, het **gebruik van deze maand als percentage** van de gebruikslimiet van de school (sinds v1.6.0, goedgekeurde mockup AI-werkplek 22 december 2026). Het percentage is afgerond naar beneden en staat pas op 100 % als er niets meer gemaakt kan worden.
+- Een **mislukte poging** (storing, weigering of onbruikbaar antwoord van de AI) telt niet mee voor de gebruikslimiet van de school en niet voor de daglimiet per persoon (sinds v1.6.0). De platformbeheerder ziet de kosten ervan wel in het totaal.
+- **Eerder gemaakt** (sinds v1.6.0): elk AI-voorstel blijft bewaard met wie het maakte, wanneer en wat ermee gebeurde (nog nakijken, toegevoegd, cursus in concept, weggegooid). Een leraar ziet alleen de eigen voorstellen; de schoolbeheerder en de directeur zien alle voorstellen van de school. Kosten, tokens of het model staan er nooit bij. Een voorstel dat nog wacht, kan de maker (of de schoolbeheerder of directeur) weggooien; de inhoud verdwijnt dan meteen. Een voorstel dat niet is toegevoegd, verdwijnt na **30 dagen** uit de lijst en `pnpm db:retention-cleanup` wist dan de inhoud; de logregel blijft tot het AI-logboek na 1 jaar wordt gewist. Toegevoegde voorstellen blijven in de lijst staan.
 - Leraren, schoolbeheerders en de directeur kunnen met de AI een quiz, toets, examen, kruiswoordraadsel, opdracht of cursusopzet laten voorstellen. Bronnen zijn lessen van de cursus (quiz/opdracht tot 5 lessen, toets/examen tot 30 lessen of de hele cursus) of een PDF.
 - De AI maakt altijd een **concept**. De leraar controleert en past het zelf toe; niets gaat automatisch naar leerlingen.
 - Er gaan **nooit leerlinggegevens** (namen, antwoorden, scores) naar de AI.
@@ -271,7 +273,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - **Bewaartermijn: 1 jaar (365 dagen, één schooljaar)**, gekozen op 12 december 2026. De opdracht `pnpm db:audit-cleanup` **wist oudere regels definitief** voor alle scholen; er blijft geen archief of kopie over. Met `--dry-run` telt hij alleen. De termijn kan met `AUDIT_RETENTION_DAYS` tussen 30 en 3650 dagen worden ingesteld; een ongeldige waarde stopt het opruimen.
 - Het opruimen moet dagelijks automatisch draaien via een geplande taak op Railway. Die is nog niet ingesteld en gebeurt alleen met toestemming van Muhammet. Tot dan wordt er niets gewist.
 - Wordt een school verwijderd, dan verdwijnt haar log mee.
-- Het AI-logboek (wie genereerde wat, tokens en kosten) wordt na **1 jaar** gewist door `pnpm db:retention-cleanup` (#170).
+- Het AI-logboek (wie genereerde wat, tokens en kosten) wordt na **1 jaar** gewist door `pnpm db:retention-cleanup` (#170). De inhoud van een AI-voorstel dat niet werd toegevoegd, wist dezelfde opdracht al na 30 dagen (sinds v1.6.0).
 
 ## 12. E-mail
 
