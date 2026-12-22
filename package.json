@@ -34,7 +34,7 @@
     "test:employee-invitation": "node --experimental-strip-types --test tests/employee-invitation.test.ts",
     "test:email-delivery": "node --experimental-strip-types --test tests/email-delivery.test.ts",
     "test:team": "node --experimental-strip-types --test tests/team.test.ts",
-    "test:team:db": "node --conditions=react-server --experimental-strip-types --test tests/team-postgres.test.ts tests/team-archive-postgres.test.ts",
+    "test:team:db": "node --conditions=react-server --experimental-strip-types --test --test-concurrency=1 tests/team-postgres.test.ts tests/team-archive-postgres.test.ts",
     "test:course": "node --experimental-strip-types --test tests/course.test.ts",
     "test:course-assignment": "node --experimental-strip-types --test tests/course-assignment.test.ts",
     "test:quiz": "node --experimental-strip-types --test tests/quiz.test.ts",

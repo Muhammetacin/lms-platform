@@ -162,6 +162,11 @@ export const visualPages: VisualPage[] = [
       return href;
     },
   },
+  // v1.4.30 (#216): het cursusvoorbeeld van de eerste cursus.
+  {
+    name: "cursusvoorbeeld", role: "schoolbeheerder", key: true,
+    path: async (page) => (await adminCourseSubpage("")(page)).replace(/^\/admin\/courses\/([0-9a-f-]{36})$/, "/courses/$1/preview"),
+  },
   // v1.4.34: AI-assistent; de school ziet alleen aan of uit, de platformbeheerder ook budget, verbruik en instellingen.
   { name: "ai-assistent", role: "schoolbeheerder", path: "/admin/ai" },
   { name: "ai-instellingen", role: "platformbeheerder", path: "/admin/ai" },
