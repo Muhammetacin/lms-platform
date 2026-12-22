@@ -4,10 +4,12 @@ import type { PrismaClient } from "../generated/prisma/client.ts";
 
 export const LOGIN_ACCOUNT_LIMIT = 10;
 export const LOGIN_SOURCE_LIMIT = 150;
+/** Wrong codes for the second step (or attempts to change it) per 5 minutes. */
+export const TWO_FACTOR_LIMIT = 5;
 export const LOGIN_RETRY_AFTER = 300;
 
 export function loginRateLimitKeys(headers: Headers, email: string, config: {
-  production: boolean; secret?: string; trustedHeader?: string; purpose?: "activation" | "reset";
+  production: boolean; secret?: string; trustedHeader?: string; purpose?: "activation" | "reset" | "two-factor";
 }) {
   const { production, secret, trustedHeader } = config;
   if (production && (!secret || Buffer.byteLength(secret) < 32 || !trustedHeader)) {

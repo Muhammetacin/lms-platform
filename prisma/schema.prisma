@@ -39,6 +39,7 @@ model User {
   privacyAcceptedVersion String?
   privacyAcceptedAt DateTime?
   passwordCredential PasswordCredential?
+  twoFactorCredential TwoFactorCredential?
   sessions     Session[]
   invitations  EmployeeInvitation[]
   passwordResets PasswordResetToken[]
@@ -49,6 +50,20 @@ model User {
   updatedAt    DateTime                 @updatedAt
 
   @@index([createdAt])
+}
+
+/// LMS-189 (#268): second step at sign-in (authenticator app). `secret` is encrypted; it counts once `enabledAt` is set.
+model TwoFactorCredential {
+  userId             String    @id @db.Uuid
+  secret             String
+  enabledAt          DateTime?
+  /// The 30-second step of the last accepted code, so a code works once.
+  lastUsedStep       Int?
+  /// SHA-256 of each unused recovery code.
+  recoveryCodeHashes String[]
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 model PasswordCredential {

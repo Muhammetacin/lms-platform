@@ -12,9 +12,10 @@ import {
   getSessionCookieOptions,
 } from "@/lib/auth-server";
 
+import { getTwoFactorStore } from "@/lib/two-factor-server";
 import { organizationSelectionCookie } from "@/lib/organization-selection";
 import {
-  createLoginRateLimitStore, loginRateLimitKeys, LOGIN_RETRY_AFTER, withLoginRateLimit,
+  createLoginRateLimitStore, loginRateLimitKeys, LOGIN_RETRY_AFTER, TWO_FACTOR_LIMIT, withLoginRateLimit,
 } from "@/lib/login-rate-limit";
 
 function rateLimited() {
@@ -33,7 +34,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid_request" }, { status: 403, headers: privateJsonHeaders });
   }
 
-  const credentials = parseLoginCredentials(await readJsonBody(request));
+  const body = await readJsonBody(request);
+  const credentials = parseLoginCredentials(body);
   if (!credentials) {
     return Response.json({ error: "invalid_request" }, { status: 400, headers: privateJsonHeaders });
   }
@@ -49,10 +51,40 @@ export async function POST(request: Request) {
     if (randomInt(32) === 0) {
       await limiter.pruneExpired().catch(() => console.error("Login rate limit cleanup failed."));
     }
-    const outcome = await withLoginRateLimit(limiter, keys, () => loginWithCredentials(credentials, authStore),
+
+    // LMS-189 (#268): after the right password an account with a second step also needs a code. Only a wrong code
+    // counts as a failed attempt; asking for the code does not.
+    const code = (body as Record<string, unknown>).code;
+    let codeError: "two_factor_required" | "invalid_code" | "login_rate_limited" | null = null;
+    async function secondStep(userId: string) {
+      const store = await getTwoFactorStore();
+      if (!code) {
+        if (await store.verify(userId, null) === "not_required") return true;
+        codeError = "two_factor_required";
+        return false;
+      }
+      const key = loginRateLimitKeys(request.headers, credentials!.email, {
+        production: process.env.NODE_ENV === "production", secret: process.env.LOGIN_RATE_LIMIT_SECRET,
+        trustedHeader: process.env.LOGIN_TRUSTED_CLIENT_IP_HEADER, purpose: "two-factor",
+      }).account;
+      const window = await limiter.reserve(key, TWO_FACTOR_LIMIT);
+      if (!window) { codeError = "login_rate_limited"; return false; }
+      const result = await store.verify(userId, code);
+      if (result === "invalid") { codeError = "invalid_code"; return false; }
+      await limiter.release(key, window);
+      return true;
+    }
+    const outcome = await withLoginRateLimit(limiter, keys, async () => {
+      const signedIn = await loginWithCredentials(credentials, authStore, new Date(), secondStep);
+      return signedIn ?? (codeError === "two_factor_required" ? codeError : null);
+    },
       () => console.error("Login rate limit reservation could not be released."));
     if (outcome.limited) return rateLimited();
     const { result } = outcome;
+    if (codeError === "login_rate_limited") return rateLimited();
+    if (result === "two_factor_required" || codeError === "invalid_code") {
+      return Response.json({ error: codeError }, { status: 401, headers: privateJsonHeaders });
+    }
     if (!result) {
       return Response.json({ error: "invalid_credentials" }, { status: 401, headers: privateJsonHeaders });
     }
