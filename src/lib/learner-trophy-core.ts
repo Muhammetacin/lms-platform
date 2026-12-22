@@ -87,17 +87,27 @@ export function attendanceStreak(attendance: Derived["attendance"], length: numb
 }
 
 const YEAR_DAYS = 365;
+/** LMS-182 (#261): a year with more excused absences than this does not count for "Een jaar lang present". */
+export const MAX_EXCUSED_PER_YEAR = 6;
 const dayOf = (date: Date) => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 
 /**
  * LMS-166: "Een jaar lang present": every lesson attended (late counts) for at least a year,
- * from the first lesson of the run to a lesson 365 days or more later. Any absence, also excused, breaks the run.
+ * from the first lesson of the run to a lesson 365 days or more later. An unexcused absence breaks the run.
+ * LMS-182: up to six excused absences are allowed within that year. With a seventh the year starts later:
+ * at the first lesson attended after the oldest excused absence.
  */
 export function yearOfAttendance(attendance: Derived["attendance"]): Earned {
-  let runStart: Date | null = null;
+  // First attended lesson before, between and after the excused absences that still fit in one year.
+  let starts: Array<Date | null> = [null];
   for (const entry of attendance) {
-    if (!attended(entry.status)) { runStart = null; continue; }
-    runStart ??= entry.at;
+    if (entry.status === "ABSENT") { starts = [null]; continue; }
+    if (entry.status === "EXCUSED") {
+      starts = [...starts, null].slice(-(MAX_EXCUSED_PER_YEAR + 1));
+      continue;
+    }
+    starts[starts.length - 1] ??= entry.at;
+    const runStart = starts.find((start) => start !== null)!;
     // Calendar days between the lesson dates, without the start time.
     if (Math.round((dayOf(entry.at) - dayOf(runStart)) / DAY) >= YEAR_DAYS) return { at: entry.at };
   }
@@ -239,8 +249,8 @@ export const yearPresentTrophy = {
   grade: "PLATINUM",
   title: ["Een jaar lang present", "Bir yıl boyunca derste"],
   description: [
-    "Wees een jaar lang in elke les aanwezig (te laat telt mee, elke afwezigheid onderbreekt).",
-    "Bir yıl boyunca her derste bulun (geç kalmak sayılır, her devamsızlık seriyi bozar).",
+    `Wees een jaar lang in elke les aanwezig. Te laat telt mee en je mag hoogstens ${MAX_EXCUSED_PER_YEAR} keer gewettigd afwezig zijn.`,
+    `Bir yıl boyunca her derste bulun. Geç kalmak sayılır; en fazla ${MAX_EXCUSED_PER_YEAR} kez izinli olabilirsin.`,
   ],
 } as const;
 
