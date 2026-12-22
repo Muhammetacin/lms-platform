@@ -788,7 +788,9 @@
 /* ---------- Lijst ---------- */
 
 .k-data-list {
-  overflow: hidden;
+  /* v1.4.32 (#217): een brede lijst schuift binnen haar eigen kader; relative houdt ook verborgen hulptekst binnen. */
+  position: relative;
+  overflow-x: auto;
   border: 2px solid var(--k-color-border);
   border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
@@ -2022,7 +2024,8 @@ a.k-person-cell-name,
 
 /* ---------- Tablet (v1.4.32, #217): 768 tot 1023 px ---------- */
 /* In een lijst krijgt de naam altijd genoeg ruimte; anders kneep de tabel de kolom tot één letter breed. */
-.k-data-list .k-person-cell-text {
+.k-data-list .k-person-cell-text,
+.k-data-list .organization-name > div {
   min-width: 10rem;
 }
 
