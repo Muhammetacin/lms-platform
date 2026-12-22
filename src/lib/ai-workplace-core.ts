@@ -65,8 +65,9 @@ export function aiBuilderHref(kind: AiWorkplaceKind, courseId: string, lessonId:
 
 /** Choices passed from a lesson's "Met de AI-assistent" button: only well-formed values are kept. */
 export function parseAiWorkplacePreset(params: { soort?: string; cursus?: string; les?: string }) {
-  const kind = aiWorkplaceKinds.includes(params.soort as AiWorkplaceKind) || params.soort === "EXAM"
-    ? params.soort as AiWorkplaceKind : null;
+  // An exam is made with the "Toets of examen" tile.
+  const soort = params.soort === "EXAM" ? "TEST" : params.soort;
+  const kind = aiWorkplaceKinds.includes(soort as AiWorkplaceKind) ? soort as AiWorkplaceKind : null;
   const id = /^[0-9a-f-]{36}$/i;
   return {
     kind,
