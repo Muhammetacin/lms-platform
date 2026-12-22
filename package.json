@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "1.4.32",
+  "version": "1.4.33",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -124,7 +124,7 @@
     "test:tenant-isolation:db": "node --conditions=react-server --experimental-strip-types --test tests/tenant-isolation-postgres.test.ts tests/employee-profile-postgres.test.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.18.0",
+    "@anthropic-ai/sdk": "1.21.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "csv-parse": "7.0.3",
@@ -134,10 +134,10 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "26.6.11",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "dotenv": "^18.0.10",
     "eslint": "9.39.2",
