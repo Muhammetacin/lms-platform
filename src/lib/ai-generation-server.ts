@@ -42,6 +42,10 @@ export const aiGenerationDependencies: AiGenerationDependencies = {
 const settingsDependencies = {
   requireTenantContext,
   requirePermission: requireOrganizationPermission,
+  async isPlatformAdmin(userId: string, organizationId: string) {
+    const [{ db }, { hasPlatformAdminAccess }] = await Promise.all([import("@/lib/db"), import("@/lib/platform-admin-access")]);
+    return hasPlatformAdminAccess(db, userId, organizationId);
+  },
   getStore,
   isConfigured: () => apiKey() !== null,
   model: aiModel,

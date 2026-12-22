@@ -4,15 +4,15 @@ import { expect, test } from "./support/fixtures.ts";
 import { apiRequest, assertNoHorizontalOverflow, login } from "./support/flows.ts";
 
 // v1.4.27 (#215d): AI-assistent en auditlog in Kademe 2.0-stijl.
-test("a school administrator switches the AI assistant on and saves the budget", async ({ page, e2e }) => {
-  await login(page, e2e.users.adminA);
-  const before = (await apiRequest(page, "/api/organizations/ai-settings", "GET")).body as { settings: { enabled: boolean; monthlyBudgetCents: number; dailyLimitPerMember: number } };
+test("only the platform administrator switches the AI on and sees the budget; the directeur sees on or off", async ({ page, browser, baseURL, e2e }) => {
+  const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
   try {
+    await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
+    await login(page, e2e.users.ownerA);
     await page.goto("/admin/ai");
     await expect(page.getByRole("heading", { name: "AI-assistent", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Zo werkt het" })).toBeVisible();
     const toggle = page.getByRole("switch", { name: "AI-assistent inschakelen voor leraren" });
-    if ((await toggle.getAttribute("aria-checked")) === "true") await toggle.click();
     await expect(toggle).toHaveAttribute("aria-checked", "false");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-checked", "true");
@@ -24,8 +24,28 @@ test("a school administrator switches the AI assistant on and saves the budget",
     await expect(page.getByRole("progressbar", { name: "Verbruik van het maandbudget" })).toHaveAttribute("aria-valuemax", "500");
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page);
+
+    // Dezelfde persoon als gewone directeur, en een schoolbeheerder: geen budget, verbruik, model of schakelaar.
+    await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
+    const admin = await (await browser.newContext({ baseURL })).newPage();
+    await login(admin, e2e.users.adminA);
+    for (const staff of [page, admin]) {
+      const response = await staff.goto("/admin/ai");
+      await expect(staff.getByRole("heading", { name: "Zo werkt het" })).toBeVisible();
+      await expect(staff.getByText("AI voor leraren")).toBeVisible();
+      await expect(staff.getByRole("switch")).toHaveCount(0);
+      await expect(staff.getByRole("progressbar")).toHaveCount(0);
+      // Ook niet verstopt in de broncode van de pagina.
+      expect(await response!.text()).not.toMatch(/budget|bütçe|claude-/i);
+      expect((await apiRequest(staff, "/api/organizations/ai-settings", "PUT", { enabled: false, monthlyBudgetCents: 0, dailyLimitPerMember: 1 })).status).toBe(403);
+      await staff.setViewportSize({ width: 375, height: 812 });
+      await assertNoHorizontalOverflow(staff);
+    }
+    await admin.context().close();
   } finally {
-    expect((await apiRequest(page, "/api/organizations/ai-settings", "PUT", before.settings)).status).toBe(200);
+    await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
+    await db.query('DELETE FROM "OrganizationAiSettings" WHERE "organizationId" = $1', [e2e.organizationA.id]);
+    await db.end();
   }
 });
 

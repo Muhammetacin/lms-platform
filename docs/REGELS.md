@@ -47,7 +47,8 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 | Cursussen toewijzen aan leerling of klas | ✅ | ✅ | ✅ | ❌ |
 | Klasbadges maken en uitreiken | ✅ | ✅ | ✅ | ❌ |
 | AI-assistent gebruiken (als die aanstaat) | ✅ | ✅ | ✅ | ❌ |
-| AI-instellingen en budget, AI-inhoud goedkeuren | ✅ | ✅ | ❌ | ❌ |
+| AI-inhoud goedkeuren | ✅ | ✅ | ❌ | ❌ |
+| AI aan- of uitzetten, budget en AI-model zien of instellen | alleen platformbeheerder | | | |
 | Rapporten bekijken en downloaden (CSV) | ✅ | ✅ | ❌ | ❌ |
 | Auditlog bekijken | ✅ | ❌ | ❌ | ❌ |
 | Herstellink voor wachtwoord sturen | ✅ (niet naar directeur) | ✅ (leerling, leraar) | ❌ | ❌ |
@@ -246,11 +247,12 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ## 10. AI-cursusassistent
 
 - Vaste regel: alles wat de AI maakt, moet ook **handmatig** kunnen. De AI is een extra knop, nooit de enige weg.
-- De AI staat per school standaard **uit**. Schoolbeheerder of directeur zet hem aan en stelt een maandbudget in dollar (tot $ 10.000, standaard 0) en een daglimiet per persoon (tot 500, standaard 20) in.
+- De AI staat per school standaard **uit**. Alleen de **platformbeheerder** zet hem per school aan of uit (open de school en ga naar AI-assistent, `/admin/ai`) en stelt een maandbudget in dollar (tot $ 10.000, standaard 0) en een daglimiet per persoon (tot 500, standaard 20) in (sinds v1.4.34, besluit Muhammet 22 december 2026).
+- **De school ziet het budget, het verbruik en het AI-model nooit**, ook de directeur niet: niet op de pagina, niet via de API en niet in het auditlog. Leraren, schoolbeheerders en de directeur zien op de AI-pagina alleen de uitleg en of de AI aan of uit staat.
 - Leraren, schoolbeheerders en de directeur kunnen met de AI een quiz, toets, examen, kruiswoordraadsel, opdracht of cursusopzet laten voorstellen. Bronnen zijn lessen van de cursus (quiz/opdracht tot 5 lessen, toets/examen tot 30 lessen of de hele cursus) of een PDF.
 - De AI maakt altijd een **concept**. De leraar controleert en past het zelf toe; niets gaat automatisch naar leerlingen.
 - Er gaan **nooit leerlinggegevens** (namen, antwoorden, scores) naar de AI.
-- Is het maandbudget op of de daglimiet bereikt, dan weigert het platform nieuwe aanvragen.
+- Is het maandbudget op of de daglimiet bereikt, dan weigert het platform nieuwe aanvragen. Bij een leeg budget leest de leraar alleen dat de AI-assistent deze maand niet meer beschikbaar is, zonder het woord budget.
 - Een cursus met AI-inhoud moet worden goedgekeurd door een schoolbeheerder of de directeur voordat hij gepubliceerd kan worden (zie 5.1).
 
 ## 11. Auditlog
