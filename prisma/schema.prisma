@@ -121,6 +121,8 @@ model OrganizationMembership {
   deactivatedAt  DateTime?
   /// Kademe 2.0 (v1.4.10): eigen keuze van de leerling voor rustig of feest; leeg = standaard van de klas.
   playfulnessChoice Playfulness?
+  /// LMS-186 (#265): eigen keuze van de leerling: klasgenoten zien trofeeën, badges en certificaten. Standaard uit.
+  rewardsShared  Boolean          @default(false)
   user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invitations    EmployeeInvitation[]
@@ -466,6 +468,7 @@ model CourseAward {
   courseTitle      String
   organizationName String
   recipientName    String
+  /// Niet meer in gebruik: sinds LMS-186 kiest de leerling voor alles samen (OrganizationMembership.rewardsShared).
   sharedWithColleagues Boolean @default(false)
   issuedAt         DateTime @default(now())
   course           Course @relation(fields: [courseId, organizationId], references: [id, organizationId], onDelete: Cascade)

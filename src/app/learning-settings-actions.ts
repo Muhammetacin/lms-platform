@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { AuthorizationError } from "@/lib/authorization-core";
 import { requireOrganizationPermission } from "@/lib/authorization";
-import { updateLeaderboardEnabled, updateOwnPlayfulness } from "@/lib/learning-settings-server";
+import { updateLeaderboardEnabled, updateOwnPlayfulness, updateOwnRewardsShared } from "@/lib/learning-settings-server";
 import { parsePlayfulness } from "@/lib/playfulness-core";
 import { getTenantContext } from "@/lib/tenant-context";
 
@@ -49,6 +49,24 @@ export async function saveOwnPlayfulness(form: FormData): Promise<LearningSettin
     if (!tenant) return "unauthenticated";
     const result = await updateOwnPlayfulness(tenant.organizationId, tenant.userId, choice);
     if (result === "saved") revalidatePath("/learn", "layout");
+    return result;
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** LMS-186 (#265): de leerling kiest of klasgenoten zijn trofeeën, badges en certificaten zien. */
+export async function saveOwnRewardsShared(form: FormData): Promise<LearningSettingsResult> {
+  const value = form.get("shared");
+  if (value !== "true" && value !== "false") return "invalid";
+  try {
+    const tenant = await getTenantContext().catch(() => null);
+    if (!tenant) return "unauthenticated";
+    const result = await updateOwnRewardsShared(tenant.organizationId, tenant.userId, value === "true");
+    if (result === "saved") {
+      revalidatePath("/learn/profile");
+      revalidatePath("/learn/profiles/[membershipId]", "page");
+    }
     return result;
   } catch (error) {
     return failure(error);

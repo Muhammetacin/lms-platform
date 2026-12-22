@@ -4,7 +4,7 @@
  * and everyone is asked again. The legal basis stays education (through the school): the
  * confirmation records that the user was informed, it is not consent as a legal basis.
  */
-export const PRIVACY_VERSION = "2026-12-21";
+export const PRIVACY_VERSION = "2026-12-22";
 
 export const privacyConsentPath = "/privacy/accept";
 

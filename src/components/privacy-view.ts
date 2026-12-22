@@ -51,7 +51,8 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
         list(
           t("Je naam, e-mailadres, rol en klas.", "Adın, e-posta adresin, rolün ve sınıfın."),
           t("Wat je leert: voltooide lessen, quizantwoorden en scores, opdrachten en de feedback van je leraar.", "Öğrendiklerin: tamamlanan dersler, sınav cevapları ve puanlar, ödevler ve öğretmeninin geri bildirimi."),
-          t("XP, levels, trofeeën, badges en certificaten.", "XP, seviyeler, kupalar, rozetler ve sertifikalar."),
+          t("Klasboek, als je school dat gebruikt: of je aanwezig, te laat of afwezig was in een les, of dat gewettigd was, en een korte opmerking van je leraar.", "Okulun kullanıyorsa sınıf defteri: bir derste var mıydın, geç mi kaldın, yok muydun, bu izinli miydi ve öğretmeninin kısa notu."),
+          t("XP, levels, trofeeën, badges en certificaten, met een notitie van je leraar bij een klasbadge.", "XP, seviyeler, kupalar, rozetler ve sertifikalar; sınıf rozetinde öğretmeninin notu da olabilir."),
           t("Een profielfoto, alleen als je er zelf een kiest.", "Profil fotoğrafı, sadece kendin seçersen."),
           t("Je wachtwoord bewaren we nooit leesbaar, alleen versleuteld.", "Parolan asla okunabilir şekilde saklanmaz, sadece şifrelenmiş olarak."),
           t("Bij personeel: een logboek van wijzigingen in het beheer (auditlog).", "Personel için: yönetimdeki değişikliklerin kaydı (denetim kaydı)."),
@@ -67,8 +68,10 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
 
     section("privacy-who-sees", t("Wie ziet wat?", "Kim neyi görür?"),
         list(
-          t("Je leraren, de schoolbeheerder en de directeur van je eigen school zien je voortgang.", "Kendi okulundaki öğretmenlerin, okul yöneticisi ve müdür ilerlemeni görür."),
-          t("Andere leerlingen van je school zien je naam, je profielfoto als je er een kiest, en op het scorebord je XP. Je kiest zelf of je beloningen zichtbaar zijn. Je e-mailadres zien ze niet.", "Okulundaki diğer öğrenciler adını, seçtiysen profil fotoğrafını ve skor tablosunda XP'ni görür. Ödüllerinin görünüp görünmeyeceğini sen seçersin. E-posta adresini göremezler."),
+          t("Je leraren, de schoolbeheerder en de directeur van je eigen school zien je voortgang en je aanwezigheid.", "Kendi okulundaki öğretmenlerin, okul yöneticisi ve müdür ilerlemeni ve devam durumunu görür."),
+          t("Leerlingen uit je klas zien je naam en je level, en op het scorebord je XP. Je trofeeën, badges en certificaten zien ze alleen als je dat zelf aanzet op je profiel. Leerlingen uit andere klassen zien niets van je.", "Sınıfındaki öğrenciler adını, seviyeni ve skor tablosunda XP'ni görür. Kupalarını, rozetlerini ve sertifikalarını sadece profilinde kendin açarsan görürler. Diğer sınıflardaki öğrenciler senin hakkında hiçbir şey görmez."),
+          t("Je e-mailadres, je profielfoto, je aanwezigheid, je antwoorden en wat je leraar over je schrijft, zien andere leerlingen nooit.", "E-posta adresini, profil fotoğrafını, devam durumunu, cevaplarını ve öğretmeninin senin hakkında yazdıklarını diğer öğrenciler asla görmez."),
+          t("Meldt je ouder zich aan met jouw account, dan ziet die alles wat jij ziet.", "Velin senin hesabınla giriş yaparsa senin gördüğün her şeyi görür."),
           t("Andere scholen zien niets van jouw school.", "Diğer okullar senin okulundan hiçbir şey göremez."),
         ),
       ),
@@ -76,14 +79,14 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
     section("privacy-services", t("Welke diensten gebruiken we?", "Hangi hizmetleri kullanıyoruz?"),
         list(
           t("Railway: de server en de database waar Kademe op draait.", "Railway: Kademe'nin çalıştığı sunucu ve veritabanı."),
-          t("Een e-maildienst: voor uitnodigingen en het herstellen van je wachtwoord.", "Bir e-posta hizmeti: davetler ve parola sıfırlama için."),
+          t("Een e-maildienst: voor uitnodigingen (met je naam en die van je school) en het herstellen van je wachtwoord.", "Bir e-posta hizmeti: davetler (adın ve okulunun adıyla) ve parola sıfırlama için."),
           t("Anthropic (AI): alleen als je school de AI-assistent gebruikt, en dan alleen met lesinhoud. Gegevens van leerlingen gaan nooit naar de AI.", "Anthropic (yapay zekâ): sadece okulun yapay zekâ asistanını kullanıyorsa ve sadece ders içeriğiyle. Öğrenci verileri asla yapay zekâya gönderilmez."),
         ),
       ),
 
     section("privacy-retention", t("Hoe lang?", "Ne kadar süre?"),
         list(
-          t("Je leergegevens blijven bewaard zolang je bij de school bent ingeschreven, tot de school je account verwijdert.", "Öğrenme verilerin okula kayıtlı olduğun sürece, okul hesabını silene kadar saklanır."),
+          t("Je leergegevens en je aanwezigheid blijven bewaard zolang je bij de school bent ingeschreven, tot de school je account verwijdert.", "Öğrenme verilerin ve devam durumun okula kayıtlı olduğun sürece, okul hesabını silene kadar saklanır."),
           t("Het auditlog: 1 jaar.", "Denetim kaydı: 1 yıl."),
           t("Schermafbeeldingen bij meldingen: 6 maanden na het afsluiten.", "Bildirimlerdeki ekran görüntüleri: kapatıldıktan 6 ay sonra silinir."),
         ),
@@ -138,7 +141,7 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
       h("header", { className: "privacy-head" },
         h("p", { className: "admin-eyebrow" }, t("Privacy en cookies", "Gizlilik ve çerezler")),
         h("h1", { id: "privacy-title" }, t("Hoe Kademe met je gegevens omgaat", "Kademe verilerini nasıl kullanır")),
-        h("p", { className: "privacy-updated" }, h(UiIcon, { name: "calendar" }), t("Laatst bijgewerkt op 21 december 2026.", "Son güncelleme: 21 Aralık 2026.")),
+        h("p", { className: "privacy-updated" }, h(UiIcon, { name: "calendar" }), t("Laatst bijgewerkt op 22 december 2026.", "Son güncelleme: 22 Aralık 2026.")),
         consent ? h("p", { className: "privacy-consent-intro" }, t(
           "Lees eerst hoe Kademe met je gegevens omgaat. Onderaan bevestig je dat je dit gelezen hebt; daarna kun je verder.",
           "Önce Kademe'nin verilerini nasıl kullandığını oku. En altta bunu okuduğunu onaylarsın; sonra devam edebilirsin.",

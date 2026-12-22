@@ -14,7 +14,7 @@ import { PortalAccessNotice } from "@/components/portal-access-notice";
 import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server";
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
-import { OwnPlayfulnessSetting } from "@/components/learning-settings";
+import { OwnPlayfulnessSetting, OwnRewardsSharedSetting } from "@/components/learning-settings";
 import { readLearnerLearningSettings } from "@/lib/learning-settings-server";
 
 export async function generateMetadata() {
@@ -67,6 +67,7 @@ export default async function LearnerProfilePage() {
       <LearnerAwardList awards={profile.awards} language={language} coverOrder={coverOrder} theme={theme} headingId="own-awards"
         title={t("Certificaten en badges", "Sertifikalar ve rozetler")}
         empty={t("Je hebt nog geen badges of certificaten behaald. Rond een cursus af om er een te halen.", "Henüz rozet veya sertifika kazanmadın. Bir kursu bitirerek kazanabilirsin.")} />
+      {settings ? <OwnRewardsSharedSetting shared={settings.rewardsShared} /> : null}
       {settings ? <OwnPlayfulnessSetting choice={settings.choice} classDefault={settings.classDefault} /> : null}
       <details className="profile-data">
         <summary>

@@ -12,7 +12,7 @@ Kademe stelt het leerplatform Kademe ter beschikking van de school. Daarbij verw
 
 ## 2. Welke gegevens, van wie en waarom
 - **Betrokkenen**: leerlingen, leraren, schoolbeheerders en de directeur van de school.
-- **Gegevens**: naam, e-mailadres, rol, klas, optioneel telefoonnummer, functie, afdeling en leerlingnummer; profielfoto (optioneel); leervoortgang, quizantwoorden en -scores, ingediende opdrachten en feedback, XP, trofeeën, badges en certificaten; inloggegevens (wachtwoord alleen als versleutelde hash); auditlog van acties van beheerders; meldingen met eventuele screenshots.
+- **Gegevens**: naam, e-mailadres, rol, klas, optioneel telefoonnummer, functie, afdeling en leerlingnummer; profielfoto (optioneel); leervoortgang, quizantwoorden en -scores, ingediende opdrachten en feedback, aanwezigheid en opmerkingen in het klasboek (als de school dat gebruikt), XP, trofeeën, badges en certificaten; inloggegevens (wachtwoord alleen als versleutelde hash); auditlog van acties van beheerders; meldingen met eventuele screenshots.
 - **Doel**: het aanbieden van lessen, het opvolgen van leervoortgang, het toekennen van badges en certificaten, en het beheer van het platform. Niets anders.
 - **Geen bijzondere gegevens**: de school zet geen gegevens over gezondheid, godsdienst of andere bijzondere categorieën (art. 9 AVG) in vrije tekstvelden, tenzij nodig voor het onderwijs en vooraf afgesproken. Lesinhoud over godsdienst is geen persoonsgegeven.
 

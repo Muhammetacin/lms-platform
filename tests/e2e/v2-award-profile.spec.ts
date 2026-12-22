@@ -208,6 +208,14 @@ test("an enrolled learner earns a certificate that appears automatically within 
     await expect(participantPlace.locator(".ranking-podium-xp")).toHaveText("287 XP");
     await colleagueLink.press("Enter");
     await expect(peer).toHaveURL(new RegExp(`${sharedPath}$`));
+    // LMS-186 (#265): rewards stay hidden until the learner shares them.
+    await expect(peer.getByText("toont trofeeën, badges en certificaten niet aan de klas")).toBeVisible();
+    await expect(peer.getByRole("article", { name: title })).toHaveCount(0);
+    const shareRewards = learner.getByRole("switch", { name: "Mijn beloningen tonen aan mijn klas" });
+    await expect(shareRewards).toHaveAttribute("aria-checked", "false");
+    await shareRewards.click();
+    await expect(shareRewards).toHaveAttribute("aria-checked", "true");
+    await peer.reload();
     await expect(peer.getByRole("article", { name: title })).toBeVisible();
     await expect(peer.getByText(/Bewijsnummer/)).toHaveCount(0);
     await expect(peer.getByLabel("E-mailadres")).toHaveCount(0);
