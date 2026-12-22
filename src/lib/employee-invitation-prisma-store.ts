@@ -58,6 +58,8 @@ export function createPrismaEmployeeInvitationStore(db: PrismaClient): EmployeeI
             organizationId: true,
             active: true,
             role: true,
+            employeeName: true,
+            organization: { select: { name: true } },
             user: {
               select: {
                 email: true,
@@ -95,6 +97,7 @@ export function createPrismaEmployeeInvitationStore(db: PrismaClient): EmployeeI
           status: "created",
           invitationId: invitation.id,
           email: membership.user.email,
+          details: { schoolName: membership.organization.name, learnerName: membership.employeeName },
         };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     },
