@@ -11,7 +11,10 @@ test("only the platform administrator switches the AI on and sees the budget; th
     await login(page, e2e.users.ownerA, "/platform");
     await page.goto("/admin/ai");
     await expect(page.getByRole("heading", { name: "AI-assistent", level: 1 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Zo werkt het" })).toBeVisible();
+    // v1.6.1: the workplace says the AI is off and leads the platform administrator to the settings tab.
+    await expect(page.getByRole("heading", { name: "De AI-assistent staat nog niet aan voor jullie school" })).toBeVisible();
+    await page.getByRole("link", { name: "Naar Instellingen" }).click();
+    await expect(page).toHaveURL(/tab=instellingen/);
     const toggle = page.getByRole("switch", { name: "AI-assistent inschakelen voor leraren" });
     await expect(toggle).toHaveAttribute("aria-checked", "false");
     await toggle.click();
@@ -33,13 +36,16 @@ test("only the platform administrator switches the AI on and sees the budget; th
     await login(admin, e2e.users.adminA);
     for (const staff of [page, admin]) {
       const response = await staff.goto("/admin/ai");
-      await expect(staff.getByRole("heading", { name: "Zo werkt het" })).toBeVisible();
-      await expect(staff.getByText("AI voor leraren")).toBeVisible();
+      // Ook niet verstopt in de broncode van de pagina.
+      expect(await response!.text()).not.toMatch(/budget|bütçe|claude-/i);
+      // AI is on but the e2e server has no API key, so the school sees the off card, never the settings.
+      await expect(staff.getByRole("heading", { name: "De AI-assistent staat nog niet aan voor jullie school" })).toBeVisible();
+      await expect(staff.getByRole("link", { name: "Instellingen" })).toHaveCount(0);
+      const settingsTab = await staff.goto("/admin/ai?tab=instellingen");
+      expect(await settingsTab!.text()).not.toMatch(/budget|bütçe|claude-/i);
       await expect(staff.getByRole("switch")).toHaveCount(0);
       // v1.6.0: at most the usage as a percentage, never the budget.
       await expect(staff.getByRole("progressbar", { name: "Verbruik van het maandbudget" })).toHaveCount(0);
-      // Ook niet verstopt in de broncode van de pagina.
-      expect(await response!.text()).not.toMatch(/budget|bütçe|claude-/i);
       expect((await apiRequest(staff, "/api/organizations/ai-settings", "PUT", { enabled: false, monthlyBudgetCents: 0, dailyLimitPerMember: 1 })).status).toBe(403);
       await staff.setViewportSize({ width: 375, height: 812 });
       await assertNoHorizontalOverflow(staff);
@@ -48,6 +54,50 @@ test("only the platform administrator switches the AI on and sees the budget; th
   } finally {
     await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
     await db.query('DELETE FROM "OrganizationAiSettings" WHERE "organizationId" = $1', [e2e.organizationA.id]);
+    await db.end();
+  }
+});
+
+// v1.6.1: AI-werkplek, "Eerder gemaakt". A proposal opens in the normal quiz builder and can be thrown away.
+test("an AI proposal is reviewed in the quiz builder from Eerder gemaakt and can be thrown away", async ({ page, e2e }) => {
+  const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
+  let courseId: string | null = null;
+  try {
+    await login(page, e2e.users.ownerA);
+    const created = await apiRequest(page, "/api/organizations/courses", "POST", { title: `AI-werkplek ${crypto.randomUUID().slice(0, 6)}`, description: "Voorstel nakijken" });
+    expect(created.status).toBe(201);
+    courseId = (created.body as { course: { id: string } }).course.id;
+    const courseModule = (await apiRequest(page, `/api/organizations/courses/${courseId}/modules`, "POST", { title: "Module", description: null })).body as { module: { id: string } };
+    const quiz = (await apiRequest(page, `/api/organizations/courses/${courseId}/modules/${courseModule.module.id}/lessons`, "POST", { title: "Letters", type: "QUIZ" })).body as { lesson: { id: string } };
+    const owner = (await db.query<{ id: string }>('SELECT id FROM "User" WHERE email = $1', [e2e.users.ownerA.email])).rows[0];
+    const question = "Hoeveel letters heeft het Turkse alfabet?";
+    await db.query(
+      `INSERT INTO "AiGeneration" (id, "organizationId", "userId", kind, status, model, "sourceLessonIds", request, output, "updatedAt")
+       VALUES (gen_random_uuid(), $1, $2, 'QUIZ', 'DRAFT', 'claude-sonnet-5-5', '{}', $3, $4, now())`,
+      [e2e.organizationA.id, owner.id, JSON.stringify({ quizLessonId: quiz.lesson.id, questionCount: 1 }),
+        JSON.stringify([{ type: "SINGLE", prompt: question, options: ["29", "26", "31"], correctIndex: 0 }])],
+    );
+
+    await page.goto("/admin/ai?tab=eerder");
+    const row = page.getByRole("listitem").filter({ hasText: "Quiz · Letters" });
+    await expect(row).toContainText("Nog nakijken");
+    await page.setViewportSize({ width: 375, height: 812 });
+    await assertNoHorizontalOverflow(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await row.getByRole("link", { name: /Openen/ }).click();
+    await expect(page).toHaveURL(/voorstel=/);
+    await expect(page.getByRole("heading", { name: "Voorstel van de AI nakijken" })).toBeVisible();
+    await expect(page.getByLabel("Vraagtekst").first()).toHaveValue(question);
+    await page.getByRole("button", { name: "Weggooien" }).click();
+    await expect(page).not.toHaveURL(/voorstel=/);
+    await expect(page.getByRole("heading", { name: "Voorstel van de AI nakijken" })).toHaveCount(0);
+    const stored = await db.query<{ status: string; output: unknown }>('SELECT status, output FROM "AiGeneration" WHERE "organizationId" = $1', [e2e.organizationA.id]);
+    expect(stored.rows).toEqual([{ status: "DISCARDED", output: null }]);
+    await page.goto("/admin/ai?tab=eerder");
+    await expect(page.getByRole("listitem").filter({ hasText: "Quiz · Letters" })).toContainText("Weggegooid");
+  } finally {
+    await db.query('DELETE FROM "AiGeneration" WHERE "organizationId" = $1', [e2e.organizationA.id]);
+    if (courseId) await db.query('DELETE FROM "Course" WHERE id = $1', [courseId]);
     await db.end();
   }
 });

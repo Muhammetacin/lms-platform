@@ -168,8 +168,10 @@ export const visualPages: VisualPage[] = [
     path: async (page) => (await adminCourseSubpage("")(page)).replace(/^\/admin\/courses\/([0-9a-f-]{36})$/, "/courses/$1/preview"),
   },
   // v1.4.34: AI-assistent; de school ziet alleen aan of uit, de platformbeheerder ook budget, verbruik en instellingen.
+  // v1.6.1: AI-werkplek. Zonder AI-koppeling ziet de school "staat nog niet aan"; Eerder gemaakt en Instellingen als tab.
   { name: "ai-assistent", role: "schoolbeheerder", path: "/admin/ai" },
-  { name: "ai-instellingen", role: "platformbeheerder", path: "/admin/ai" },
+  { name: "ai-eerder-gemaakt", role: "leraar", path: "/admin/ai?tab=eerder" },
+  { name: "ai-instellingen", role: "platformbeheerder", path: "/admin/ai?tab=instellingen" },
   // v1.4.27 (#215d): auditlog (alleen de directeur).
   { name: "auditlog", role: "platformbeheerder", path: "/admin/audit" },
   // v1.4.9 (Kademe 2.0, gedeelde onderdelen): staalkaart, halverwege, toestanden en platformbeheer.

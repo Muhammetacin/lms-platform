@@ -24,7 +24,8 @@ export type AiQuizPanelProps = {
   sources: AiQuizSourceSummary[];
 };
 
-type Draft = { generationId: string; questions: AuthorQuizQuestion[]; kind: QuizKind };
+export type AiQuizDraft = { generationId: string; questions: AuthorQuizQuestion[]; kind: QuizKind };
+type Draft = AiQuizDraft;
 
 export function aiErrorText(code: string, t: ReturnType<typeof interfaceText>, subject: "quiz" | "task" | "course" = "quiz") {
   switch (code) {
@@ -251,15 +252,21 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
   );
 }
 
-export function AiQuizAuthoring({ address, quiz, panel }: { address: QuizAddress; quiz: AuthorQuiz; panel: AiQuizPanelProps }) {
+export function AiQuizAuthoring({ address, quiz, panel, initialDraft = null }: {
+  address: QuizAddress;
+  quiz: AuthorQuiz;
+  panel: AiQuizPanelProps;
+  /** v1.6.1: a proposal opened from the AI-werkplek. */
+  initialDraft?: AiQuizDraft | null;
+}) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(initialDraft);
 
   return (
     <>
       {quiz.editable ? (
-        <details className="ai-quiz-panel" open={panel.available && quiz.questions.length === 0 ? true : undefined}>
+        <details className="ai-quiz-panel" open={panel.available && quiz.questions.length === 0 && !initialDraft ? true : undefined}>
           <summary>{t("Quiz, toets, examen of kruiswoordraadsel maken met AI", "Yapay zekâ ile test, yazılı, sınav veya bulmaca oluştur")}</summary>
           <AiQuizPanel panel={panel} address={address} onDraft={setDraft} interfaceLanguage={language} initialKind={quiz.settings?.kind ?? "QUIZ"} />
         </details>

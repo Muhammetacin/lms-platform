@@ -1,13 +1,19 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
+import { AiProposalList } from "@/components/ai-proposal-list";
 import { AiSettingsForm } from "@/components/ai-settings-form";
+import { AiWorkplaceForm } from "@/components/ai-workplace-form";
 import { KIconTile, KPageHeader, KProgressBar, KStatTile, KStatusText } from "@/components/kademe-ui";
 import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import type { AiPlatformView } from "@/lib/ai-generation-core";
-import { getAiSettingsView } from "@/lib/ai-generation-server";
+import { getAiWorkplace } from "@/lib/ai-generation-server";
+import { seesAllAiProposals } from "@/lib/ai-proposals-core";
+import { parseAiWorkplacePreset } from "@/lib/ai-workplace-core";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { interfaceNumber, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
+import "@/components/ai-quiz.css";
 import "./ai-settings.css";
 
 export async function generateMetadata() {
@@ -17,33 +23,57 @@ export async function generateMetadata() {
 
 export const dynamic = "force-dynamic";
 
-export default async function AiSettingsPage() {
+type AiTab = "maken" | "eerder" | "instellingen";
+
+export default async function AiSettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
-  let view: Awaited<ReturnType<typeof getAiSettingsView>>;
+  const params = await searchParams;
+  const one = (key: string) => typeof params[key] === "string" ? params[key] as string : undefined;
+  let data: Awaited<ReturnType<typeof getAiWorkplace>>;
   try {
-    view = await getAiSettingsView();
+    data = await getAiWorkplace();
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
     if (access === "denied") return <AccessUnavailableView language={language} />;
     return <AdminDataUnavailableView language={language} />;
   }
+  const { view, courses, proposals } = data;
+  const requested = one("tab");
+  const tab: AiTab = requested === "eerder" ? "eerder" : requested === "instellingen" && view.canManage ? "instellingen" : "maken";
+  const enabled = view.canManage ? view.settings.enabled && view.configured : view.enabled;
+  const usagePercent = view.canManage ? view.usage.usagePercent : view.usagePercent;
+  const preset = parseAiWorkplacePreset({ soort: one("soort"), cursus: one("cursus"), les: one("les") });
+  const tabs: { id: AiTab; label: string; count?: number }[] = [
+    { id: "maken", label: t("Maken", "Oluştur") },
+    { id: "eerder", label: t("Eerder gemaakt", "Daha önce oluşturulanlar"), count: proposals.counts.review || undefined },
+    ...(view.canManage ? [{ id: "instellingen" as const, label: t("Instellingen", "Ayarlar") }] : []),
+  ];
 
-  const steps: { icon: UiIconName; title: string; text: string }[] = [
-    { icon: "layers", title: t("Kies een les", "Bir ders seçin"), text: t("Open een quiz, taak of cursus en klik op de AI-knop. De AI leest alleen de lesinhoud.", "Bir test, ödev veya kurs açın ve yapay zekâ düğmesine tıklayın. Yapay zekâ yalnızca ders içeriğini okur.") },
-    { icon: "sparkle", title: t("Laat een voorstel maken", "Öneri oluşturun"), text: t("Je krijgt een concept met vragen of opdrachten. Leerlingen zien nog niets.", "Sorular veya ödevler içeren bir taslak alırsınız. Öğrenciler henüz hiçbir şey görmez.") },
-    { icon: "pencil", title: t("Controleer en pas aan", "Kontrol edin ve düzenleyin"), text: t("Pas alles aan zoals een quiz die je zelf maakt. Pas na jouw akkoord komt het in de les.", "Kendi hazırladığınız bir test gibi her şeyi düzenleyin. Onayınızdan sonra derse eklenir.") },
+  const steps: { icon: UiIconName; text: string }[] = [
+    { icon: "layers", text: t("Kies wat je wilt maken en uit welke lessen.", "Ne oluşturmak istediğinizi ve hangi derslerden seçin.") },
+    { icon: "sparkle", text: t("De AI maakt een voorstel. Dat duurt meestal minder dan een halve minuut.", "Yapay zekâ bir öneri hazırlar. Bu genellikle yarım dakikadan kısa sürer.") },
+    { icon: "pencil", text: t("Je kijkt het na in de gewone bouwer, past aan wat je wilt en slaat het op als concept. Pas als jij publiceert, zien leerlingen het.",
+      "Normal düzenleyicide kontrol eder, istediğinizi değiştirir ve taslak olarak kaydedersiniz. Öğrenciler ancak siz yayımladığınızda görür.") },
   ];
 
   return (
-    <div className="admin-page k-admin-page ai-settings-page">
+    <div className="admin-page k-admin-page ai-settings-page ai-workplace">
       <KPageHeader
         eyebrow={t("Lesgeven", "Ders verme")}
         title={t("AI-assistent", "Yapay zekâ asistanı")}
-        description={t("Laat een voorstel maken en pas het daarna zelf aan. Alles kan ook met de hand. Gegevens van leerlingen gaan nooit naar de AI.",
-          "Bir öneri oluşturun ve sonra kendiniz düzenleyin. Her şey elle de yapılabilir. Öğrenci bilgileri asla yapay zekâya gönderilmez.")}
+        description={t("Laat een voorstel maken en pas het daarna zelf aan. Alles wat de AI maakt, kun je ook met de hand maken.",
+          "Bir öneri oluşturun ve sonra kendiniz düzenleyin. Yapay zekânın yaptığı her şeyi elle de yapabilirsiniz.")}
       />
+      <nav className="k-filter-bar ai-workplace-tabs" aria-label={t("Onderdelen van de AI-assistent", "Yapay zekâ asistanı bölümleri")}>
+        {tabs.map((item) => (
+          <Link key={item.id} className="k-filter-button" href={item.id === "maken" ? "/admin/ai" : `/admin/ai?tab=${item.id}`}
+            aria-current={tab === item.id ? "page" : undefined} prefetch={false}>
+            {item.label}{item.count ? <span className="k-filter-count">{item.count}</span> : null}
+          </Link>
+        ))}
+      </nav>
       {view.canManage && !view.configured ? (
         <p className="k-card ai-settings-warning" role="note">
           <UiIcon name="alert" />
@@ -53,35 +83,89 @@ export default async function AiSettingsPage() {
           )}</span>
         </p>
       ) : null}
-      <section className="k-card ai-steps" aria-labelledby="ai-steps-title">
-        <h2 id="ai-steps-title">{t("Zo werkt het", "Nasıl çalışır")}</h2>
-        <ol>
-          {steps.map((step, index) => (
-            <li key={step.icon}>
-              <KIconTile icon={step.icon} tone={index === 1 ? "accent" : "primary"} size={40} />
-              <div>
-                <h3><span className="k-visually-hidden">{t(`Stap ${index + 1}: `, `Adım ${index + 1}: `)}</span>{step.title}</h3>
-                <p className="k-muted">{step.text}</p>
+
+      {tab === "instellingen" && view.canManage ? <PlatformAiSettings view={view} language={language} /> : null}
+      {tab === "eerder" ? <AiProposalList proposals={proposals.proposals} seesAll={seesAllAiProposals(view.canManage ? "OWNER" : data.role)} /> : null}
+      {tab === "maken" ? (
+        !enabled ? <AiOffCard language={language} platform={view.canManage} />
+          : usagePercent >= 100 ? <AiLimitCard language={language} />
+            : (
+              <div className="ai-workplace-grid">
+                <AiWorkplaceForm courses={courses} preset={preset} />
+                <aside className="ai-workplace-aside" aria-label={t("Uitleg", "Açıklama")}>
+                  <section className="k-card ai-steps" aria-labelledby="ai-steps-title">
+                    <h2 id="ai-steps-title">{t("Zo werkt het", "Nasıl çalışır")}</h2>
+                    <ol>
+                      {steps.map((step, index) => (
+                        <li key={step.icon}>
+                          <KIconTile icon={step.icon} tone={index === 1 ? "accent" : "primary"} size={40} />
+                          <p><span className="k-visually-hidden">{t(`Stap ${index + 1}: `, `Adım ${index + 1}: `)}</span>{step.text}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                  <AiUsageCard percent={usagePercent} language={language} />
+                  <p className="k-note" data-tone="info">
+                    <UiIcon name="lock" />
+                    <span>{t("Alleen de inhoud van de les gaat naar de AI, nooit namen, antwoorden of resultaten van leerlingen.",
+                      "Yapay zekâya yalnızca dersin içeriği gider; öğrencilerin adları, cevapları veya sonuçları asla gitmez.")}</span>
+                  </p>
+                </aside>
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-      {view.canManage ? <PlatformAiSettings view={view} language={language} /> : (
-        <section className="k-stat-row" aria-label={t("AI voor deze school", "Bu okul için yapay zekâ")}>
-          <AiStatusTile enabled={view.enabled} language={language} />
-          {view.enabled ? <AiUsageCard percent={view.usagePercent} language={language} /> : null}
-          <p className="k-note" data-tone="info">
-            <UiIcon name="info" />
-            <span>{view.enabled
-              ? t("De platformbeheerder heeft de AI-assistent voor deze school aangezet.", "Platform yöneticisi yapay zekâ asistanını bu okul için açtı.")
-              : t("Alleen de platformbeheerder kan de AI-assistent voor deze school aanzetten. Alles blijft met de hand mogelijk.",
-                "Yapay zekâ asistanını bu okul için yalnızca platform yöneticisi açabilir. Her şey elle yapılabilir.")}</span>
-          </p>
-        </section>
-      )}
+            )
+      ) : null}
     </div>
   );
+}
+
+/** Mockup rij 5: the AI is off for this school. The school sees no amount or model. */
+function AiOffCard({ language, platform }: { language: InterfaceLanguage; platform: boolean }) {
+  const t = interfaceText(language);
+  return (
+    <section className="k-card ai-workplace-state" aria-labelledby="ai-off-title">
+      <KIconTile icon="pause" tone="neutral" size={56} />
+      <div>
+        <h2 id="ai-off-title">{t("De AI-assistent staat nog niet aan voor jullie school", "Yapay zekâ asistanı okulunuz için henüz açık değil")}</h2>
+        <p className="k-muted">{platform
+          ? t("Zet hem aan onder Instellingen. Alles wat de AI kan, kan intussen ook met de hand.", "Ayarlar'dan açın. Yapay zekânın yapabildiği her şey bu arada elle de yapılabilir.")
+          : t("Kademe zet de AI-assistent per school aan. Wil je hem gebruiken? Vraag je directeur om contact op te nemen. Alles wat de AI kan, kun je intussen ook met de hand maken.",
+            "Kademe yapay zekâ asistanını okul bazında açar. Kullanmak ister misiniz? Müdürünüzden iletişime geçmesini isteyin. Yapay zekânın yapabildiği her şeyi bu arada elle de yapabilirsiniz.")}</p>
+        <p className="ai-workplace-state-actions">
+          {platform ? <Link className="primary-action ui-action-with-icon" href="/admin/ai?tab=instellingen"><UiIcon name="settings" />{t("Naar Instellingen", "Ayarlara git")}</Link> : null}
+          <Link className="secondary-action ui-action-with-icon" href="/admin/courses"><UiIcon name="quiz" />{t("Quiz of opdracht maken zonder AI", "Yapay zekâ olmadan test veya ödev oluştur")}</Link>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** Mockup rij 5: this month's limit is reached. Proposals that are ready can still be reviewed. */
+function AiLimitCard({ language }: { language: InterfaceLanguage }) {
+  const t = interfaceText(language);
+  return (
+    <section className="k-card ai-workplace-state" aria-labelledby="ai-limit-title">
+      <KIconTile icon="pause" tone="accent" size={56} />
+      <div>
+        <h2 id="ai-limit-title">{t("De limiet van deze maand is bereikt", "Bu ayın sınırına ulaşıldı")}</h2>
+        <p className="k-muted">{t(`Jullie school heeft de AI deze maand zoveel gebruikt als afgesproken. ${nextMonthText(language)} Voorstellen die al klaarstaan, kun je nog nakijken en toevoegen.`,
+          `Okulunuz bu ay yapay zekâyı kararlaştırılan kadar kullandı. ${nextMonthText(language)} Hazır olan önerileri hâlâ kontrol edip ekleyebilirsiniz.`)}</p>
+        <p className="ai-workplace-state-actions">
+          <Link className="primary-action ui-action-with-icon" href="/admin/ai?tab=eerder"><UiIcon name="clock" />{t("Eerder gemaakt bekijken", "Daha önce oluşturulanları gör")}</Link>
+          <Link className="secondary-action ui-action-with-icon" href="/admin/courses"><UiIcon name="quiz" />{t("Quiz maken zonder AI", "Yapay zekâ olmadan test oluştur")}</Link>
+        </p>
+        <p className="k-muted">{t("Lukt een voorstel niet, bijvoorbeeld bij een storing, dan telt het niet mee voor de limiet.", "Bir öneri başarısız olursa, örneğin bir arızada, sınıra sayılmaz.")}</p>
+      </div>
+    </section>
+  );
+}
+
+function nextMonthText(language: InterfaceLanguage) {
+  const t = interfaceText(language);
+  const next = new Date();
+  next.setUTCDate(1);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const date = new Intl.DateTimeFormat(language === "tr" ? "tr-TR" : "nl-BE", { day: "numeric", month: "long", timeZone: "Europe/Brussels" }).format(next);
+  return t(`Op ${date} kan het weer.`, `${date} tarihinde yeniden kullanılabilir.`);
 }
 
 /** v1.6.0: the school sees its usage only as a percentage of the month's limit, never an amount or model. */
@@ -92,7 +176,7 @@ function AiUsageCard({ percent, language }: { percent: number; language: Interfa
   nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
   const month = new Intl.DateTimeFormat(language === "tr" ? "tr-TR" : "nl-BE", { day: "numeric", month: "long", timeZone: "Europe/Brussels" }).format(nextMonth);
   return (
-    <div className="k-card ai-budget">
+    <div className="k-card ai-budget ai-usage-card">
       <p className="ai-budget-label">{t("Gebruik deze maand", "Bu ayki kullanım")}</p>
       <p className="ai-budget-value">{percent} %</p>
       <KProgressBar done={percent} total={100} language={language} label={t("Gebruik van de maandlimiet van de school", "Okulun aylık sınırının kullanımı")} text={`${percent} %`} />

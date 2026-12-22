@@ -4,8 +4,10 @@ import { interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { notFound, redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
-import { AiQuizAuthoring } from "@/components/ai-quiz-authoring";
-import { getAiQuizPanelData } from "@/lib/ai-generation-server";
+import { AiProposalBanner } from "@/components/ai-proposal-banner";
+import { AiQuizAuthoring, type AiQuizDraft } from "@/components/ai-quiz-authoring";
+import { getAiProposalForBuilder, getAiQuizPanelData } from "@/lib/ai-generation-server";
+import type { AuthorQuizQuestion } from "@/lib/quiz-core";
 import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import type { AuthorQuiz, QuizAddress } from "@/lib/quiz-author-core";
 import { getAuthorQuiz, getQuizReview } from "@/lib/quiz-author-server";
@@ -15,18 +17,30 @@ import "@/components/ai-quiz.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function AuthorQuizPage({ params }: { params: Promise<QuizAddress> }) {
+export default async function AuthorQuizPage({ params, searchParams }: {
+  params: Promise<QuizAddress>;
+  searchParams: Promise<{ voorstel?: string | string[] }>;
+}) {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
   const address = await params;
+  const { voorstel } = await searchParams;
   let quiz: AuthorQuiz | null;
   let panel: Awaited<ReturnType<typeof getAiQuizPanelData>>;
   let review: Awaited<ReturnType<typeof getQuizReview>> = null;
+  let initialDraft: AiQuizDraft | null = null;
   try {
     quiz = await getAuthorQuiz(address);
     // LMS-133: learners only answer published quizzes, so open answers wait for review there.
     if (quiz && !quiz.editable) review = await getQuizReview(address);
     panel = quiz ? await getAiQuizPanelData(address.courseId) : { available: false, reason: "disabled", sources: [] };
+    // v1.6.1: a proposal from the AI-werkplek is reviewed here, with the normal quiz builder.
+    if (quiz?.editable && typeof voorstel === "string") {
+      const proposal = await getAiProposalForBuilder(voorstel, { builder: "quiz", lessonId: address.lessonId });
+      if (proposal && Array.isArray(proposal.output)) {
+        initialDraft = { generationId: proposal.id, questions: proposal.output as AuthorQuizQuestion[], kind: proposal.kind === "COURSE" || proposal.kind === "TASK" ? "QUIZ" : proposal.kind };
+      }
+    }
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
@@ -54,7 +68,9 @@ export default async function AuthorQuizPage({ params }: { params: Promise<QuizA
         <QuizReviewList address={address}
           attempts={review.attempts.map((attempt) => ({ ...attempt, submittedAt: attempt.submittedAt.toISOString() }))} />
       ) : null}
-      <AiQuizAuthoring address={address} quiz={quiz} panel={panel} />
+      {initialDraft ? <AiProposalBanner generationId={initialDraft.generationId} returnHref={`/admin/courses/${address.courseId}/quizzes/${address.lessonId}`}
+        subject={crossword || initialDraft.kind === "CROSSWORD" ? t("de woorden", "kelimeleri") : t("de vragen", "soruları")} /> : null}
+      <AiQuizAuthoring address={address} quiz={quiz} panel={panel} initialDraft={initialDraft} />
     </div>
   );
 }
