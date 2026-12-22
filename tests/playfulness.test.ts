@@ -27,9 +27,9 @@ test("the leaderboard can rank this month (v1.4.10)", () => {
   assert.equal(parseLeaderboardPeriod("week"), "week");
   assert.equal(parseLeaderboardPeriod(undefined), "week");
   const members = [
-    { id: "a", name: "Ada", xp: 300, weekXp: 0, monthXp: 20 },
-    { id: "b", name: "Bo", xp: 100, weekXp: 10, monthXp: 60 },
-    { id: "c", name: "Cem", xp: 50, weekXp: 0, monthXp: 0 },
+    { id: "a", name: "Ada", xp: 300, board: { xp: 300, weekXp: 0, monthXp: 20 } },
+    { id: "b", name: "Bo", xp: 100, board: { xp: 100, weekXp: 10, monthXp: 60 } },
+    { id: "c", name: "Cem", xp: 50, board: { xp: 50, weekXp: 0, monthXp: 0 } },
   ];
   const { top } = rankXpLeaderboard(members, "month", "c", "nl-BE");
   assert.deepEqual(top.map(({ id, points, rank }) => [id, points, rank]), [["b", 60, 1], ["a", 20, 2]]);

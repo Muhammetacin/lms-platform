@@ -31,7 +31,7 @@ const sourceIcons: Record<XpSource, UiIconName> = {
 };
 
 /** v1.4.16 (#213): kaart "Jouw week": XP van deze week per bron, nul blijft neutraal, één knop om verder te leren. */
-function YourWeek({ xp, sources, language }: { xp: number; sources: XpSources; language: InterfaceLanguage }) {
+function YourWeek({ xp, boardXp, sources, language }: { xp: number; boardXp: number; sources: XpSources; language: InterfaceLanguage }) {
   const t = interfaceText(language);
   const { format } = interfaceNumber(language);
   const n = (count: number) => format(count);
@@ -56,6 +56,12 @@ function YourWeek({ xp, sources, language }: { xp: number; sources: XpSources; l
       <h2 id="ranking-week-title">{t("Jouw week", "Senin haftan")}</h2>
       <p className="ranking-week-total"><strong>{format(xp)}</strong> {t("XP deze week", "XP bu hafta")}</p>
       <p className="ranking-week-hint">{t("Waar je XP deze week vandaan komt.", "Bu haftaki XP'nin nereden geldiği.")}</p>
+      {boardXp !== xp ? (
+        <p className="ranking-week-hint">{t(
+          `${format(boardXp)} XP telt voor het scorebord. XP voor aanwezigheid telt alleen voor je level.`,
+          `${format(boardXp)} XP liderlik tablosunda sayılır. Derse katılım XP'si yalnızca seviyen için sayılır.`,
+        )}</p>
+      ) : null}
       <ul className="ranking-week-list">
         {shown.map((source) => {
           const { xp: sourceXp, count } = sources[source];
@@ -184,7 +190,7 @@ export default async function LearnerLeaderboardPage({ searchParams }: { searchP
               ))}
             </nav>
           } />
-        <p className="ranking-range">{rangeText}</p>
+        <p className="ranking-range">{rangeText}{board.classbookEnabled ? t(" · zonder XP voor aanwezigheid", " · derse katılım XP'si hariç") : null}</p>
         {board.classes.length > 1 ? (
           <nav className="ranking-classes" aria-label={t("Klas", "Sınıf")}>
             {board.classes.map((klas) => (
@@ -250,7 +256,7 @@ export default async function LearnerLeaderboardPage({ searchParams }: { searchP
               </>
             )}
           </div>
-          <YourWeek xp={board.viewerWeek?.xp ?? 0} sources={board.viewerWeek?.sources ?? emptyXpSources()} language={language} />
+          <YourWeek xp={board.viewerWeek?.xp ?? 0} boardXp={board.viewerWeek?.boardXp ?? 0} sources={board.viewerWeek?.sources ?? emptyXpSources()} language={language} />
         </div>
       </div>
     </LearnerShell>

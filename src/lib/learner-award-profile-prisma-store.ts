@@ -103,7 +103,7 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         const viewer = await activeLearnerMembership(transaction, identity);
         if (!viewer) return null;
-        const organization = await transaction.organization.findUnique({ where: { id: organizationId }, select: { leaderboardEnabled: true } });
+        const organization = await transaction.organization.findUnique({ where: { id: organizationId }, select: { leaderboardEnabled: true, classbookEnabled: true } });
         if (!organization?.leaderboardEnabled) return { viewerId: viewer.id, enabled: false, classes: [] };
         const allTeams = await transaction.team.findMany({
           // v1.4.20: gearchiveerde klassen hebben geen scorebord meer.
@@ -137,13 +137,15 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
           viewerId: viewer.id,
           enabled: true,
           /** v1.4.16 (#213): XP van de kijker deze week, per bron (kaart "Jouw week"). */
-          viewerWeek: { xp: viewerStats?.weekXp ?? 0, sources: viewerStats?.weekSources ?? emptyXpSources() },
+          /** LMS-181 (#260): vermeld op het scorebord dat aanwezigheid niet meetelt. */
+          classbookEnabled: organization.classbookEnabled,
+          viewerWeek: { xp: viewerStats?.weekXp ?? 0, boardXp: viewerStats?.board.weekXp ?? 0, sources: viewerStats?.weekSources ?? emptyXpSources() },
           classes: teams.map((team) => ({
             id: team.id,
             name: team.name,
             members: team.memberships.flatMap(({ membershipId }) => {
               const entry = xpById.get(membershipId);
-              return entry ? [{ id: membershipId, name: names.get(membershipId) ?? "Collega", xp: entry.xp, weekXp: entry.weekXp, monthXp: entry.monthXp }] : [];
+              return entry ? [{ id: membershipId, name: names.get(membershipId) ?? "Collega", xp: entry.xp, board: entry.board }] : [];
             }),
           })),
         };

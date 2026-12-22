@@ -95,8 +95,8 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     // Inactive members and staff in the class never appear.
     assert.deepEqual([...byId.keys()].sort(), [learner.id, peer.id].sort());
     // Everything happened in December, so this month equals all time here.
-    assert.deepEqual(byId.get(learner.id), { id: learner.id, name: "Lotte", xp: 248, weekXp: 173, monthXp: 248 });
-    assert.deepEqual(byId.get(peer.id), { id: peer.id, name: "XP 1", xp: 90, weekXp: 0, monthXp: 90 });
+    assert.deepEqual(byId.get(learner.id), { id: learner.id, name: "Lotte", xp: 248, board: { xp: 248, weekXp: 173, monthXp: 248 } });
+    assert.deepEqual(byId.get(peer.id), { id: peer.id, name: "XP 1", xp: 90, board: { xp: 90, weekXp: 0, monthXp: 90 } });
 
     // v1.4.12 (#209): the home page shows the first name, level XP, this week and weeks in a row.
     const home = await store.getHome({ organizationId: orgA, userId: learnerUser }, now);
@@ -132,7 +132,7 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     assert.equal(await store.getShared({ organizationId: orgA, userId: learnerUser }, peer.id), null);
 
     const outside = await store.getLeaderboard({ organizationId: orgB, userId: outsiderUser }, now);
-    assert.deepEqual(outside?.classes[0]?.members, [{ id: outsider.id, name: "XP 4", xp: 155, weekXp: 155, monthXp: 155 }]);
+    assert.deepEqual(outside?.classes[0]?.members, [{ id: outsider.id, name: "XP 4", xp: 155, board: { xp: 155, weekXp: 155, monthXp: 155 } }]);
 
     // A second class gives a second board with only its own learners.
     const classA2 = await db.team.create({ data: { organizationId: orgA, name: "Klas A2" } });
