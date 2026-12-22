@@ -35,7 +35,7 @@ export const auditActions = [
   "CLASS_BADGE_REVOKED", "CLASS_BADGE_RENEWED", "CLASS_BADGE_RENEWAL_DECLINED",
   "LESSON_DELETED_WITH_HISTORY", "MODULE_DELETED_WITH_HISTORY", "COURSE_DELETED_WITH_HISTORY",
   "ORGANIZATION_CREATED", "ORGANIZATION_RENAMED", "ORGANIZATION_ARCHIVED", "ORGANIZATION_RESTORED",
-  "ORGANIZATION_DEACTIVATED", "ORGANIZATION_REACTIVATED",
+  "ORGANIZATION_DEACTIVATED", "ORGANIZATION_REACTIVATED", "ORGANIZATION_DATA_EXPORTED",
   "CLASSBOOK_ENABLED", "CLASSBOOK_DISABLED", "CLASS_SESSION_CREATED", "CLASS_SESSION_UPDATED",
   "CLASS_SESSION_DELETED", "CLASS_ATTENDANCE_RECORDED", "LEADERBOARD_ENABLED", "LEADERBOARD_DISABLED",
   "TEAM_ARCHIVED", "TEAM_RESTORED",
@@ -87,6 +87,7 @@ export function auditActionLabel(action: AuditAction, language: InterfaceLanguag
     ORGANIZATION_RESTORED: t("School teruggezet", "Okul geri yüklendi"),
     ORGANIZATION_DEACTIVATED: t("School gedeactiveerd", "Okul devre dışı bırakıldı"),
     ORGANIZATION_REACTIVATED: t("School opnieuw geactiveerd", "Okul yeniden etkinleştirildi"),
+    ORGANIZATION_DATA_EXPORTED: t("Alle gegevens van de school gedownload", "Okulun tüm verileri indirildi"),
     CLASSBOOK_ENABLED: t("Klasboek aangezet", "Sınıf defteri açıldı"),
     CLASSBOOK_DISABLED: t("Klasboek uitgezet", "Sınıf defteri kapatıldı"),
     LEADERBOARD_ENABLED: t("Scorebord aangezet", "Liderlik tablosu açıldı"),
@@ -105,7 +106,7 @@ export function auditActionLabel(action: AuditAction, language: InterfaceLanguag
 export type AuditCategory = "members" | "privacy" | "classes" | "courses" | "badges" | "classbook" | "school";
 
 export function auditActionCategory(action: AuditAction): AuditCategory {
-  if (action === "EMPLOYEE_DATA_EXPORTED" || action === "EMPLOYEE_RETENTION_DELETED") return "privacy";
+  if (action === "EMPLOYEE_DATA_EXPORTED" || action === "ORGANIZATION_DATA_EXPORTED" || action === "EMPLOYEE_RETENTION_DELETED") return "privacy";
   if (action.startsWith("EMPLOYEE") || action.startsWith("INVITATION") || action.startsWith("PASSWORD")) return "members";
   if (action.startsWith("TEAM")) return "classes";
   if (action.startsWith("COURSE") || action.startsWith("LESSON") || action.startsWith("MODULE")) return "courses";

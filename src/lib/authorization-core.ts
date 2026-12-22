@@ -38,6 +38,7 @@ export type OrganizationPermission =
   | "MANAGE_OWN_PROFILE"
   | "MANAGE_ORGANIZATION_SETTINGS"
   | "RENAME_ORGANIZATION"
+  | "EXPORT_ORGANIZATION"
   | "MANAGE_MEMBERS"
   | "MANAGE_TEAMS"
   | "MANAGE_COURSES"
@@ -60,6 +61,8 @@ export const ORGANIZATION_PERMISSION_ROLES = {
   MANAGE_ORGANIZATION_SETTINGS: "ADMIN",
   /** v1.2.13: schoolnaam wijzigen alleen door de directeur (en de platformbeheerder die als directeur werkt). */
   RENAME_ORGANIZATION: "OWNER",
+  /** LMS-180 (#259): alle gegevens van de school in één keer downloaden. */
+  EXPORT_ORGANIZATION: "OWNER",
   MANAGE_MEMBERS: "COACH",
   MANAGE_TEAMS: "COACH",
   MANAGE_COURSES: "COACH",

@@ -6,6 +6,10 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 - AI-werkplek deel 1 (epic AI-werkplek): de platformbeheerder kiest per school het AI-model; leraren, schoolbeheerder en directeur zien het gebruik van deze maand als percentage (nooit een bedrag of model); een mislukte poging telt niet meer mee voor de limiet; nieuwe API voor "Eerder gemaakt" (lijst, openen, weggooien; leraar ziet eigen voorstellen, schoolbeheerder en directeur alle) en voorstellen die niet zijn toegevoegd verdwijnen na 30 dagen.
 
+## v1.5.0 — 2026-12-22
+
+- Epic "Klaar voor de pilot" (#270). Alle gegevens van een school downloaden (#259): de directeur en de platformbeheerder halen op het dashboard één zipbestand op met lijsten voor Excel, JSON, de lesbestanden en de profielfoto's. Elke download komt in het auditlog.
+
 ## v1.4.36 — 2026-12-22
 
 - Wachtrij meldingen in de Kademe-stijl (#216): de pagina staat nu in de gewone beheeromgeving (zijbalk, kop) in plaats van een eigen donkere zijbalk; statusfilters zijn links met een teller, een rode balk wijst op urgente bugs, "In één keer" staat licht boven de lijst, de lijst wordt op de telefoon kaarten (vinkjes 24 px) en epics staan eronder. Alles wat de wachtrij kon (epics, bulk, dialoog, duplicaten) werkt zoals voorheen.
