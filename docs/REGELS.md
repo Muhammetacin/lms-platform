@@ -197,7 +197,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ## 7. Trofeeën
 
 - Trofeeën werken zoals bij een spelconsole: brons, zilver, goud en platina. Ze worden afgeleid uit de voortgang (geen aparte tabel).
-- **Trofeeënkast** (sinds v1.4.15, #212): het eigen profiel toont alle trofeeën per graad, ook de niet behaalde (met slot), zodat een leerling ziet wat er nog te halen valt; een tik geeft de uitleg. Het profiel van een klasgenoot toont alleen de behaalde trofeeën, met de klas en de school in de kop, nooit e-mailadres of andere gegevens.
+- **Trofeeënkast** (sinds v1.4.15, #212): het eigen profiel toont alle trofeeën per graad, ook de niet behaalde (met slot), zodat een leerling ziet wat er nog te halen valt; een tik geeft de uitleg. Het profiel van een klasgenoot toont alleen de behaalde trofeeën (en alleen als die leerling ze deelt, zie 8), met de klas en de school in de kop, nooit e-mailadres of andere gegevens.
 - **Klasboektrofeeën** (sinds v1.3.4) tellen en verschijnen alleen als de school het klasboek heeft, of als de leerling al aanwezigheid heeft (ook nadat het klasboek uitging).
 - Lijst (aanpassen in `trophyCatalog` in `src/lib/learner-trophy-core.ts`):
 
@@ -236,7 +236,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Op het moment van uitreiken worden cursustitel, schoolnaam en naam van de leerling vastgelegd; latere naamswijzigingen veranderen een behaald certificaat niet.
 - Een uitgereikte badge of certificaat blijft **altijd geldig**, wat er later ook aan de cursus verandert. Alleen wie de hele cursus definitief verwijdert (zie 5.1a), wist ook de bewijzen.
 - **Niveau** (alleen als de cursus quizzen heeft): gemiddelde van de beste score per quiz in de cursus. Goud vanaf 90%, zilver vanaf 75%, anders brons. Er is geen platina voor een cursusbadge.
-- De leerling kiest zelf of een beloning zichtbaar is voor andere leerlingen (op zijn profiel via het scorebord).
+- **Wat klasgenoten zien** (sinds v1.5.6, #265): het profiel van een leerling opent alleen voor wie samen met hem in een actieve klas zit; andere leerlingen van de school krijgen "niet gevonden". Klasgenoten zien naam, gedeelde klas, school en level. **Trofeeën, klasbadges, cursusbadges en certificaten** zien ze alleen als de leerling dat zelf aanzet op zijn profiel ("Mijn beloningen tonen aan mijn klas", **standaard uit**). De **notitie van de leraar** bij een klasbadge zien klasgenoten nooit. Het personeel ziet altijd alles.
 
 ## 9. Klasbadges
 

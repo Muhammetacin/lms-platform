@@ -120,7 +120,23 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     const shared = await store.getShared({ organizationId: orgA, userId: peerUser }, learner.id);
     assert.equal(shared?.xp, 248);
     assert.deepEqual(shared?.classNames, ["Klas A"]);
-    assert.equal(shared?.trophies.filter((trophy) => trophy.earned).length, 5);
+    // LMS-186 (#265): rewards stay hidden until the learner shares them, and the teacher's note never leaves.
+    assert.equal(shared?.rewards, null);
+    const badge = await db.classBadge.create({ data: { organizationId: orgA, titleNl: "Dua", icon: "STAR", grade: "GOLD", createdById: coachUser } });
+    const badgeAward = await db.classBadgeAward.create({ data: { organizationId: orgA, badgeId: badge.id, membershipId: learner.id, awardedById: coachUser, note: "Vertrouwelijk" } });
+    await db.organizationMembership.update({ where: { id: learner.id }, data: { rewardsShared: true } });
+    const open = await store.getShared({ organizationId: orgA, userId: peerUser }, learner.id);
+    assert.ok((open?.rewards?.trophies.length ?? 0) >= 5);
+    assert.ok(open?.rewards?.trophies.every((trophy) => trophy.earned));
+    assert.deepEqual(open?.rewards?.awards.map(({ kind }) => kind), ["CERTIFICATE"]);
+    assert.deepEqual(open?.rewards?.classBadges.map(({ note }) => note), [null]);
+    assert.doesNotMatch(JSON.stringify(open), /Vertrouwelijk/);
+    assert.equal((await store.getOwn({ organizationId: orgA, userId: learnerUser }))?.classBadges[0]?.note, "Vertrouwelijk");
+    await db.classBadgeAward.delete({ where: { id: badgeAward.id } });
+    // Same school, no class in common (or only an archived one): not found.
+    await db.team.update({ where: { id: classA.id }, data: { archivedAt: now } });
+    assert.equal(await store.getShared({ organizationId: orgA, userId: peerUser }, learner.id), null);
+    await db.team.update({ where: { id: classA.id }, data: { archivedAt: null } });
     assert.equal(await store.getShared({ organizationId: orgA, userId: learnerUser }, inactive.id), null);
     assert.equal(await store.getShared({ organizationId: orgA, userId: learnerUser }, coach.id), null);
     assert.equal(await store.getShared({ organizationId: orgB, userId: outsiderUser }, learner.id), null);
