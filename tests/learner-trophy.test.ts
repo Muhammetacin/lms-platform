@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  attendanceStreak, brusselsWeek, currentWeekStreak, computeLearnerStats, courseAwardTier, platinumTrophy, trophyCatalog, trophyXp, weekStreak, yearOfAttendance,
+  MAX_EXCUSED_PER_YEAR, attendanceStreak, brusselsWeek, currentWeekStreak, computeLearnerStats, courseAwardTier, platinumTrophy, trophyCatalog, trophyXp, weekStreak, yearOfAttendance,
   yearPresentTrophy, type AttendanceStatus, type LearnerEvents,
 } from "../src/lib/learner-trophy-core.ts";
 import { xpRewards } from "../src/lib/learner-xp-core.ts";
@@ -137,6 +137,17 @@ test("attendance gives 5 XP for present and 3 for late, never for absences or fu
   assert.equal(computeLearnerStats(week, new Map(), at("2026-12-09T12:00:00Z")).weekXp, 3);
 });
 
+test("the leaderboard XP leaves out attendance and classbook trophies, and nothing else (LMS-181)", () => {
+  const year = Array.from({ length: 54 }, () => "PRESENT" as const);
+  const events = { ...empty(), lessons: [at("2026-12-08T10:00:00Z")], attendance: attendanceOf(year, 7) };
+  const stats = computeLearnerStats(events, new Map(), at("2026-12-09T12:00:00Z"));
+  const without = computeLearnerStats({ ...events, attendance: [] }, new Map(), at("2026-12-09T12:00:00Z"));
+  const trophies = ["present", "trouwe-leerling", "altijd-paraat", yearPresentTrophy.id];
+  assert.ok(trophies.every((id) => stats.trophies.find((trophy) => trophy.id === id)?.earned));
+  assert.equal(stats.xp - stats.board.xp, 54 * 5 + 15 + 40 + 100 + 300);
+  assert.deepEqual(stats.board, { xp: without.xp, weekXp: without.weekXp, monthXp: without.monthXp });
+});
+
 test("classbook trophies only show when the school has the Klasboek or the learner has attendance", () => {
   const ids = (events: LearnerEvents) => computeLearnerStats(events, new Map(), at("2026-12-09T12:00:00Z")).trophies.map(({ id }) => id);
   const classbookIds = ["present", "trouwe-leerling", "altijd-paraat", yearPresentTrophy.id];
@@ -165,12 +176,12 @@ test("Present counts attended lessons; runs break on an unexcused absence and sk
   assert.equal(earned({ ...empty(), attendance: thirty.slice(1) }).get("altijd-paraat")?.earned, false);
 });
 
-test("Een jaar lang present needs every lesson attended for a year; any absence, also excused, restarts it", () => {
+test("Een jaar lang present needs every lesson attended for a year; an unexcused absence restarts it", () => {
   // Weekly lessons from 1 September 2025: 53 lessons span 364 days, the 54th reaches a full year.
   const weekly = (statuses: AttendanceStatus[]) => attendanceOf(statuses, 7);
   assert.equal(yearOfAttendance(weekly(Array(53).fill("PRESENT"))), null);
   assert.deepEqual(yearOfAttendance(weekly([...Array(53).fill("PRESENT"), "LATE"])), { at: lessonDay(53 * 7) });
-  assert.equal(yearOfAttendance(weekly([...Array(20).fill("PRESENT"), "EXCUSED", ...Array(33).fill("PRESENT")])), null);
+  assert.equal(yearOfAttendance(weekly([...Array(20).fill("PRESENT"), "ABSENT", ...Array(33).fill("PRESENT")])), null);
   assert.deepEqual(
     yearOfAttendance(weekly(["ABSENT", ...Array(54).fill("PRESENT")])),
     { at: lessonDay(54 * 7) },
@@ -188,6 +199,24 @@ test("Een jaar lang present needs every lesson attended for a year; any absence,
   assert.equal(year?.grade, "PLATINUM");
   // The general platinum does not need the year trophy, but does need the classbook bronze, silver and gold.
   assert.equal(stats.trophies.find(({ id }) => id === platinumTrophy.id)?.earned, false);
+});
+
+test("Een jaar lang present allows six excused absences in the year, not seven (LMS-182)", () => {
+  const weekly = (statuses: AttendanceStatus[]) => attendanceOf(statuses, 7);
+  const year = (excusedAt: number[], length = 54) => weekly(Array.from({ length }, (_, index) => (excusedAt.includes(index) ? "EXCUSED" : "PRESENT")));
+  assert.equal(MAX_EXCUSED_PER_YEAR, 6);
+  assert.deepEqual(yearOfAttendance(year([5, 10, 15, 20, 25, 30])), { at: lessonDay(53 * 7) });
+  assert.equal(yearOfAttendance(year([5, 10, 15, 20, 25, 30, 35])), null);
+  // After the seventh, the year runs from the first lesson after the oldest excused absence (lesson 6).
+  assert.deepEqual(yearOfAttendance(year([5, 10, 15, 20, 25, 30, 35], 70)), { at: lessonDay((6 + 53) * 7) });
+  // Excused before the first attended lesson does not use up the six.
+  assert.deepEqual(yearOfAttendance(year([0, 10, 15, 20, 25, 30, 35], 55)), { at: lessonDay(54 * 7) });
+  // The trophy is earned in a lesson the learner attended, never on an excused day.
+  assert.deepEqual(yearOfAttendance(year([53], 55)), { at: lessonDay(54 * 7) });
+  // An unexcused absence still breaks the year, whatever was excused.
+  const broken = year([5]);
+  broken[30]!.status = "ABSENT";
+  assert.equal(yearOfAttendance(broken), null);
 });
 
 test("v1.4.12: weeks in a row count up to this week, or last week while this week is still empty", () => {

@@ -103,7 +103,7 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
       return db.$transaction(async (transaction) => {
         const viewer = await activeLearnerMembership(transaction, identity);
         if (!viewer) return null;
-        const organization = await transaction.organization.findUnique({ where: { id: organizationId }, select: { leaderboardEnabled: true } });
+        const organization = await transaction.organization.findUnique({ where: { id: organizationId }, select: { leaderboardEnabled: true, classbookEnabled: true } });
         if (!organization?.leaderboardEnabled) return { viewerId: viewer.id, enabled: false, classes: [] };
         const allTeams = await transaction.team.findMany({
           // v1.4.20: gearchiveerde klassen hebben geen scorebord meer.
@@ -137,50 +137,69 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
           viewerId: viewer.id,
           enabled: true,
           /** v1.4.16 (#213): XP van de kijker deze week, per bron (kaart "Jouw week"). */
-          viewerWeek: { xp: viewerStats?.weekXp ?? 0, sources: viewerStats?.weekSources ?? emptyXpSources() },
+          /** LMS-181 (#260): vermeld op het scorebord dat aanwezigheid niet meetelt. */
+          classbookEnabled: organization.classbookEnabled,
+          viewerWeek: { xp: viewerStats?.weekXp ?? 0, boardXp: viewerStats?.board.weekXp ?? 0, sources: viewerStats?.weekSources ?? emptyXpSources() },
           classes: teams.map((team) => ({
             id: team.id,
             name: team.name,
             members: team.memberships.flatMap(({ membershipId }) => {
               const entry = xpById.get(membershipId);
-              return entry ? [{ id: membershipId, name: names.get(membershipId) ?? "Collega", xp: entry.xp, weekXp: entry.weekXp, monthXp: entry.monthXp }] : [];
+              return entry ? [{ id: membershipId, name: names.get(membershipId) ?? "Collega", xp: entry.xp, board: entry.board }] : [];
             }),
           })),
         };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },
 
+    /**
+     * LMS-186 (#265): het profiel van een klasgenoot. Alleen wie samen in een actieve klas zit, ziet naam, klas en level.
+     * Trofeeën, badges en certificaten alleen als de leerling ze deelt (`rewards` is anders null); de notitie
+     * van de leraar bij een klasbadge nooit.
+     */
     getShared(identity: LearnerIdentity, membershipId: string) {
       if (!isCourseId(membershipId)) return Promise.resolve(null);
       const organizationId = identity.organizationId;
-      const awardsScope = { organizationId };
       return db.$transaction(async (transaction) => {
-        if (!await activeLearnerMembership(transaction, identity)) return null;
+        const viewer = await activeLearnerMembership(transaction, identity);
+        if (!viewer) return null;
         const colleague = await transaction.organizationMembership.findFirst({
           where: { id: membershipId, organizationId, active: true, role: "MEMBER" },
-          select: {
-            ...colleagueNameFields,
-            courseAwards: {
-              where: awardsScope,
-              select: awardDisplay,
-              orderBy: [...awardOrder],
-            },
-          },
+          select: { ...colleagueNameFields, rewardsShared: true, _count: { select: { courseAwards: { where: { organizationId } } } } },
         });
         if (!colleague) return null;
-        const [[stats], classBadges, classLine] = await Promise.all([
+        const commonClasses = await transaction.team.findMany({
+          where: {
+            organizationId, archivedAt: null,
+            AND: [viewer.id, membershipId].map((id) => ({ memberships: { some: { organizationId, membershipId: id } } })),
+          },
+          select: { name: true },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+        });
+        if (commonClasses.length === 0) return null;
+        const [[stats], organization] = await Promise.all([
           readMemberStats(transaction, organizationId, { membershipId }),
-          readLearnerClassBadges(transaction, organizationId, membershipId),
-          readClassLine(transaction, organizationId, membershipId),
+          transaction.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
         ]);
-        if (colleague.courseAwards.length === 0 && !stats?.xp) return null;
-        return {
-          ...classLine,
+        if (colleague._count.courseAwards === 0 && !stats?.xp) return null;
+        const profile = {
+          classNames: commonClasses.map(({ name }) => name),
+          schoolName: organization?.name ?? "",
           name: displayName(colleague),
-          awards: withTiers(colleague.courseAwards, stats),
-          classBadges,
           xp: stats?.xp ?? 0,
-          trophies: stats?.trophies ?? [],
+        };
+        if (!colleague.rewardsShared) return { ...profile, rewards: null };
+        const [awards, classBadges] = await Promise.all([
+          transaction.courseAward.findMany({ where: { organizationId, membershipId }, select: awardDisplay, orderBy: [...awardOrder] }),
+          readLearnerClassBadges(transaction, organizationId, membershipId),
+        ]);
+        return {
+          ...profile,
+          rewards: {
+            awards: withTiers(awards, stats),
+            classBadges: classBadges.map((badge) => ({ ...badge, note: null })),
+            trophies: (stats?.trophies ?? []).filter((trophy) => trophy.earned),
+          },
         };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
     },

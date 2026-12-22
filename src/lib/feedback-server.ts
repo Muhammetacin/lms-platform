@@ -27,7 +27,7 @@ export const feedbackHandlers = createFeedbackHandlers({
 
 /**
  * For pages: the viewer of a teacher, school administrator, directeur or platformbeheerder.
- * Pages that show tickets must also check `canViewSchool` (only directeur and platformbeheerder, v1.1.8).
+ * Without `canViewSchool` the store returns only the viewer's own tickets (v1.5.4).
  */
 export async function requireFeedbackViewer(): Promise<FeedbackViewer> {
   const tenant = await requireTenantContext();

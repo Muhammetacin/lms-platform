@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { LOGIN_ACCOUNT_LIMIT, LOGIN_SOURCE_LIMIT, withLoginRateLimit, type LoginRateLimiter } from "../src/lib/login-rate-limit.ts";
 import {
   getUserForSessionToken,
   hashPassword,
@@ -188,4 +189,40 @@ test("requires same-origin and the endpoint's expected media type for cookie-aut
     if (previousUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
     else process.env.NEXT_PUBLIC_APP_URL = previousUrl;
   }
+});
+
+test("only failed sign-ins count towards the account and network limits (LMS-187)", async () => {
+  const counts = new Map<string, number>();
+  const window = new Date("2026-12-22T10:05:00Z");
+  const limiter: LoginRateLimiter = {
+    async reserve(key, limit) {
+      const count = counts.get(key) ?? 0;
+      if (count >= limit) return null;
+      counts.set(key, count + 1);
+      return window;
+    },
+    async release(key) { counts.set(key, counts.get(key)! - 1); },
+  };
+  const good = async () => "user";
+  const bad = async () => null;
+  // A school with more pupils than the network limit signs in from one address.
+  for (let pupil = 0; pupil < LOGIN_SOURCE_LIMIT * 2; pupil += 1) {
+    assert.deepEqual(await withLoginRateLimit(limiter, { account: `pupil-${pupil}`, source: "school" }, good), { limited: false, result: "user" });
+  }
+  assert.equal(counts.get("school"), 0);
+  // One account stays protected after ten wrong passwords, also for the right password.
+  for (let index = 0; index < LOGIN_ACCOUNT_LIMIT; index += 1) await withLoginRateLimit(limiter, { account: "victim", source: "school" }, bad);
+  assert.deepEqual(await withLoginRateLimit(limiter, { account: "victim", source: "school" }, good), { limited: true });
+  // Guessing many accounts from one address still ends at the network limit.
+  let attempts = 0;
+  while (!(await withLoginRateLimit(limiter, { account: `guess-${attempts}`, source: "school" }, bad)).limited) attempts += 1;
+  assert.ok(attempts > 0 && attempts <= LOGIN_SOURCE_LIMIT - LOGIN_ACCOUNT_LIMIT);
+  assert.equal((await withLoginRateLimit(limiter, { account: "other", source: "home" }, good)).limited, false);
+  // A failing release never blocks the sign-in, and a crash during the attempt keeps the reservation.
+  let reported = 0;
+  const broken = { ...limiter, release: async () => { throw new Error("db"); } };
+  assert.deepEqual(await withLoginRateLimit(broken, { account: "a" }, good, () => { reported += 1; }), { limited: false, result: "user" });
+  assert.equal(reported, 1);
+  await assert.rejects(withLoginRateLimit(limiter, { account: "crash" }, async () => { throw new Error("db"); }));
+  assert.equal(counts.get("crash"), 1);
 });

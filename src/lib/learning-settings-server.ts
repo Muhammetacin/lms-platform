@@ -23,6 +23,7 @@ export async function readLearnerLearningSettings(organizationId: string, userId
     where: { organizationId, userId, active: true, role: "MEMBER" },
     select: {
       playfulnessChoice: true,
+      rewardsShared: true,
       organization: { select: { leaderboardEnabled: true } },
       teamMemberships: { where: { organizationId, team: { archivedAt: null } }, select: { team: { select: { playfulness: true } } } },
     },
@@ -31,6 +32,7 @@ export async function readLearnerLearningSettings(organizationId: string, userId
   const classDefaults = member.teamMemberships.map(({ team }) => team.playfulness);
   return {
     choice: member.playfulnessChoice,
+    rewardsShared: member.rewardsShared,
     classDefault: resolvePlayfulness(null, classDefaults),
     playfulness: resolvePlayfulness(member.playfulnessChoice, classDefaults),
     leaderboardEnabled: member.organization.leaderboardEnabled,
@@ -55,6 +57,16 @@ export async function updateOwnPlayfulness(organizationId: string, userId: strin
   const result = await db.organizationMembership.updateMany({
     where: { organizationId, userId, active: true, role: "MEMBER" },
     data: { playfulnessChoice: choice },
+  });
+  return result.count === 1 ? "saved" as const : "forbidden" as const;
+}
+
+/** LMS-186 (#265): de leerling kiest of klasgenoten zijn beloningen zien. Alleen voor zichzelf, in deze school. */
+export async function updateOwnRewardsShared(organizationId: string, userId: string, shared: boolean) {
+  const db = await database();
+  const result = await db.organizationMembership.updateMany({
+    where: { organizationId, userId, active: true, role: "MEMBER" },
+    data: { rewardsShared: shared },
   });
   return result.count === 1 ? "saved" as const : "forbidden" as const;
 }

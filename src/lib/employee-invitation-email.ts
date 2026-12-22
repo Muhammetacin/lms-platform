@@ -1,6 +1,7 @@
 import type { TransactionalEmail } from "./email-delivery-core.ts";
 
-export const EMPLOYEE_INVITATION_EMAIL_SUBJECT = "Activate your Kademe account";
+/** Who the invitation is for. Parents read this mail for their child, so it names the school and the learner. */
+export type InvitationEmailDetails = { schoolName: string; learnerName: string | null };
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -12,44 +13,85 @@ function escapeHtml(value: string): string {
   })[character]!);
 }
 
+/** Names come from the school: one line, no control characters, so they cannot add lines to the subject or text. */
+function oneLine(value: string | null, max = 120): string {
+  const clean = (value ?? "").replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, " ").trim();
+  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
+}
+
+/**
+ * LMS-185 (#264): the invitation in Dutch and Turkish. The subject names the school but never the learner,
+ * because a subject is readable on a locked phone.
+ */
 export function createEmployeeInvitationEmail(
   recipientEmail: string,
   activationUrl: string,
+  details: InvitationEmailDetails,
 ): TransactionalEmail {
-  const safeUrl = escapeHtml(activationUrl);
+  const school = oneLine(details.schoolName) || "Kademe";
+  const learner = oneLine(details.learnerName);
+  const subject = `${school}: Kademe-account activeren / Kademe hesabını etkinleştirme`;
+
+  const nl = {
+    intro: learner
+      ? `${school} heeft op Kademe een account gemaakt voor ${learner}. Kademe is het online leerplatform van de school.`
+      : `${school} heeft op Kademe een account voor je gemaakt. Kademe is het online leerplatform van de school.`,
+    parent: "Ben je de ouder? Doe deze stappen dan samen met je kind.",
+    steps: [
+      "Open de link en kies een wachtwoord.",
+      "Meld je daarna aan met dit e-mailadres en het nieuwe wachtwoord.",
+      "Bewaar het wachtwoord op een veilige plek.",
+    ],
+    validity: "De link werkt één keer en is 72 uur geldig. Is hij verlopen? Vraag de school om een nieuwe.",
+    ignore: "Verwachtte je deze mail niet? Dan mag je hem negeren.",
+  };
+  const tr = {
+    intro: learner
+      ? `${school}, ${learner} için Kademe'de bir hesap açtı. Kademe, okulun çevrim içi öğrenme platformudur.`
+      : `${school}, sizin için Kademe'de bir hesap açtı. Kademe, okulun çevrim içi öğrenme platformudur.`,
+    parent: "Veliyseniz bu adımları çocuğunuzla birlikte yapın.",
+    steps: [
+      "Bağlantıyı açın ve bir parola belirleyin.",
+      "Ardından bu e-posta adresi ve yeni parolayla giriş yapın.",
+      "Parolayı güvenli bir yerde saklayın.",
+    ],
+    validity: "Bağlantı bir kez çalışır ve 72 saat geçerlidir. Süresi dolduysa okuldan yeni bir bağlantı isteyin.",
+    ignore: "Bu e-postayı beklemiyorsanız yok sayabilirsiniz.",
+  };
+
+  const numbered = (steps: string[]) => steps.map((step, index) => `${index + 1}. ${step}`);
   const text = [
-    "You're invited to activate your Kademe account.",
-    "",
-    "Set your password using this secure link:",
-    activationUrl,
-    "",
-    "This link expires in 72 hours and can only be used once. If you weren't expecting this invitation, you can ignore this email.",
-    "",
-    "Kademe",
+    nl.intro, nl.parent, "", ...numbered(nl.steps), "", activationUrl, "", nl.validity, nl.ignore,
+    "", "----------", "",
+    tr.intro, tr.parent, "", ...numbered(tr.steps), "", activationUrl, "", tr.validity, tr.ignore,
+    "", "Kademe",
   ].join("\n");
+
+  const url = escapeHtml(activationUrl);
+  const block = (lang: "nl" | "tr", title: string, button: string, copy: typeof nl) => `
+          <div lang="${lang}">
+            <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;">${title}</h1>
+            <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">${escapeHtml(copy.intro)}</p>
+            <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">${copy.parent}</p>
+            <ol style="margin:0 0 24px;padding-left:22px;font-size:16px;line-height:1.7;">${copy.steps.map((step) => `<li>${step}</li>`).join("")}</ol>
+            <p style="margin:0 0 24px;"><a href="${url}" style="display:inline-block;border-radius:7px;background:#317653;padding:13px 20px;color:#fff;font-size:15px;font-weight:700;text-decoration:none;">${button}</a></p>
+            <p style="margin:0;color:#4b5563;font-size:14px;line-height:1.6;">${copy.validity} ${copy.ignore}</p>
+          </div>`;
   const html = `<!doctype html>
-<html lang="en">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${EMPLOYEE_INVITATION_EMAIL_SUBJECT}</title></head>
-  <body style="margin:0;background:#f3f6fb;color:#182230;font-family:Arial,Helvetica,sans-serif;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f6fb;padding:36px 12px;">
-      <tr><td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden;">
-          <tr><td style="background:#173b63;padding:22px 32px;color:#fff;font-size:18px;font-weight:700;">Kademe</td></tr>
-          <tr><td style="padding:32px;">
-            <p style="margin:0 0 12px;color:#416b95;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Account invitation</p>
-            <h1 style="margin:0 0 16px;font-size:26px;line-height:1.25;">Activate your account</h1>
-            <p style="margin:0 0 24px;font-size:16px;line-height:1.6;">You have been invited to join your organization on Kademe. Set a password to activate your account.</p>
-            <p style="margin:0 0 24px;"><a href="${safeUrl}" style="display:inline-block;border-radius:7px;background:#1769aa;padding:13px 20px;color:#fff;font-size:15px;font-weight:700;text-decoration:none;">Set your password</a></p>
-            <p style="margin:0 0 12px;color:#4b5563;font-size:14px;line-height:1.6;">This secure link expires in <strong>72 hours</strong> and can only be used once.</p>
-            <p style="margin:0;color:#667085;font-size:13px;line-height:1.6;">If the button does not work, copy this link into your browser:<br><a href="${safeUrl}" style="color:#1769aa;word-break:break-all;">${safeUrl}</a></p>
-            <hr style="margin:28px 0;border:0;border-top:1px solid #e5eaf0;">
-            <p style="margin:0;color:#667085;font-size:12px;line-height:1.6;">If you weren't expecting this invitation, you can ignore this email.</p>
-          </td></tr>
-        </table>
-        <p style="margin:16px 0 0;color:#667085;font-size:12px;">Kademe</p>
-      </td></tr>
-    </table>
+<html lang="nl">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head>
+  <body style="margin:0;background:#f3f6f3;color:#17231e;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:36px 12px;"><tr><td align="center">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden;">
+        <tr><td style="background:#205b3d;padding:22px 32px;color:#fff;font-size:18px;font-weight:700;">Kademe</td></tr>
+        <tr><td style="padding:32px;">${block("nl", "Account activeren", "Wachtwoord kiezen", nl)}
+          <hr style="margin:28px 0;border:0;border-top:1px solid #e5eae5;">${block("tr", "Hesabı etkinleştirin", "Parola belirleyin", tr)}
+          <hr style="margin:28px 0;border:0;border-top:1px solid #e5eae5;">
+          <p style="margin:0;color:#667085;font-size:12px;line-height:1.6;">Werkt de knop niet? Kopieer deze link: / <span lang="tr">Düğme çalışmıyorsa bu bağlantıyı kopyalayın:</span><br><a href="${url}" style="color:#205b3d;word-break:break-all;">${url}</a></p>
+        </td></tr>
+      </table>
+    </td></tr></table>
   </body>
 </html>`;
-  return { to: recipientEmail, subject: EMPLOYEE_INVITATION_EMAIL_SUBJECT, html, text };
+  return { to: recipientEmail, subject, html, text };
 }

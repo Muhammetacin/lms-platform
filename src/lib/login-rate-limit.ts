@@ -30,7 +30,7 @@ export function loginRateLimitKeys(headers: Headers, email: string, config: {
 
 export function createLoginRateLimitStore(db: PrismaClient) {
   return {
-    async reserve(key: string, limit: number) {
+    async reserve(key: string, limit: number): Promise<Date | null> {
       const [reservation] = await db.$queryRaw<{ windowEnd: Date }[]>`
         INSERT INTO "LoginAttemptBucket" ("key", "windowEnd", "attempts")
         VALUES (${key}, date_bin(interval '5 minutes', statement_timestamp(), timestamptz '2000-01-01 00:00:00Z')
@@ -62,4 +62,30 @@ export function createLoginRateLimitStore(db: PrismaClient) {
       `;
     },
   };
+}
+
+export type LoginRateLimiter = Pick<ReturnType<typeof createLoginRateLimitStore>, "reserve" | "release">;
+
+/**
+ * Runs one sign-in attempt under the account and network limits. Only failed attempts keep counting: a whole
+ * class behind one school address signs in at the same time (LMS-187). Each attempt reserves first, so parallel
+ * guesses cannot pass the limit, and gives back only its own reservation after a success.
+ */
+export async function withLoginRateLimit<T>(
+  limiter: LoginRateLimiter,
+  keys: { account: string; source?: string },
+  attempt: () => Promise<T | null>,
+  onReleaseError: () => void = () => {},
+): Promise<{ limited: true } | { limited: false; result: T | null }> {
+  const sourceWindow = keys.source ? await limiter.reserve(keys.source, LOGIN_SOURCE_LIMIT) : null;
+  if (keys.source && !sourceWindow) return { limited: true };
+  const accountWindow = await limiter.reserve(keys.account, LOGIN_ACCOUNT_LIMIT);
+  if (!accountWindow) return { limited: true };
+  const result = await attempt();
+  if (result !== null) {
+    const releases = [limiter.release(keys.account, accountWindow)];
+    if (keys.source && sourceWindow) releases.push(limiter.release(keys.source, sourceWindow));
+    if ((await Promise.allSettled(releases)).some(({ status }) => status === "rejected")) onReleaseError();
+  }
+  return { limited: false, result };
 }

@@ -9,7 +9,7 @@ import { lessonHasConfiguredContent, updateLessonContentRequest, validateLessonT
 import { LessonContentEditorDrawerView } from "@/components/lesson-content-editor-drawer-view";
 import { useCourseBuilderMutation } from "@/components/use-course-builder-mutation";
 import { LessonUploadView } from "@/components/lesson-upload-view";
-import { isUploadLesson, lessonFilePath, lessonFileRules } from "@/lib/lesson-upload-core";
+import { acceptsLessonFile, isUploadLesson, lessonFilePath, lessonFileRules } from "@/lib/lesson-upload-core";
 import { FilePicker } from "@/components/file-picker";
 
 function lessonText(lesson: CoursePreviewLesson): string {
@@ -77,6 +77,7 @@ export function LessonContentEditor({
   const [source, setSource] = useState<"link" | "file">("link");
   const [fileDirty, setFileDirty] = useState(false);
   const rules = isUploadLesson(lesson.type) ? lessonFileRules[lesson.type] : null;
+  const canUpload = isUploadLesson(lesson.type) && acceptsLessonFile(lesson.type);
   const filePath = lessonFilePath(courseId, lesson.id);
   const dirty = text !== savedText || url !== savedUrl || fileDirty;
   const contentPath = `/api/organizations/courses/${encodeURIComponent(courseId)}/modules/${encodeURIComponent(moduleId)}/lessons/${encodeURIComponent(lesson.id)}/content`;
@@ -165,6 +166,12 @@ export function LessonContentEditor({
     mutation.setErrorMessage(null);
   }
 
+  const removeFileButton = (
+    <button type="button" className="secondary-action" disabled={mutation.pending} onClick={() => { setFieldError(null); void saveFile(); }}>
+      {t("Bestand verwijderen", "Dosyayı kaldır")}
+    </button>
+  );
+
   return (
     <LessonContentEditorDrawerView language={language}
       lessonId={lesson.id}
@@ -183,12 +190,24 @@ export function LessonContentEditor({
       resourceUnavailable={!isTextLesson(lesson.type) && lesson.type !== "QUIZ" && savedConfigured && safeLink === null}
       pending={mutation.pending}
       errorMessage={fieldError ?? mutation.errorMessage}
-      sourceChoice={rules ? (
+      sourceChoice={canUpload ? (
         <fieldset className="lesson-source-choice" disabled={mutation.pending}>
           <legend>{t("Bron voor deze les", "Ders kaynağı")}</legend>
           <label><input type="radio" name="lesson-source" checked={source === "link"} onChange={() => chooseSource("link")} /> {t("HTTPS-link", "HTTPS bağlantısı")}</label>
           <label><input type="radio" name="lesson-source" checked={source === "file"} onChange={() => chooseSource("file")} /> {t("Bestand uploaden", "Dosya yükle")}</label>
         </fieldset>
+      ) : null}
+      sourceNote={rules && !canUpload ? (
+        <div className="lesson-file-fields">
+          <p className="form-hint">{t(
+            "Videobestanden uploaden kan voorlopig niet. Zet de video online, bijvoorbeeld als verborgen video op YouTube, en plak hieronder de link.",
+            "Video dosyası yükleme şimdilik kapalı. Videoyu internete yükleyin (örneğin YouTube'da liste dışı olarak) ve bağlantısını aşağıya yapıştırın.",
+          )}</p>
+          {lesson.upload ? <>
+            <p>{t("Huidig bestand:", "Mevcut dosya:")} {lesson.upload.name}</p>
+            {removeFileButton}
+          </> : null}
+        </div>
       ) : null}
       fileFields={rules && source === "file" ? (
         <div className="lesson-file-fields" onChange={() => { setFileDirty(true); setFieldError(null); mutation.setErrorMessage(null); }}>
@@ -202,7 +221,7 @@ export function LessonContentEditor({
             <label htmlFor={`alt-${lesson.id}`}>{t("Alternatieve tekst", "Alternatif metin")}</label>
             <input id={`alt-${lesson.id}`} name="alt" defaultValue={lesson.upload?.altText ?? ""} maxLength={240} disabled={mutation.pending} />
           </div> : null}
-          {lesson.upload ? <button type="button" className="secondary-action" disabled={mutation.pending} onClick={() => { setFieldError(null); void saveFile(); }}>{t("Bestand verwijderen", "Dosyayı kaldır")}</button> : null}
+          {lesson.upload ? removeFileButton : null}
         </div>
       ) : null}
       filePreview={lesson.upload ? <LessonUploadView language={language} courseId={courseId} lessonId={lesson.id} upload={lesson.upload} /> : null}
@@ -210,7 +229,7 @@ export function LessonContentEditor({
         setDraft((current) => ({ ...current, text: current.savedText, url: current.savedUrl }));
         setFieldError(null);
         mutation.setErrorMessage(null);
-        setSource(lesson.upload ? "file" : "link");
+        setSource(lesson.upload && canUpload ? "file" : "link");
         setFileDirty(false);
         setEditing(true);
       }}

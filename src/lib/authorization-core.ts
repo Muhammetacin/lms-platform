@@ -73,9 +73,9 @@ export const ORGANIZATION_PERMISSION_ROLES = {
   MANAGE_ORGANIZATION_OWNERSHIP: "OWNER",
   // Only the directeur, and the platformbeheerder who acts as directeur (LMS-058).
   VIEW_AUDIT_LOG: "OWNER",
-  /** LMS-142 (#145): melding indienen (leraar, schoolbeheerder, directeur, platformbeheerder). Bekijken: VIEW_SCHOOL_FEEDBACK. */
+  /** LMS-142 (#145): melding indienen (leraar, schoolbeheerder, directeur, platformbeheerder). Eigen meldingen volgen en beantwoorden hoort erbij (v1.5.4). */
   SUBMIT_FEEDBACK: "COACH",
-  /** Meldingen van de eigen school bekijken (directeur en platformbeheerder; sinds v1.1.8 ook voor eigen meldingen). Triage = alleen platformbeheerder. */
+  /** Alle meldingen van de eigen school bekijken (directeur en platformbeheerder). Triage = alleen platformbeheerder. */
   VIEW_SCHOOL_FEEDBACK: "OWNER",
   /** LMS-152 (#162): herstellink sturen (schoolbeheerder en directeur; nooit naar een directeur). */
   SEND_PASSWORD_RESET: "ADMIN",

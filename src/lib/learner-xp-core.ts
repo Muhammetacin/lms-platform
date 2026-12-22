@@ -106,7 +106,8 @@ export function leaderboardPeriodRange(period: LeaderboardPeriod, now: Date, loc
 
 export const LEADERBOARD_TOP = 10;
 
-type XpMember = { id: string; name: string; xp: number; weekXp: number; monthXp?: number };
+/** `xp` is all XP and decides the level; `board` leaves out attendance (LMS-181, #260) and decides the place. */
+type XpMember = { id: string; name: string; xp: number; board: { xp: number; weekXp: number; monthXp: number } };
 export type RankedXpMember = XpMember & { rank: number; level: number; points: number };
 
 /**
@@ -117,7 +118,7 @@ export function rankXpLeaderboard(members: XpMember[], period: LeaderboardPeriod
   const ranked = members
     .map((member) => ({
       ...member,
-      points: period === "week" ? member.weekXp : period === "month" ? member.monthXp ?? 0 : member.xp,
+      points: period === "week" ? member.board.weekXp : period === "month" ? member.board.monthXp : member.board.xp,
       level: levelForXp(member.xp),
     }))
     .filter((member) => member.points > 0)

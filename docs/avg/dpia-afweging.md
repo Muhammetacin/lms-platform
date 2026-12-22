@@ -7,7 +7,7 @@
 | Criterium | Van toepassing? | Toelichting |
 | --- | --- | --- |
 | Kwetsbare betrokkenen (kinderen) | **Ja** | Leerlingen zijn vaak minderjarig. |
-| Evaluatie of scoring | **Ja, beperkt** | Quizscores, XP, levels en scorebord. Geen automatische beslissingen met rechtsgevolg. |
+| Evaluatie of scoring | **Ja, beperkt** | Quizscores, XP, levels, scorebord en aanwezigheid. Geen automatische beslissingen met rechtsgevolg. |
 | Grootschalige verwerking | Nee (nu) | Eén school in de pilot. |
 | Nieuwe technologie | Gedeeltelijk | AI-assistent, maar zonder leerlinggegevens. |
 | Systematische monitoring | Nee | Geen tracking, geen camerabeelden. |
@@ -17,7 +17,7 @@
 
 Twee criteria zijn van toepassing (kinderen en scoring). Volgens de richtsnoeren is een DPIA dan **waarschijnlijk nodig**. Advies: de school maakt een korte DPIA vóór de start, met deze maatregelen als basis:
 
-- Scorebord alleen binnen de eigen school; een leerling kan geen gegevens van andere scholen zien.
+- Scorebord en profiel alleen binnen de eigen klas, beloningen tonen staat standaard uit; een leerling kan geen gegevens van andere scholen zien.
 - Geen leerlinggegevens naar de AI.
 - Minimale gegevens: telefoon, afdeling en leerlingnummer zijn optioneel.
 - Beveiligingsmaatregelen uit bijlage A van de verwerkersovereenkomst.

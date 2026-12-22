@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { saveLeaderboardSetting, saveOwnPlayfulness, type LearningSettingsResult } from "@/app/learning-settings-actions";
+import { saveLeaderboardSetting, saveOwnPlayfulness, saveOwnRewardsShared, type LearningSettingsResult } from "@/app/learning-settings-actions";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { interfaceText } from "@/lib/interface-language";
 import type { Playfulness } from "@/lib/playfulness-core";
@@ -92,6 +92,29 @@ export function OwnPlayfulnessSetting({ choice, classDefault }: { choice: Playfu
         ))}
       </fieldset>
       <Notice notice={notice} id="own" />
+    </section>
+  );
+}
+
+/** LMS-186 (#265): de leerling kiest zelf of klasgenoten zijn beloningen zien; standaard uit. */
+export function OwnRewardsSharedSetting({ shared }: { shared: boolean }) {
+  const { pending, notice, save, t } = useSave();
+  return (
+    <section className="learning-settings" aria-labelledby="own-rewards-shared-title">
+      <h2 id="own-rewards-shared-title">{t("Wat ziet mijn klas?", "Sınıfım neyi görüyor?")}</h2>
+      <div className="learning-settings-row">
+        <div>
+          <p className="learning-settings-label" id="rewards-shared-label">{t("Mijn beloningen tonen aan mijn klas", "Ödüllerimi sınıfıma göster")}</p>
+          <p className="learning-settings-help">{t("Klasgenoten zien dan je trofeeën, badges en certificaten. Staat het uit, dan zien ze alleen je naam, je klas en je level. Wat je leraar bij een badge schrijft, zien ze nooit.",
+            "Sınıf arkadaşların kupalarını, rozetlerini ve sertifikalarını görür. Kapalıysa yalnızca adını, sınıfını ve seviyeni görürler. Öğretmeninin rozete yazdığı notu asla görmezler.")}</p>
+        </div>
+        <button type="button" role="switch" aria-checked={shared} aria-labelledby="rewards-shared-label" className="learning-settings-switch"
+          disabled={pending} onClick={() => save("rewards", saveOwnRewardsShared, { shared: String(!shared) })}>
+          <span aria-hidden="true" className="learning-settings-switch-track"><span /></span>
+          <span>{shared ? t("Aan", "Açık") : t("Uit", "Kapalı")}</span>
+        </button>
+      </div>
+      <Notice notice={notice} id="rewards" />
     </section>
   );
 }

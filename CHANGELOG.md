@@ -6,6 +6,34 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 - AI-werkplek deel 1 (epic AI-werkplek): de platformbeheerder kiest per school het AI-model; leraren, schoolbeheerder en directeur zien het gebruik van deze maand als percentage (nooit een bedrag of model); een mislukte poging telt niet meer mee voor de limiet; nieuwe API voor "Eerder gemaakt" (lijst, openen, weggooien; leraar ziet eigen voorstellen, schoolbeheerder en directeur alle) en voorstellen die niet zijn toegevoegd verdwijnen na 30 dagen.
 
+## v1.5.7 — 2026-12-22
+
+- Aanmelden met een hele klas (#266): de limiet per netwerkadres telt alleen nog mislukte pogingen. De bescherming per account blijft.
+
+## v1.5.6 — 2026-12-22
+
+- Profiel afgeschermd (#265): alleen klasgenoten openen elkaars profiel, en de leerling kiest zelf of ze zijn trofeeën, badges en certificaten zien (standaard uit). Notities van de leraar blijven verborgen. De privacyverklaring noemt nu ook het klasboek; iedereen bevestigt haar opnieuw.
+
+## v1.5.5 — 2026-12-22
+
+- Uitnodigingsmail in het Nederlands en Turks (#264): met de naam van de school en de leerling en de stappen om te beginnen, ook duidelijk voor een ouder. Voorheen was de mail in het Engels.
+
+## v1.5.4 — 2026-12-22
+
+- Antwoorden op eigen meldingen (#263): leraren en schoolbeheerders zien onder Meldingen hun eigen meldingen met status en antwoorden van de platformbeheerder, en kunnen terugschrijven. Meldingen van collega's en interne notities blijven verborgen.
+
+## v1.5.3 — 2026-12-22
+
+- Video uploaden staat uit tijdens de pilot (#262): bij een videoles plakt de leraar een link. Video's die al geüpload waren, blijven werken.
+
+## v1.5.2 — 2026-12-22
+
+- Trofee "Een jaar lang present" (#261): gewettigde afwezigheid breekt het jaar niet meer, met hoogstens 6 keer per jaar. Een ongewettigde afwezigheid breekt het jaar nog altijd.
+
+## v1.5.1 — 2026-12-22
+
+- Scorebord zonder aanwezigheid (#260): XP voor aanwezigheid en klasboektrofeeën telt voor het level, maar niet meer voor de plaats op het scorebord. Wie ziek is, zakt dus niet.
+
 ## v1.5.0 — 2026-12-22
 
 - Epic "Klaar voor de pilot" (#270). Alle gegevens van een school downloaden (#259): de directeur en de platformbeheerder halen op het dashboard één zipbestand op met lijsten voor Excel, JSON, de lesbestanden en de profielfoto's. Elke download komt in het auditlog.
