@@ -21,7 +21,9 @@ export function SessionKeeper() {
       try {
         sessionStorage.setItem(CHECK_KEY, String(Date.now()));
       } catch { /* Without storage every page load checks. */ }
-      void fetch("/api/auth/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+      // Read the answer to the end: an unread response keeps the request open in the browser.
+      void fetch("/api/auth/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+        .then((response) => response.text()).catch(() => {});
     }
     check();
     document.addEventListener("visibilitychange", check);
