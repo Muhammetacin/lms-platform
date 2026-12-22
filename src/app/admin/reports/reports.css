@@ -328,6 +328,9 @@
 }
 
 .report-course a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }

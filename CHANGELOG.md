@@ -6,6 +6,19 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 - AI-assistent: alleen de platformbeheerder zet de AI per school aan of uit en ziet het budget, het verbruik en het AI-model. Iedereen van de school, ook de directeur, ziet alleen of de AI aan of uit staat; de API geeft de andere gegevens niet meer aan de school.
 
+## v1.4.33 — 2026-12-22
+
+- Afhankelijkheden bijgewerkt (overgenomen uit Dependabot #244): @anthropic-ai/sdk 1.21.0, @playwright/test 1.66.0, @types/node 26.6.12, @types/react 19.3.4. Schermafbeeldingen opnieuw vastgelegd met de nieuwe Playwright-browser. REGELS 14b: het klasboek zit in elk abonnement (niet meer apart te verkopen); de schakelaar per school blijft.
+
+## v1.4.32 — 2026-12-22
+
+- Mobiel (#217): nieuwe test controleert elke pagina uit de schermafbeeldingstests op 320 en 390 px: niets steekt opzij uit en elke knop, link en elk veld is minstens 24 x 24 px. Kruimelpaden, namen in lijsten, de privacylink, "Wachtwoord vergeten?", "kies een bestand" en de cursuslink bij Nakijken zijn daarvoor hoger gemaakt.
+- Tablet (wens Muhammet): dezelfde controle draait nu ook op 768 en 1024 px (iPad staand en liggend). Opgelost: de klassenlijst kneep de klasnaam tot één letter breed, de voorbeeldbalk van het cursusvoorbeeld stak 8 px uit, de cursuslinks bij Rapportage waren te laag, de lijst bij Cursusvoortgang liet de hele pagina opzij schuiven, en op een tablet naast de zijbalk staan klasbadge-detail, de lessen in het klasboek en de scholenlijst nu niet meer samengeperst (elke lijst schuift binnen haar eigen kader).
+
+## v1.4.31 — 2026-12-22
+
+- Platformbeheer, de scholenlijst (#216): elke school als rij met schooltegel, directeur, status als icoon + woord, aantal klassen en leerlingen; zichtbaar alleen "Beheren", de rest (naam, inactief, klasboek, verwijderen) in het meer-menu. Zoeken op school of directeur. Bij verwijderen wordt de rode knop pas actief als de naam precies klopt, en de dialoog wijst op "inactief zetten" als veiliger keuze.
+
 ## v1.4.30 — 2026-12-22
 
 - Overige pagina's, het cursusvoorbeeld (#216): een vaste balk bovenaan zegt dat dit een voorbeeld is (met de knop terug naar cursusbeheer), de kop toont het cursusbeeld, het aantal modules en lessen en de status, en elke module is een kaart met een icoon per lessoort.
