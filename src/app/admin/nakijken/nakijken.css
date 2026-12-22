@@ -50,6 +50,7 @@
 
 .review-item {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--k-space-4);
   max-width: 880px;
   padding: var(--k-card-padding);
@@ -111,8 +112,10 @@
 }
 
 .review-item-heading a {
+  min-width: 0;
   color: var(--k-color-primary);
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .review-item-date {
