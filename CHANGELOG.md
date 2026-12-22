@@ -6,6 +6,14 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 - Epic "Klaar voor de pilot" (#270). Alle gegevens van een school downloaden (#259): de directeur en de platformbeheerder halen op het dashboard één zipbestand op met lijsten voor Excel, JSON, de lesbestanden en de profielfoto's. Elke download komt in het auditlog.
 
+## v1.4.36 — 2026-12-22
+
+- Wachtrij meldingen in de Kademe-stijl (#216): de pagina staat nu in de gewone beheeromgeving (zijbalk, kop) in plaats van een eigen donkere zijbalk; statusfilters zijn links met een teller, een rode balk wijst op urgente bugs, "In één keer" staat licht boven de lijst, de lijst wordt op de telefoon kaarten (vinkjes 24 px) en epics staan eronder. Alles wat de wachtrij kon (epics, bulk, dialoog, duplicaten) werkt zoals voorheen.
+
+## v1.4.35 — 2026-12-22
+
+- Startpagina van de platformbeheerder (#216): na het aanmelden kom je op `/platform` met "Te doen" (nieuwe meldingen, inactieve scholen), cijfers over alle scholen en de laatste meldingen. De groep Platform (Start, Scholen, Wachtrij meldingen) staat nu bovenaan de zijbalk, zodat je hem niet meer onder de schoolmenu's hoeft te zoeken.
+
 ## v1.4.34 — 2026-12-22
 
 - AI-assistent: alleen de platformbeheerder zet de AI per school aan of uit en ziet het budget, het verbruik en het AI-model. Iedereen van de school, ook de directeur, ziet alleen of de AI aan of uit staat; de API geeft de andere gegevens niet meer aan de school.
