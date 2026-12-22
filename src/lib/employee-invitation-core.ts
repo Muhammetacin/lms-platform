@@ -9,6 +9,7 @@ import {
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 import { createHash, randomBytes } from "node:crypto";
+import type { InvitationEmailDetails } from "./employee-invitation-email.ts";
 import { EmailDeliveryError, type EmailDeliveryFailureCode } from "./email-delivery-core.ts";
 
 export const EMPLOYEE_INVITATION_TTL_MS = 72 * 60 * 60 * 1000;
@@ -42,7 +43,7 @@ export type StoredEmployeeInvitation = {
 };
 
 export type InvitationCreation =
-  | { status: "created"; invitationId: string; email: string }
+  | { status: "created"; invitationId: string; email: string; details: InvitationEmailDetails }
   | { status: "not_found" | "inactive" | "wrong_role" | "existing_credential" };
 
 export interface EmployeeInvitationStore {
@@ -61,7 +62,7 @@ export interface EmployeeInvitationStore {
 
 export interface EmployeeInvitationDelivery {
   available: boolean;
-  send(email: string, activationUrl: string): Promise<void>;
+  send(email: string, activationUrl: string, details: InvitationEmailDetails): Promise<void>;
 }
 
 export type EmployeeInvitationDeliveryResult = "accepted" | "failed";
@@ -159,7 +160,7 @@ export async function createEmployeeInvitation(
 
   activationUrl.hash = new URLSearchParams({ token: rawToken }).toString();
   try {
-    await delivery.send(creation.email, activationUrl.toString());
+    await delivery.send(creation.email, activationUrl.toString(), creation.details);
   } catch (error) {
     try {
       await store.invalidateInvitation(creation.invitationId, now);
