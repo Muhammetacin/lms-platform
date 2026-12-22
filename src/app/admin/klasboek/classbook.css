@@ -336,11 +336,19 @@
   }
 }
 
-@media (max-width: 640px) {
+/* v1.4.32 (#217, tablet): naast de zijbalk is een tablet even smal als een telefoon; de knoppen krijgen een eigen regel. */
+@media (max-width: 1023px) {
   .classbook-row {
     grid-template-columns: 56px minmax(0, 1fr);
   }
 
+  .classbook-row-actions {
+    grid-column: 2 / -1;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
   .classbook-row-actions {
     grid-column: 1 / -1;
   }

@@ -788,7 +788,9 @@
 /* ---------- Lijst ---------- */
 
 .k-data-list {
-  overflow: hidden;
+  /* v1.4.32 (#217): een brede lijst schuift binnen haar eigen kader; relative houdt ook verborgen hulptekst binnen. */
+  position: relative;
+  overflow-x: auto;
   border: 2px solid var(--k-color-border);
   border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
@@ -1273,6 +1275,8 @@
 
 .k-admin-page {
   display: grid;
+  /* Eén kolom die nooit breder wordt dan het scherm: een brede lijst schuift dan in haar eigen kader. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--k-space-5);
   align-content: start;
 }
@@ -1285,8 +1289,10 @@
   min-width: 0;
 }
 
-/* Een brede lijst schuift op een tablet binnen haar eigen kader, nooit de hele pagina. */
+/* Een brede lijst schuift op een tablet binnen haar eigen kader, nooit de hele pagina.
+   position: relative houdt ook verborgen hulptekst (k-visually-hidden, absoluut) binnen dat kader. */
 .k-admin-page .k-data-list {
+  position: relative;
   overflow-x: auto;
 }
 
@@ -2005,9 +2011,28 @@ a.k-person-cell-name,
 .k-auth-inline-link,
 .k-auth-foot a,
 .learner-privacy-link,
-.fb-link,
-.review-item-heading p a {
+.fb-link {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
+}
+
+/* Een cursusnaam kan lang zijn: deze link blijft inline zodat hij afbreekt, en wordt hoger via padding. */
+.review-item-heading p a {
+  padding-block: 4px;
+}
+
+/* ---------- Tablet (v1.4.32, #217): 768 tot 1023 px ---------- */
+/* In een lijst krijgt de naam altijd genoeg ruimte; anders kneep de tabel de kolom tot één letter breed. */
+.k-data-list .k-person-cell-text,
+.k-data-list .organization-name > div {
+  min-width: 10rem;
+}
+
+/* De voorbeeldbalk volgt de smallere paginamarge van een tablet. */
+@media (min-width: 721px) and (max-width: 1023px) {
+  .preview-banner {
+    margin-inline: calc(-1 * var(--k-space-4));
+    padding-inline: var(--k-space-4);
+  }
 }
