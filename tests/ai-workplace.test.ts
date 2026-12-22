@@ -5,6 +5,7 @@ import {
   aiProposalHref,
   aiTargetType,
   aiWorkplaceCoursesFor,
+  aiWorkplaceHref,
   aiWorkplaceSourceLimit,
   parseAiWorkplacePreset,
   type AiWorkplaceCourse,
@@ -49,6 +50,13 @@ test("AI-werkplek: a proposal is reviewed in the normal builder or on the new-co
 
 test("AI-werkplek: a lesson's button only passes well-formed choices", () => {
   assert.deepEqual(parseAiWorkplacePreset({ soort: "TASK", cursus: courseId, les: lessonId }), { kind: "TASK", courseId, lessonId });
-  assert.deepEqual(parseAiWorkplacePreset({ soort: "EXAM" }), { kind: "TEST", courseId: null, lessonId: null });
+  assert.deepEqual(parseAiWorkplacePreset({ soort: "EXAM" }), { kind: "EXAM", courseId: null, lessonId: null });
   assert.deepEqual(parseAiWorkplacePreset({ soort: "DROP TABLE", cursus: "../x", les: "1" }), { kind: null, courseId: null, lessonId: null });
+});
+
+test("AI-werkplek: a builder's button opens the workplace with its lesson chosen", () => {
+  const href = aiWorkplaceHref("CROSSWORD", courseId, lessonId);
+  assert.equal(href, `/admin/ai?soort=CROSSWORD&cursus=${courseId}&les=${lessonId}`);
+  const params = Object.fromEntries(new URL(href, "http://x").searchParams);
+  assert.deepEqual(parseAiWorkplacePreset(params), { kind: "CROSSWORD", courseId, lessonId });
 });

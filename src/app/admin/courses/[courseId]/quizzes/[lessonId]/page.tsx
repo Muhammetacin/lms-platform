@@ -12,6 +12,9 @@ import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import type { AuthorQuiz, QuizAddress } from "@/lib/quiz-author-core";
 import { getAuthorQuiz, getQuizReview } from "@/lib/quiz-author-server";
 import { QuizReviewList } from "@/components/quiz-review-list";
+import { UiIcon } from "@/components/ui-icon";
+import { aiWorkplaceHref } from "@/lib/ai-workplace-core";
+import Link from "next/link";
 import "@/components/quiz.css";
 import "@/components/ai-quiz.css";
 
@@ -63,7 +66,12 @@ export default async function AuthorQuizPage({ params, searchParams }: {
       ]} />
       <KPageHeader eyebrow={quiz.editable ? t(`${kindName} bewerken`, `${kindName} düzenle`) : kindName} title={quiz.title}
         description={crossword ? t(`${kindName} · ${format(count)} ${count === 1 ? "woord" : "woorden"}`, `${kindName} · ${format(count)} kelime`)
-          : t(`${kindName} · ${format(count)} ${count === 1 ? "vraag" : "vragen"}`, `${kindName} · ${format(count)} soru`)} />
+          : t(`${kindName} · ${format(count)} ${count === 1 ? "vraag" : "vragen"}`, `${kindName} · ${format(count)} soru`)}
+        actions={quiz.editable && panel.available && !initialDraft ? (
+          <Link className="secondary-action ui-action-with-icon" href={aiWorkplaceHref(kind, address.courseId, address.lessonId)} prefetch={false}>
+            <UiIcon name="sparkle" />{t("Met de AI-assistent", "Yapay zekâ asistanıyla")}
+          </Link>
+        ) : undefined} />
       {review && review.attempts.length > 0 ? (
         <QuizReviewList address={address}
           attempts={review.attempts.map((attempt) => ({ ...attempt, submittedAt: attempt.submittedAt.toISOString() }))} />
