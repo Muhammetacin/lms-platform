@@ -224,6 +224,6 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 
 ## Mobiel (v1.4.32)
 
-- `tests/visual/mobile.spec.ts` draait in de job Schermafbeeldingen: elke pagina op 320 en 390 px, geen horizontaal scrollen, elk aanraakdoel minstens 24 x 24 px (WCAG 2.2 AA, 2.5.8). Uitzonderingen: een link midden in een zin, een selectievakje binnen zijn label en `.k-stretched-link` (de kaart is het doel).
+- `tests/visual/mobile.spec.ts` draait in de job Schermafbeeldingen: elke pagina op 320 en 390 px (telefoon) en 768 en 1024 px (tablet/iPad staand en liggend), geen horizontaal scrollen, elk aanraakdoel minstens 24 x 24 px (WCAG 2.2 AA, 2.5.8). Uitzonderingen: een link midden in een zin, een selectievakje binnen zijn label en `.k-stretched-link` (de kaart is het doel). Een beheerpagina (`.k-admin-page`) heeft één kolom `minmax(0, 1fr)`: een brede lijst schuift dan binnen haar eigen kader (`overflow-x: auto`, `position: relative`), nooit de hele pagina.
 - Een losse tekstlink (kruimelpad, naam in een lijst, voettekst) krijgt `display: inline-flex; min-height: 24px`.
 - Nieuwe pagina in de schermafbeeldingstests = vanzelf ook in deze controle.
