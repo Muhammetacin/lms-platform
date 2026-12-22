@@ -222,6 +222,18 @@ export const visualPages: VisualPage[] = [
   { name: "wachtwoord-vergeten", role: "publiek", path: "/auth/forgot-password" },
   { name: "privacy", role: "publiek", path: "/privacy" },
   { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },
+  // v1.4.31 (#216): de bevestiging om een school te verwijderen, met de juiste naam ingetypt.
+  {
+    name: "school-verwijderen", role: "platformbeheerder", path: "/organizations", viewportOnly: true,
+    prepare: async (page) => {
+      const summary = page.locator('summary[aria-label^="Meer acties voor"], summary[aria-label^="Diğer işlemler"]').first();
+      const schoolName = (await summary.getAttribute("aria-label"))!.replace(/^(Meer acties voor|Diğer işlemler:) /, "");
+      await summary.click();
+      await page.locator(".k-more-menu-danger button").first().click();
+      await page.getByRole("dialog").locator('input[name="name"]').fill(schoolName);
+      await page.getByRole("dialog").locator(".organization-confirm-hint .k-status").waitFor();
+    },
+  },
   // v1.4.21 (#215): beheer deel 2.
   { name: "klassen", role: "schoolbeheerder", path: "/admin/teams", key: true },
   { name: "klasdetail", role: "schoolbeheerder", path: firstClassHref, key: true },

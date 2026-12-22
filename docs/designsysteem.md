@@ -215,3 +215,9 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 - Een vaste balk (`role="note"`, oogicoon, warme achtergrond) zegt "Voorbeeld. Zo ziet een leerling deze cursus." en houdt de knop "← Terug naar cursusbeheer" altijd in beeld; op de telefoon staat de knop over de volle breedte.
 - Kop als `k-card`: `CourseCover` links (onder 720px boven), eyebrow, h1 (28-40px), beschrijving, modules en lessen met icoon, status als `KStatusText` (Concept = potlood, Gepubliceerd = vinkje).
 - Elke module is een kaart met `KIconTile` lagen, "Module N", titel en het aantal lessen; elke les heeft een `KIconTile` per soort (tekst, video, bestand, beeld, link, quiz, taak) en het soortlabel rechts.
+
+## Scholen (v1.4.31)
+
+- `KPageHeader` met "Nieuwe school"; zoekveld (school of directeur) met tellers actief/inactief/verwijderd.
+- Per groep (actief, inactief, verwijderd) een `KDataList`: `KAvatar` als tegel, naam, "Directeur: …", labels Huidige school en Klasboek, status als `KStatusText`, klassen en leerlingen. Acties: "Beheren →" zichtbaar, de rest in `KMoreMenu` met Verwijderen onder de scheidingslijn; bij verwijderde scholen alleen "Herstellen".
+- Verwijderen: de bevestigknop staat uit tot de getypte naam exact klopt ("Naam klopt" met vinkje); een `k-note` wijst op inactief zetten.

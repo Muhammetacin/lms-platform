@@ -8,6 +8,11 @@ function organizationRow(page: Page, name: string) {
   return page.getByRole("row").filter({ has: page.getByText(name, { exact: true }) });
 }
 
+/** v1.4.31 (#216): minder gebruikte acties staan in het meer-menu van de rij. */
+async function openRowMenu(page: Page, name: string) {
+  await organizationRow(page, name).locator(`summary[aria-label="Meer acties voor ${name}"]`).click();
+}
+
 async function testDatabase() {
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
   try {
@@ -107,24 +112,21 @@ test("only platform administrators can create, remove and restore organizations"
       for (const width of [1100, 1440, 320]) {
         await page.setViewportSize({ width, height: 812 });
         await assertNoHorizontalOverflow(page);
-        const actions = current.locator(".organization-action");
-        // Beheren, naam, inactief, klasboek (LMS-164) en verwijderen.
-        await expect(actions).toHaveCount(5);
-        await expect(current).toHaveCSS("display", width === 320 ? "grid" : "table-row");
-        const actionTops = await actions.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
-        expect(Math.max(...actionTops) - Math.min(...actionTops)).toBeLessThan(1);
-        const badge = current.locator(".status-badge").filter({ visible: true });
-        await expect(badge).toHaveText(language === "tr" ? "Mevcut okul" : "Huidige school");
-        expect(await badge.evaluate((element) => {
-          const text = document.createRange();
-          text.selectNodeContents(element);
-          return text.getClientRects().length;
-        })).toBe(1);
+        // v1.4.31 (#216): Beheren staat zichtbaar; naam, inactief, klasboek en verwijderen in het meer-menu.
+        const manageName = `${language === "tr" ? "Yönet" : "Beheren"}: ${e2e.organizationA.name}`;
+        const manage = current.getByRole("button", { name: manageName }).or(current.getByRole("link", { name: manageName }));
+        await expect(manage).toBeVisible();
+        const menu = current.locator(`summary[aria-label="${language === "tr" ? "Diğer işlemler: " : "Meer acties voor "}${e2e.organizationA.name}"]`);
+        await menu.click();
+        await expect(current.locator(".k-more-menu-items button")).toHaveCount(4);
+        await assertNoHorizontalOverflow(page);
+        await page.keyboard.press("Escape");
+        await expect(current.getByText(language === "tr" ? "Mevcut okul" : "Huidige school", { exact: true })).toBeVisible();
+        await expect(current.locator('td[data-column="status"] .k-status')).toHaveText(language === "tr" ? "Etkin" : "Actief");
       }
     }
     await page.setViewportSize({ width: 320, height: 640 });
-    await expect(external).toHaveCSS("display", "grid");
-    await expect(external.getByRole("rowheader")).toContainText("Actief");
+    await expect(external.locator('td[data-column="status"]')).toContainText("Actief");
     await assertNoHorizontalOverflow(page);
     const add = page.getByRole("button", { name: "School aanmaken" });
     await add.press("Enter");
@@ -149,6 +151,7 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(member).toHaveURL("/learn");
 
     await page.goto("/organizations");
+    await openRowMenu(page, name);
     await card.getByRole("button", { name: `School inactief zetten: ${name}` }).click();
     await page.getByRole("dialog", { name: "School inactief zetten" })
       .getByRole("button", { name: "Inactief zetten", exact: true }).click();
@@ -159,6 +162,7 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(inactive.getByRole("link", { name: `Beheren: ${name}` })).toBeVisible();
     expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(200);
 
+    await openRowMenu(page, name);
     await inactive.getByRole("button", { name: `School heractiveren: ${name}` }).click();
     await page.getByRole("dialog", { name: "School heractiveren" })
       .getByRole("button", { name: "Heractiveren", exact: true }).click();
@@ -166,13 +170,15 @@ test("only platform administrators can create, remove and restore organizations"
     await expect(inactive).toHaveCount(0);
     expect((await apiRequest(page, `/api/organizations/courses/${courseId}`, "GET")).status).toBe(200);
 
+    await openRowMenu(page, name);
     await card.getByRole("button", { name: `School verwijderen: ${name}` }).click();
     const remove = page.getByRole("dialog", { name: "School verwijderen" });
     const confirm = remove.getByRole("textbox", { name: "Typ de schoolnaam ter bevestiging" });
+    // v1.4.31 (#216): de rode knop wordt pas actief als de naam precies klopt.
     await confirm.fill("Verkeerde naam");
-    await remove.getByRole("button", { name: "Verwijderen bevestigen" }).click();
-    await expect(remove.getByRole("alert")).toHaveText("Typ de huidige schoolnaam exact over.");
+    await expect(remove.getByRole("button", { name: "Verwijderen bevestigen" })).toBeDisabled();
     await confirm.fill(name);
+    await expect(remove.getByText("Naam klopt")).toBeVisible();
     await remove.getByRole("button", { name: "Verwijderen bevestigen" }).click();
     await expect(page.getByRole("status")).toHaveText("School verwijderd. Je kunt ze herstellen.");
     const archived = page.getByRole("region", { name: "Verwijderde scholen" });

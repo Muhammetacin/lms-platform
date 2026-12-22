@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.31 — 2026-12-22
+
+- Platformbeheer, de scholenlijst (#216): elke school als rij met schooltegel, directeur, status als icoon + woord, aantal klassen en leerlingen; zichtbaar alleen "Beheren", de rest (naam, inactief, klasboek, verwijderen) in het meer-menu. Zoeken op school of directeur. Bij verwijderen wordt de rode knop pas actief als de naam precies klopt, en de dialoog wijst op "inactief zetten" als veiliger keuze.
+
 ## v1.4.30 — 2026-12-22
 
 - Overige pagina's, het cursusvoorbeeld (#216): een vaste balk bovenaan zegt dat dit een voorbeeld is (met de knop terug naar cursusbeheer), de kop toont het cursusbeeld, het aantal modules en lessen en de status, en elke module is een kaart met een icoon per lessoort.

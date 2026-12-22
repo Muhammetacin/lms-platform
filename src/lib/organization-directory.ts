@@ -30,9 +30,34 @@ export async function listOrganizations(userId: string) {
       inactiveAt: true,
       classbookEnabled: true,
       memberships: { where: { userId, active: true }, select: { role: true } },
+      // v1.4.31 (#216): de scholenlijst toont klassen, leerlingen en de directeur.
+      _count: {
+        select: {
+          teams: { where: { archivedAt: null } },
+          memberships: { where: { active: true, role: "MEMBER" } },
+        },
+      },
     },
   });
-  return { ...account, organizations };
+  const ids = organizations.map(({ id }) => id);
+  const directors = ids.length === 0 ? [] : await db.organizationMembership.findMany({
+    where: { organizationId: { in: ids }, role: "OWNER", active: true },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { organizationId: true, user: { select: { name: true } } },
+  });
+  const directorBySchool = new Map<string, string>();
+  for (const { organizationId, user } of directors) {
+    if (user.name && !directorBySchool.has(organizationId)) directorBySchool.set(organizationId, user.name);
+  }
+  return {
+    ...account,
+    organizations: organizations.map(({ _count, ...organization }) => ({
+      ...organization,
+      classCount: _count.teams,
+      learnerCount: _count.memberships,
+      directorName: directorBySchool.get(organization.id) ?? null,
+    })),
+  };
 }
 
 export async function changeOrganization(userId: string, change: OrganizationChange) {
