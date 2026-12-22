@@ -9,7 +9,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 ## v1.4.32 — 2026-12-22
 
 - Mobiel (#217): nieuwe test controleert elke pagina uit de schermafbeeldingstests op 320 en 390 px: niets steekt opzij uit en elke knop, link en elk veld is minstens 24 x 24 px. Kruimelpaden, namen in lijsten, de privacylink, "Wachtwoord vergeten?", "kies een bestand" en de cursuslink bij Nakijken zijn daarvoor hoger gemaakt.
-- Tablet (wens Muhammet): dezelfde controle draait nu ook op 768 en 1024 px (iPad staand en liggend). Opgelost: de klassenlijst kneep de klasnaam tot één letter breed, de voorbeeldbalk van het cursusvoorbeeld stak 8 px uit, de cursuslinks bij Rapportage waren te laag de lijst bij Cursusvoortgang liet de hele pagina opzij schuiven, en op een tablet naast de zijbalk staan klasbadge-detail, de lessen in het klasboek en de scholenlijst nu niet meer samengeperst (elke lijst schuift binnen haar eigen kader).
+- Tablet (wens Muhammet): dezelfde controle draait nu ook op 768 en 1024 px (iPad staand en liggend). Opgelost: de klassenlijst kneep de klasnaam tot één letter breed, de voorbeeldbalk van het cursusvoorbeeld stak 8 px uit, de cursuslinks bij Rapportage waren te laag, de lijst bij Cursusvoortgang liet de hele pagina opzij schuiven, en op een tablet naast de zijbalk staan klasbadge-detail, de lessen in het klasboek en de scholenlijst nu niet meer samengeperst (elke lijst schuift binnen haar eigen kader).
 
 ## v1.4.31 — 2026-12-22
 
