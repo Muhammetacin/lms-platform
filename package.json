@@ -75,6 +75,8 @@
     "test:audit-log": "node --experimental-strip-types --test tests/audit-log.test.ts",
     "test:password-reset:db": "node --conditions=react-server --experimental-strip-types --test tests/password-reset-postgres.test.ts",
     "test:retention:db": "node --conditions=react-server --experimental-strip-types --test tests/retention-postgres.test.ts",
+    "test:school-export": "node --experimental-strip-types --test tests/school-export.test.ts",
+    "test:school-export:db": "node --conditions=react-server --experimental-strip-types --test tests/school-export-postgres.test.ts",
     "test:audit-log:db": "node --conditions=react-server --experimental-strip-types --test tests/audit-log-postgres.test.ts",
     "test:platform-admin": "node --experimental-strip-types --test tests/platform-admin.test.ts tests/platform-start.test.ts",
     "test:platform-admin:db": "node --conditions=react-server --experimental-strip-types --test tests/platform-admin-postgres.test.ts",

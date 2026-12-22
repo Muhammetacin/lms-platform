@@ -362,6 +362,9 @@ jobs:
       - name: Audit log unit tests
         run: pnpm test:audit-log
 
+      - name: School export unit tests
+        run: pnpm test:school-export
+
       - name: Health and support unit tests
         run: pnpm test:health
 
@@ -439,6 +442,9 @@ jobs:
 
       - name: Audit log PostgreSQL tests
         run: pnpm test:audit-log:db
+
+      - name: School export PostgreSQL tests
+        run: pnpm test:school-export:db
 
       - name: Password reset PostgreSQL tests
         run: pnpm test:password-reset:db

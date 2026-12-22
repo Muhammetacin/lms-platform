@@ -91,6 +91,7 @@ test("v1.2.13: the menu shows Scholen only for the platformbeheerder", () => {
 test("every audit action has a category with an icon and a word (v1.4.27)", async () => {
   const { auditActions, auditActionCategory, auditCategoryIcons, auditCategoryLabel } = await import("../src/lib/audit-log-core.ts");
   assert.equal(auditActionCategory("EMPLOYEE_DATA_EXPORTED"), "privacy");
+  assert.equal(auditActionCategory("ORGANIZATION_DATA_EXPORTED"), "privacy");
   assert.equal(auditActionCategory("EMPLOYEE_ROLE_UPDATED"), "members");
   assert.equal(auditActionCategory("INVITATION_CREATED"), "members");
   assert.equal(auditActionCategory("TEAM_MEMBER_ADDED"), "classes");

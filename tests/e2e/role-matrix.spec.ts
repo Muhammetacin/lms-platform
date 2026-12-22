@@ -51,7 +51,7 @@ test("each school role gets exactly the rights of the rules document", async ({ 
         // AI-instellingen: personeel ziet alleen of de assistent aanstaat; budget, model en wijzigen zijn alleen voor de platformbeheerder.
         const ai = await apiRequest(page, "/api/organizations/ai-settings", "GET");
         expect(ai.status, "ai settings").toBe(allowed("COACH"));
-        if (ai.status === 200) expect(ai.body, "ai: only on or off").toEqual({ canManage: false, enabled: expect.any(Boolean) });
+        if (ai.status === 200) expect(ai.body, "ai: on or off and a usage percentage, never budget or model").toEqual({ canManage: false, enabled: expect.any(Boolean), usagePercent: expect.any(Number) });
         expect(await status(page, "/api/organizations/ai-settings", "PUT", { enabled: true, monthlyBudgetCents: 100, dailyLimitPerMember: 5 }), "ai manage").toBe(403);
         // Meldingen van de school: alleen de directeur. Triage: alleen de platformbeheerder.
         expect(await status(page, "/api/feedback?scope=school"), "school feedback").toBe(allowed("OWNER"));

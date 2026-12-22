@@ -1,6 +1,8 @@
+import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { expect, test } from "./support/fixtures.ts";
 import { apiRequest, login } from "./support/flows.ts";
+import { readZip } from "../support-zip.ts";
 import { assertCurrentDatabase, validateE2EDatabaseUrl } from "./support/database-url.ts";
 
 /** LMS-159 (#169): right of access (export) and right to be forgotten (delete). */
@@ -53,6 +55,38 @@ test("the school exports a member's data, which is audited, and a foreign school
       expect((await other.request.get(`/api/organizations/employees/${member.id}/export`)).status()).toBe(404);
     } finally {
       await foreign.close();
+    }
+  } finally {
+    await db.end();
+  }
+});
+
+test("the directeur downloads the whole school from the dashboard, which is audited, and a schoolbeheerder cannot", async ({ page, browser, baseURL, e2e }) => {
+  const db = await database();
+  try {
+    await login(page, e2e.users.ownerA);
+    await page.goto("/admin");
+    const pending = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Schoolgegevens downloaden" }).click();
+    const download = await pending;
+    expect(download.suggestedFilename()).toMatch(/^kademe-school-\d{4}-\d{2}-\d{2}\.zip$/);
+    const files = readZip(await readFile(await download.path()));
+    const members = files.get("tabellen/leden.csv")!.toString();
+    expect(members).toContain(e2e.users.memberA.email);
+    expect(members).not.toContain(e2e.users.ownerB.email);
+    const audit = await db.query('SELECT COUNT(*)::int AS count FROM "AuditEvent" WHERE action = \'ORGANIZATION_DATA_EXPORTED\' AND "targetId" = $1', [e2e.organizationA.id]);
+    expect(audit.rows[0].count).toBe(1);
+
+    const other = await browser.newContext({ baseURL });
+    try {
+      const adminPage = await other.newPage();
+      await login(adminPage, e2e.users.adminA);
+      await adminPage.goto("/admin");
+      await expect(adminPage.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(adminPage.getByRole("link", { name: "Schoolgegevens downloaden" })).toHaveCount(0);
+      expect((await adminPage.request.get("/api/organizations/export")).status()).toBe(403);
+    } finally {
+      await other.close();
     }
   } finally {
     await db.end();
