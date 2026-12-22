@@ -13,6 +13,7 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { listOrganizations } from "@/lib/organization-directory";
 import { platformGreeting, relativeDaysLabel, summarizePlatformSchools } from "@/lib/platform-start-core";
 import { requirePrivacyConsent } from "@/lib/privacy-consent-server";
+import { getTwoFactorStore } from "@/lib/two-factor-server";
 import "../admin/dashboard.css";
 import "./platform.css";
 
@@ -45,7 +46,9 @@ export default async function PlatformStartPage() {
   if (!directory.platformAdmin) return <AccessUnavailableView language={language} />;
 
   let feedback;
+  let twoFactorOn: boolean;
   try {
+    twoFactorOn = (await (await getTwoFactorStore()).status(user.id)).enabledAt !== null;
     const store = await getFeedbackTriageStore();
     const [oldestNew, latestOpen, high, urgent] = await Promise.all([
       store.queue(queueFilters({ status: "NEW", sort: "oldest" })),
@@ -93,6 +96,14 @@ export default async function PlatformStartPage() {
       title: schools.inactive.length === 0 ? t("Geen inactieve scholen", "Pasif okul yok") : inactiveTitle,
       hint: schools.inactive.length === 0 ? t("Elke school kan aanmelden en lesgeven.", "Her okul giriş yapıp ders verebiliyor.") : inactiveHint,
       action: t("Scholen bekijken", "Okullara bak"), href: "/organizations",
+    },
+    {
+      // LMS-189 (#268): vóór de eerste echte leerling moet de tweede stap bij het aanmelden aanstaan.
+      key: "security", icon: "lock" as const, empty: twoFactorOn,
+      title: twoFactorOn ? t("Tweestapslogin staat aan", "İki adımlı giriş açık") : t("Zet tweestapslogin aan", "İki adımlı girişi aç"),
+      hint: twoFactorOn ? t("Aanmelden vraagt je wachtwoord en een code van je telefoon.", "Giriş için parolan ve telefonundaki kod gerekir.")
+        : t("Je kunt bij alle scholen. Bescherm je account met een code van je telefoon.", "Tüm okullara erişebiliyorsun. Hesabını telefonundaki kodla koru."),
+      action: twoFactorOn ? t("Bekijken", "Görüntüle") : t("Instellen", "Ayarla"), href: "/platform/security",
     },
   ];
 

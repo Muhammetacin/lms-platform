@@ -1,0 +1,72 @@
+/* LMS-189 (#268): tweestapslogin van de platformbeheerder. */
+.security-card {
+  display: grid;
+  gap: var(--k-space-4);
+  max-width: 640px;
+}
+
+.security-card h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  margin: 0;
+}
+
+.security-card > button {
+  justify-self: start;
+}
+
+.security-card p {
+  margin: 0;
+}
+
+.security-form {
+  display: grid;
+  gap: var(--k-space-4);
+  max-width: 360px;
+  justify-items: start;
+}
+
+.security-form .form-field {
+  width: 100%;
+}
+
+.security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-3);
+}
+
+.security-qr {
+  width: min(240px, 100%);
+  height: auto;
+  border-radius: 8px;
+}
+
+.security-secret {
+  overflow-wrap: anywhere;
+}
+
+.security-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--k-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.security-codes code {
+  font-size: 1.125rem;
+}
+
+.security-disable summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+
+.security-disable[open] {
+  display: grid;
+  gap: var(--k-space-4);
+}

@@ -171,12 +171,15 @@ export async function loginWithCredentials(
   credentials: LoginCredentials,
   store: AuthStore,
   now = new Date(),
+  /** Runs only after a correct password; anything but true stops the sign-in without a session. */
+  secondStep?: (userId: string) => Promise<boolean>,
 ): Promise<{ user: AuthenticatedUser; sessionToken: string; expiresAt: Date } | null> {
   const record = await store.findCredentialByEmail(credentials.email);
   const passwordHash = record?.passwordHash ?? DUMMY_PASSWORD_HASH;
   const passwordMatches = await verifyPassword(credentials.password, passwordHash);
 
   if (!record || !passwordMatches) return null;
+  if (secondStep && !await secondStep(record.user.id)) return null;
 
   const sessionToken = createSessionToken();
   const expiresAt = new Date(now.getTime() + SESSION_TTL_SECONDS * 1000);
