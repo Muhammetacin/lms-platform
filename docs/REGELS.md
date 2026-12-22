@@ -40,6 +40,7 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 | --- | :-: | :-: | :-: | :-: |
 | School bekijken, eigen profiel beheren | ✅ | ✅ | ✅ | ✅ |
 | Schoolnaam wijzigen (op het dashboard) | ✅ | ❌ | ❌ | ❌ |
+| Alle gegevens van de school downloaden | ✅ | ❌ | ❌ | ❌ |
 | Leerlingen toevoegen, uitnodigen, (de)activeren, verwijderen | ✅ | ✅ | ✅ | ❌ |
 | Leraren en schoolbeheerders beheren | ✅ | alleen leraren | ❌ | ❌ |
 | Klassen maken en indelen | ✅ | ✅ | ✅ | ❌ |
@@ -258,7 +259,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 11. Auditlog
 
-- Belangrijke acties worden per school vastgelegd: wie, wat, wanneer en op welk item. Gelogd worden onder andere: leerlingen aanmaken, wijzigen, (de)activeren, verwijderen en importeren; rolwijzigingen; klassen en klasindeling; uitnodigingen versturen en activeren; cursustoewijzingen; school aanmaken, hernoemen, (de)activeren, archiveren en terugzetten; klasbadges maken, wijzigen, verwijderen, uitreiken, intrekken, verlengen en niet verlengen; een les, module of cursus met leerhistoriek definitief verwijderen; het scorebord van de school aan- of uitzetten; een klas archiveren of terugzetten (het scorebord of de viering van één klas wijzigen komt in het log als klas gewijzigd).
+- Belangrijke acties worden per school vastgelegd: wie, wat, wanneer en op welk item. Gelogd worden onder andere: leerlingen aanmaken, wijzigen, (de)activeren, verwijderen en importeren; rolwijzigingen; klassen en klasindeling; uitnodigingen versturen en activeren; cursustoewijzingen; school aanmaken, hernoemen, (de)activeren, archiveren en terugzetten; klasbadges maken, wijzigen, verwijderen, uitreiken, intrekken, verlengen en niet verlengen; een les, module of cursus met leerhistoriek definitief verwijderen; het scorebord van de school aan- of uitzetten; alle gegevens van de school downloaden; een klas archiveren of terugzetten (het scorebord of de viering van één klas wijzigen komt in het log als klas gewijzigd).
 - Wachtwoorden, uitnodigingslinks en e-mailadressen komen nooit in het auditlog.
 - Ook acties van de platformbeheerder worden gelogd.
 - **Bekijken**: alleen de **directeur** en de platformbeheerder zien het log, onder Auditlog (`/admin/audit`), met een filter per actie. Schoolbeheerders en leraren zien het niet.
@@ -301,6 +302,13 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Het **AVG-dossier** voor scholen staat in `docs/avg/` (concepten, december 2026): verwerkersovereenkomst, register van verwerkingen, subverwerkers, datalekprocedure (school informeren binnen 48 uur, de school meldt binnen 72 uur aan de GBA), DPIA-afweging, minderjarigen en algemene voorwaarden. Een nieuwe subverwerker meldt Kademe 30 dagen vooraf aan de scholen.
 
 - **Recht op inzage** (#169): elk lid downloadt op zijn profiel (leerling: Mijn profiel) al zijn gegevens van de huidige school als JSON-bestand (`/api/learn/export`). De school doet dat voor een lid, bijvoorbeeld op vraag van een ouder, met de knop **Gegevens downloaden** op het profiel in het beheer: dezelfde rechten als dat lid beheren (een leraar alleen voor leerlingen). Elke download door de school komt in het auditlog ("Gegevens gedownload"). Wachtwoord-hashes en tokens staan nooit in de download.
+
+- **Alle gegevens van een school downloaden** (sinds v1.5.0, #259): de directeur en de platformbeheerder downloaden op het dashboard (`/admin`, **Schoolgegevens downloaden**) alles van de school als één zipbestand. Zo kan een school haar gegevens meenemen als het contract stopt.
+  - **Inhoud**: lijsten voor Excel (leden, klassen, cursussen, cursustoegang, afgeronde lessen, quizresultaten, opdrachten, certificaten en cursusbadges, klasbadges, klasboek, meldingen, auditlog) in de taal van wie downloadt, dezelfde gegevens als JSON met alle quizvragen en antwoorden, de lesbestanden en de profielfoto's. Ook gedeactiveerde leden en gearchiveerde klassen zitten erin.
+  - **Niet erin**: wachtwoorden, sessies, uitnodigings- en herstellinks, screenshots bij meldingen, en wat alleen voor de platformbeheerder is (interne notities, prioriteit en planning van meldingen, verbruik, model en budget van de AI).
+  - Elke download komt in het auditlog ("Alle gegevens van de school gedownload"). Valt de verbinding weg, dan breekt de download af; een half bestand telt nooit als geslaagd.
+  - Een inactieve school kan alleen de platformbeheerder nog downloaden, een gearchiveerde school niemand tot ze is teruggezet.
+  - Bron: `src/lib/school-export.ts`, `src/lib/zip-stream.ts`.
 
 ## 13. Taal en weergave
 

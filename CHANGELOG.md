@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.5.0 — 2026-12-22
+
+- Epic "Klaar voor de pilot" (#270). Alle gegevens van een school downloaden (#259): de directeur en de platformbeheerder halen op het dashboard één zipbestand op met lijsten voor Excel, JSON, de lesbestanden en de profielfoto's. Elke download komt in het auditlog.
+
 ## v1.4.36 — 2026-12-22
 
 - Wachtrij meldingen in de Kademe-stijl (#216): de pagina staat nu in de gewone beheeromgeving (zijbalk, kop) in plaats van een eigen donkere zijbalk; statusfilters zijn links met een teller, een rode balk wijst op urgente bugs, "In één keer" staat licht boven de lijst, de lijst wordt op de telefoon kaarten (vinkjes 24 px) en epics staan eronder. Alles wat de wachtrij kon (epics, bulk, dialoog, duplicaten) werkt zoals voorheen.
