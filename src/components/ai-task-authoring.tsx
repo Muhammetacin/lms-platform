@@ -18,7 +18,8 @@ import {
 import { interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import { tenantFetch } from "@/lib/tenant-fetch";
 
-type Draft = TaskDraft & { generationId: string };
+export type AiTaskDraft = TaskDraft & { generationId: string };
+type Draft = AiTaskDraft;
 type CriterionField = { key: number; text: string };
 
 function AiTaskPanel({ panel, address, onDraft, interfaceLanguage }: {
@@ -282,14 +283,20 @@ function TaskEditor({ address, initial, aiGenerationId }: {
   );
 }
 
-export function AiTaskAuthoring({ address, task, panel }: { address: TaskAuthoringAddress; task: TaskDraft; panel: AiQuizPanelProps }) {
+export function AiTaskAuthoring({ address, task, panel, initialDraft = null }: {
+  address: TaskAuthoringAddress;
+  task: TaskDraft;
+  panel: AiQuizPanelProps;
+  /** v1.6.1: a proposal opened from the AI-werkplek. */
+  initialDraft?: AiTaskDraft | null;
+}) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(initialDraft);
 
   return (
     <>
-      <details className="ai-quiz-panel" open={panel.available && !task.instructions.trim() ? true : undefined}>
+      <details className="ai-quiz-panel" open={panel.available && !task.instructions.trim() && !initialDraft ? true : undefined}>
         <summary>{t("Taak maken met AI", "Yapay zekâ ile görev oluştur")}</summary>
         <AiTaskPanel panel={panel} address={address} onDraft={setDraft} interfaceLanguage={language} />
       </details>

@@ -91,7 +91,7 @@ export function AiSettingsForm({ settings, defaultModel }: { settings: AiSetting
           <label>
             {t("AI-model", "Yapay zekâ modeli")}
             <select value={model} disabled={pending} onChange={(event) => { setModel(event.currentTarget.value); setSaved(false); }}>
-              <option value="">{t("Standaard van de server", "Sunucu varsayılanı")} ({aiModelOptions.find((option) => option.model === defaultModel)?.[language] ?? defaultModel})</option>
+              <option value="">{t("Server", "Sunucu")}: {aiModelOptions.find((option) => option.model === defaultModel)?.[language] ?? defaultModel}</option>
               {aiModelOptions.map((option) => <option key={option.model} value={option.model}>{option[language]}</option>)}
             </select>
           </label>
