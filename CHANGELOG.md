@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.35 — 2026-12-22
+
+- Startpagina van de platformbeheerder (#216): na het aanmelden kom je op `/platform` met "Te doen" (nieuwe meldingen, inactieve scholen), cijfers over alle scholen en de laatste meldingen. De groep Platform (Start, Scholen, Wachtrij meldingen) staat nu bovenaan de zijbalk, zodat je hem niet meer onder de schoolmenu's hoeft te zoeken.
+
 ## v1.4.34 — 2026-12-22
 
 - AI-assistent: alleen de platformbeheerder zet de AI per school aan of uit en ziet het budget, het verbruik en het AI-model. Iedereen van de school, ook de directeur, ziet alleen of de AI aan of uit staat; de API geeft de andere gegevens niet meer aan de school.

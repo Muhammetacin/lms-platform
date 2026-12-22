@@ -276,18 +276,18 @@ test("Meldingen is hidden from the menu for staff who cannot view reports (v1.1.
   assert.match(shown, /href="\/admin\/feedback"/);
 });
 
-test("the admin sidebar groups its links under Lesgeven, Mijn school and Platform (v1.4.6)", () => {
+test("the admin sidebar groups its links under Platform, Lesgeven and Mijn school (v1.4.6, Platform first since v1.4.35)", () => {
   const full = renderToStaticMarkup(createElement(AdminNavigationView, {
     pathname: "/admin/teams", showAuditLog: true, showFeedbackTriage: true, showSchools: true, showClassbook: true,
   }));
   const groups = [...full.matchAll(/<p class="admin-nav-group-label" id="(admin-nav-group-[a-z]+)">([^<]+)<\/p><ul aria-labelledby="([^"]+)">(.*?)<\/ul>/g)];
-  assert.deepEqual(groups.map((group) => group[2]), ["Lesgeven", "Mijn school", "Platform"]);
+  assert.deepEqual(groups.map((group) => group[2]), ["Platform", "Lesgeven", "Mijn school"]);
   for (const group of groups) assert.equal(group[1], group[3]);
   const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(hrefs(groups[0][4]), ["/admin", "/admin/courses", "/admin/klasboek", "/admin/badges", "/admin/ai"]);
-  assert.deepEqual(hrefs(groups[1][4]), ["/admin/employees", "/admin/teams", "/admin/reports", "/admin/feedback", "/admin/audit"]);
-  assert.deepEqual(hrefs(groups[2][4]), ["/organizations", "/feedback"]);
-  assert.match(groups[1][4], /href="\/admin\/teams"[^>]*aria-current="page"/);
+  assert.deepEqual(hrefs(groups[0][4]), ["/platform", "/organizations", "/feedback"]);
+  assert.deepEqual(hrefs(groups[1][4]), ["/admin", "/admin/courses", "/admin/klasboek", "/admin/badges", "/admin/ai"]);
+  assert.deepEqual(hrefs(groups[2][4]), ["/admin/employees", "/admin/teams", "/admin/reports", "/admin/feedback", "/admin/audit"]);
+  assert.match(groups[2][4], /href="\/admin\/teams"[^>]*aria-current="page"/);
 
   const turkish = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin", language: "tr", showSchools: true }));
   assert.match(turkish, />Öğretim</);
@@ -299,6 +299,6 @@ test("the admin sidebar groups its links under Lesgeven, Mijn school and Platfor
   const directory = renderToStaticMarkup(createElement(AdminNavigationView, {
     pathname: "/organizations", directoryOnly: true, showSchools: true, showFeedbackTriage: true,
   }));
-  assert.deepEqual(hrefs(directory), ["/organizations", "/feedback"]);
+  assert.deepEqual(hrefs(directory), ["/platform", "/organizations", "/feedback"]);
   assert.doesNotMatch(directory, /Lesgeven|Mijn school/);
 });

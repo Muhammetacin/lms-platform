@@ -8,7 +8,7 @@ test("only the platform administrator switches the AI on and sees the budget; th
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
   try {
     await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
-    await login(page, e2e.users.ownerA);
+    await login(page, e2e.users.ownerA, "/platform");
     await page.goto("/admin/ai");
     await expect(page.getByRole("heading", { name: "AI-assistent", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Zo werkt het" })).toBeVisible();

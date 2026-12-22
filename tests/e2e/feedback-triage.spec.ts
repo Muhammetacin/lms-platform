@@ -35,7 +35,7 @@ test("the platform administrator triages tickets in the queue", async ({ page, b
     expect((await apiRequest(staffPage, "/api/platform/feedback", "GET")).status).toBe(403);
 
     await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
-    await login(page, e2e.users.ownerA);
+    await login(page, e2e.users.ownerA, "/platform");
     await page.goto(`/feedback?q=${tag}`);
     await expect(page.getByRole("heading", { name: "Wachtrij" })).toBeVisible();
     await expect(page.getByText("2 melding(en) met deze filters")).toBeVisible();

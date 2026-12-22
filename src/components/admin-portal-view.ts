@@ -69,14 +69,17 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
     ...(showAuditLog && !directoryOnly ? [{ href: "/admin/audit", label: t("Auditlog", "Denetim kaydı"), icon: "audit" as const }] : []),
   ];
   const platform: NavLink[] = [
+    // v1.4.35 (#216): de startpagina van de platformbeheerder.
+    ...(showSchools ? [{ href: "/platform", label: t("Start", "Başlangıç"), icon: "home" as const }] : []),
     ...(showSchools ? [{ href: "/organizations", label: t("Scholen", "Okullar"), icon: "organizations" as const }] : []),
     ...(showFeedbackTriage ? [{ href: "/feedback", label: t("Wachtrij meldingen", "Bildirim kuyruğu"), icon: "flag" as const }] : []),
   ];
-  const directoryLink = ({ href }: NavLink) => href === "/organizations" || href === "/feedback";
+  const directoryLink = ({ href }: NavLink) => href === "/platform" || href === "/organizations" || href === "/feedback";
+  // v1.4.35 (#216): Platform staat bovenaan, zodat de platformbeheerder Start, Scholen en de wachtrij ziet zonder te scrollen.
   const groups = [
+    { id: "platform", label: t("Platform", "Platform"), links: platform },
     { id: "teaching", label: t("Lesgeven", "Öğretim"), links: teaching },
     { id: "school", label: t("Mijn school", "Okulum"), links: school },
-    { id: "platform", label: t("Platform", "Platform"), links: platform },
   ]
     .map((group) => ({ ...group, links: directoryOnly ? group.links.filter(directoryLink) : group.links }))
     .filter((group) => group.links.length > 0);
@@ -151,8 +154,8 @@ export function AdminShellView({
   return h("div", { className: "admin-shell" },
     h("a", { className: "skip-link", href: "#admin-main" }, t("Naar hoofdinhoud", "Ana içeriğe git")),
     h("header", { className: "admin-header" },
-      h("a", { className: "admin-brand", href: role ? "/admin" : "/organizations", "aria-label": role
-        ? t("Kademe dashboard", "Kademe kontrol paneli") : t("Kademe Scholen", "Kademe Okullar") },
+      h("a", { className: "admin-brand", href: role ? "/admin" : "/platform", "aria-label": role
+        ? t("Kademe dashboard", "Kademe kontrol paneli") : t("Kademe start", "Kademe başlangıç") },
         h("span", { className: "admin-brand-mark", "aria-hidden": true }, h(KademeMark)),
         h("span", null, "Kademe"),
       ),

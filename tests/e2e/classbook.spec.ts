@@ -27,7 +27,7 @@ test("the platform administrator switches the Klasboek on and off per school", a
     await page.context().clearCookies();
 
     await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
-    await login(page, e2e.users.ownerA);
+    await login(page, e2e.users.ownerA, "/platform");
     await page.goto("/organizations");
     const row = organizationRow(page, e2e.organizationA.name);
     const rowMenu = row.locator(`summary[aria-label="Meer acties voor ${e2e.organizationA.name}"]`);
