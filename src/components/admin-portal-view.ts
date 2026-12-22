@@ -33,7 +33,7 @@ export function AdminDataUnavailableView({ language = "nl" }: { language?: Inter
   );
 }
 
-export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showFeedback = true, showSchools = false, showClassbook = false, reviewCount }: {
+export function AdminNavigationView({ pathname, language = "nl", showReports = true, showAuditLog = false, directoryOnly = false, showFeedbackTriage = false, showSchools = false, showClassbook = false, reviewCount }: {
   pathname: string;
   /** v1.4.13 (#215a): menu Nakijken met teller van wat op de leraar wacht; weg als het undefined is. */
   reviewCount?: number;
@@ -41,8 +41,6 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
   showClassbook?: boolean;
   /** v1.2.13: menu Scholen alleen voor de platformbeheerder. */
   showSchools?: boolean;
-  /** v1.1.8: Meldingen bekijken alleen voor de directeur en de platformbeheerder. */
-  showFeedback?: boolean;
   /** LMS-146: link to the platform-wide triage queue (platformbeheerder). */
   showFeedbackTriage?: boolean;
   language?: InterfaceLanguage;
@@ -65,7 +63,7 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
     { href: "/admin/employees", label: t("Leerlingen", "Öğrenciler"), icon: "employees" },
     { href: "/admin/teams", label: t("Klassen", "Sınıflar"), icon: "teams" },
     ...(showReports && !directoryOnly ? [{ href: "/admin/reports", label: t("Rapportage", "Raporlar"), icon: "reports" as const }] : []),
-    ...(showFeedback ? [{ href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" as const }] : []),
+    { href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" as const },
     ...(showAuditLog && !directoryOnly ? [{ href: "/admin/audit", label: t("Auditlog", "Denetim kaydı"), icon: "audit" as const }] : []),
   ];
   const platform: NavLink[] = [

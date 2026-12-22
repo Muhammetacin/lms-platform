@@ -15,7 +15,7 @@ test("only the current version counts as accepted", () => {
   assert.equal(hasAcceptedPrivacy(PRIVACY_VERSION), true);
   assert.equal(hasAcceptedPrivacy(null), false);
   assert.equal(hasAcceptedPrivacy(undefined), false);
-  assert.equal(hasAcceptedPrivacy("2026-12-15"), false);
+  assert.equal(hasAcceptedPrivacy("2026-12-21"), false, "the statement changed on 22 December (LMS-186)");
   assert.equal(hasAcceptedPrivacy("2026-12-21", "2027-01-10"), false, "a new statement asks everyone again");
 });
 

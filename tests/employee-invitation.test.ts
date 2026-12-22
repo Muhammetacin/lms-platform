@@ -68,7 +68,7 @@ class MemoryInvitationStore implements EmployeeInvitationStore {
         role: this.role,
       },
     });
-    return { status: "created", invitationId: id, email: "employee@example.test" };
+    return { status: "created", invitationId: id, email: "employee@example.test", details: { schoolName: "Weekendschool Test", learnerName: "Leerling Eén" } };
   }
 
   async invalidateInvitation(invitationId: string, now: Date) {
@@ -268,8 +268,8 @@ test("mock Brevo acceptance sends the activation link while persisting only its 
   });
   const delivery: EmployeeInvitationDelivery = {
     available: true,
-    async send(email, activationUrl) {
-      await provider.send(createEmployeeInvitationEmail(email, activationUrl));
+    async send(email, activationUrl, details) {
+      await provider.send(createEmployeeInvitationEmail(email, activationUrl, details));
     },
   };
   const events: Array<{ result: string; reason?: string }> = [];
@@ -293,6 +293,7 @@ test("mock Brevo acceptance sends the activation link while persisting only its 
   const token = html.match(/#token=([A-Za-z0-9_-]{43})/)?.[1];
   assert.ok(token);
   assert.match(String(payload.textContent), new RegExp(token));
+  assert.match(String(payload.textContent), /Weekendschool Test heeft op Kademe een account gemaakt voor Leerling Eén/);
   assert.equal(store.invitations.has(token), false);
   assert.equal(store.invitations.has(hashInvitationToken(token)), true);
   assert.equal(JSON.stringify(result).includes(token), false);

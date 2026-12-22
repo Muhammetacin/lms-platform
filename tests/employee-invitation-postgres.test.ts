@@ -90,9 +90,10 @@ test("PostgreSQL enforces invitation scope, one-time activation, and transaction
       logError: () => {},
     });
   const sentUrls: string[] = [];
+  const sentDetails: unknown[] = [];
   const delivery: EmployeeInvitationDelivery = {
     available: true,
-    async send(_email, activationUrl) { sentUrls.push(activationUrl); },
+    async send(_email, activationUrl, details) { sentUrls.push(activationUrl); sentDetails.push(details); },
   };
   const makeRequest = (body: unknown) => new Request("https://lms.example.test/api/organizations/employees/invitation", {
     method: "POST",
@@ -136,6 +137,7 @@ test("PostgreSQL enforces invitation scope, one-time activation, and transaction
     assert.equal(ownerResponse.status, 201);
     const ownerResponseBody = await ownerResponse.json();
     assert.deepEqual(ownerResponseBody, { success: true });
+    assert.deepEqual(sentDetails[0], { schoolName: "Invitation Tenant A", learnerName: "Member A" });
     const firstTokenUrl = new URL(sentUrls[0]);
     const rawToken = new URLSearchParams(firstTokenUrl.hash.slice(1)).get("token");
     assert.ok(rawToken);

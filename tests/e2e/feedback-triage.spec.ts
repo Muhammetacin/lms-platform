@@ -85,8 +85,9 @@ test("the platform administrator triages tickets in the queue", async ({ page, b
     await expect(page.getByText("1 melding(en) met deze filters")).toBeVisible();
     await expect(page.getByText(`duplicaat van ${original}`)).toBeVisible();
 
-    // v1.1.8: a school administrator submits but cannot open reports, not even their own.
-    expect((await apiRequest(staffPage, "/api/feedback", "GET")).status).toBe(403);
+    // v1.5.4: a school administrator follows their own reports, not those of the school.
+    expect((await apiRequest(staffPage, "/api/feedback", "GET")).status).toBe(200);
+    expect((await apiRequest(staffPage, "/api/feedback?scope=school", "GET")).status).toBe(403);
   } finally {
     await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
     await db.end();

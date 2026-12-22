@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
+import { createLearnerAwardProfileStore } from "../src/lib/learner-award-profile-prisma-store.ts";
 import { readMemberStats } from "../src/lib/learner-xp-prisma-store.ts";
 
 const dbUrl = process.env.TEST_DATABASE_URL;
@@ -55,6 +56,16 @@ test("LMS-166: Klasboek attendance gives XP and classbook trophies, per school a
     assert.equal(own.xp, 48 + 15 + 40);
     // The late lesson on Monday 7 December falls in this week.
     assert.equal(own.weekXp, 3 + 15 + 40);
+    // LMS-181 (#260): attendance and its trophies never count on the leaderboard.
+    assert.deepEqual(own.board, { xp: 0, weekXp: 0, monthXp: 0 });
+    await db.teamMembership.createMany({ data: [learner, peer].map(({ id }) => ({ organizationId: orgA, teamId: team.id, membershipId: id })) });
+    const leaderboard = await createLearnerAwardProfileStore(db).getLeaderboard({ organizationId: orgA, userId: learnerUser }, now);
+    assert.ok(leaderboard?.enabled);
+    assert.equal(leaderboard.classbookEnabled, true);
+    assert.deepEqual([leaderboard.viewerWeek?.xp, leaderboard.viewerWeek?.boardXp], [3 + 15 + 40, 0]);
+    const viewer = leaderboard.classes[0]!.members.find(({ id }) => id === learner.id)!;
+    assert.equal(viewer.xp, 48 + 15 + 40);
+    assert.equal(viewer.board.xp, 0);
     const earned = (row: typeof own) => row.trophies.filter((trophy) => trophy.earned).map(({ id }) => id);
     assert.deepEqual(earned(own), ["present", "trouwe-leerling"]);
     assert.ok(own.trophies.some(({ id }) => id === "een-jaar-lang-present"));

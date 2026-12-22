@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { AuthorizationError } from "@/lib/authorization-core";
 import { redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { FeedbackReportButton } from "@/components/feedback-report";
@@ -29,8 +28,6 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
   try {
     const viewer = await requireFeedbackViewer();
     canViewSchool = viewer.canViewSchool;
-    // v1.1.8: alleen de directeur en de platformbeheerder bekijken meldingen.
-    if (!canViewSchool) throw new AuthorizationError("forbidden");
     tickets = await (await getFeedbackStore()).list(viewer, requested === "school" && canViewSchool ? "school" : "mine");
   } catch (error) {
     const access = builderPageAccessMessage(error);
@@ -60,7 +57,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
                 <Link href="/admin/feedback?scope=school" aria-current={scope === "school" ? "page" : undefined}>{t("Hele school", "Tüm okul")}</Link>
               </>
             ) : null}
-            <FeedbackReportButton canView />
+            <FeedbackReportButton />
           </div>
         </div>
         <FeedbackTicketTable tickets={tickets} language={language} showAuthor={scope === "school"} />

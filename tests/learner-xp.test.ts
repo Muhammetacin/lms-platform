@@ -67,9 +67,8 @@ test("the leaderboard shares places on equal XP, shows the top ten and adds the 
     id: `m${String(index).padStart(2, "0")}`,
     name: `Leerling ${String.fromCharCode(65 + index)}`,
     xp: 1000 - index * 50,
-    weekXp: index === 13 ? 500 : index % 3 === 0 ? 0 : 20,
+    board: { xp: index === 1 ? 1000 : 1000 - index * 50, weekXp: index === 13 ? 500 : index % 3 === 0 ? 0 : 20, monthXp: 0 },
   }));
-  members[1]!.xp = members[0]!.xp;
 
   const all = rankXpLeaderboard(members, "all", "m13", "nl-BE");
   assert.equal(all.top.length, LEADERBOARD_TOP);
@@ -91,6 +90,16 @@ test("the leaderboard shares places on equal XP, shows the top ten and adds the 
   assert.equal(absent.own, null);
   assert.ok(!absent.top.some((entry) => entry.id === "m03"));
   assert.equal(absent.ahead, null);
+});
+
+test("attendance raises the level but never the place on the leaderboard (LMS-181)", () => {
+  const { top } = rankXpLeaderboard([
+    { id: "present", name: "Altijd aanwezig", xp: 900, board: { xp: 100, weekXp: 0, monthXp: 0 } },
+    { id: "ill", name: "Vaak ziek", xp: 200, board: { xp: 200, weekXp: 10, monthXp: 10 } },
+  ], "all", "ill", "nl-BE");
+  assert.deepEqual(top.map(({ id, rank, points, level }) => [id, rank, points, level]), [
+    ["ill", 1, 200, levelForXp(200)], ["present", 2, 100, levelForXp(900)],
+  ]);
 });
 
 test("the leaderboard names its week and month in Brussels time", () => {

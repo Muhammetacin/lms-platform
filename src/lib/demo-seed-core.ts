@@ -182,6 +182,8 @@ export function buildDemoPlan(now: Date): DemoPlan {
     plan.memberships.push({
       id: membershipId, ...scope, userId, role: "MEMBER", employeeName: person.name, employeeNumber: person.number,
       jobTitle: "Leerling · Öğrenci", department: demoClasses.find(({ key }) => key === person.classKey)!.name,
+      // LMS-186 (#265): most learners show their rewards to their class.
+      rewardsShared: index % 3 !== 2,
     });
     plan.teamMemberships.push({ id: randomUUID(), ...scope, teamId: teamByKey.get(person.classKey)!, membershipId });
     const engagement = engagementFor(index);
@@ -488,8 +490,7 @@ function simulateProgress(
       plan.awards.push({
         id: randomUUID(), organizationId, courseId: plan.courses[courseIndex]!.id!, membershipId: learner.membershipId, kind: course.awardKind,
         courseTitle: course.title, organizationName: DEMO_SCHOOL.name, recipientName: learner.name,
-        // Most learners show their award to classmates.
-        sharedWithColleagues: learnerIndex % 3 !== 2, issuedAt,
+        issuedAt,
       });
     }
   }

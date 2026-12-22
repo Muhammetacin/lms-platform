@@ -16,7 +16,7 @@ export async function collectPersonalData(db: Db, organizationId: string, member
     where: { id: membershipId, organizationId },
     select: {
       id: true, role: true, active: true, employeeName: true, jobTitle: true, department: true, phone: true,
-      employeeNumber: true, createdAt: true, userId: true,
+      employeeNumber: true, createdAt: true, userId: true, rewardsShared: true,
       user: { select: { email: true, name: true, createdAt: true, privacyAcceptedVersion: true, privacyAcceptedAt: true } },
       organization: { select: { name: true } },
       profilePhoto: { select: { mediaType: true, bytes: true } },
@@ -38,7 +38,7 @@ export async function collectPersonalData(db: Db, organizationId: string, member
       select: { createdAt: true, text: true, status: true, feedback: true, reviewedAt: true, lesson: { select: { title: true } } },
       orderBy: { createdAt: "asc" },
     }),
-    db.courseAward.findMany({ where: scope, select: { kind: true, courseTitle: true, recipientName: true, sharedWithColleagues: true, issuedAt: true }, orderBy: { issuedAt: "asc" } }),
+    db.courseAward.findMany({ where: scope, select: { kind: true, courseTitle: true, recipientName: true, issuedAt: true }, orderBy: { issuedAt: "asc" } }),
     db.classBadgeAward.findMany({
       where: scope,
       select: { note: true, awardedAt: true, expiresAt: true, revokedAt: true, badge: { select: { titleNl: true, titleTr: true, grade: true } } },
@@ -75,6 +75,7 @@ export async function collectPersonalData(db: Db, organizationId: string, member
       privacyStatementConfirmed: membership.user.privacyAcceptedAt
         ? { version: membership.user.privacyAcceptedVersion, at: membership.user.privacyAcceptedAt.toISOString() }
         : null,
+      rewardsSharedWithClass: membership.rewardsShared,
       joinedSchoolAt: membership.createdAt.toISOString(),
       profilePhoto: membership.profilePhoto
         ? { mediaType: membership.profilePhoto.mediaType, base64: Buffer.from(membership.profilePhoto.bytes).toString("base64") }

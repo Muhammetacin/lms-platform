@@ -1,4 +1,3 @@
-import { AuthorizationError } from "@/lib/authorization-core";
 import { notFound, redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { FeedbackAttachmentControls, FeedbackCommentForm } from "@/components/feedback-ticket-actions";
@@ -61,8 +60,7 @@ export default async function FeedbackTicketPage({ params }: Props) {
   let ticket: FeedbackTicketView | null;
   try {
     const viewer = await requireFeedbackViewer();
-    // v1.1.8: alleen de directeur en de platformbeheerder bekijken meldingen.
-    if (!viewer.canViewSchool) throw new AuthorizationError("forbidden");
+    // v1.5.4 (LMS-184): zonder schoolrecht geeft de store alleen eigen meldingen terug; een andere is "niet gevonden".
     ticket = await (await getFeedbackStore()).get(viewer, ticketId);
   } catch (error) {
     const access = builderPageAccessMessage(error);

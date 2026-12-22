@@ -15,8 +15,8 @@ export const employeeInvitationDelivery: EmployeeInvitationDelivery = {
   get available() {
     return isBrevoEmailConfigured(brevoConfiguration());
   },
-  async send(email, activationUrl) {
-    const message = createEmployeeInvitationEmail(email, activationUrl);
+  async send(email, activationUrl, details) {
+    const message = createEmployeeInvitationEmail(email, activationUrl, details);
     await createBrevoEmailProvider(brevoConfiguration()).send(message);
   },
 };
