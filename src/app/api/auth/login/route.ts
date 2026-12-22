@@ -14,7 +14,7 @@ import {
 
 import { organizationSelectionCookie } from "@/lib/organization-selection";
 import {
-  createLoginRateLimitStore, loginRateLimitKeys, LOGIN_ACCOUNT_LIMIT, LOGIN_SOURCE_LIMIT, LOGIN_RETRY_AFTER,
+  createLoginRateLimitStore, loginRateLimitKeys, LOGIN_RETRY_AFTER, withLoginRateLimit,
 } from "@/lib/login-rate-limit";
 
 function rateLimited() {
@@ -49,18 +49,14 @@ export async function POST(request: Request) {
     if (randomInt(32) === 0) {
       await limiter.pruneExpired().catch(() => console.error("Login rate limit cleanup failed."));
     }
-    if (keys.source && !await limiter.reserve(keys.source, LOGIN_SOURCE_LIMIT)) return rateLimited();
-    const accountWindow = await limiter.reserve(keys.account, LOGIN_ACCOUNT_LIMIT);
-    if (!accountWindow) return rateLimited();
-
-    const result = await loginWithCredentials(credentials, authStore);
+    const outcome = await withLoginRateLimit(limiter, keys, () => loginWithCredentials(credentials, authStore),
+      () => console.error("Login rate limit reservation could not be released."));
+    if (outcome.limited) return rateLimited();
+    const { result } = outcome;
     if (!result) {
       return Response.json({ error: "invalid_credentials" }, { status: 401, headers: privateJsonHeaders });
     }
 
-    await limiter.release(keys.account, accountWindow).catch(() => {
-      console.error("Login rate limit reservation could not be released.");
-    });
     const cookieStore = await cookies();
     cookieStore.set(
       getSessionCookieName(),
