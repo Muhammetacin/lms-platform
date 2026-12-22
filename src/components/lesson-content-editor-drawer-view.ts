@@ -25,6 +25,7 @@ export function LessonContentEditorDrawerView({
   pending = false,
   errorMessage = null,
   sourceChoice,
+  sourceNote,
   fileFields,
   filePreview,
   onEdit,
@@ -51,6 +52,7 @@ export function LessonContentEditorDrawerView({
   pending?: boolean;
   errorMessage?: string | null;
   sourceChoice?: ReactNode;
+  sourceNote?: ReactNode;
   fileFields?: ReactNode;
   filePreview?: ReactNode;
   onEdit?(): void;
@@ -113,6 +115,7 @@ export function LessonContentEditorDrawerView({
         ),
         errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
         sourceChoice,
+        sourceNote,
         fileFields ?? (isTextLesson(type)
           ? h("div", { className: "form-field lesson-content-field" },
               h("label", { htmlFor: fieldId }, type === "TASK" ? t("Taakinstructies", "Görev talimatları") : t("Lesinhoud", "Ders içeriği")),

@@ -1,10 +1,24 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { Pool } from "pg";
 import { expect, test } from "./support/fixtures.ts";
+import { assertCurrentDatabase, validateE2EDatabaseUrl } from "./support/database-url.ts";
 import { addLesson, addModule, apiRequest, createCourse, lessonCard, login } from "./support/flows.ts";
 
 const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM1sAAAAASUVORK5CYII=", "base64");
 const fixtures = resolve("tests/e2e/fixtures/lesson-media");
+
+/** LMS-183: a video that was uploaded before uploading was switched off. */
+async function storeVideo(lessonId: string, name: string, bytes: Buffer) {
+  const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
+  try {
+    const result = await db.query<{ name: string }>("SELECT current_database() AS name");
+    assertCurrentDatabase(result.rows[0]?.name ?? "");
+    await db.query('INSERT INTO "LessonUpload" ("lessonId", name, "mediaType", bytes) VALUES ($1, $2, $3, $4)', [lessonId, name, "video/webm", bytes]);
+  } finally {
+    await db.end();
+  }
+}
 
 test("a course serves uploaded images, playable video and private document downloads", async ({ page, browser, baseURL, e2e }) => {
   test.setTimeout(90_000);
@@ -28,6 +42,24 @@ test("a course serves uploaded images, playable video and private document downl
     await expect(lesson.getByText("Lesbestand uploaden", { exact: true })).toHaveCount(0);
     await lesson.getByRole("button", { name: "Inhoud bewerken" }).click();
     const dialog = page.getByRole("dialog", { name: /Bron bewerken/ });
+    if (asset.type === "VIDEO") {
+      // LMS-183 (#262): no new video files, only a link; a stored video keeps working.
+      await expect(dialog.getByRole("radio", { name: "Bestand uploaden" })).toHaveCount(0);
+      await expect(dialog.getByText("Videobestanden uploaden kan voorlopig niet.")).toBeVisible();
+      await expect(dialog.getByLabel("URL van de bron")).toBeVisible();
+      const refused = await page.request.put(`${assets.at(-1)}?name=${asset.filename}`, {
+        headers: { "Content-Type": "application/octet-stream", Origin: new URL(page.url()).origin }, data: asset.bytes,
+      });
+      expect([refused.status(), await refused.json()]).toEqual([403, { error: "video_upload_disabled" }]);
+      await storeVideo(id, asset.filename, asset.bytes);
+      await page.reload();
+      await expect(lesson.getByText(asset.filename, { exact: true })).toBeVisible();
+      await lesson.getByRole("button", { name: "Inhoud bewerken" }).click();
+      await expect(dialog.getByRole("button", { name: "Bestand verwijderen" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      continue;
+    }
     if (asset.type === "IMAGE") {
       await dialog.getByLabel("URL van de bron").fill("https://example.test/illustration.png");
       await dialog.getByRole("button", { name: "Lesinhoud opslaan" }).click();

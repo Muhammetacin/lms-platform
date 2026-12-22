@@ -11,6 +11,16 @@ export const lessonFileRules = {
   PDF: { types: documentTypes, extensions: ".pdf,.doc,.docx", limitMB: 10 },
 };
 
+/**
+ * LMS-183 (#262): no new video files during the pilot; a link stays possible and stored videos keep working.
+ * Every play reads the whole file from the database, which is too heavy for a class at once.
+ */
+export const VIDEO_UPLOAD_ENABLED: boolean = false;
+
+export function acceptsLessonFile(type: UploadLessonType) {
+  return type !== "VIDEO" || VIDEO_UPLOAD_ENABLED;
+}
+
 export function isUploadLesson(type: string): type is UploadLessonType {
   return Object.hasOwn(lessonFileRules, type);
 }
