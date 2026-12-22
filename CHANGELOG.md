@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.5.7 — 2026-12-22
+
+- Aanmelden met een hele klas (#266): de limiet per netwerkadres telt alleen nog mislukte pogingen. De bescherming per account blijft.
+
 ## v1.5.6 — 2026-12-22
 
 - Profiel afgeschermd (#265): alleen klasgenoten openen elkaars profiel, en de leerling kiest zelf of ze zijn trofeeën, badges en certificaten zien (standaard uit). Notities van de leraar blijven verborgen. De privacyverklaring noemt nu ook het klasboek; iedereen bevestigt haar opnieuw.
