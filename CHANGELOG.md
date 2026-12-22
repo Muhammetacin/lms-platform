@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.6.2 — 2026-12-22
+
+- Niets kwijt tijdens de les (#267): quizantwoorden blijven bewaard bij verversen of wegvallen van internet, wie Kademe gebruikt blijft aangemeld (7 dagen na het laatste bezoek, hoogstens 30 dagen), en een begrijpelijk foutscherm in NL en TR.
+
 ## v1.6.1 — 2026-12-22
 
 - AI-werkplek deel 2: de pagina AI-assistent is één werkplek met Maken (soort kiezen, cursus, les, bronnen en opties), Eerder gemaakt (filter nog nakijken/toegevoegd, openen, weggooien) en voor de platformbeheerder Instellingen; een voorstel opent in de gewone quiz-, opdracht- of cursusbouwer met de balk "Voorstel van de AI nakijken".

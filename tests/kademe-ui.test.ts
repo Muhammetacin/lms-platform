@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { ErrorState } from "../src/components/error-state.ts";
 import { UiIcon } from "../src/components/ui-icon.ts";
 import {
   KCourseCard, KDataList, KLessonRow, KLevelRing, KMedalItem, KProgressBar, KResultCard, KStatTile, KStateCard, KStatusText,
@@ -95,4 +96,16 @@ test("the data list is a real table with labels for the phone layout (v1.4.9)", 
   assert.match(html, /<th scope="row" data-label="Naam" data-column="name">Emre<\/th>/);
   assert.match(html, /<td data-label="Klas" data-column="class">5-6<\/td>/);
   assert.match(html, /<td data-column="actions">…<\/td>/);
+});
+
+test("the error page is readable in Dutch and Turkish and never shows the technical message (LMS-188)", () => {
+  const error = Object.assign(new Error("connect ECONNREFUSED 10.0.0.1"), { digest: "1234567890" });
+  const nl = render(h(ErrorState, { language: "nl", error, retry() {} }));
+  assert.match(nl, /Er ging iets mis/);
+  assert.match(nl, /Opnieuw proberen/);
+  assert.match(nl, /<code>1234567890<\/code>/);
+  assert.doesNotMatch(nl, /ECONNREFUSED/);
+  const tr = render(h(ErrorState, { language: "tr", error: "text", retry() {} }));
+  assert.match(tr, /Bir sorun oluştu/);
+  assert.doesNotMatch(tr, /Hata kodu/);
 });

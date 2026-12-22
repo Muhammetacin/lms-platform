@@ -6,7 +6,7 @@ import { PRIVACY_VERSION } from "../lib/privacy-consent-core.ts";
 
 /** LMS-157 (#167): every cookie Kademe sets. Keep in step with the code; tests/privacy.test.ts checks it. */
 export const privacyCookies = [
-  { name: "__Host-lms_session", nl: "Houdt je aangemeld (7 dagen). In de ontwikkelomgeving heet hij lms_session.", tr: "Oturumunu açık tutar (7 gün). Geliştirme ortamında adı lms_session.", lifetime: { nl: "7 dagen", tr: "7 gün" } },
+  { name: "__Host-lms_session", nl: "Houdt je aangemeld: tot 7 dagen na je laatste bezoek, hoogstens 30 dagen. In de ontwikkelomgeving heet hij lms_session.", tr: "Oturumunu açık tutar: son ziyaretinden sonra 7 gün, en fazla 30 gün. Geliştirme ortamında adı lms_session.", lifetime: { nl: "7 tot 30 dagen", tr: "7 ile 30 gün" } },
   { name: "lms_organization", nl: "Onthoudt welke school je hebt gekozen.", tr: "Seçtiğin okulu hatırlar.", lifetime: { nl: "Tot je de browser sluit", tr: "Tarayıcı kapanana kadar" } },
   { name: "lms-interface-language", nl: "Onthoudt je taal (Nederlands of Turks).", tr: "Dil tercihini hatırlar (Felemenkçe veya Türkçe).", lifetime: { nl: "1 jaar", tr: "1 yıl" } },
   { name: "lms-interface-theme", nl: "Onthoudt je kleurthema.", tr: "Renk temanı hatırlar.", lifetime: { nl: "1 jaar", tr: "1 yıl" } },
@@ -132,6 +132,10 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
             ))),
           ),
         ),
+        h("p", null, t(
+          "Maak je een quiz, dan bewaart je browser je antwoorden tot je indient of het tabblad sluit. Zo ben je ze niet kwijt als het internet wegvalt.",
+          "Test çözerken tarayıcın cevaplarını gönderene veya sekmeyi kapatana kadar saklar. Böylece internet kesilirse kaybolmazlar.",
+        )),
       ),
 
   ];
