@@ -4,12 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { UiIcon } from "@/components/ui-icon";
-import { aiSettingsLimits, parseAiSettingsUpdate, type AiSettings } from "@/lib/ai-generation-core";
+import { aiModelOptions, aiSettingsLimits, parseAiSettingsUpdate, type AiSettings } from "@/lib/ai-generation-core";
 import { interfaceText } from "@/lib/interface-language";
 import { tenantFetch } from "@/lib/tenant-fetch";
 
-export function AiSettingsForm({ settings }: { settings: AiSettings }) {
-  const t = interfaceText(useInterfaceLanguage());
+export function AiSettingsForm({ settings, defaultModel }: { settings: AiSettings; defaultModel: string }) {
+  const language = useInterfaceLanguage();
+  const t = interfaceText(language);
+  const [model, setModel] = useState(settings.model ?? "");
   const router = useRouter();
   const [enabled, setEnabled] = useState(settings.enabled);
   const [budget, setBudget] = useState((settings.monthlyBudgetCents / 100).toString());
@@ -24,6 +26,7 @@ export function AiSettingsForm({ settings }: { settings: AiSettings }) {
       enabled,
       monthlyBudgetCents: Math.round(Number(budget.replace(",", ".")) * 100),
       dailyLimitPerMember: Number(limit),
+      model: model || null,
     });
     if (!update || budget.trim() === "" || limit.trim() === "") {
       setError(t(
@@ -81,6 +84,16 @@ export function AiSettingsForm({ settings }: { settings: AiSettings }) {
             {t("Maximum aantal generaties per leraar per dag", "Öğretmen başına günlük en fazla üretim sayısı")}
             <input type="number" inputMode="numeric" min={1} max={aiSettingsLimits.maxDailyLimitPerMember} step={1}
               value={limit} disabled={pending} onChange={(event) => { setLimit(event.currentTarget.value); setSaved(false); }} required />
+          </label>
+        </div>
+        {/* v1.6.0: model per school, only for the platform administrator. */}
+        <div className="form-field">
+          <label>
+            {t("AI-model", "Yapay zekâ modeli")}
+            <select value={model} disabled={pending} onChange={(event) => { setModel(event.currentTarget.value); setSaved(false); }}>
+              <option value="">{t("Standaard van de server", "Sunucu varsayılanı")} ({aiModelOptions.find((option) => option.model === defaultModel)?.[language] ?? defaultModel})</option>
+              {aiModelOptions.map((option) => <option key={option.model} value={option.model}>{option[language]}</option>)}
+            </select>
           </label>
         </div>
       </div>

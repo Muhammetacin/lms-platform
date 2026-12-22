@@ -691,6 +691,8 @@ model OrganizationAiSettings {
   enabled             Boolean  @default(false)
   monthlyBudgetCents  Int      @default(0)
   dailyLimitPerMember Int      @default(20)
+  /// v1.6.0: model chosen by the platform administrator; null = server default (AI_MODEL).
+  model               String?
   updatedAt           DateTime @updatedAt
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
@@ -716,6 +718,7 @@ model AiGeneration {
   @@unique([id, organizationId])
   @@index([organizationId, createdAt])
   @@index([organizationId, userId, createdAt])
+  @@index([organizationId, status, createdAt])
 }
 
 // LMS-142 (#145): meldingen en tickets. Leraar en hoger meldt; alleen de platformbeheerder beoordeelt (triage).

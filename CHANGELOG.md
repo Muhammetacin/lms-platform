@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.6.0 — 2026-12-22
+
+- AI-werkplek deel 1 (epic AI-werkplek): de platformbeheerder kiest per school het AI-model; leraren, schoolbeheerder en directeur zien het gebruik van deze maand als percentage (nooit een bedrag of model); een mislukte poging telt niet meer mee voor de limiet; nieuwe API voor "Eerder gemaakt" (lijst, openen, weggooien; leraar ziet eigen voorstellen, schoolbeheerder en directeur alle) en voorstellen die niet zijn toegevoegd verdwijnen na 30 dagen.
+
 ## v1.4.36 — 2026-12-22
 
 - Wachtrij meldingen in de Kademe-stijl (#216): de pagina staat nu in de gewone beheeromgeving (zijbalk, kop) in plaats van een eigen donkere zijbalk; statusfilters zijn links met een teller, een rode balk wijst op urgente bugs, "In één keer" staat licht boven de lijst, de lijst wordt op de telefoon kaarten (vinkjes 24 px) en epics staan eronder. Alles wat de wachtrij kon (epics, bulk, dialoog, duplicaten) werkt zoals voorheen.

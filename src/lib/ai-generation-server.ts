@@ -15,6 +15,8 @@ import { createAiTaskHandlers } from "@/lib/ai-task-core";
 import { AI_COURSE_MAX_BODY_BYTES, createAiCourseHandlers } from "@/lib/ai-course-core";
 import { createPrismaAiCourseStore } from "@/lib/ai-course-prisma-store";
 import { createPrismaAiTaskStore } from "@/lib/ai-task-prisma-store";
+import { createAiProposalHandlers, getAiProposal, listAiProposals } from "@/lib/ai-proposals-core";
+import { createPrismaAiProposalStore } from "@/lib/ai-proposals-prisma-store";
 import { requireTenantContext } from "@/lib/tenant-context";
 
 function apiKey() {
@@ -33,9 +35,9 @@ export const aiGenerationDependencies: AiGenerationDependencies = {
   requireTenantContext,
   requirePermission: requireOrganizationPermission,
   getStore,
-  getGenerator() {
+  getGenerator(model) {
     const key = apiKey();
-    return key ? createAnthropicAiGenerator({ apiKey: key, model: aiModel() }) : null;
+    return key ? createAnthropicAiGenerator({ apiKey: key, model: resolveAiModel(model ?? aiModel()) }) : null;
   },
 };
 
@@ -130,4 +132,26 @@ export async function getAiAvailability(): Promise<Pick<AiQuizPanelData, "availa
   const settings = await getStore().then((store) => store.getSettings(tenant.organizationId));
   const reason = apiKey() === null ? "not_configured" : settings.enabled ? "ready" : "disabled";
   return { available: reason === "ready", reason };
+}
+
+async function getProposalStore() {
+  const { db } = await import("@/lib/db");
+  return createPrismaAiProposalStore(db);
+}
+
+const proposalDependencies = {
+  requireTenantContext,
+  requirePermission: requireOrganizationPermission,
+  getStore: getProposalStore,
+};
+
+/** v1.6.0 AI-werkplek: "Eerder gemaakt". */
+export const aiProposalHandlers = createAiProposalHandlers({ ...proposalDependencies, isTrustedRequest: isTrustedAuthRequest });
+
+export function getAiProposalList() {
+  return listAiProposals(proposalDependencies);
+}
+
+export function getAiProposalDetail(id: string) {
+  return getAiProposal(proposalDependencies, id);
 }

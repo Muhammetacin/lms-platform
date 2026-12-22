@@ -21,9 +21,16 @@ export function isSupportedAiModel(model: string | undefined): model is string {
   return typeof model === "string" && Object.hasOwn(modelPricing, model);
 }
 
-export function resolveAiModel(configured: string | undefined) {
-  return isSupportedAiModel(configured) ? configured : defaultAiModel;
+export function resolveAiModel(configured: string | undefined | null) {
+  return isSupportedAiModel(configured ?? undefined) ? configured as string : defaultAiModel;
 }
+
+/** v1.6.0: the platform administrator picks a model per school. The school never sees it. */
+export const aiModelOptions = [
+  { model: "claude-haiku-5-5", nl: "Snel en zuinig", tr: "Hızlı ve ekonomik" },
+  { model: "claude-sonnet-5-5", nl: "Standaard", tr: "Standart" },
+  { model: "claude-opus-5-5", nl: "Sterkst", tr: "En güçlü" },
+] as const;
 
 export function aiCostMicroUsd(model: string, inputTokens: number, outputTokens: number) {
   const price = modelPricing[model] ?? modelPricing["claude-opus-5-5"];
@@ -36,12 +43,15 @@ export type AiSettings = {
   enabled: boolean;
   monthlyBudgetCents: number;
   dailyLimitPerMember: number;
+  /** null: the server default (AI_MODEL). */
+  model: string | null;
 };
 
 export const defaultAiSettings: AiSettings = {
   enabled: false,
   monthlyBudgetCents: 0,
   dailyLimitPerMember: 20,
+  model: null,
 };
 
 export const aiSettingsLimits = {
@@ -49,7 +59,13 @@ export const aiSettingsLimits = {
   maxDailyLimitPerMember: 500,
 };
 
-export type AiUsage = { monthCostMicroUsd: number; monthGenerations: number };
+export type AiUsage = {
+  /** Everything spent this month, also on failed attempts (platform administrator only). */
+  monthCostMicroUsd: number;
+  monthGenerations: number;
+  /** What counts for the school's limit: failed attempts do not (v1.6.0). */
+  limitCostMicroUsd: number;
+};
 
 export type AiGenerationKind = "QUIZ" | "TASK" | "COURSE";
 
@@ -128,7 +144,7 @@ export function startOfUtcDay(now: Date) {
 }
 
 /** A reservation is refused once the month's spend reaches the budget. */
-export function aiBudgetExhausted(settings: AiSettings, monthCostMicroUsd: number) {
+export function aiBudgetExhausted(settings: Pick<AiSettings, "monthlyBudgetCents">, monthCostMicroUsd: number) {
   return monthCostMicroUsd >= settings.monthlyBudgetCents * microUsdPerCent;
 }
 
@@ -139,15 +155,18 @@ function isWholeNumber(value: unknown, min: number, max: number): value is numbe
 export function parseAiSettingsUpdate(value: unknown): AiSettings | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const input = value as Record<string, unknown>;
-  const keys = ["enabled", "monthlyBudgetCents", "dailyLimitPerMember"];
+  const keys = ["enabled", "monthlyBudgetCents", "dailyLimitPerMember", "model"];
   if (Object.keys(input).some((key) => !keys.includes(key))) return null;
   if (typeof input.enabled !== "boolean") return null;
   if (!isWholeNumber(input.monthlyBudgetCents, 0, aiSettingsLimits.maxMonthlyBudgetCents)) return null;
   if (!isWholeNumber(input.dailyLimitPerMember, 1, aiSettingsLimits.maxDailyLimitPerMember)) return null;
+  const model = input.model ?? null;
+  if (model !== null && (typeof model !== "string" || !isSupportedAiModel(model))) return null;
   return {
     enabled: input.enabled,
     monthlyBudgetCents: input.monthlyBudgetCents,
     dailyLimitPerMember: input.dailyLimitPerMember,
+    model,
   };
 }
 
@@ -158,8 +177,8 @@ type TenantDependencies = {
 
 export type AiGenerationDependencies = TenantDependencies & {
   getStore(): Promise<AiGenerationStore>;
-  /** Returns null when no API key is configured on the server. */
-  getGenerator(): AiGenerator | null;
+  /** Returns null when no API key is configured on the server. A null model means the server default. */
+  getGenerator(model?: string | null): AiGenerator | null;
   now?(): Date;
 };
 
@@ -207,11 +226,12 @@ export async function runAiGeneration(
 ): Promise<AiGenerationResult> {
   const tenant = await dependencies.requireTenantContext();
   await dependencies.requirePermission(tenant.organizationId, "MANAGE_COURSES");
-  const generator = dependencies.getGenerator();
+  const store = await dependencies.getStore();
+  const { model } = await store.getSettings(tenant.organizationId);
+  const generator = dependencies.getGenerator(model);
   if (!generator) return { kind: "error", code: "ai_not_configured" };
 
   const now = dependencies.now?.() ?? new Date();
-  const store = await dependencies.getStore();
   const reservation = await store.reserve(tenant.organizationId, {
     userId: tenant.userId,
     kind: generation.kind,
@@ -266,16 +286,28 @@ export async function runAiGeneration(
   return { kind: "ok", id, output };
 }
 
-/** What staff of a school may know: only whether the AI can be used. No budget, usage, limit or model. */
-export type AiSchoolView = { canManage: false; enabled: boolean };
+/**
+ * What staff of a school may know: whether the AI can be used and how much of this month's limit is used,
+ * as a whole percentage (v1.6.0, mockup AI-werkplek). Never a budget, amount, limit or model.
+ */
+export type AiSchoolView = { canManage: false; enabled: boolean; usagePercent: number };
+
+/** Whole percentage of the month budget used, rounded down; 100 once nothing more can be generated. */
+export function aiUsagePercent(settings: Pick<AiSettings, "monthlyBudgetCents">, monthCostMicroUsd: number) {
+  if (aiBudgetExhausted(settings, monthCostMicroUsd)) return 100;
+  return Math.min(99, Math.floor((monthCostMicroUsd / (settings.monthlyBudgetCents * microUsdPerCent)) * 100));
+}
 
 /** Full view, only for the platform administrator. */
 export type AiPlatformView = {
   canManage: true;
   settings: AiSettings;
-  usage: { monthCostCents: number; monthGenerations: number };
+  usage: { monthCostCents: number; monthGenerations: number; usagePercent: number };
   configured: boolean;
+  /** The model this school uses now: its own choice or the server default. */
   model: string;
+  /** The server default (AI_MODEL), used when the school has no own choice. */
+  defaultModel: string;
 };
 
 export type AiSettingsView = AiSchoolView | AiPlatformView;
@@ -293,24 +325,27 @@ export async function loadAiSettingsView(dependencies: AiSettingsDependencies): 
   const tenant = await dependencies.requireTenantContext();
   await dependencies.requirePermission(tenant.organizationId, "MANAGE_COURSES");
   const store = await dependencies.getStore();
-  if (!await dependencies.isPlatformAdmin(tenant.userId, tenant.organizationId)) {
-    const { enabled } = await store.getSettings(tenant.organizationId);
-    return { canManage: false, enabled: enabled && dependencies.isConfigured() };
-  }
   const now = dependencies.now?.() ?? new Date();
   const [settings, usage] = await Promise.all([
     store.getSettings(tenant.organizationId),
     store.usage(tenant.organizationId, startOfUtcMonth(now)),
   ]);
+  const usagePercent = aiUsagePercent(settings, usage.limitCostMicroUsd);
+  if (!await dependencies.isPlatformAdmin(tenant.userId, tenant.organizationId)) {
+    const enabled = settings.enabled && dependencies.isConfigured();
+    return { canManage: false, enabled, usagePercent: enabled ? usagePercent : 0 };
+  }
   return {
     canManage: true,
     settings,
     usage: {
       monthCostCents: Math.ceil(usage.monthCostMicroUsd / microUsdPerCent),
       monthGenerations: usage.monthGenerations,
+      usagePercent,
     },
     configured: dependencies.isConfigured(),
-    model: dependencies.model(),
+    model: resolveAiModel(settings.model ?? dependencies.model()),
+    defaultModel: resolveAiModel(dependencies.model()),
   };
 }
 
