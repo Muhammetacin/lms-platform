@@ -159,7 +159,6 @@
   margin: 0;
 }
 
-<<<<<<< HEAD
 /* ---------- v1.6.1: AI-werkplek (mockup 22-12-2026) ---------- */
 .ai-workplace-grid {
   display: grid;
@@ -483,10 +482,4 @@
 /* The big percentage above already says it; the bar keeps it for screen readers. */
 .ai-usage-card .k-progress-text {
   display: none;
-=======
-/* v1.6.0: the model select never makes a 320px screen wider. */
-.ai-settings-fields select {
-  width: 100%;
-  max-width: 100%;
->>>>>>> 8c57b158238bc2babb1092e15f872ba2729395d0
 }
