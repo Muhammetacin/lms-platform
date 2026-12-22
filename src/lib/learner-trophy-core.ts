@@ -244,6 +244,11 @@ export const yearPresentTrophy = {
   ],
 } as const;
 
+/** LMS-181 (#260): trofeeën die alleen van aanwezigheid afhangen; hun XP telt niet op het scorebord. */
+const classbookTrophyIds: ReadonlySet<string> = new Set([
+  ...trophyCatalog.filter((trophy) => trophy.classbook).map((trophy) => trophy.id), yearPresentTrophy.id,
+]);
+
 export const platinumTrophy = {
   id: "meester-van-het-platform",
   grade: "PLATINUM",
@@ -280,6 +285,8 @@ export type LearnerStats = {
   activeWeeks: number;
   /** v1.4.16: XP van deze week per bron; `count` = lessen, goede antwoorden, opdrachten, beloningen, keren aanwezig of trofeeën. */
   weekSources: XpSources;
+  /** LMS-181 (#260): dezelfde XP zonder aanwezigheid en klasboektrofeeën; alleen dit telt voor de volgorde op het scorebord. */
+  board: { xp: number; weekXp: number; monthXp: number };
   level: number;
   trophies: TrophyStatus[];
   /** Tier per course award id; absent when the course has no quiz. */
@@ -465,6 +472,14 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
   const monthXp = baseXpEvents.filter((event) => inThisMonth(event.at)).reduce((sum, event) => sum + event.xp, 0)
     + earnedTrophies.filter((trophy) => inThisMonth(trophy.earnedAt)).reduce((sum, trophy) => sum + trophyXp[trophy.grade], 0);
 
+  // LMS-181 (#260): wie ziek is, zakt niet op het scorebord. Aanwezigheid telt wel voor XP en level.
+  const boardEvents = [
+    ...baseXpEvents.filter((event) => event.source !== "attendance"),
+    ...earnedTrophies.filter((trophy) => !classbookTrophyIds.has(trophy.id)).map((trophy) => ({ xp: trophyXp[trophy.grade], at: trophy.earnedAt })),
+  ];
+  const boardSum = (counts: (at: Date | null) => boolean) => boardEvents.reduce((sum, event) => (counts(event.at) ? sum + event.xp : sum), 0);
+  const board = { xp: boardSum(() => true), weekXp: boardSum(inThisWeek), monthXp: boardSum(inThisMonth) };
+
   const activeWeeks = currentWeekStreak(derived.activity, now);
 
   // v1.4.16 (#213): waar de XP van deze week vandaan komt (kaart "Jouw week" op het scorebord).
@@ -480,7 +495,7 @@ export function computeLearnerStats(events: LearnerEvents, courseQuizzes: Course
     weekSources.trophy.count += 1;
   }
 
-  return { baseXp, xp, weekXp, monthXp, activeWeeks, weekSources, level: levelForXp(xp), trophies, awardTiers };
+  return { baseXp, xp, weekXp, monthXp, activeWeeks, weekSources, board, level: levelForXp(xp), trophies, awardTiers };
 }
 
 const gradeNames: Record<TrophyGrade, readonly [string, string]> = {

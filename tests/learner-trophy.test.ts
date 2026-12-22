@@ -137,6 +137,17 @@ test("attendance gives 5 XP for present and 3 for late, never for absences or fu
   assert.equal(computeLearnerStats(week, new Map(), at("2026-12-09T12:00:00Z")).weekXp, 3);
 });
 
+test("the leaderboard XP leaves out attendance and classbook trophies, and nothing else (LMS-181)", () => {
+  const year = Array.from({ length: 54 }, () => "PRESENT" as const);
+  const events = { ...empty(), lessons: [at("2026-12-08T10:00:00Z")], attendance: attendanceOf(year, 7) };
+  const stats = computeLearnerStats(events, new Map(), at("2026-12-09T12:00:00Z"));
+  const without = computeLearnerStats({ ...events, attendance: [] }, new Map(), at("2026-12-09T12:00:00Z"));
+  const trophies = ["present", "trouwe-leerling", "altijd-paraat", yearPresentTrophy.id];
+  assert.ok(trophies.every((id) => stats.trophies.find((trophy) => trophy.id === id)?.earned));
+  assert.equal(stats.xp - stats.board.xp, 54 * 5 + 15 + 40 + 100 + 300);
+  assert.deepEqual(stats.board, { xp: without.xp, weekXp: without.weekXp, monthXp: without.monthXp });
+});
+
 test("classbook trophies only show when the school has the Klasboek or the learner has attendance", () => {
   const ids = (events: LearnerEvents) => computeLearnerStats(events, new Map(), at("2026-12-09T12:00:00Z")).trophies.map(({ id }) => id);
   const classbookIds = ["present", "trouwe-leerling", "altijd-paraat", yearPresentTrophy.id];

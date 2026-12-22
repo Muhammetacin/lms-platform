@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.5.1 — 2026-12-22
+
+- Scorebord zonder aanwezigheid (#260): XP voor aanwezigheid en klasboektrofeeën telt voor het level, maar niet meer voor de plaats op het scorebord. Wie ziek is, zakt dus niet.
+
 ## v1.5.0 — 2026-12-22
 
 - Epic "Klaar voor de pilot" (#270). Alle gegevens van een school downloaden (#259): de directeur en de platformbeheerder halen op het dashboard één zipbestand op met lijsten voor Excel, JSON, de lesbestanden en de profielfoto's. Elke download komt in het auditlog.
