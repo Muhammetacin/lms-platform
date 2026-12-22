@@ -16,7 +16,7 @@ import { FilterPicker } from "@/components/filter-picker";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
 import { CourseBuilderToastRegion } from "@/components/course-builder-toast-region";
 import { announceCourseBuilderToast } from "@/components/course-builder-toast-region";
-import type { Employee } from "@/lib/employee-management-core";
+import { MEMBER_LIST_LIMIT, type Employee } from "@/lib/employee-management-core";
 import {
   employeeApiErrorMessage,
   employeeDisplayName,
@@ -35,6 +35,8 @@ import { FilePicker } from "@/components/file-picker";
 const employeesEndpoint = "/api/organizations/employees";
 const maxImportBytes = 1024 * 1024;
 const maxImportRows = 500;
+/** LMS-190 (#269): rows shown at once; search and filters always use the whole school. */
+const listPageSize = 50;
 
 async function readResponseBody(response: Response): Promise<unknown> {
   try {
@@ -88,7 +90,7 @@ function InvitationDeliveryNotice() {
   return (
     <aside className="employee-invitation-notice" aria-label={t("Bezorging van uitnodiging", "Davet e-postasının teslimi")}>
       <span className="employee-notice-mark" aria-hidden="true">i</span>
-      <p><strong>{t("Activatie-uitnodigingen verstuur je vanuit het leerlingprofiel.", "Etkinleştirme davetleri öğrenci profillerinden gönderilir.")}</strong> {t("De e-mailprovider bevestigt de aanvraag. De bezorging volgt apart.", "E-posta sağlayıcısı isteği onaylar. Teslimat ayrıca gerçekleşir.")}</p>
+      <p><strong>{t("Activatie-uitnodigingen verstuur je vanuit het leerlingprofiel.", "Etkinleştirme davetleri öğrenci profillerinden gönderilir.")}</strong> {t("Een hele klas tegelijk uitnodigen doe je op de pagina van de klas.", "Tüm sınıfı birden sınıfın sayfasından davet edebilirsin.")} {t("De e-mailprovider bevestigt de aanvraag. De bezorging volgt apart.", "E-posta sağlayıcısı isteği onaylar. Teslimat ayrıca gerçekleşir.")}</p>
     </aside>
   );
 }
@@ -104,6 +106,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<Array<"active" | "inactive">>([]);
   const [roleFilter, setRoleFilter] = useState<Employee["role"][]>([]);
+  const [visibleCount, setVisibleCount] = useState(listPageSize);
   const [createOpen, setCreateOpen] = useState(false);
   const [createPending, setCreatePending] = useState(false);
   const createPendingRef = useRef(false);
@@ -144,7 +147,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             : t("Leerlinggegevens zijn tijdelijk niet beschikbaar. Probeer het zo opnieuw.", "Öğrenci verileri şu anda kullanılamıyor. Biraz sonra tekrar deneyin."));
           return;
         }
-        setEmployees(loaded.slice(0, 100));
+        setEmployees(loaded);
       })
       .catch(() => {
         if (current) setLoadError(t("Leerlinggegevens zijn tijdelijk niet beschikbaar. Controleer je verbinding en probeer opnieuw.", "Öğrenci verileri kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin."));
@@ -168,6 +171,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
     const roleMatches = roleFilter.length === 0 || roleFilter.includes(employee.role);
     return searchMatches && statusMatches && roleMatches;
   });
+
+  const shownEmployees = filteredEmployees.slice(0, visibleCount);
 
   // LMS-160 (#170): members deactivated 12 months ago are deleted automatically; the school sees them 30 days ahead.
   const now = new Date();
@@ -198,6 +203,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
         return;
       }
       setCreateOpen(false);
+      // In a long list the new learner is on a later page: show them right away.
+      if (employees.length >= listPageSize) setSearch(createEmail.trim());
       setCreateEmail("");
       setCreateName("");
       reloadEmployees();
@@ -307,15 +314,15 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
         <div className="employee-filters" aria-label={t("Leerlingen zoeken en filteren", "Öğrenci arama ve filtreler")}>
           <div className="form-field employee-search-field">
             <label htmlFor="employee-search">{t("Zoek leerlingen", "Öğrenci ara")}</label>
-            <input id="employee-search" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder={t("Naam, e-mail, functie of groep", "Ad, e-posta, görev veya grup")} />
+            <input id="employee-search" type="search" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setVisibleCount(listPageSize); }} placeholder={t("Naam, e-mail, functie of groep", "Ad, e-posta, görev veya grup")} />
           </div>
           <FilterPicker label={t("Status", "Durum")} allLabel={t("Alle statussen", "Tüm durumlar")}
-            selected={statusFilter} onChange={setStatusFilter} options={[
+            selected={statusFilter} onChange={(next) => { setStatusFilter(next); setVisibleCount(listPageSize); }} options={[
               { value: "active", label: t("Actief", "Etkin") },
               { value: "inactive", label: t("Inactief", "Etkin değil") },
             ]} />
           <FilterPicker label={t("Rol", "Rol")} allLabel={t("Alle rollen", "Tüm roller")}
-            selected={roleFilter} onChange={setRoleFilter}
+            selected={roleFilter} onChange={(next) => { setRoleFilter(next); setVisibleCount(listPageSize); }}
             options={(["OWNER", "ADMIN", "COACH", "MEMBER"] as const).map((value) => ({
               value, label: organizationRoleLabel(value, language),
             }))} />
@@ -361,7 +368,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
               { key: "status", label: t("Status", "Durum") },
               { key: "actions", label: t("Acties", "İşlemler"), hideLabelOnPhone: true },
             ]}
-            rows={filteredEmployees.map((employee) => {
+            rows={shownEmployees.map((employee) => {
               const name = employeeDisplayName(employee);
               const canOpen = actorRole !== "COACH" || employee.role === "MEMBER";
               const profileHref = `/admin/employees/${encodeURIComponent(employee.id)}`;
@@ -395,7 +402,13 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
               };
             })} />
         ) : null}
-        {employees.length >= 100 ? <p className="k-list-note">{t("Er worden maximaal 100 leerlingen geladen. Zoeken en filteren gebeurt in deze lijst.", "En fazla 100 öğrenci yüklenir. Arama ve filtreler bu listeye uygulanır.")}</p> : null}
+        {!loading && !loadError && filteredEmployees.length > listPageSize ? (
+          <div className="k-list-more">
+            <p className="k-list-note" role="status">{t(`${shownEmployees.length} van ${interfaceNumber(language).format(filteredEmployees.length)} getoond. Zoeken gebeurt in de hele school.`, `${interfaceNumber(language).format(filteredEmployees.length)} kişiden ${shownEmployees.length} gösteriliyor. Arama tüm okulda yapılır.`)}</p>
+            {shownEmployees.length < filteredEmployees.length ? <button className="secondary-action" type="button" onClick={() => setVisibleCount((count) => count + listPageSize)}>{t("Meer tonen", "Daha fazla göster")}</button> : null}
+          </div>
+        ) : null}
+        {employees.length >= MEMBER_LIST_LIMIT ? <p className="k-list-note">{t(`Er worden maximaal ${MEMBER_LIST_LIMIT} mensen geladen.`, `En fazla ${MEMBER_LIST_LIMIT} kişi yüklenir.`)}</p> : null}
       </section>
 
       <CourseBuilderDialog
@@ -447,7 +460,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             <div className="form-field">
               <label htmlFor="employee-csv-file">{t("CSV-bestand", "CSV dosyası")}</label>
               <FilePicker ref={importFileInputRef} id="employee-csv-file" name="file" accept=".csv,text/csv" required disabled={importPending} onChange={(event) => { setImportFile(event.currentTarget.files?.[0] ?? null); setImportErrors([]); }} />
-              <p className="form-hint">{t("Kolommen in het bestand: ", "Dosyadaki sütunlar: ")}<code>email</code>, <code>name</code> {t("(verplicht)", "(zorunlu)")}; <code>jobTitle</code>, <code>department</code>, <code>phone</code>, <code>employeeNumber</code> {t(`(optioneel). Maximaal 1 MiB en ${interfaceNumber(language).format(maxImportRows)} leerlingen.`, `(isteğe bağlı). En fazla 1 MiB ve ${interfaceNumber(language).format(maxImportRows)} öğrenci.`)}</p>
+              <p className="form-hint">{t("Kolommen in het bestand: ", "Dosyadaki sütunlar: ")}<code>email</code>, <code>name</code> {t("(verplicht)", "(zorunlu)")}; <code>jobTitle</code>, <code>department</code>, <code>phone</code>, <code>employeeNumber</code>, <code>class</code> {t(`(optioneel). Bij class zet je de naam van een klas die al bestaat; de leerling zit dan meteen in die klas. Maximaal 1 MiB en ${interfaceNumber(language).format(maxImportRows)} leerlingen.`, `(isteğe bağlı). class sütununa var olan bir sınıfın adını yaz; öğrenci hemen o sınıfa eklenir. En fazla 1 MiB ve ${interfaceNumber(language).format(maxImportRows)} öğrenci.`)}</p>
             </div>
             <div className="form-actions">
               <button className="secondary-action" type="button" disabled={importPending} onClick={requestClose}>{t("Annuleren", "İptal")}</button>

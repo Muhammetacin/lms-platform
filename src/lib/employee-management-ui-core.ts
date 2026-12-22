@@ -48,7 +48,7 @@ export function employeeImportErrorMessages(body: unknown, language: InterfaceLa
     malformed_csv: t("De CSV-structuur is ongeldig. Controleer de aanhalingstekens en het aantal velden per rij.", "CSV yapısı geçersiz. Tırnak işaretlerini ve satırlardaki alan sayısını kontrol edin."),
     too_many_rows: t("Een CSV-import kan maximaal 500 leerlingen bevatten.", "Bir CSV dosyası en fazla 500 öğrenci içerebilir."),
     duplicate_header: t("Elke CSV-kolomkop mag maar één keer voorkomen.", "Her CSV sütun başlığı yalnızca bir kez kullanılabilir."),
-    unsupported_header: t("Verwijder ongeldige kolommen. Gebruik email, name, jobTitle, department, phone en employeeNumber.", "Desteklenmeyen sütunları kaldırın. email, name, jobTitle, department, phone ve employeeNumber kullanın."),
+    unsupported_header: t("Verwijder ongeldige kolommen. Gebruik email, name, jobTitle, department, phone, employeeNumber en class.", "Desteklenmeyen sütunları kaldırın. email, name, jobTitle, department, phone, employeeNumber ve class kullanın."),
     missing_required_header: t("De kolommen email en name zijn verplicht.", "email ve name sütunları zorunludur."),
     column_count_mismatch: t("Deze rij heeft een ander aantal velden dan de kopregel.", "Bu satırdaki alan sayısı başlık satırıyla uyuşmuyor."),
     invalid_email: t("Voer een geldig e-mailadres in.", "Geçerli bir e-posta adresi girin."),
@@ -59,6 +59,7 @@ export function employeeImportErrorMessages(body: unknown, language: InterfaceLa
     invalid_department: t("Gebruik maximaal 120 tekens voor de groep, zonder controletekens.", "Grup için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
     invalid_phone: t("Gebruik maximaal 120 tekens voor het telefoonnummer, zonder controletekens.", "Telefon numarası için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
     invalid_employeeNumber: t("Gebruik maximaal 120 tekens voor het leerlingnummer, zonder controletekens.", "Öğrenci numarası için kontrol karakteri olmadan en fazla 120 karakter kullanın."),
+    class_not_found: t("Deze klas bestaat niet of is gearchiveerd. Maak eerst de klas aan of verbeter de naam.", "Bu sınıf yok veya arşivlenmiş. Önce sınıfı oluşturun veya adı düzeltin."),
     duplicate_employee_number: t("Dit leerlingnummer komt meer dan één keer voor in het CSV-bestand.", "Bu öğrenci numarası CSV dosyasında birden fazla kez kullanılmış."),
     employee_number_conflict: t("Dit leerlingnummer is al in gebruik binnen je school.", "Bu öğrenci numarası okulunuzda zaten kullanılıyor."),
   };

@@ -13,11 +13,19 @@ export type TeamMember = {
   department: string | null;
 };
 
+/** LMS-190 (#269): classes above this size are not expected; the page says so when it is reached. */
+export const TEAM_MEMBER_LIST_LIMIT = 500;
+
+/** A learner of the class who has not chosen a password yet; `invited` = an open invitation is still valid. */
+export type LearnerWithoutAccount = { id: string; invited: boolean };
+
 /** Internal list record used to preserve LMS-090 profile field visibility. */
 export type TeamMemberRecord = TeamMember & { userId: string };
 
 export interface TeamMembershipStore {
   list(organizationId: string, teamId: string): Promise<TeamMemberRecord[] | null>;
+  /** Active learners of an active class without a password; null when the class is not found or archived. */
+  listWithoutAccount(organizationId: string, teamId: string, now: Date): Promise<LearnerWithoutAccount[] | null>;
   add(organizationId: string, teamId: string, employeeId: string, actorUserId?: string): Promise<TeamMember>;
   remove(organizationId: string, teamId: string, employeeId: string, actorUserId?: string): Promise<boolean>;
 }
@@ -102,6 +110,19 @@ export function createTeamMembershipHandlers(dependencies: TeamMembershipDepende
           return { id: member.id, employeeName: member.employeeName };
         });
         return json({ members });
+      } catch (error) {
+        return errorResponse(error, "list", dependencies.logError);
+      }
+    },
+
+    /** LMS-190 (#269): whom "Klas uitnodigen" still has to invite; the page sends each invitation through the normal route. */
+    async GET_WITHOUT_ACCOUNT(teamId: string) {
+      try {
+        const tenant = await dependencies.requireTenantContext();
+        await dependencies.requirePermission(tenant.organizationId, "MANAGE_MEMBERS");
+        if (!isTeamId(teamId)) return teamNotFound();
+        const learners = await dependencies.store.listWithoutAccount(tenant.organizationId, teamId, new Date());
+        return learners === null ? teamNotFound() : json({ learners });
       } catch (error) {
         return errorResponse(error, "list", dependencies.logError);
       }

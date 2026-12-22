@@ -23,6 +23,8 @@ export const EMPLOYEE_IMPORT_HEADERS = [
   "department",
   "phone",
   "employeeNumber",
+  // LMS-190 (#269): name of an existing class.
+  "class",
 ] as const;
 
 export type EmployeeImportField = (typeof EMPLOYEE_IMPORT_HEADERS)[number];
@@ -42,6 +44,7 @@ export type EmployeeImportRow = {
   department: string | null;
   phone: string | null;
   employeeNumber: string | null;
+  className: string | null;
 };
 
 export interface EmployeeImportStore {
@@ -257,6 +260,11 @@ export function parseEmployeeImportCsv(text: string): EmployeeImportParseResult 
     const department = parseProfileField("department", cell("department"));
     const phone = parseProfileField("phone", cell("phone"));
     const employeeNumber = parseProfileField("employeeNumber", cell("employeeNumber"));
+    const className = cell("class").trim() || null;
+    if (className !== null && [...className].length > 120) {
+      errors.push({ row: csvRow, field: "class", code: "class_not_found" });
+      invalid = true;
+    }
     for (const [field, parsed] of [
       ["jobTitle", jobTitle],
       ["department", department],
@@ -289,6 +297,7 @@ export function parseEmployeeImportCsv(text: string): EmployeeImportParseResult 
         department: department.value,
         phone: phone.value,
         employeeNumber: employeeNumber.value,
+        className,
       });
     }
   }

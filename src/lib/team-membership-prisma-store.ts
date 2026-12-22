@@ -4,6 +4,7 @@ import type { PrismaClient } from "../generated/prisma/client.ts";
 import {
   TeamMembershipConflictError,
   TeamMembershipTargetNotFoundError,
+  TEAM_MEMBER_LIST_LIMIT,
   type TeamMember,
   type TeamMembershipStore,
 } from "./team-membership-core.ts";
@@ -24,7 +25,7 @@ export function createPrismaTeamMembershipStore(db: PrismaClient): TeamMembershi
               { membership: { employeeName: "asc" } },
               { membershipId: "asc" },
             ],
-            take: 100,
+            take: TEAM_MEMBER_LIST_LIMIT,
             select: {
               membership: {
                 select: {
@@ -47,6 +48,21 @@ export function createPrismaTeamMembershipStore(db: PrismaClient): TeamMembershi
         ...toTeamMember(membership),
         userId: membership.userId,
       }));
+    },
+
+    async listWithoutAccount(organizationId, teamId, now) {
+      const team = await db.team.findFirst({ where: { id: teamId, organizationId, archivedAt: null }, select: { id: true } });
+      if (!team) return null;
+      const memberships = await db.organizationMembership.findMany({
+        where: {
+          organizationId, active: true, role: "MEMBER",
+          teamMemberships: { some: { teamId } },
+          user: { is: { passwordCredential: { is: null } } },
+        },
+        orderBy: [{ employeeName: "asc" }, { id: "asc" }],
+        select: { id: true, invitations: { where: { consumedAt: null, expiresAt: { gt: now } }, select: { id: true }, take: 1 } },
+      });
+      return memberships.map(({ id, invitations }) => ({ id, invited: invitations.length > 0 }));
     },
 
     async add(organizationId, teamId, employeeId, actorUserId) {

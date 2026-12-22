@@ -119,6 +119,25 @@ test("PostgreSQL enforces TeamMembership tenant integrity, lifecycle, uniqueness
     assert.equal(emptyList.status, 200);
     assert.deepEqual(await emptyList.json(), { members: [] });
 
+    // LMS-190 (#269): who still needs an invitation. Not: other schools, inactive people, anyone with a password.
+    const inviteTeam = await teamStore.create(orgA, { name: "Invite team", description: null });
+    await db.teamMembership.createMany({ data: [employeeA, inactiveA, employeeToDelete, concurrentEmployee]
+      .map(({ id }) => ({ organizationId: orgA, teamId: inviteTeam.id, membershipId: id })) });
+    await db.passwordCredential.create({ data: { userId: users.employeeToDelete.id, passwordHash: "x" } });
+    const inviteFor = (membershipId: string, userId: string, expiresAt: Date) => db.employeeInvitation.create({
+      data: { userId, membershipId, organizationId: orgA, tokenHash: crypto.randomUUID(), expiresAt },
+    });
+    await inviteFor(employeeA.id, users.employeeA.id, new Date(Date.now() - 1000));
+    await inviteFor(concurrentEmployee.id, users.concurrentEmployee.id, new Date(Date.now() + 60_000));
+    assert.deepEqual(await (await ownerA.GET_WITHOUT_ACCOUNT(inviteTeam.id)).json(), {
+      learners: [{ id: employeeA.id, invited: false }, { id: concurrentEmployee.id, invited: true }],
+    });
+    assert.equal((await memberA.GET_WITHOUT_ACCOUNT(inviteTeam.id)).status, 403);
+    assert.equal((await ownerB.GET_WITHOUT_ACCOUNT(inviteTeam.id)).status, 404);
+    await db.team.delete({ where: { id: inviteTeam.id } });
+    await db.employeeInvitation.deleteMany({ where: { organizationId: orgA } });
+    await db.passwordCredential.deleteMany({ where: { userId: users.employeeToDelete.id } });
+
     // MEMBER keeps team reads, but only sees protected profile fields on their own membership.
     const privacyTeam = await teamStore.create(orgA, { name: "Membership privacy team", description: null });
     await db.organizationMembership.update({ where: { id: memberAId.id }, data: { jobTitle: "Member title", department: "Member department" } });

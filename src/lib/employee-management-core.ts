@@ -20,6 +20,9 @@ export type Employee = {
   classNames?: string[];
 };
 
+/** LMS-190 (#269): the whole school in one list (the largest package is 500 learners); the page searches and pages itself. */
+export const MEMBER_LIST_LIMIT = 2000;
+
 /** Internal list record; userId is used for field-level authorization, never returned. */
 export type EmployeeListRecord = Employee & { userId: string };
 export type EmployeeDeleteResult = "deleted" | "not_found" | "active";

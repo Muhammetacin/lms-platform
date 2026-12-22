@@ -2,6 +2,8 @@
 
 import { KAvatar, KCrumbs, KDataList, KFilterBar, KPageHeader, KStateCard, KStatusText } from "@/components/kademe-ui";
 import { KMoreMenu } from "@/components/kademe-more-menu";
+import { TeamInviteDialog } from "@/components/team-invite-dialog";
+import { TEAM_MEMBER_LIST_LIMIT } from "@/lib/team-membership-core";
 import { UiIcon } from "./ui-icon.ts";
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText, organizationRoleLabel, type InterfaceLanguage } from "@/lib/interface-language";
@@ -25,6 +27,8 @@ import {
 
 const teamsEndpoint = "/api/organizations/teams";
 const employeesEndpoint = "/api/organizations/employees";
+/** LMS-190 (#269): the picker shows this many at once; the search covers every active member of the school. */
+const pickerLimit = 50;
 
 class ApiFailure extends Error {
   constructor(readonly status: number, readonly body: unknown) {
@@ -65,7 +69,7 @@ function membersFromBody(body: unknown): TeamMemberItem[] | null {
       ...(typeof member.jobTitle === "string" || member.jobTitle === null ? { jobTitle: member.jobTitle } : {}),
       ...(typeof member.department === "string" || member.department === null ? { department: member.department } : {}),
     }];
-  }).slice(0, 100);
+  });
 }
 
 function employeesFromBody(body: unknown): TeamEmployeeOption[] | null {
@@ -78,7 +82,7 @@ function employeesFromBody(body: unknown): TeamEmployeeOption[] | null {
       name: typeof employee.name === "string" ? employee.name : null,
       active: employee.active === true,
     }];
-  }).slice(0, 100);
+  });
 }
 
 function failureMessage(error: unknown, language: InterfaceLanguage): string {
@@ -459,6 +463,7 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
   const [employeesError, setEmployeesError] = useState<string | null>(null);
   const [reloadVersion, setReloadVersion] = useState(0);
   const [addOpen, setAddOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [employeeSearch, setEmployeeSearch] = useState("");
   const [employeeId, setEmployeeId] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
@@ -617,7 +622,7 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
       if (!isRecord(body) || !isRecord(body.member)) throw new ApiFailure(503, null);
       const added = membersFromBody({ members: [body.member] })?.[0];
       if (!added) throw new ApiFailure(503, null);
-      setMembers((current) => [...current, added].sort((left, right) => readName(left.employeeName, left.email).localeCompare(readName(right.employeeName, right.email)) || left.id.localeCompare(right.id)).slice(0, 100));
+      setMembers((current) => [...current, added].sort((left, right) => readName(left.employeeName, left.email).localeCompare(readName(right.employeeName, right.email)) || left.id.localeCompare(right.id)));
       closeAdd();
       announceCourseBuilderToast({ title: t("Leerling toegevoegd aan klas", "Öğrenci sınıfa eklendi"), message: t(`${readName(added.employeeName, added.email)} is nu lid van deze klas.`, `${readName(added.employeeName, added.email)} artık bu sınıfın üyesi.`) });
     } catch (error) {
@@ -676,7 +681,10 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
       <KCrumbs label={t("Kruimelpad", "Gezinti yolu")} items={[{ href: "/admin/teams", label: t("Klassen", "Sınıflar") }, { label: team.name }]} />
       <KPageHeader title={team.name} eyebrow={t("Klas", "Sınıf")}
         description={membersLoading || membersError ? team.description : [team.description, subtitle].filter(Boolean).join(" · ")}
-        actions={<button className="secondary-action ui-action-with-icon" type="button" onClick={openAdd} disabled={addDisabled}><UiIcon name="plus" />{t("Leerling toevoegen", "Öğrenci ekle")}</button>} />
+        actions={<>
+          <button className="secondary-action ui-action-with-icon" type="button" onClick={() => setInviteOpen(true)} disabled={team.archived === true || membersLoading || learners.length === 0}><UiIcon name="mail" />{t("Klas uitnodigen", "Sınıfı davet et")}</button>
+          <button className="secondary-action ui-action-with-icon" type="button" onClick={openAdd} disabled={addDisabled}><UiIcon name="plus" />{t("Leerling toevoegen", "Öğrenci ekle")}</button>
+        </>} />
 
       {team.archived ? (
         <div className="k-notice" role="status">
@@ -727,7 +735,7 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
               })}
             </ul>
           ) : null}
-          {members.length >= 100 ? <p className="k-list-note">{t("Er worden maximaal 100 leerlingen en leraren getoond.", "En fazla 100 öğrenci ve öğretmen gösterilir.")}</p> : null}
+          {members.length >= TEAM_MEMBER_LIST_LIMIT ? <p className="k-list-note">{t(`Er worden maximaal ${TEAM_MEMBER_LIST_LIMIT} leerlingen en leraren getoond.`, `En fazla ${TEAM_MEMBER_LIST_LIMIT} öğrenci ve öğretmen gösterilir.`)}</p> : null}
           {employeesError ? (
             <div className="team-inline-warning" role="status">
               <span>{employeesError}</span>
@@ -754,6 +762,8 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
           ) : null}
         </section>
       </div>
+
+      <TeamInviteDialog open={inviteOpen} teamId={teamId} teamName={team.name} names={new Map(learners.map((member) => [member.id, readName(member.employeeName, member.email)]))} onClose={() => setInviteOpen(false)} />
 
       <CourseBuilderDialog
         open={archiveOpen}
@@ -782,10 +792,9 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
         onClose={closeAdd}
       >
         {(requestClose) => <form className="employee-form team-form" onSubmit={submitAdd} noValidate>
-          <p className="team-picker-limit">{t("Er worden maximaal 100 leerlingen geladen. Je zoekt binnen deze lijst.", "En fazla 100 öğrenci yüklenir. Arama bu listeyle sınırlıdır.")}</p>
           {employeesError ? <p className="team-form-error" role="alert">{employeesError}</p> : null}
           <div className="form-field">
-            <label htmlFor="team-employee-search">{t("Zoek in geladen actieve leerlingen", "Yüklenen etkin öğrencilerde ara")}</label>
+            <label htmlFor="team-employee-search">{t("Zoek in de hele school", "Tüm okulda ara")}</label>
             <input id="team-employee-search" type="search" value={employeeSearch} onChange={(event) => { setEmployeeSearch(event.currentTarget.value); setEmployeeId(""); }} placeholder={t("Naam of e-mailadres", "Ad veya e-posta")} />
           </div>
           <div className="form-field">
@@ -794,11 +803,12 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
               name="employee" value={employeeId} disabled={addPending || employeesLoading || Boolean(employeesError)}
               options={[
                 { value: "", label: t("Kies een leerling", "Öğrenci seçin") },
-                ...addableEmployees.map((employee) => {
+                ...addableEmployees.slice(0, pickerLimit).map((employee) => {
                   const name = readName(employee.name, employee.email);
                   return { value: employee.id, label: name === employee.email ? name : `${name} — ${employee.email}` };
                 }),
               ]} onValueChange={setEmployeeId} />
+            {!employeesLoading && !employeesError && addableEmployees.length > pickerLimit ? <p className="field-hint">{t(`De keuzelijst toont de eerste ${pickerLimit} van ${interfaceNumber(language).format(addableEmployees.length)}. Typ een naam om verder te zoeken.`, `Listede ${interfaceNumber(language).format(addableEmployees.length)} kişiden ilk ${pickerLimit} gösteriliyor. Aramak için bir ad yaz.`)}</p> : null}
             {!employeesLoading && !employeesError && addableEmployees.length === 0 ? <p className="field-hint">{t("Er zijn geen actieve leerlingen in deze lijst die je kunt toevoegen.", "Bu listede ekleyebileceğiniz etkin öğrenci yok.")}</p> : null}
           </div>
           {addError ? <p className="team-form-error" role="alert">{addError}</p> : null}

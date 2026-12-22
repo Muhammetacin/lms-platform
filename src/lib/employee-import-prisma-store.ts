@@ -22,6 +22,7 @@ export function createPrismaEmployeeImportStore(db: PrismaClient): EmployeeImpor
               rows,
             );
             if (conflicts.length > 0) throw new EmployeeImportConflictError(conflicts);
+            const findClass = await findClasses(transaction, organizationId, rows);
 
             // Existing global identities are intentionally kept as-is. PostgreSQL
             // skips only exact User.email conflicts, then membership creation
@@ -53,6 +54,29 @@ export function createPrismaEmployeeImportStore(db: PrismaClient): EmployeeImpor
               })),
             });
             await recordAuditEvent(transaction, organizationId, actorUserId, "EMPLOYEES_IMPORTED", organizationId);
+
+            const placed = rows.filter((row) => row.className !== null);
+            if (placed.length === 0) return;
+            const memberships = await transaction.organizationMembership.findMany({
+              where: { organizationId, userId: { in: placed.map(({ email }) => userIdByEmail.get(email)!) } },
+              select: { id: true, userId: true },
+            });
+            const membershipIdByUser = new Map(memberships.map(({ id, userId }) => [userId, id]));
+            const additions = placed.map((row) => ({
+              organizationId,
+              teamId: findClass(row.className!)!,
+              membershipId: membershipIdByUser.get(userIdByEmail.get(row.email)!)!,
+            }));
+            await transaction.teamMembership.createMany({ data: additions });
+            if (actorUserId !== undefined) {
+              // recordAuditEvent above already checked that the actor belongs to this school.
+              const createdAt = new Date();
+              await transaction.auditEvent.createMany({
+                data: additions.map(({ teamId, membershipId }) => ({
+                  organizationId, actorUserId, action: "TEAM_MEMBER_ADDED" as const, targetId: teamId, relatedId: membershipId, createdAt,
+                })),
+              });
+            }
           }, {
             isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
             maxWait: 30_000,
@@ -79,6 +103,22 @@ export function createPrismaEmployeeImportStore(db: PrismaClient): EmployeeImpor
       throw new Error("Employee import transaction retry limit exceeded.");
     },
   };
+}
+
+const classKey = (name: string) => name.trim().toLocaleLowerCase("nl");
+
+/** Every class in the file must exist and be active; a typing mistake never creates a class. */
+async function findClasses(transaction: Prisma.TransactionClient, organizationId: string, rows: EmployeeImportRow[]) {
+  if (!rows.some(({ className }) => className !== null)) return () => undefined;
+  const teams = await transaction.team.findMany({ where: { organizationId, archivedAt: null }, select: { id: true, name: true } });
+  // Two classes that differ only in capitals: the exact name wins.
+  const exact = new Map(teams.map(({ id, name }) => [name, id]));
+  const byKey = new Map(teams.map(({ id, name }) => [classKey(name), id]));
+  const find = (className: string) => exact.get(className) ?? byKey.get(classKey(className));
+  const missing = rows.filter(({ className }) => className !== null && !find(className))
+    .map(({ row }): EmployeeImportRowError => ({ row, field: "class", code: "class_not_found" }));
+  if (missing.length > 0) throw new EmployeeImportConflictError(missing.slice(0, EMPLOYEE_IMPORT_MAX_ERRORS));
+  return find;
 }
 
 async function findOrganizationConflicts(
