@@ -4,7 +4,7 @@ import { AuthorizationError } from "@/lib/authorization-core";
 import { isCourseId } from "@/lib/course-core";
 import { lockCourseStructure } from "@/lib/course-structure-lock";
 import { accessibleCourseWhere } from "@/lib/learner-course-prisma-store";
-import { byteRange, isUploadLesson, lessonFileRules } from "@/lib/lesson-upload-core";
+import { acceptsLessonFile, byteRange, isUploadLesson, lessonFileRules } from "@/lib/lesson-upload-core";
 import { uploadMediaType } from "@/lib/lesson-upload-validation";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { readUploadBody } from "@/lib/upload-body";
@@ -75,6 +75,9 @@ async function mutate(request: Request, context: Context, remove: boolean) {
     const where = { id: lessonId, organizationId, module: { courseId } };
     const requested = await db.lesson.findFirst({ where, select: { type: true } });
     if (!requested || !isUploadLesson(requested.type)) return empty(404);
+    if (!remove && !acceptsLessonFile(requested.type)) {
+      return Response.json({ error: "video_upload_disabled" }, { status: 403, headers: privateHeaders });
+    }
     const rules = lessonFileRules[requested.type];
     const url = new URL(request.url);
     const name = (url.searchParams.get("name") ?? "").normalize("NFC").replace(/\p{Cf}/gu, "").trim();

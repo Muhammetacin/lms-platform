@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.5.3 — 2026-12-22
+
+- Video uploaden staat uit tijdens de pilot (#262): bij een videoles plakt de leraar een link. Video's die al geüpload waren, blijven werken.
+
 ## v1.5.2 — 2026-12-22
 
 - Trofee "Een jaar lang present" (#261): gewettigde afwezigheid breekt het jaar niet meer, met hoogstens 6 keer per jaar. Een ongewettigde afwezigheid breekt het jaar nog altijd.
