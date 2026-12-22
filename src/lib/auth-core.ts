@@ -15,7 +15,10 @@ const SESSION_TOKEN_BYTES = 32;
 // A fixed, non-account hash keeps unknown-user checks on the same KDF path from cold start.
 const DUMMY_PASSWORD_HASH =
   "scrypt-v1$32768$8$1$paWlpaWlpaWlpaWlpaWlpQ$UNs6xofl4DbCbJjfWArq9N7NdgrZ7CKqTD3uKnXoUgC1HaX5LNxA12GT5Otdf9a5rCbczCGDGFaALzQz-xAisA";
+/** Signed out after 7 days without a visit; every visit extends it (LMS-188), up to 30 days after signing in. */
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
+export const SESSION_MAX_SECONDS = 30 * 24 * 60 * 60;
+const SESSION_RENEW_AFTER_SECONDS = 24 * 60 * 60;
 
 export type AuthenticatedUser = {
   id: string;
@@ -168,12 +171,15 @@ export async function loginWithCredentials(
   credentials: LoginCredentials,
   store: AuthStore,
   now = new Date(),
+  /** Runs only after a correct password; anything but true stops the sign-in without a session. */
+  secondStep?: (userId: string) => Promise<boolean>,
 ): Promise<{ user: AuthenticatedUser; sessionToken: string; expiresAt: Date } | null> {
   const record = await store.findCredentialByEmail(credentials.email);
   const passwordHash = record?.passwordHash ?? DUMMY_PASSWORD_HASH;
   const passwordMatches = await verifyPassword(credentials.password, passwordHash);
 
   if (!record || !passwordMatches) return null;
+  if (secondStep && !await secondStep(record.user.id)) return null;
 
   const sessionToken = createSessionToken();
   const expiresAt = new Date(now.getTime() + SESSION_TTL_SECONDS * 1000);
@@ -201,6 +207,28 @@ export async function getUserForSessionToken(
   const session = await store.findSession(hashSessionToken(token));
   if (!session || session.expiresAt.getTime() <= now.getTime()) return null;
   return session.user;
+}
+
+export interface SessionRenewalStore {
+  findSessionDates(tokenHash: string): Promise<{ createdAt: Date; expiresAt: Date } | null>;
+  /** False when the session no longer exists (signed out meanwhile). */
+  extendSession(tokenHash: string, expiresAt: Date): Promise<boolean>;
+}
+
+/** Extends a valid session once it is a day old; an expired one never comes back. */
+export async function renewSessionToken(
+  token: string | null | undefined,
+  store: SessionRenewalStore,
+  now = new Date(),
+): Promise<{ expiresAt: Date; renewed: boolean } | null> {
+  if (!isSessionToken(token)) return null;
+  const tokenHash = hashSessionToken(token);
+  const session = await store.findSessionDates(tokenHash);
+  if (!session || session.expiresAt.getTime() <= now.getTime()) return null;
+  const target = Math.min(now.getTime() + SESSION_TTL_SECONDS * 1000, session.createdAt.getTime() + SESSION_MAX_SECONDS * 1000);
+  if (target - session.expiresAt.getTime() < SESSION_RENEW_AFTER_SECONDS * 1000) return { expiresAt: session.expiresAt, renewed: false };
+  const expiresAt = new Date(target);
+  return await store.extendSession(tokenHash, expiresAt) ? { expiresAt, renewed: true } : null;
 }
 
 export async function invalidateSessionToken(

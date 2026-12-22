@@ -187,6 +187,23 @@ test("PostgreSQL employee imports enforce scope, create-only semantics, limits, 
     assert.equal(await db.teamMembership.count({ where: { organizationId: orgA, membershipId: { in: created.map(({ id }) => id) } } }), 0);
     assert.equal((await db.user.findUniqueOrThrow({ where: { id: users.sharedB.id } })).name, "Shared User Name");
 
+    // LMS-190 (#269): an existing class in the file; an unknown, archived or other school's class imports nothing.
+    const teamA = await db.team.create({ data: { organizationId: orgA, name: "Klas 1" }, select: { id: true } });
+    await db.team.create({ data: { organizationId: orgA, name: "Oude klas", archivedAt: new Date() } });
+    const [inClass, withoutClass] = [testEmail(), testEmail()];
+    const placed = await owner(request(`email,name,class\n${inClass},In Class, klas 1 \n${withoutClass},No Class,\n`));
+    assert.equal(placed.status, 200);
+    const classMembers = await db.teamMembership.findMany({ where: { teamId: teamA.id }, select: { membershipId: true, membership: { select: { user: { select: { email: true } } } } } });
+    assert.deepEqual(classMembers.map(({ membership }) => membership.user.email), [inClass]);
+    assert.equal(await db.auditEvent.count({ where: { organizationId: orgA, action: "TEAM_MEMBER_ADDED", targetId: teamA.id, relatedId: classMembers[0]!.membershipId } }), 1);
+    const wrongClass = testEmail();
+    const unknownClass = await owner(request(`email,name,class\n${wrongClass},Wrong One,Klas 1\n${testEmail()},Wrong Two,Oude klas\n${testEmail()},Wrong Three,Tenant B team\n`));
+    assert.equal(unknownClass.status, 409);
+    assert.deepEqual((await unknownClass.json() as { errors: unknown[] }).errors, [
+      { row: 3, field: "class", code: "class_not_found" }, { row: 4, field: "class", code: "class_not_found" },
+    ]);
+    assert.equal(await db.user.findUnique({ where: { email: wrongClass } }), null);
+
     const beforeConflictCount = await db.organizationMembership.count({ where: { organizationId: orgA } });
     const beforeUser = await db.user.findUnique({ where: { email: users.existingA.email } });
     assert.ok(beforeUser);

@@ -73,7 +73,7 @@ export default async function LearnerQuizPage({ params }: { params: Promise<Quiz
           </p>
           <h1>{quiz.title}</h1>
         </header>
-        <QuizPlayer address={address} quiz={quiz} next={next} coursePath={coursePath} />
+        <QuizPlayer userId={access.tenant.userId} address={address} quiz={quiz} next={next} coursePath={coursePath} />
       </div>
     </LearnerShell>
   );

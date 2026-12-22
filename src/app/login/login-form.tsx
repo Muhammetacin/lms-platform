@@ -11,6 +11,8 @@ export function LoginForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [errorCode, setErrorCode] = useState<unknown>(undefined);
+  // LMS-189 (#268): na het juiste wachtwoord vraagt de server soms een code; tot dan alleen in het geheugen.
+  const [waiting, setWaiting] = useState<{ email: string; password: string } | null>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -18,8 +20,9 @@ export function LoginForm() {
     if (pending) return;
 
     const values = new FormData(event.currentTarget);
-    const email = values.get("email");
-    const password = values.get("password");
+    const email = waiting?.email ?? values.get("email");
+    const password = waiting?.password ?? values.get("password");
+    const code = values.get("code");
     if (typeof email !== "string" || typeof password !== "string") {
       setErrorCode("invalid_request");
       return;
@@ -28,7 +31,7 @@ export function LoginForm() {
     setPending(true);
     setErrorCode(undefined);
     try {
-      const response = await fetch("/api/auth/login", createLoginRequest(email, password));
+      const response = await fetch("/api/auth/login", createLoginRequest(email, password, typeof code === "string" ? code : undefined));
       if (!response.ok) {
         let errorCode: unknown = null;
         try {
@@ -39,6 +42,11 @@ export function LoginForm() {
         } catch {
           // The response body is untrusted; the same generic error is shown.
         }
+        if (errorCode === "two_factor_required") {
+          setWaiting({ email, password });
+          return;
+        }
+        if (errorCode === "invalid_credentials") setWaiting(null);
         setErrorCode(errorCode ?? "unknown");
         return;
       }
@@ -53,5 +61,6 @@ export function LoginForm() {
   }
 
   return <LoginFormView pending={pending} language={language} languageControl={<LanguagePicker />} errorMessage={errorCode === undefined ? null : loginErrorMessage(errorCode, language)} onSubmit={handleSubmit}
+    codeStep={waiting !== null} onBack={() => { setWaiting(null); setErrorCode(undefined); }}
     passwordVisible={passwordVisible} onTogglePassword={() => setPasswordVisible((visible) => !visible)} />;
 }

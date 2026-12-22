@@ -6,6 +6,18 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 - AI-werkplek deel 3: de quiz- en opdrachtbouwer hebben de knop "Met de AI-assistent", die de werkplek opent met de cursus, les en soort al ingevuld.
 
+## v1.6.4 — 2026-12-22
+
+- Klaar voor grote scholen (#269): zoeken en bladeren door alle leerlingen (niet meer tot 100), de klas meegeven in de CSV-import en een hele klas in één keer uitnodigen.
+
+## v1.6.3 — 2026-12-22
+
+- Tweestapslogin voor de platformbeheerder (#268): op Platform › Start zet je hem aan met een app op je telefoon; daarna vraagt aanmelden ook een code. Acht reservecodes voor als de telefoon kwijt is.
+
+## v1.6.2 — 2026-12-22
+
+- Niets kwijt tijdens de les (#267): quizantwoorden blijven bewaard bij verversen of wegvallen van internet, wie Kademe gebruikt blijft aangemeld (7 dagen na het laatste bezoek, hoogstens 30 dagen), en een begrijpelijk foutscherm in NL en TR.
+
 ## v1.6.1 — 2026-12-22
 
 - AI-werkplek deel 2: de pagina AI-assistent is één werkplek met Maken (soort kiezen, cursus, les, bronnen en opties), Eerder gemaakt (filter nog nakijken/toegevoegd, openen, weggooien) en voor de platformbeheerder Instellingen; een voorstel opent in de gewone quiz-, opdracht- of cursusbouwer met de balk "Voorstel van de AI nakijken".

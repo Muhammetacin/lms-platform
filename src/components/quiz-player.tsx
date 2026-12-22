@@ -11,9 +11,9 @@ import type { QuizAddress } from "@/lib/quiz-author-core";
 import { CrosswordGrid, crosswordAnswers, type CrosswordCells } from "@/components/crossword-grid";
 import { KIconTile, KProgressBar, KScoreRing, KStatusText } from "@/components/kademe-ui";
 import { UiIcon } from "@/components/ui-icon";
+import { parseQuizDraft, quizDraftKey, serializeQuizDraft, type QuizDraftAnswer as Draft } from "@/lib/quiz-draft";
 import { MAX_QUIZ_OPEN_ANSWER_LENGTH, quizQuestionType, type QuizAnswer, type QuizResult } from "@/lib/quiz-core";
 
-type Draft = number | number[] | string | null;
 type Stage = "start" | "questions" | "result" | "review";
 
 const letters = "ABCDEFGHIJ";
@@ -29,12 +29,26 @@ function answered(answer: Draft) {
   return typeof answer === "number" || (Array.isArray(answer) && answer.length > 0) || (typeof answer === "string" && answer.trim() !== "");
 }
 
+// Without storage (private window, full) the quiz works as before, only without a safety net.
+function readDraft(key: string) {
+  try { return sessionStorage.getItem(key); } catch { return null; }
+}
+
+function writeDraft(key: string, value: string | null) {
+  try {
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, value);
+  } catch { /* See readDraft. */ }
+}
+
 /**
  * Kademe 2.0 (v1.4.14, #211): startscherm, één vraag per scherm met "Vraag 3 van 8", antwoordrijen met lettertegels,
  * een resultaatkaart met scorering en een antwoordoverzicht. Het juiste antwoord staat er pas als er geen poging meer
  * over is (REGELS 5.4). Een kruiswoordraadsel blijft één rooster.
  */
-export function QuizPlayer({ address, quiz, next, coursePath }: {
+export function QuizPlayer({ userId, address, quiz, next, coursePath }: {
+  /** De aangemelde leerling: bewaarde antwoorden zijn alleen voor hem. */
+  userId: string;
   address: QuizAddress;
   quiz: LearnerQuiz;
   /** De volgende les (of terug naar de cursus) na een geslaagde poging. */
@@ -65,6 +79,31 @@ export function QuizPlayer({ address, quiz, next, coursePath }: {
     : quiz.kind === "CROSSWORD" ? t("Start het kruiswoordraadsel", "Bulmacayı başlat") : t("Start de quiz", "Testi başlat");
   const passMark = quiz.minimumScore !== undefined ? percent.format(quiz.minimumScore / 100) : null;
 
+  // LMS-188 (#267): antwoorden van een lopende poging blijven bewaard in dit tabblad.
+  const draftKey = quizDraftKey(userId, address.lessonId);
+  const [restored, setRestored] = useState(false);
+  const initialQuiz = useRef(quiz);
+  useEffect(() => {
+    // Pas na het laden, want de server kent de bewaarde antwoorden niet.
+    const frame = requestAnimationFrame(() => {
+      const draft = parseQuizDraft(readDraft(draftKey), initialQuiz.current);
+      if (!draft) return;
+      submissionRef.current = draft.submission;
+      setAnswers(draft.answers);
+      setCells(draft.cells);
+      setCurrent(draft.current);
+      setRestored(true);
+      setStage("questions");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [draftKey]);
+
+  const hasAnswers = Object.values(cells).some(Boolean) || answers.some(answered);
+  useEffect(() => {
+    if (stage !== "questions" || !hasAnswers) return;
+    writeDraft(draftKey, serializeQuizDraft(quiz, { current, answers, cells, submission: submissionRef.current }, attemptsUsed));
+  }, [stage, hasAnswers, draftKey, quiz, current, answers, cells, attemptsUsed]);
+
   // Bij elke nieuwe stap of vraag gaat de focus naar de kop, zodat een schermlezer meeleest. Niet bij het laden.
   useEffect(() => {
     if (firstRender.current) {
@@ -75,6 +114,8 @@ export function QuizPlayer({ address, quiz, next, coursePath }: {
   }, [stage, current]);
 
   function restart() {
+    writeDraft(draftKey, null);
+    setRestored(false);
     setAnswers(emptyAnswers(quiz));
     setCells({});
     setCurrent(0);
@@ -117,6 +158,7 @@ export function QuizPlayer({ address, quiz, next, coursePath }: {
         JSON.stringify(submissionRef.current.answers) !== JSON.stringify(submitted)) {
         submissionRef.current = { submissionId: crypto.randomUUID(), answers: submitted };
       }
+      writeDraft(draftKey, serializeQuizDraft(quiz, { current, answers, cells, submission: submissionRef.current }, attemptsUsed));
       const response = await tenantFetch(`/api/learn/courses/${address.courseId}/quizzes/${address.lessonId}/attempts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -134,6 +176,7 @@ export function QuizPlayer({ address, quiz, next, coursePath }: {
         submissionRef.current = null;
         const body = await response.json().catch(() => ({})) as { error?: string };
         if (body.error === "quiz_attempt_limit_reached") {
+          writeDraft(draftKey, null);
           if (quiz.attempts) setAttemptsUsed(quiz.attempts.max);
           setError(t("Je hebt al je pogingen gebruikt.", "Tüm deneme haklarını kullandın."));
           return;
@@ -144,6 +187,8 @@ export function QuizPlayer({ address, quiz, next, coursePath }: {
         return;
       }
       const body = await response.json() as { result: QuizResult; review?: QuizAnswerReview[] };
+      writeDraft(draftKey, null);
+      setRestored(false);
       setResult(body.result);
       setReview(body.review);
       setStage("result");
@@ -151,7 +196,7 @@ export function QuizPlayer({ address, quiz, next, coursePath }: {
       // Mijn cursussen en de cursuspagina tonen meteen de nieuwe stand.
       router.refresh();
     } catch {
-      setError(t("Indienen kon niet worden bevestigd. Probeer het opnieuw.", "Gönderim doğrulanamadı. Lütfen tekrar deneyin."));
+      setError(t("Indienen kon niet worden bevestigd. Je antwoorden blijven bewaard. Controleer je internet en probeer het opnieuw.", "Gönderim doğrulanamadı. Cevapların kayıtlı kalır. İnternetini kontrol edip tekrar dene."));
     } finally {
       pendingRef.current = false;
       setPending(false);
@@ -257,11 +302,18 @@ export function QuizPlayer({ address, quiz, next, coursePath }: {
     );
   }
 
+  const restoredNote = restored ? (
+    <p className="k-note" data-tone="info" role="status">
+      <UiIcon name="info" /><span>{t("Je antwoorden waren bewaard. Ga verder waar je gebleven was.", "Cevapların kayıtlıydı. Kaldığın yerden devam et.")}</span>
+    </p>
+  ) : null;
+
   /* ---------- Kruiswoordraadsel: één rooster ---------- */
   if (quiz.crossword) {
     return (
       <form className="quiz-form quiz-crossword" onSubmit={submit} noValidate>
         <h2 className="k-visually-hidden" ref={focusTarget} tabIndex={-1}>{t("Rooster", "Bulmaca")}</h2>
+        {restoredNote}
         <p>{t("Klik op een omschrijving of een vakje en typ de letters. Met de pijltjestoetsen wissel je tussen horizontaal en verticaal.", "Bir açıklamaya veya kareye tıkla ve harfleri yaz. Ok tuşlarıyla yatay ve dikey arasında geçiş yaparsın.")}</p>
         <div className="quiz-card">
           <CrosswordGrid layout={quiz.crossword} clues={quiz.questions.map(({ prompt }) => prompt)} cells={cells}
@@ -292,6 +344,7 @@ export function QuizPlayer({ address, quiz, next, coursePath }: {
         <KProgressBar done={current} total={total} label={t("Beantwoorde vragen", "Yanıtlanan sorular")} language={language} />
         {attemptText ? <p className="quiz-step-attempt">{attemptText}</p> : null}
       </div>
+      {restoredNote}
       <fieldset className="quiz-question" disabled={pending}>
         <legend>{question.prompt}</legend>
         {type === "OPEN" ? (

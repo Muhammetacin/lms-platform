@@ -29,6 +29,7 @@ Schooltaal: in de code en de database heten de begrippen anders. De vertaling:
 - Alleen de platformbeheerder kan scholen **aanmaken**, op inactief zetten, weer activeren, **archiveren** en terugzetten (pagina `/organizations`).
 - **De scholenpagina (`/organizations`, menu Scholen) is alleen voor de platformbeheerder** (sinds v1.2.13). Een directeur, schoolbeheerder, leraar of leerling ziet het menu niet; wie de pagina toch opent, gaat naar het beheer (personeel) of naar `/learn` (leerling). Wie in meer scholen lid is, kan daardoor zelf niet meer wisselen en komt in zijn standaardschool.
 - **Startpagina** (sinds v1.4.35): na het aanmelden komt de platformbeheerder op `/platform` (menu Platform › Start), niet op het dashboard van een school. Daar staat eerst wat aandacht vraagt (nieuwe meldingen met de oudste en het aantal met prioriteit hoog of dringend, inactieve scholen), dan cijfers over alle scholen samen (scholen, open meldingen, leerlingen, urgente bugs) en de drie laatste open meldingen. Alleen de platformbeheerder ziet deze pagina; de groep Platform staat voor hem bovenaan de zijbalk.
+- **Tweestapslogin** (sinds v1.6.3, #268): de platformbeheerder zet op `/platform/security` (vak op Platform › Start) een tweede stap aan. Aanmelden vraagt dan na het wachtwoord een code van 6 cijfers uit een app op de telefoon. Elke code werkt één keer. Er zijn 8 **reservecodes** (eenmalig getoond, elk één keer bruikbaar). Aanzetten meldt alle andere toestellen af; uitzetten vraagt het wachtwoord én een code. Meer dan 5 foute codes binnen 5 minuten geeft een wachttijd. Moet **aanstaan vóór de eerste echte leerling** in Kademe staat; zolang hij uit staat, blijft het vak bij Te doen. Telefoon én reservecodes kwijt: `pnpm db:reset-two-factor` op de server (zie `docs/authentication.md`). Andere rollen hebben geen tweede stap.
 - Alleen de platformbeheerder kan iemand tot **directeur** benoemen of een directeur een andere rol geven.
 - Al zijn acties komen in het auditlog van de betreffende school.
 - Een school definitief wissen kan niemand (nog niet gebouwd).
@@ -90,11 +91,13 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 
 - **Er is geen vrije registratie.** Een account ontstaat alleen doordat iemand van de school het aanmaakt (of via een CSV-import) en daarna een uitnodiging stuurt.
 - Nieuwe leden worden altijd als **leerling** aangemaakt. Personeel krijgt daarna een andere rol (zie 1.4).
-- CSV-import: maximaal 500 leerlingen per bestand van maximaal 1 MB; alles of niets.
+- CSV-import: maximaal 500 leerlingen per bestand van maximaal 1 MB; alles of niets. In de optionele kolom `class` staat de naam van een **bestaande, niet gearchiveerde** klas (hoofdletters maken niet uit); de leerling zit dan meteen in die klas. Bestaat een klas niet, dan wordt er niets geïmporteerd (sinds v1.6.4, #269).
 - Het e-mailadres is het inlogadres voor het hele platform en kan niet gewijzigd worden.
 - Een **uitnodiging** kan alleen voor een actieve leerling zonder wachtwoord. De link is **72 uur** geldig en werkt één keer. Een nieuwe uitnodiging maakt de vorige ongeldig. Deactiveren maakt openstaande uitnodigingen ongeldig.
+- **Hele klas uitnodigen** (sinds v1.6.4, #269): op de pagina van een klas stuurt leraar, schoolbeheerder of directeur in één keer een uitnodiging naar elke actieve leerling zonder wachtwoord. Wie al een uitnodiging heeft die nog geldig is, krijgt geen nieuwe. Lukt een mail niet, dan toont het venster voor wie.
+- De lijst Leerlingen toont 50 mensen per keer; zoeken en filteren gebeurt altijd in de hele school (sinds v1.6.4).
 - Bij het activeren kiest de leerling een wachtwoord van **minstens 12 tekens**. Daarna meldt hij zich gewoon aan.
-- Een sessie blijft **7 dagen** geldig.
+- Een sessie blijft **7 dagen** geldig na het **laatste bezoek** (sinds v1.6.2, #267): wie Kademe gebruikt, wordt niet midden in een les afgemeld. Uiterlijk **30 dagen** na het aanmelden meld je opnieuw aan.
 - Te veel mislukte aanmeldpogingen worden afgeremd: meer dan 10 per account of 150 per netwerkadres binnen 5 minuten geeft een wachttijd van 5 minuten. Alleen **mislukte** pogingen tellen (sinds v1.5.7, #266): een hele klas of school kan tegelijk vanaf hetzelfde netwerk aanmelden.
 - **Wachtwoord vergeten** (sinds v1.2.6, #162): via "Wachtwoord vergeten?" op het aanmeldscherm vraagt iemand een herstellink aan. Het scherm zegt altijd hetzelfde, ook als het adres niet bestaat. Alleen wie al een wachtwoord heeft en actief lid is van een actieve school (of de platformbeheerder) krijgt een mail. Afremmen: hoogstens 3 aanvragen per e-mailadres en 10 per netwerkadres per 5 minuten.
 - De **herstellink** werkt één keer en is **1 uur** geldig; een nieuwe link maakt de vorige ongeldig. Het nieuwe wachtwoord heeft minstens 12 tekens. Na het wijzigen is de persoon **overal afgemeld** (alle sessies gewist).
@@ -159,6 +162,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - De leerling ziet nooit de juiste antwoorden vooraf.
 - **Na een poging** (sinds v1.4.14) ziet de leerling per vraag zijn eigen antwoord en of het goed of fout was. Het **juiste antwoord** ziet hij pas als er **geen poging meer over** is (beperkt aantal pogingen, alle gebruikt). Met pogingen over, of zonder grens, blijft het juiste antwoord verborgen, zodat de leerling het zelf opnieuw kan proberen. Een kruiswoordraadsel toont geen overzicht per woord.
 - De leerling maakt een quiz **één vraag per scherm** ("Vraag 3 van 8"), na een startscherm met het aantal vragen, de slaaggrens en de poging (met een waarschuwing bij de laatste poging).
+- **Antwoorden bewaren** (sinds v1.6.2, #267): de antwoorden van een lopende poging blijven in het tabblad van de leerling staan bij verversen, wegvallen van internet of opnieuw aanmelden, tot hij indient of het tabblad sluit. Een andere leerling op dezelfde computer ziet ze niet. Wijzigt de leraar de vragen, dan vervallen ze. Opnieuw indienen na een verbroken verbinding telt niet dubbel.
+- **Foutscherm** (sinds v1.6.2): gaat een pagina stuk, dan leest de gebruiker in NL of TR dat het niet aan hem ligt, met een knop om opnieuw te proberen en een foutcode voor een melding.
 
 ### 5.5 Opdrachten
 - De leerling levert een tekst in (tot 10.000 tekens).

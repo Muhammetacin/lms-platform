@@ -44,6 +44,7 @@ class MemoryStore implements TeamMembershipStore {
       .map((employee) => ({ ...toPublicEmployee(employee), userId: employee.userId }));
   }
 
+  async listWithoutAccount() { return []; }
   async add(organizationId: string, teamId: string, employeeId: string) {
     this.scopes.push({ operation: "add", organizationId, teamId, employeeId });
     if (this.teams.get(teamId) !== organizationId) throw new TeamMembershipTargetNotFoundError("team");

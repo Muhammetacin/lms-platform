@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parseQuizDraft, quizDraftKey, serializeQuizDraft } from "../src/lib/quiz-draft.ts";
 import { AuthorizationError } from "../src/lib/authorization-core.ts";
 import { createQuizAuthorHandlers, loadAuthorQuiz, type QuizAuthorStore } from "../src/lib/quiz-author-core.ts";
 import { parseQuizDefinition } from "../src/lib/quiz-core.ts";
@@ -167,4 +168,21 @@ test("v1.4.14 (REGELS 5.4): the answer overview shows right or wrong, and the ri
   assert.equal(answerReview(questions, "kapot", false), undefined);
   assert.equal(answerReview([{ type: "WORD", prompt: "Gas", options: [], correctIndex: 0, correctIndexes: [], modelAnswer: "zuurstof" }],
     [{ answer: "zuurstof", correct: true }], true), undefined);
+});
+
+test("a quiz draft comes back only for the same questions and an attempt that did not count yet (LMS-188)", () => {
+  const quiz = {
+    title: "Quiz", latestResult: null, attempts: { used: 0, max: 2 },
+    questions: [{ prompt: "Een", options: ["A", "B"] }, { prompt: "Twee", options: ["A", "B", "C"], type: "MULTIPLE" as const }, { prompt: "Drie", options: [], type: "OPEN" as const }],
+  } as unknown as Parameters<typeof parseQuizDraft>[1];
+  const draft = { current: 1, answers: [1, [0, 2], "Omdat"], cells: {}, submission: null };
+  const raw = serializeQuizDraft(quiz, draft, 0);
+  assert.deepEqual(parseQuizDraft(raw, quiz), draft);
+  assert.equal(parseQuizDraft(null, quiz), null);
+  assert.equal(parseQuizDraft("{", quiz), null);
+  assert.equal(parseQuizDraft(raw, { ...quiz, attempts: { used: 1, max: 2 } }), null, "the attempt reached the server");
+  assert.equal(parseQuizDraft(raw, { ...quiz, questions: quiz.questions.slice(0, 2) }), null, "the teacher changed the questions");
+  assert.equal(parseQuizDraft(serializeQuizDraft(quiz, { ...draft, answers: [5, [0], ""] }, 0), quiz), null);
+  assert.equal(parseQuizDraft(serializeQuizDraft(quiz, { ...draft, current: 3 }, 0), quiz), null);
+  assert.notEqual(quizDraftKey("a", "les"), quizDraftKey("b", "les"), "another learner has another key");
 });

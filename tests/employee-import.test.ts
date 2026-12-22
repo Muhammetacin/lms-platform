@@ -85,6 +85,7 @@ test("RFC4180 parsing supports quotes, escaped quotes, commas, CRLF, LF, BOM, an
       jobTitle: "Teacher, Sr.",
       phone: "+32 2 555 01 23",
       employeeNumber: "EMP-1",
+      className: null,
     },
     {
       row: 3,
@@ -94,6 +95,7 @@ test("RFC4180 parsing supports quotes, escaped quotes, commas, CRLF, LF, BOM, an
       jobTitle: null,
       phone: null,
       employeeNumber: null,
+      className: null,
     },
   ]);
 
@@ -115,6 +117,7 @@ test("CSV values reuse employee and profile normalization rules", () => {
     department: null,
     phone: "+32 2",
     employeeNumber: "EMP-02",
+    className: null,
   });
 
   const invalid = parseEmployeeImportCsv(

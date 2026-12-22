@@ -58,3 +58,11 @@ The repository does not yet contain the LMS-052 email service. A narrow delivery
 ## Deliberate exclusions
 
 LMS-007 does not implement self-registration, password reset, email verification, OAuth/social login, Microsoft/Google SSO, MFA, authorization/RBAC, organization access checks, active tenant context, tenant isolation, or PostgreSQL RLS. LMS-008 now owns the separate authorization layer; LMS-009 owns tenant context, and LMS-010 owns tenant isolation. LMS-014 owns employee invitation and one-time initial activation; it is not a password reset workflow.
+
+## Two-factor sign-in for the platform administrator (LMS-189, #268)
+
+- Time-based codes (RFC 6238, SHA-1, 6 digits, 30 seconds, one step of clock drift). Table `TwoFactorCredential`, one row per user; it counts once `enabledAt` is set.
+- The secret is encrypted with AES-256-GCM. The key is derived (HKDF) from `LOGIN_RATE_LIMIT_SECRET`, so **changing that variable makes stored secrets unreadable**: turn two-factor sign-in off first, or run the reset below.
+- `POST /api/auth/login` answers 401 `two_factor_required` after a correct password; the client sends the same request again with `code`. No session exists before the code is accepted.
+- A code works once (`lastUsedStep`); recovery codes are stored as SHA-256 hashes and removed on use. More than 5 wrong codes in 5 minutes are refused, on top of the account limit.
+- Lost phone and recovery codes: run `LMS_PLATFORM_ADMIN_EMAIL=... pnpm db:reset-two-factor` with the server's `DATABASE_URL`.

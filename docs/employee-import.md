@@ -12,16 +12,18 @@ Required:
 email,name
 ```
 
-Optional: `jobTitle`, `department`, `phone`, and `employeeNumber`.
+Optional: `jobTitle`, `department`, `phone`, `employeeNumber`, and `class` (LMS-190).
 
 ```csv
 email,name,jobTitle,department,phone,employeeNumber
 jane@example.com,"Doe, Jane",Teacher,Learning,+32 2 555 01 23,EMP-001
 ```
 
-The parser accepts RFC4180 quoting, escaped quotes, commas inside quoted values, LF or CRLF line endings, UTF-8, and a UTF-8 BOM. It rejects malformed CSV, wrong row widths, duplicate headers, unknown headers, and missing required headers. Headers are not trimmed or case-folded. `role`, `active`, organization/tenant identifiers, team fields, password, and invitation fields are not supported.
+The parser accepts RFC4180 quoting, escaped quotes, commas inside quoted values, LF or CRLF line endings, UTF-8, and a UTF-8 BOM. It rejects malformed CSV, wrong row widths, duplicate headers, unknown headers, and missing required headers. Headers are not trimmed or case-folded. `role`, `active`, organization/tenant identifiers, password, and invitation fields are not supported.
 
 Email uses LMS-012 semantics: trim surrounding whitespace, preserve case, validate using the existing employee-creation rule, and use the exact stored value as the global identity. Name uses LMS-012's trimmed 2–120 Unicode code point rule. Nonblank optional profile values use LMS-013's trimmed, case-preserving, control-character-free, 120-code-point validation. Blank optional cells become `null`; phone values are not format-parsed.
+
+`class` holds the name of one existing, active class of the organization (case-insensitive). The learner is placed in it in the same transaction, with one `TEAM_MEMBER_ADDED` audit event per learner. An unknown or archived class is a row conflict (`class_not_found`) and nothing is imported; an import never creates a class.
 
 The first employee record is reported as row 2 because row 1 is the header. Row numbers count CSV records, including records whose quoted values span physical lines. Row 0 identifies a file-level problem.
 
@@ -41,7 +43,7 @@ Invalid CSV rows return `employee_import_invalid` with at most 100 `{ row, field
 
 ## Side effects and retention
 
-Import creates only missing `User` records and new `OrganizationMembership` records. It does not create credentials, invitations, TeamMembership rows, an import-history record, or an audit subsystem. It sends no email. The uploaded CSV exists only for request processing and is not persisted.
+Import creates only missing `User` records and new `OrganizationMembership` records, plus a `TeamMembership` for rows with a `class`. It does not create credentials, invitations, an import-history record, or an audit subsystem. It sends no email. The uploaded CSV exists only for request processing and is not persisted.
 
 `csv-parse@7.0.3` is the direct CSV parser dependency. Its sync API is used only after the request has been bounded to 1 MiB; it handles CSV quoting and record structure. The package is MIT-licensed and has no runtime dependencies.
 

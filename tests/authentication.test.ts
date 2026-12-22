@@ -11,6 +11,8 @@ import {
   parseLoginCredentials,
   provisionPasswordCredential,
   readJsonBody,
+  renewSessionToken,
+  SESSION_MAX_SECONDS,
   SESSION_TTL_SECONDS,
   verifyPassword,
   type AuthStore,
@@ -225,4 +227,24 @@ test("only failed sign-ins count towards the account and network limits (LMS-187
   assert.equal(reported, 1);
   await assert.rejects(withLoginRateLimit(limiter, { account: "crash" }, async () => { throw new Error("db"); }));
   assert.equal(counts.get("crash"), 1);
+});
+
+test("an active session is extended, up to 30 days after signing in (LMS-188)", async () => {
+  const day = 24 * 60 * 60 * 1000;
+  const start = new Date("2026-12-22T10:00:00Z");
+  const token = "a".repeat(43);
+  let session: { createdAt: Date; expiresAt: Date } | null = { createdAt: start, expiresAt: new Date(start.getTime() + SESSION_TTL_SECONDS * 1000) };
+  const store = {
+    async findSessionDates(hash: string) { return hash === hashSessionToken(token) ? session : null; },
+    async extendSession(_hash: string, expiresAt: Date) { if (!session) return false; session = { ...session, expiresAt }; return true; },
+  };
+  const at = (days: number) => new Date(start.getTime() + days * day);
+  assert.equal((await renewSessionToken(token, store, at(0.5)))?.renewed, false, "not on every page");
+  assert.deepEqual(await renewSessionToken(token, store, at(6)), { expiresAt: at(13), renewed: true });
+  for (let days = 8; days < 30; days += 4) await renewSessionToken(token, store, at(days));
+  assert.equal(session!.expiresAt.getTime(), start.getTime() + SESSION_MAX_SECONDS * 1000);
+  assert.equal(await renewSessionToken(token, store, at(30)), null, "an expired session never comes back");
+  assert.equal(await renewSessionToken("short", store, at(1)), null);
+  session = { createdAt: start, expiresAt: at(7) };
+  assert.equal(await renewSessionToken(token, { ...store, extendSession: async () => false }, at(3)), null, "signed out meanwhile");
 });

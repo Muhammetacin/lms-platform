@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import type { AuthStore, AuthenticatedUser } from "@/lib/auth-core";
+import type { AuthStore, AuthenticatedUser, SessionRenewalStore } from "@/lib/auth-core";
 import {
   getUserForSessionToken,
   provisionPasswordCredential,
@@ -53,6 +53,17 @@ export const authStore: AuthStore = {
   async deleteSession(tokenHash) {
     const { db } = await import("@/lib/db");
     await db.session.deleteMany({ where: { tokenHash } });
+  },
+};
+
+export const sessionRenewalStore: SessionRenewalStore = {
+  async findSessionDates(tokenHash) {
+    const { db } = await import("@/lib/db");
+    return db.session.findUnique({ where: { tokenHash }, select: { createdAt: true, expiresAt: true } });
+  },
+  async extendSession(tokenHash, expiresAt) {
+    const { db } = await import("@/lib/db");
+    return (await db.session.updateMany({ where: { tokenHash, expiresAt: { gt: new Date() } }, data: { expiresAt } })).count === 1;
   },
 };
 
