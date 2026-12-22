@@ -26,14 +26,16 @@ test("retention cutoffs follow the approved terms", () => {
   assert.equal(cutoffs.inactiveMembers.toISOString(), "2026-06-30T12:00:00.000Z");
   assert.equal(cutoffs.feedbackTickets.toISOString(), "2025-06-30T12:00:00.000Z");
   assert.equal(cutoffs.aiGenerations.toISOString(), "2026-06-30T12:00:00.000Z");
+  assert.equal(cutoffs.aiProposals.toISOString(), "2027-05-31T12:00:00.000Z");
   assert.equal(cutoffs.sessions.toISOString(), now.toISOString());
   assert.equal(cutoffs.invitations.toISOString(), "2027-05-31T12:00:00.000Z");
   assert.equal(cutoffs.resetLinks.toISOString(), "2027-06-29T12:00:00.000Z");
 });
 
 test("the report only contains counts", () => {
-  const report = formatRetentionReport({ inactiveMembers: 2, deletedAccounts: 1, feedbackTickets: 0, aiGenerations: 3, sessions: 4, invitations: 5, resetLinks: 6, loginAttempts: 7 }, true);
+  const report = formatRetentionReport({ inactiveMembers: 2, deletedAccounts: 1, feedbackTickets: 0, aiGenerations: 3, aiProposals: 2, sessions: 4, invitations: 5, resetLinks: 6, loginAttempts: 7 }, true);
   assert.match(report, /^Would remove 2 membership\(s\).*\(1 account\(s\)/);
-  assert.equal(report.trim().split("\n").length, 7);
+  assert.equal(report.trim().split("\n").length, 8);
+  assert.match(report, /Would clear 2 AI proposal\(s\) not added within 30 days/);
   assert.doesNotMatch(report, /@/);
 });

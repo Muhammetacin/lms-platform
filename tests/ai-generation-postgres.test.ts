@@ -43,11 +43,11 @@ test("PostgreSQL keeps AI settings, budgets and the generation log per school", 
     assert.deepEqual(await store.getSettings(orgA), defaultAiSettings);
     assert.deepEqual(await store.reserve(orgA, reservation(teacher)), { kind: "disabled" });
 
-    await store.saveSettings(orgA, { enabled: true, monthlyBudgetCents: 0, dailyLimitPerMember: 2 });
+    await store.saveSettings(orgA, { enabled: true, monthlyBudgetCents: 0, dailyLimitPerMember: 2, model: null });
     assert.deepEqual(await store.reserve(orgA, reservation(teacher)), { kind: "budget_exhausted" });
 
-    const saved = await store.saveSettings(orgA, { enabled: true, monthlyBudgetCents: 8, dailyLimitPerMember: 2 });
-    assert.deepEqual(saved, { enabled: true, monthlyBudgetCents: 8, dailyLimitPerMember: 2 });
+    const saved = await store.saveSettings(orgA, { enabled: true, monthlyBudgetCents: 8, dailyLimitPerMember: 2, model: null });
+    assert.deepEqual(saved, { enabled: true, monthlyBudgetCents: 8, dailyLimitPerMember: 2, model: null });
     assert.deepEqual(await store.getSettings(orgB), defaultAiSettings);
 
     const first = await store.reserve(orgA, reservation(teacher));
@@ -75,12 +75,12 @@ test("PostgreSQL keeps AI settings, budgets and the generation log per school", 
     }
     assert.deepEqual(await store.reserve(orgA, reservation(otherTeacher)), { kind: "budget_exhausted" });
 
-    await store.saveSettings(orgA, { enabled: true, monthlyBudgetCents: 10_000, dailyLimitPerMember: 2 });
+    await store.saveSettings(orgA, { enabled: true, monthlyBudgetCents: 10_000, dailyLimitPerMember: 2, model: null });
     assert.deepEqual(await store.reserve(orgA, reservation(teacher)), { kind: "daily_limit" });
     assert.equal((await store.reserve(orgA, reservation(otherTeacher))).kind, "reserved");
 
-    assert.deepEqual(await store.usage(orgA, monthStart), { monthCostMicroUsd: 80_000, monthGenerations: 4 });
-    assert.deepEqual(await store.usage(orgB, monthStart), { monthCostMicroUsd: 0, monthGenerations: 0 });
+    assert.deepEqual(await store.usage(orgA, monthStart), { monthCostMicroUsd: 80_000, monthGenerations: 4, limitCostMicroUsd: 80_000 });
+    assert.deepEqual(await store.usage(orgB, monthStart), { monthCostMicroUsd: 0, monthGenerations: 0, limitCostMicroUsd: 0 });
   } finally {
     if (seeded) await db.organization.deleteMany({ where: { id: { in: [orgA, orgB] } } });
     await db.$disconnect();

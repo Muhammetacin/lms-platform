@@ -252,8 +252,10 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ## 10. AI-cursusassistent
 
 - Vaste regel: alles wat de AI maakt, moet ook **handmatig** kunnen. De AI is een extra knop, nooit de enige weg.
-- De AI staat per school standaard **uit**. Alleen de **platformbeheerder** zet hem per school aan of uit (open de school en ga naar AI-assistent, `/admin/ai`) en stelt een maandbudget in dollar (tot $ 10.000, standaard 0) en een daglimiet per persoon (tot 500, standaard 20) in (sinds v1.4.34, besluit Muhammet 22 december 2026).
-- **De school ziet het budget, het verbruik en het AI-model nooit**, ook de directeur niet: niet op de pagina, niet via de API en niet in het auditlog. Leraren, schoolbeheerders en de directeur zien op de AI-pagina alleen de uitleg en of de AI aan of uit staat.
+- De AI staat per school standaard **uit**. Alleen de **platformbeheerder** zet hem per school aan of uit (open de school en ga naar AI-assistent, `/admin/ai`) en stelt een maandbudget in dollar (tot $ 10.000, standaard 0) en een daglimiet per persoon (tot 500, standaard 20) in (sinds v1.4.34, besluit Muhammet 22 december 2026). Sinds v1.6.0 kiest hij per school ook het **AI-model** (Snel en zuinig, Standaard of Sterkst); zonder keuze geldt het standaardmodel van de server.
+- **De school ziet het budget, het bedrag en het AI-model nooit**, ook de directeur niet: niet op de pagina, niet via de API en niet in het auditlog. Leraren, schoolbeheerders en de directeur zien op de AI-pagina de uitleg, of de AI aan of uit staat en, als hij aan staat, het **gebruik van deze maand als percentage** van de gebruikslimiet van de school (sinds v1.6.0, goedgekeurde mockup AI-werkplek 22 december 2026). Het percentage is afgerond naar beneden en staat pas op 100 % als er niets meer gemaakt kan worden.
+- Een **mislukte poging** (storing, weigering of onbruikbaar antwoord van de AI) telt niet mee voor de gebruikslimiet van de school en niet voor de daglimiet per persoon (sinds v1.6.0). De platformbeheerder ziet de kosten ervan wel in het totaal.
+- **Eerder gemaakt** (sinds v1.6.0): elk AI-voorstel blijft bewaard met wie het maakte, wanneer en wat ermee gebeurde (nog nakijken, toegevoegd, cursus in concept, weggegooid). Een leraar ziet alleen de eigen voorstellen; de schoolbeheerder en de directeur zien alle voorstellen van de school. Kosten, tokens of het model staan er nooit bij. Een voorstel dat nog wacht, kan de maker (of de schoolbeheerder of directeur) weggooien; de inhoud verdwijnt dan meteen. Een voorstel dat niet is toegevoegd, verdwijnt na **30 dagen** uit de lijst en `pnpm db:retention-cleanup` wist dan de inhoud; de logregel blijft tot het AI-logboek na 1 jaar wordt gewist. Toegevoegde voorstellen blijven in de lijst staan.
 - Leraren, schoolbeheerders en de directeur kunnen met de AI een quiz, toets, examen, kruiswoordraadsel, opdracht of cursusopzet laten voorstellen. Bronnen zijn lessen van de cursus (quiz/opdracht tot 5 lessen, toets/examen tot 30 lessen of de hele cursus) of een PDF.
 - De AI maakt altijd een **concept**. De leraar controleert en past het zelf toe; niets gaat automatisch naar leerlingen.
 - Er gaan **nooit leerlinggegevens** (namen, antwoorden, scores) naar de AI.
@@ -269,7 +271,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - **Bewaartermijn: 1 jaar (365 dagen, één schooljaar)**, gekozen op 12 december 2026. De opdracht `pnpm db:audit-cleanup` **wist oudere regels definitief** voor alle scholen; er blijft geen archief of kopie over. Met `--dry-run` telt hij alleen. De termijn kan met `AUDIT_RETENTION_DAYS` tussen 30 en 3650 dagen worden ingesteld; een ongeldige waarde stopt het opruimen.
 - Het opruimen moet dagelijks automatisch draaien via een geplande taak op Railway. Die is nog niet ingesteld en gebeurt alleen met toestemming van Muhammet. Tot dan wordt er niets gewist.
 - Wordt een school verwijderd, dan verdwijnt haar log mee.
-- Het AI-logboek (wie genereerde wat, tokens en kosten) wordt na **1 jaar** gewist door `pnpm db:retention-cleanup` (#170).
+- Het AI-logboek (wie genereerde wat, tokens en kosten) wordt na **1 jaar** gewist door `pnpm db:retention-cleanup` (#170). De inhoud van een AI-voorstel dat niet werd toegevoegd, wist dezelfde opdracht al na 30 dagen (sinds v1.6.0).
 
 ## 12. E-mail
 

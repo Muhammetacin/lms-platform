@@ -17,11 +17,13 @@ test("only the platform administrator switches the AI on and sees the budget; th
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-checked", "true");
     await page.getByLabel("Maandbudget voor de school (in dollar)").fill("5");
+    await page.getByLabel("AI-model").selectOption("claude-haiku-5-5");
     await page.getByRole("button", { name: "Opslaan" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Instellingen opgeslagen." })).toBeVisible();
     await page.reload();
     await expect(page.getByRole("switch", { name: "AI-assistent inschakelen voor leraren" })).toHaveAttribute("aria-checked", "true");
     await expect(page.getByRole("progressbar", { name: "Verbruik van het maandbudget" })).toHaveAttribute("aria-valuemax", "500");
+    await expect(page.getByLabel("AI-model")).toHaveValue("claude-haiku-5-5");
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page);
 
@@ -34,7 +36,8 @@ test("only the platform administrator switches the AI on and sees the budget; th
       await expect(staff.getByRole("heading", { name: "Zo werkt het" })).toBeVisible();
       await expect(staff.getByText("AI voor leraren")).toBeVisible();
       await expect(staff.getByRole("switch")).toHaveCount(0);
-      await expect(staff.getByRole("progressbar")).toHaveCount(0);
+      // v1.6.0: at most the usage as a percentage, never the budget.
+      await expect(staff.getByRole("progressbar", { name: "Verbruik van het maandbudget" })).toHaveCount(0);
       // Ook niet verstopt in de broncode van de pagina.
       expect(await response!.text()).not.toMatch(/budget|bütçe|claude-/i);
       expect((await apiRequest(staff, "/api/organizations/ai-settings", "PUT", { enabled: false, monthlyBudgetCents: 0, dailyLimitPerMember: 1 })).status).toBe(403);

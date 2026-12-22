@@ -9,6 +9,8 @@ export const DELETION_NOTICE_DAYS = 30;
 export const FEEDBACK_TEXT_RETENTION_MONTHS = 24;
 /** AI generation log (who generated what, tokens, cost). */
 export const AI_LOG_RETENTION_MONTHS = 12;
+/** v1.6.0: an AI proposal that was not added disappears from "Eerder gemaakt" and loses its content after 30 days. */
+export const AI_PROPOSAL_KEEP_DAYS = 30;
 /** Invitations are removed 30 days after they expire. */
 export const INVITATION_GRACE_DAYS = 30;
 /** Password reset links are removed 24 hours after they expire. */
@@ -39,6 +41,8 @@ export type RetentionCutoffs = {
   feedbackTickets: Date;
   /** AI generations created before this moment are deleted. */
   aiGenerations: Date;
+  /** Proposals (not added) created before this moment lose their content; the log line stays. */
+  aiProposals: Date;
   /** Sessions that expired before this moment are deleted. */
   sessions: Date;
   /** Invitations that expired before this moment are deleted. */
@@ -54,6 +58,7 @@ export function retentionCutoffs(now: Date): RetentionCutoffs {
     inactiveMembers: addUtcMonths(now, -INACTIVE_MEMBER_RETENTION_MONTHS),
     feedbackTickets: addUtcMonths(now, -FEEDBACK_TEXT_RETENTION_MONTHS),
     aiGenerations: addUtcMonths(now, -AI_LOG_RETENTION_MONTHS),
+    aiProposals: new Date(now.getTime() - AI_PROPOSAL_KEEP_DAYS * DAY_MS),
     sessions: new Date(now),
     invitations: new Date(now.getTime() - INVITATION_GRACE_DAYS * DAY_MS),
     resetLinks: new Date(now.getTime() - RESET_LINK_GRACE_HOURS * 60 * 60 * 1000),
@@ -66,6 +71,7 @@ export type RetentionCounts = {
   deletedAccounts: number;
   feedbackTickets: number;
   aiGenerations: number;
+  aiProposals: number;
   sessions: number;
   invitations: number;
   resetLinks: number;
@@ -79,6 +85,7 @@ export function formatRetentionReport(counts: RetentionCounts, dryRun: boolean):
     `${verb} ${counts.inactiveMembers} membership(s) deactivated more than ${INACTIVE_MEMBER_RETENTION_MONTHS} months ago (${counts.deletedAccounts} account(s) without another school).`,
     `${verb} ${counts.feedbackTickets} feedback ticket(s) closed more than ${FEEDBACK_TEXT_RETENTION_MONTHS} months ago.`,
     `${verb} ${counts.aiGenerations} AI log entr(ies) older than ${AI_LOG_RETENTION_MONTHS} months.`,
+    `${dryRun ? "Would clear" : "Cleared"} ${counts.aiProposals} AI proposal(s) not added within ${AI_PROPOSAL_KEEP_DAYS} days.`,
     `${verb} ${counts.sessions} expired session(s).`,
     `${verb} ${counts.invitations} invitation(s) expired more than ${INVITATION_GRACE_DAYS} days ago.`,
     `${verb} ${counts.resetLinks} password reset link(s) expired more than ${RESET_LINK_GRACE_HOURS} hours ago.`,
