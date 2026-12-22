@@ -1470,6 +1470,19 @@ a.k-person-cell-name:hover {
   gap: var(--k-space-3);
 }
 
+.k-list-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--k-space-3);
+  margin-top: var(--k-space-3);
+}
+
+.k-list-more .k-list-note {
+  margin: 0;
+}
+
 .k-list-note {
   margin: var(--k-space-3) 0 0;
   color: var(--k-color-muted);

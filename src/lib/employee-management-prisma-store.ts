@@ -7,6 +7,7 @@ import type { PrismaClient } from "../generated/prisma/client.ts";
 import {
   EmployeeConflictError,
   LastOwnerError,
+  MEMBER_LIST_LIMIT,
   type Employee,
   type EmployeeStore,
 } from "./employee-management-core.ts";
@@ -61,7 +62,7 @@ export function createPrismaEmployeeManagementStore(
         where: { organizationId },
         // Samen aangemaakt (bv. CSV-import): vaste volgorde op e-mailadres, niet op toevallige id.
         orderBy: [{ createdAt: "asc" }, { user: { email: "asc" } }, { id: "asc" }],
-        take: 100,
+        take: MEMBER_LIST_LIMIT,
         select: {
           id: true,
           userId: true,
