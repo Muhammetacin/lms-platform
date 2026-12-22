@@ -97,37 +97,19 @@ export function FeedbackTriageBoard({ language, queue, epics, filters, filterBar
   }
 
   return (
-    <>
-      <div className="tr-columns">
-        <section className="tr-panel" aria-labelledby="tr-epics">
-          <div className="tr-panelhead">
-            <div>
-              <h2 id="tr-epics">Epics</h2>
-              <p>{t("Groepeer meldingen die samen worden opgelost.", "Birlikte çözülecek bildirimleri gruplayın.")}</p>
-            </div>
-            <button type="button" onClick={() => setEpicDialog("new")}>＋ Epic</button>
+    <div className="tr-board">
+      <section className="tr-panel tr-tickets" aria-labelledby="tr-tickets">
+        <div className="tr-panelhead">
+          <div>
+            <h2 id="tr-tickets">{t("Meldingen", "Bildirimler")}</h2>
+            <p>{t(`${queue.total} melding(en) met deze filters`, `Bu filtrelerle ${queue.total} bildirim`)}</p>
           </div>
-          {epics.length === 0 ? <p className="tr-empty">{t("Nog geen epics.", "Henüz epik yok.")}</p> : (
-            <ul className="tr-epics">
-              {epics.map((epic) => (
-                <li key={epic.id} className={filters.epicId === epic.id ? "tr-selected" : undefined}>
-                  <a href={`/feedback?epic=${epic.id}`}>
-                    <span className="tr-epic-name">{epic.title}<small>{t(`${epic.closedCount} van ${epic.ticketCount} afgesloten`, `${epic.ticketCount} içinden ${epic.closedCount} kapandı`)}</small></span>
-                    <meter min={0} max={Math.max(epic.ticketCount, 1)} value={epic.closedCount} aria-label={t("Voortgang", "İlerleme")} />
-                    <StatusBadge tone={epic.status === "DONE" ? "positive" : epic.status === "IN_PROGRESS" ? "info" : "neutral"}>{epicStatusLabel(epic.status, language)}</StatusBadge>
-                  </a>
-                  <button type="button" className="tr-link" onClick={() => setEpicDialog(epic)} aria-label={t(`Epic ${epic.title} bewerken`, `${epic.title} epiğini düzenle`)}>{t("Bewerken", "Düzenle")}</button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="tr-panel tr-gate" aria-labelledby="tr-bulk">
-          <p className="tr-eyebrow">{t("IN ÉÉN KEER", "TEK SEFERDE")}</p>
-          <h2 id="tr-bulk">{selected.length === 0
+        </div>
+        {filterBar}
+        <section className="tr-bulk-panel" aria-labelledby="tr-bulk">
+          <h3 id="tr-bulk">{selected.length === 0
             ? t("Selecteer meldingen", "Bildirim seçin")
-            : t(`${selected.length} melding(en) geselecteerd`, `${selected.length} bildirim seçildi`)}</h2>
+            : t(`${selected.length} melding(en) geselecteerd`, `${selected.length} bildirim seçildi`)}</h3>
           <p>{t(`Vink tot ${FEEDBACK_LIMITS.bulkMax} meldingen aan in de tabel en koppel ze aan een epic of zet status of prioriteit.`,
             `Tabloda en fazla ${FEEDBACK_LIMITS.bulkMax} bildirim işaretleyin; bir epiğe bağlayın veya durum ya da öncelik belirleyin.`)}</p>
           <div className="tr-bulk">
@@ -139,7 +121,7 @@ export function FeedbackTriageBoard({ language, queue, epics, filters, filterBar
                   <option value="none">{t("Loskoppelen van epic", "Epikten ayır")}</option>
                   {epics.map((epic) => <option key={epic.id} value={epic.id}>{epic.title}</option>)}
                 </select>
-                <button type="button" className="tr-primary" disabled={!bulkEpic || pending || selected.length === 0}
+                <button type="button" className="primary-action" disabled={!bulkEpic || pending || selected.length === 0}
                   onClick={() => bulk({ epicId: bulkEpic === "none" ? null : bulkEpic }, t("Epic bijgewerkt.", "Epik güncellendi."))}>{t("Koppelen", "Bağla")}</button>
               </span>
             </label>
@@ -150,7 +132,7 @@ export function FeedbackTriageBoard({ language, queue, epics, filters, filterBar
                   <option value="">{t("Kies een status", "Durum seçin")}</option>
                   {feedbackStatuses.filter((status) => status !== "DUPLICATE").map((status) => <option key={status} value={status}>{feedbackStatusLabel(status, language)}</option>)}
                 </select>
-                <button type="button" disabled={!bulkStatus || pending || selected.length === 0}
+                <button type="button" className="secondary-action" disabled={!bulkStatus || pending || selected.length === 0}
                   onClick={() => bulk({ status: bulkStatus }, t("Status bijgewerkt.", "Durum güncellendi."))}>{t("Zetten", "Uygula")}</button>
               </span>
             </label>
@@ -162,23 +144,13 @@ export function FeedbackTriageBoard({ language, queue, epics, filters, filterBar
                   <option value="none">{t("Geen prioriteit", "Öncelik yok")}</option>
                   {feedbackPriorities.map((priority) => <option key={priority} value={priority}>{feedbackPriorityLabel(priority, language)}</option>)}
                 </select>
-                <button type="button" disabled={!bulkPriority || pending || selected.length === 0}
+                <button type="button" className="secondary-action" disabled={!bulkPriority || pending || selected.length === 0}
                   onClick={() => bulk({ priority: bulkPriority === "none" ? null : bulkPriority }, t("Prioriteit bijgewerkt.", "Öncelik güncellendi."))}>{t("Zetten", "Uygula")}</button>
               </span>
             </label>
           </div>
         </section>
-      </div>
-
-      <section className="tr-panel tr-tickets" aria-labelledby="tr-tickets">
-        <div className="tr-panelhead">
-          <div>
-            <h2 id="tr-tickets">{t("Meldingen", "Bildirimler")}</h2>
-            <p>{t(`${queue.total} melding(en) met deze filters`, `Bu filtrelerle ${queue.total} bildirim`)}</p>
-          </div>
-        </div>
-        {filterBar}
-        <div className="tr-tablewrap">
+        <div className="k-data-list tr-data-list">
           <table className="tr-table">
             <thead>
               <tr>
@@ -192,32 +164,31 @@ export function FeedbackTriageBoard({ language, queue, epics, filters, filterBar
                 <th scope="col">{t("Prioriteit", "Öncelik")}</th>
                 <th scope="col">{t("School", "Okul")}</th>
                 <th scope="col">Epic</th>
-                <th scope="col">{t("Bijgewerkt", "Güncellendi")}</th>
               </tr>
             </thead>
             <tbody>
               {queue.tickets.length === 0 ? (
-                <tr><td colSpan={8} className="tr-empty">{t("Geen meldingen met deze filters.", "Bu filtrelerle bildirim yok.")}</td></tr>
+                <tr><td colSpan={7} className="tr-empty">{t("Geen meldingen met deze filters.", "Bu filtrelerle bildirim yok.")}</td></tr>
               ) : queue.tickets.map((ticket) => (
                 <tr key={ticket.id} className={selected.includes(ticket.id) ? "tr-row-selected" : undefined}>
-                  <td className="tr-check">
+                  <td className="tr-check" data-column="select">
                     <input type="checkbox" checked={selected.includes(ticket.id)} aria-label={t(`Selecteer ${feedbackTicketCode(ticket.number)}`, `${feedbackTicketCode(ticket.number)} seç`)}
                       onChange={(event) => setSelected((current) => event.target.checked ? [...current, ticket.id] : current.filter((id) => id !== ticket.id))} />
                   </td>
-                  <td>
+                  <td data-column="title">
                     <button type="button" className="tr-ticketlink" onClick={() => setOpenTicket(ticket.id)}>{ticket.title}</button>
                     <small>
                       {feedbackTicketCode(ticket.number)} · {ticket.authorName ?? t("Onbekende gebruiker", "Bilinmeyen kullanıcı")}
                       {ticket.attachmentCount ? ` · ${ticket.attachmentCount} ${t("screenshot(s)", "görüntü")}` : ""}
                       {ticket.duplicateOfNumber ? ` · ${t("duplicaat van", "kopyası:")} ${feedbackTicketCode(ticket.duplicateOfNumber)}` : ""}
+                      {` · ${t("bijgewerkt", "güncellendi")} ${when(ticket.updatedAt, language)}`}
                     </small>
                   </td>
-                  <td><span className="fb-badge">{feedbackCategoryLabel(ticket.category, language)}</span></td>
-                  <td><StatusBadge tone={feedbackStatusTone(ticket.status)}>{feedbackStatusLabel(ticket.status, language)}</StatusBadge></td>
-                  <td><PriorityBadge priority={ticket.priority} language={language} /></td>
-                  <td>{ticket.organizationName}</td>
-                  <td>{ticket.epicTitle ?? <span className="tr-muted">—</span>}</td>
-                  <td>{when(ticket.updatedAt, language)}</td>
+                  <td data-label={t("Soort", "Tür")}><span className="fb-badge">{feedbackCategoryLabel(ticket.category, language)}</span></td>
+                  <td data-label={t("Status", "Durum")}><StatusBadge tone={feedbackStatusTone(ticket.status)}>{feedbackStatusLabel(ticket.status, language)}</StatusBadge></td>
+                  <td data-label={t("Prioriteit", "Öncelik")}><PriorityBadge priority={ticket.priority} language={language} /></td>
+                  <td data-label={t("School", "Okul")}>{ticket.organizationName}</td>
+                  <td data-label="Epic">{ticket.epicTitle ?? <span className="tr-muted">—</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -226,12 +197,36 @@ export function FeedbackTriageBoard({ language, queue, epics, filters, filterBar
         {pagination}
       </section>
 
+      <section className="tr-panel tr-epics-panel" aria-labelledby="tr-epics">
+        <div className="tr-panelhead">
+          <div>
+            <h2 id="tr-epics">Epics</h2>
+            <p>{t("Groepeer meldingen die samen worden opgelost.", "Birlikte çözülecek bildirimleri gruplayın.")}</p>
+          </div>
+          <button type="button" className="secondary-action" onClick={() => setEpicDialog("new")}>＋ Epic</button>
+        </div>
+        {epics.length === 0 ? <p className="tr-empty">{t("Nog geen epics.", "Henüz epik yok.")}</p> : (
+          <ul className="tr-epics">
+            {epics.map((epic) => (
+              <li key={epic.id} className={filters.epicId === epic.id ? "tr-selected" : undefined}>
+                <a href={`/feedback?epic=${epic.id}`}>
+                  <span className="tr-epic-name">{epic.title}<small>{t(`${epic.closedCount} van ${epic.ticketCount} afgesloten`, `${epic.ticketCount} içinden ${epic.closedCount} kapandı`)}</small></span>
+                  <meter min={0} max={Math.max(epic.ticketCount, 1)} value={epic.closedCount} aria-label={t("Voortgang", "İlerleme")} />
+                  <StatusBadge tone={epic.status === "DONE" ? "positive" : epic.status === "IN_PROGRESS" ? "info" : "neutral"}>{epicStatusLabel(epic.status, language)}</StatusBadge>
+                </a>
+                <button type="button" className="tr-link" onClick={() => setEpicDialog(epic)} aria-label={t(`Epic ${epic.title} bewerken`, `${epic.title} epiğini düzenle`)}>{t("Bewerken", "Düzenle")}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {openTicket ? <TriageTicketDialog ticketId={openTicket} epics={epics} language={language} onClose={() => setOpenTicket(null)}
         onChanged={(message) => { setToast(message); router.refresh(); }} /> : null}
       {epicDialog ? <EpicDialog epic={epicDialog === "new" ? null : epicDialog} language={language} onClose={() => setEpicDialog(null)}
         onSaved={(message) => { setEpicDialog(null); setToast(message); router.refresh(); }} /> : null}
       <div className="tr-toast" role="status">{toast}</div>
-    </>
+    </div>
   );
 }
 

@@ -226,6 +226,8 @@ export const visualPages: VisualPage[] = [
   // v1.4.35 (#216): startpagina van de platformbeheerder.
   { name: "platform-start", role: "platformbeheerder", path: "/platform", key: true },
   { name: "platform-scholen", role: "platformbeheerder", path: "/organizations" },
+  // v1.4.36 (#216): wachtrij meldingen in de Kademe-stijl.
+  { name: "wachtrij-meldingen", role: "platformbeheerder", path: "/feedback?status=open", key: true },
   // v1.4.31 (#216): de bevestiging om een school te verwijderen, met de juiste naam ingetypt.
   {
     name: "school-verwijderen", role: "platformbeheerder", path: "/organizations", viewportOnly: true,
