@@ -1660,3 +1660,197 @@ a.k-person-cell-name:hover {
 .k-note[data-tone="warning"] .ui-icon {
   color: var(--k-color-warn);
 }
+
+/* ---------- Cursusvoorbeeld (v1.4.30, #216): vaste voorbeeldbalk, cursuskop met beeld, modules als kaarten ---------- */
+.preview-shell {
+  display: grid;
+  gap: var(--k-space-6);
+  width: min(100%, 1008px);
+  padding-top: 0;
+}
+
+.preview-banner {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-3);
+  margin: 0 calc(-1 * var(--k-space-6));
+  padding: var(--k-space-3) var(--k-space-6);
+  border-bottom: 2px solid color-mix(in srgb, var(--k-color-warn) 55%, var(--k-color-border));
+  background: color-mix(in srgb, var(--k-color-warn) 10%, var(--k-color-surface));
+  color: var(--k-color-ink);
+}
+
+.preview-banner > .ui-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--k-color-warn);
+}
+
+.preview-banner p {
+  flex: 1 1 280px;
+  margin: 0;
+}
+
+.preview-shell .preview-back-link {
+  margin: 0;
+  color: var(--k-color-ink);
+  text-decoration: none;
+}
+
+.preview-shell .preview-header {
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--k-space-6);
+  align-items: center;
+  padding: var(--k-card-padding);
+  box-shadow: none;
+}
+
+.preview-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  border-radius: var(--k-radius-md);
+}
+
+.preview-course-copy .k-eyebrow {
+  margin: 0;
+}
+
+.preview-shell .preview-course-copy h1 {
+  margin: var(--k-space-1) 0 0;
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.15;
+}
+
+.preview-shell .preview-description {
+  margin-top: var(--k-space-2);
+}
+
+.preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-2) var(--k-space-5);
+  margin: var(--k-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--k-color-muted);
+  font-weight: 700;
+}
+
+.preview-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-1);
+}
+
+.preview-meta .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.preview-shell .preview-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-2) var(--k-space-4);
+  margin-top: var(--k-space-3);
+}
+
+.preview-shell .preview-draft-notice,
+.preview-shell .preview-published-at {
+  margin: 0;
+}
+
+.preview-shell .preview-content {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.preview-shell .preview-module-list {
+  margin-top: var(--k-space-4);
+}
+
+.preview-module-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--k-space-3);
+}
+
+.preview-shell .preview-module h3 {
+  display: grid;
+  gap: 2px;
+  font-size: var(--k-text-xl);
+}
+
+.preview-module-count {
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.preview-shell .preview-lesson-list {
+  gap: var(--k-space-2);
+  margin: var(--k-space-4) 0 0;
+}
+
+.preview-shell .preview-lesson {
+  padding: var(--k-space-3) var(--k-space-4);
+  border-radius: var(--k-radius-md);
+}
+
+.preview-shell .preview-lesson-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.preview-shell .preview-lesson-index {
+  margin-left: 52px;
+}
+
+.preview-shell .preview-lesson > :is(.preview-text, .preview-placeholder, .preview-resource, .preview-resource-link) {
+  margin-left: 52px;
+}
+
+@media (max-width: 720px) {
+  .preview-shell {
+    padding-inline: var(--k-space-4);
+  }
+
+  .preview-shell .preview-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview-banner {
+    margin-inline: calc(-1 * var(--k-space-4));
+    padding-inline: var(--k-space-4);
+  }
+
+  .preview-banner .preview-back-link {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .preview-shell .preview-lesson-heading {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .preview-shell .preview-lesson-heading .preview-type {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .preview-shell .preview-lesson-index,
+  .preview-shell .preview-lesson > :is(.preview-text, .preview-placeholder, .preview-resource, .preview-resource-link) {
+    margin-left: 0;
+  }
+}
