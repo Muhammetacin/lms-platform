@@ -32,7 +32,7 @@ De school geeft algemene toestemming voor de subverwerkers in [subverwerkers.md]
 Gegevens worden zo veel mogelijk in de EU opgeslagen. Waar een subverwerker gegevens buiten de Europese Economische Ruimte verwerkt, gebeurt dat alleen met een geldige grondslag (adequaatheidsbesluit zoals het EU-US Data Privacy Framework, of standaardcontractbepalingen).
 
 ## 6. Duur en einde
-De overeenkomst loopt zolang de school het platform gebruikt. Bij het einde kiest de school binnen 30 dagen tussen een export van haar gegevens of verwijdering. Daarna verwijdert Kademe alle gegevens van de school binnen 60 dagen, ook uit back-ups bij hun gewone rotatie, tenzij de wet bewaring verplicht.
+De overeenkomst loopt zolang de school het platform gebruikt. Bij het einde kiest de school binnen 30 dagen tussen een export van haar gegevens of verwijdering. De directeur kan die export ook op elk moment zelf downloaden op het dashboard (zipbestand met CSV, JSON en de lesbestanden). Daarna verwijdert Kademe alle gegevens van de school binnen 60 dagen, ook uit back-ups bij hun gewone rotatie, tenzij de wet bewaring verplicht.
 
 ## 7. Aansprakelijkheid
 Elke partij is aansprakelijk volgens artikel 82 AVG. [Beperking van aansprakelijkheid, bijvoorbeeld tot het bedrag dat de school in de laatste 12 maanden betaalde, af te stemmen.]

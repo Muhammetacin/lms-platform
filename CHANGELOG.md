@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.5.0 — 2026-12-22
+
+- Epic "Klaar voor de pilot" (#270). Alle gegevens van een school downloaden (#259): de directeur en de platformbeheerder halen op het dashboard één zipbestand op met lijsten voor Excel, JSON, de lesbestanden en de profielfoto's. Elke download komt in het auditlog.
+
 ## v1.4.34 — 2026-12-22
 
 - AI-assistent: alleen de platformbeheerder zet de AI per school aan of uit en ziet het budget, het verbruik en het AI-model. Iedereen van de school, ook de directeur, ziet alleen of de AI aan of uit staat; de API geeft de andere gegevens niet meer aan de school.
