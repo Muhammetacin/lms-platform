@@ -40,10 +40,8 @@ function categoryHint(category: FeedbackCategory, t: (nl: string, tr: string) =>
 }
 
 /** LMS-145: "Melden" button with the report dialog (Regie-style). For teachers and up. */
-export function FeedbackReportButton({ variant = "header", canView = false }: {
+export function FeedbackReportButton({ variant = "header" }: {
   variant?: "header" | "sidebar" | "floating";
-  /** v1.1.8: only the directeur and the platformbeheerder can open reports afterwards. */
-  canView?: boolean;
 }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
@@ -55,12 +53,12 @@ export function FeedbackReportButton({ variant = "header", canView = false }: {
         <UiIcon name="flag" />
         <span>{t("Melden", "Bildir")}</span>
       </button>
-      {open ? <FeedbackReportDialog canView={canView} onClose={() => setOpen(false)} /> : null}
+      {open ? <FeedbackReportDialog onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
 
-export function FeedbackReportDialog({ onClose, canView = false }: { onClose(): void; canView?: boolean }) {
+export function FeedbackReportDialog({ onClose }: { onClose(): void }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -215,11 +213,8 @@ export function FeedbackReportDialog({ onClose, canView = false }: { onClose(): 
             </div>
             {sent.failedUploads > 0 ? (
               <p className="fb-notice fb-wide" role="alert">
-                {canView
-                  ? t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. Je kunt ze op de meldingspagina opnieuw toevoegen.`,
-                    `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirim sayfasından tekrar ekleyebilirsiniz.`)
-                  : t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. De melding zelf is wel verstuurd.`,
-                    `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirimin kendisi gönderildi.`)}
+                {t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. Je kunt ze op de meldingspagina opnieuw toevoegen.`,
+                    `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirim sayfasından tekrar ekleyebilirsiniz.`)}
               </p>
             ) : null}
             <div className="fb-wide">
@@ -240,14 +235,12 @@ export function FeedbackReportDialog({ onClose, canView = false }: { onClose(): 
             </div>
             <p className="k-note fb-wide" data-tone="info">
               <UiIcon name="bell" />
-              <span>{canView
-                ? t("Verandert de status, dan zie je dat onder Meldingen.", "Durum değişirse bunu Bildirimler altında görürsünüz.")
-                : t("De directeur en het Kademe-team bekijken je melding.", "Müdür ve Kademe ekibi bildiriminizi inceleyecek.")}</span>
+              <span>{t("Verandert de status of krijg je antwoord, dan zie je dat onder Meldingen.", "Durum değişirse veya yanıt gelirse bunu Bildirimler altında görürsünüz.")}</span>
             </p>
           </div>
           <div className="fb-dialogfoot">
             <button type="button" className="secondary-action" onClick={close}>{t("Sluiten", "Kapat")}</button>
-            {canView ? <a className="primary-action ui-action-with-icon" href={`/admin/feedback/${sent.id}`}><UiIcon name="view" />{t("Melding bekijken", "Bildirimi görüntüle")}</a> : null}
+            <a className="primary-action ui-action-with-icon" href={`/admin/feedback/${sent.id}`}><UiIcon name="view" />{t("Melding bekijken", "Bildirimi görüntüle")}</a>
           </div>
         </div>
       ) : (

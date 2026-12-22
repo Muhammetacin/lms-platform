@@ -181,17 +181,26 @@ test("learners cannot file or read tickets; teachers can", async () => {
   assert.equal((await harness({ trusted: false }).handlers.create(post({ category: "QUESTION", title: "t", description: "d" }))).status, 403);
 });
 
-test("only the directeur and the platformbeheerder view reports; teachers only submit (v1.1.8)", async () => {
-  const teacher = harness({ store: { list: async () => [], get: async () => ({}) as never, readAttachment: async () => null } });
+test("teachers follow and answer their own reports; only the directeur reads the school (v1.5.4)", async () => {
+  const teacher = harness({ store: {
+    list: async () => [], get: async () => null, readAttachment: async () => null,
+    addComment: async () => ({ kind: "not_found" }), deleteAttachment: async () => "deleted",
+  } });
   assert.equal((await teacher.handlers.list(new Request("https://kademe.test/api/feedback?scope=school"))).status, 403);
-  assert.equal((await teacher.handlers.list(new Request("https://kademe.test/api/feedback"))).status, 403);
-  assert.equal((await teacher.handlers.get(new Request("https://kademe.test/x"), ticketId)).status, 403);
-  assert.equal((await teacher.handlers.download(new Request("https://kademe.test/x"), ticketId, attachmentId)).status, 403);
-  const comment = new Request("https://kademe.test/x", { method: "POST", body: JSON.stringify({ body: "Hallo" }), headers: { "content-type": "application/json" } });
-  assert.equal((await teacher.handlers.comment(comment, ticketId)).status, 403);
-  assert.equal((await teacher.handlers.removeAttachment(new Request("https://kademe.test/x", { method: "DELETE", headers: { "content-type": "application/json" } }), ticketId, attachmentId)).status, 403);
   assert.equal(teacher.calls.length, 0);
-  assert.equal((await teacher.handlers.lessonOptions(new Request("https://kademe.test/api/feedback/lessons"))).status, 200);
+  assert.equal((await teacher.handlers.list(new Request("https://kademe.test/api/feedback"))).status, 200);
+  assert.deepEqual(teacher.calls[0]?.args, ["mine"]);
+  // Someone else's report: the store hides it, so it looks like it does not exist.
+  assert.equal((await teacher.handlers.get(new Request("https://kademe.test/x"), ticketId)).status, 404);
+  assert.equal((await teacher.handlers.download(new Request("https://kademe.test/x"), ticketId, attachmentId)).status, 404);
+  const comment = new Request("https://kademe.test/x", { method: "POST", body: JSON.stringify({ body: "Hallo" }), headers: { "content-type": "application/json" } });
+  assert.equal((await teacher.handlers.comment(comment, ticketId)).status, 404);
+  assert.equal((await teacher.handlers.removeAttachment(new Request("https://kademe.test/x", { method: "DELETE", headers: { "content-type": "application/json" } }), ticketId, attachmentId)).status, 204);
+  assert.ok(teacher.calls.every((call) => call.viewer.canViewSchool === false));
+
+  const learner = harness({ role: "MEMBER" });
+  assert.equal((await learner.handlers.get(new Request("https://kademe.test/x"), ticketId)).status, 403);
+  assert.equal(learner.calls.length, 0);
 
   const director = harness({ role: "OWNER", store: { list: async () => [] } });
   assert.equal((await director.handlers.list(new Request("https://kademe.test/api/feedback"))).status, 200);

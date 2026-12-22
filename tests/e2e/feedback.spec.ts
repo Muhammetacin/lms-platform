@@ -1,3 +1,5 @@
+import { Pool } from "pg";
+import { assertCurrentDatabase, validateE2EDatabaseUrl } from "./support/database-url.ts";
 import { expect, test } from "./support/fixtures.ts";
 import { login } from "./support/flows.ts";
 
@@ -39,13 +41,43 @@ test("staff report a bug with a screenshot and the directeur reads it", async ({
   await dialog.getByRole("button", { name: "Melding versturen" }).click();
   const thanks = page.getByRole("dialog", { name: "Bedankt voor je melding" });
   await expect(thanks.getByText(/geregistreerd als KD-\d{4}/)).toBeVisible();
-  // v1.1.8: a school administrator only submits; viewing is for the directeur and the platformbeheerder.
-  await expect(thanks.getByRole("link", { name: "Melding bekijken" })).toHaveCount(0);
-  await thanks.getByRole("button", { name: "Sluiten" }).last().click();
-  await expect(page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Meldingen" })).toHaveCount(0);
-  await page.goto("/admin/feedback");
-  await expect(page.getByRole("heading", { name: "Geen toegang" })).toBeVisible();
-  expect((await page.request.get("/api/feedback")).status()).toBe(403);
+  // v1.5.4: the submitter opens their own report and reads the answer; the rest of the school stays closed.
+  await thanks.getByRole("link", { name: "Melding bekijken" }).click();
+  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+  const ticketPath = new URL(page.url()).pathname;
+  const ticketId = ticketPath.split("/").at(-1)!;
+  const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
+  let foreignTicketId = "";
+  try {
+    assertCurrentDatabase((await db.query<{ name: string }>("SELECT current_database() AS name")).rows[0]?.name ?? "");
+    // A report of the directeur, in the same school.
+    foreignTicketId = (await db.query<{ id: string }>(
+      `INSERT INTO "FeedbackTicket" (id, "organizationId", "authorUserId", category, title, description, "createdAt", "updatedAt") SELECT gen_random_uuid(), $1, id, 'QUESTION', 'Vraag van de directeur', 'Vertrouwelijk', now(), now() FROM "User" WHERE email = $2 RETURNING id`,
+      [e2e.organizationA.id, e2e.users.ownerA.email])).rows[0].id;
+    await db.query(
+      `INSERT INTO "FeedbackComment" (id, "ticketId", "authorUserId", kind, body, "createdAt") SELECT gen_random_uuid(), $1, id, 'COMMENT', 'Welke browser gebruik je?', now() FROM "User" WHERE email = $2`,
+      [ticketId, e2e.users.ownerB.email]);
+    await db.query(
+      `INSERT INTO "FeedbackComment" (id, "ticketId", "authorUserId", kind, body, "createdAt") SELECT gen_random_uuid(), $1, id, 'INTERNAL_NOTE', 'Geheime notitie', now() FROM "User" WHERE email = $2`,
+      [ticketId, e2e.users.ownerB.email]);
+  } finally {
+    await db.end();
+  }
+  await page.goto("/admin");
+  await page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Meldingen" }).click();
+  await expect(page.getByRole("link", { name: "Hele school" })).toHaveCount(0);
+  await page.getByRole("link", { name: title }).click();
+  await expect(page.getByText("Welke browser gebruik je?")).toBeVisible();
+  await expect(page.getByText("Geheime notitie")).toHaveCount(0);
+  await page.getByRole("textbox", { name: /reactie/i }).fill("Firefox op Windows");
+  await page.getByRole("button", { name: "Reageren", exact: true }).click();
+  await expect(page.locator(".fb-bubble", { hasText: "Firefox op Windows" })).toBeVisible();
+  expect((await page.request.get("/api/feedback?scope=school")).status()).toBe(403);
+
+  // A colleague's report looks like it does not exist.
+  expect((await page.request.get(`/api/feedback/${foreignTicketId}`)).status()).toBe(404);
+  await page.goto(`/admin/feedback/${foreignTicketId}`);
+  await expect(page.getByText("Vraag van de directeur")).toHaveCount(0);
 
   const director = await browser.newContext();
   try {
