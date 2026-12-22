@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { InterfaceLanguageProvider } from "@/components/interface-language";
+import { SessionKeeper } from "@/components/session-keeper";
 import { interfaceLocale, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { getTenantContext, TenantContextError } from "@/lib/tenant-context";
@@ -33,7 +34,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   ]);
   return (
     <html lang={interfaceLocale(language)} className={inter.variable} data-theme={appearance.theme} data-theme-mode={appearance.mode}>
-      <body data-organization-id={tenant?.organizationId}><InterfaceLanguageProvider language={language} appearance={appearance}>{children}</InterfaceLanguageProvider></body>
+      <body data-organization-id={tenant?.organizationId}><InterfaceLanguageProvider language={language} appearance={appearance}>{children}{tenant ? <SessionKeeper /> : null}</InterfaceLanguageProvider></body>
     </html>
   );
 }

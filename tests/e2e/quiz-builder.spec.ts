@@ -129,6 +129,15 @@ test("an administrator publishes a quiz and an assigned learner can score and re
     await nextQuestion.click();
     await expect(learnerPage.getByRole("heading", { name: "Vraag 2 van 2" })).toBeVisible();
     await learnerPage.getByRole("radio", { name: "Nee", exact: true }).check();
+    // LMS-188 (#267): a refresh or a lost connection does not wipe the answers.
+    await learnerPage.reload();
+    await expect(learnerPage.getByText("Je antwoorden waren bewaard.")).toBeVisible();
+    await expect(learnerPage.getByRole("heading", { name: "Vraag 2 van 2" })).toBeVisible();
+    await expect(learnerPage.getByRole("radio", { name: "Nee", exact: true })).toBeChecked();
+    await learnerContext.setOffline(true);
+    await submit.click();
+    await expect(learnerPage.getByRole("alert").filter({ hasText: "Je antwoorden blijven bewaard" })).toBeVisible();
+    await learnerContext.setOffline(false);
     await submit.click();
     await expect(learnerPage.getByRole("status").filter({ hasText: "1 van 2 punten" })).toBeVisible();
     await expect(learnerPage.getByText("Nog niet geslaagd · Slaaggrens 75%")).toBeVisible();
