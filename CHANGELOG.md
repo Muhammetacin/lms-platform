@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.5.2 — 2026-12-22
+
+- Trofee "Een jaar lang present" (#261): gewettigde afwezigheid breekt het jaar niet meer, met hoogstens 6 keer per jaar. Een ongewettigde afwezigheid breekt het jaar nog altijd.
+
 ## v1.5.1 — 2026-12-22
 
 - Scorebord zonder aanwezigheid (#260): XP voor aanwezigheid en klasboektrofeeën telt voor het level, maar niet meer voor de plaats op het scorebord. Wie ziek is, zakt dus niet.
