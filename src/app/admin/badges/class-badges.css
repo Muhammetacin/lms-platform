@@ -404,13 +404,14 @@
   font-weight: inherit;
 }
 
-@media (max-width: 960px) {
+/* v1.4.32 (#217, tablet): met de zijbalk is de inhoud op een tablet even smal als een telefoon. */
+@media (max-width: 1199px) {
   .class-badge-columns {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1023px) {
   .class-badge-hero {
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--k-space-4);
