@@ -329,16 +329,15 @@ const empty = (status: number) => new Response(null, { status, headers: noStore 
 
 export function createFeedbackHandlers(dependencies: FeedbackDependencies) {
   /**
-   * v1.1.8: leraren en schoolbeheerders mogen melden (indienen, lessen kiezen, screenshots bij hun nieuwe melding),
-   * maar meldingen bekijken mogen alleen de directeur (eigen school) en de platformbeheerder.
+   * v1.5.4 (LMS-184): leraren en schoolbeheerders melden, volgen en beantwoorden hun eigen meldingen;
+   * de store geeft hun nooit een andere melding. De hele school lezen mogen alleen de directeur en de platformbeheerder.
    */
-  async function run(request: Request, trust: string | null, handler: (viewer: FeedbackViewer, store: FeedbackStore) => Promise<Response>, access: "submit" | "view" = "view") {
+  async function run(request: Request, trust: string | null, handler: (viewer: FeedbackViewer, store: FeedbackStore) => Promise<Response>) {
     if (trust !== null && !dependencies.isTrustedRequest(request, trust)) return json({ error: "invalid_request" }, 403);
     try {
       const tenant = await dependencies.requireTenantContext();
       await dependencies.requirePermission(tenant.organizationId, "SUBMIT_FEEDBACK");
       const canViewSchool = await dependencies.hasPermission(tenant.organizationId, "VIEW_SCHOOL_FEEDBACK");
-      if (access === "view" && !canViewSchool) return json({ error: "forbidden" }, 403);
       const viewer = { userId: tenant.userId, organizationId: tenant.organizationId, canViewSchool };
       return await handler(viewer, await dependencies.getStore());
     } catch (error) {
@@ -358,7 +357,7 @@ export function createFeedbackHandlers(dependencies: FeedbackDependencies) {
       if (scope === "school" && !viewer.canViewSchool) return json({ error: "forbidden" }, 403);
       return json({ tickets: await store.list(viewer, scope) });
     }),
-    lessonOptions: (request: Request) => run(request, null, async (viewer, store) => json({ courses: await store.lessonOptions(viewer) }), "submit"),
+    lessonOptions: (request: Request) => run(request, null, async (viewer, store) => json({ courses: await store.lessonOptions(viewer) })),
     create: (request: Request) => run(request, "application/json", async (viewer, store) => {
       const input = parseFeedbackInput(await dependencies.readBody(request, FEEDBACK_MAX_BODY_BYTES));
       if (!input) return invalid();
@@ -366,7 +365,7 @@ export function createFeedbackHandlers(dependencies: FeedbackDependencies) {
       if (result.kind === "invalid_lesson") return json({ error: "invalid_lesson" }, 422);
       if (result.kind === "invalid_course") return json({ error: "invalid_course" }, 422);
       return json({ ticket: result.ticket }, 201);
-    }, "submit"),
+    }),
     get: (request: Request, ticketId: string) => run(request, null, async (viewer, store) => {
       if (!isFeedbackId(ticketId)) return notFound();
       const ticket = await store.get(viewer, ticketId);
@@ -396,7 +395,7 @@ export function createFeedbackHandlers(dependencies: FeedbackDependencies) {
         if (result.kind === "closed") return json({ error: "ticket_closed" }, 409);
         if (result.kind === "too_many") return json({ error: "too_many_attachments" }, 409);
         return json({ attachment: result.attachment }, 201);
-      }, "submit");
+      });
     },
     download: (request: Request, ticketId: string, attachmentId: string) => run(request, null, async (viewer, store) => {
       if (!isFeedbackId(ticketId) || !isFeedbackId(attachmentId)) return empty(404);

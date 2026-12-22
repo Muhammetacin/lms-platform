@@ -269,11 +269,9 @@ test("the learner menu marks the section of the current address (v1.1.8)", async
   assert.equal(learnerSection("/learnx"), null);
 });
 
-test("Meldingen is hidden from the menu for staff who cannot view reports (v1.1.8)", () => {
-  const hidden = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin", showFeedback: false }));
-  assert.doesNotMatch(hidden, /href="\/admin\/feedback"/);
-  const shown = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin" }));
-  assert.match(shown, /href="\/admin\/feedback"/);
+test("Meldingen is in the menu for every staff role (v1.5.4)", () => {
+  const teacher = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin", showReports: false }));
+  assert.match(teacher, /href="\/admin\/feedback"/);
 });
 
 test("the admin sidebar groups its links under Platform, Lesgeven and Mijn school (v1.4.6, Platform first since v1.4.35)", () => {
@@ -293,7 +291,7 @@ test("the admin sidebar groups its links under Platform, Lesgeven and Mijn schoo
   assert.match(turkish, />Öğretim</);
   assert.match(turkish, />Okulum</);
 
-  const teacher = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin", showReports: false, showFeedback: false }));
+  const teacher = renderToStaticMarkup(createElement(AdminNavigationView, { pathname: "/admin", showReports: false }));
   assert.doesNotMatch(teacher, /admin-nav-group-platform/);
 
   const directory = renderToStaticMarkup(createElement(AdminNavigationView, {

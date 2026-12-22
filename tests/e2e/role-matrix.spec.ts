@@ -53,7 +53,8 @@ test("each school role gets exactly the rights of the rules document", async ({ 
         expect(ai.status, "ai settings").toBe(allowed("COACH"));
         if (ai.status === 200) expect(ai.body, "ai: only on or off").toEqual({ canManage: false, enabled: expect.any(Boolean) });
         expect(await status(page, "/api/organizations/ai-settings", "PUT", { enabled: true, monthlyBudgetCents: 100, dailyLimitPerMember: 5 }), "ai manage").toBe(403);
-        // Meldingen van de school: alleen de directeur. Triage: alleen de platformbeheerder.
+        // Eigen meldingen: personeel (v1.5.4). Meldingen van de school: alleen de directeur. Triage: alleen de platformbeheerder.
+        expect(await status(page, "/api/feedback"), "own feedback").toBe(allowed("COACH"));
         expect(await status(page, "/api/feedback?scope=school"), "school feedback").toBe(allowed("OWNER"));
         expect(await status(page, "/api/platform/feedback"), "platform triage").toBe(403);
         // Een andere school: altijd geweigerd, ook als directeur.

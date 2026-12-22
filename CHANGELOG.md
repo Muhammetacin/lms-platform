@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.5.4 — 2026-12-22
+
+- Antwoorden op eigen meldingen (#263): leraren en schoolbeheerders zien onder Meldingen hun eigen meldingen met status en antwoorden van de platformbeheerder, en kunnen terugschrijven. Meldingen van collega's en interne notities blijven verborgen.
+
 ## v1.5.3 — 2026-12-22
 
 - Video uploaden staat uit tijdens de pilot (#262): bij een videoles plakt de leraar een link. Video's die al geüpload waren, blijven werken.
