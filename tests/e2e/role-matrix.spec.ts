@@ -48,10 +48,11 @@ test("each school role gets exactly the rights of the rules document", async ({ 
         expect(await status(page, "/api/organizations/class-badges"), "class badges").toBe(allowed("COACH"));
         // Schoolnaam wijzigen: alleen de directeur (v1.2.13). Same name, so nothing changes.
         expect(await status(page, "/api/organizations/settings", "PATCH", { name: e2e.organizationA.name }), "settings").toBe(allowed("OWNER"));
-        // AI-instellingen: een leraar mag zien of de assistent aanstaat, alleen schoolbeheerder+ mag ze wijzigen.
+        // AI-instellingen: personeel ziet alleen of de assistent aanstaat; budget, model en wijzigen zijn alleen voor de platformbeheerder.
         const ai = await apiRequest(page, "/api/organizations/ai-settings", "GET");
         expect(ai.status, "ai settings").toBe(allowed("COACH"));
-        if (ai.status === 200) expect((ai.body as { canManage: boolean }).canManage, "ai manage").toBe(atLeast(role, "ADMIN"));
+        if (ai.status === 200) expect(ai.body, "ai: only on or off").toEqual({ canManage: false, enabled: expect.any(Boolean) });
+        expect(await status(page, "/api/organizations/ai-settings", "PUT", { enabled: true, monthlyBudgetCents: 100, dailyLimitPerMember: 5 }), "ai manage").toBe(403);
         // Meldingen van de school: alleen de directeur. Triage: alleen de platformbeheerder.
         expect(await status(page, "/api/feedback?scope=school"), "school feedback").toBe(allowed("OWNER"));
         expect(await status(page, "/api/platform/feedback"), "platform triage").toBe(403);

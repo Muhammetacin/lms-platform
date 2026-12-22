@@ -166,7 +166,8 @@ export type AiGenerationDependencies = TenantDependencies & {
 export type AiGenerationErrorCode =
   | "ai_not_configured"
   | "ai_disabled"
-  | "ai_budget_exhausted"
+  /** The month budget is spent. The school never learns that this is about a budget (v1.4.34). */
+  | "ai_paused"
   | "ai_daily_limit"
   | "ai_refused"
   | "ai_invalid_output"
@@ -175,7 +176,7 @@ export type AiGenerationErrorCode =
 export const aiGenerationErrorStatus: Record<AiGenerationErrorCode, number> = {
   ai_not_configured: 503,
   ai_disabled: 403,
-  ai_budget_exhausted: 429,
+  ai_paused: 429,
   ai_daily_limit: 429,
   ai_refused: 422,
   ai_invalid_output: 502,
@@ -222,7 +223,7 @@ export async function runAiGeneration(
   });
   if (reservation.kind !== "reserved") {
     const code = reservation.kind === "disabled" ? "ai_disabled"
-      : reservation.kind === "budget_exhausted" ? "ai_budget_exhausted" : "ai_daily_limit";
+      : reservation.kind === "budget_exhausted" ? "ai_paused" : "ai_daily_limit";
     return { kind: "error", code };
   }
 
@@ -265,15 +266,23 @@ export async function runAiGeneration(
   return { kind: "ok", id, output };
 }
 
-export type AiSettingsView = {
+/** What staff of a school may know: only whether the AI can be used. No budget, usage, limit or model. */
+export type AiSchoolView = { canManage: false; enabled: boolean };
+
+/** Full view, only for the platform administrator. */
+export type AiPlatformView = {
+  canManage: true;
   settings: AiSettings;
   usage: { monthCostCents: number; monthGenerations: number };
   configured: boolean;
   model: string;
-  canManage: boolean;
 };
 
+export type AiSettingsView = AiSchoolView | AiPlatformView;
+
 export type AiSettingsDependencies = TenantDependencies & {
+  /** The platform administrator works in a school with the OWNER role, so the role alone cannot tell them apart. */
+  isPlatformAdmin(userId: string, organizationId: string): Promise<boolean>;
   getStore(): Promise<AiGenerationStore>;
   isConfigured(): boolean;
   model(): string;
@@ -283,20 +292,18 @@ export type AiSettingsDependencies = TenantDependencies & {
 export async function loadAiSettingsView(dependencies: AiSettingsDependencies): Promise<AiSettingsView> {
   const tenant = await dependencies.requireTenantContext();
   await dependencies.requirePermission(tenant.organizationId, "MANAGE_COURSES");
-  let canManage = true;
-  try {
-    await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_SETTINGS");
-  } catch (error) {
-    if (!(error instanceof AuthorizationError) || error.code !== "forbidden") throw error;
-    canManage = false;
-  }
   const store = await dependencies.getStore();
+  if (!await dependencies.isPlatformAdmin(tenant.userId, tenant.organizationId)) {
+    const { enabled } = await store.getSettings(tenant.organizationId);
+    return { canManage: false, enabled: enabled && dependencies.isConfigured() };
+  }
   const now = dependencies.now?.() ?? new Date();
   const [settings, usage] = await Promise.all([
     store.getSettings(tenant.organizationId),
     store.usage(tenant.organizationId, startOfUtcMonth(now)),
   ]);
   return {
+    canManage: true,
     settings,
     usage: {
       monthCostCents: Math.ceil(usage.monthCostMicroUsd / microUsdPerCent),
@@ -304,7 +311,6 @@ export async function loadAiSettingsView(dependencies: AiSettingsDependencies): 
     },
     configured: dependencies.isConfigured(),
     model: dependencies.model(),
-    canManage,
   };
 }
 
@@ -336,7 +342,8 @@ export function createAiSettingsHandlers(dependencies: AiSettingsDependencies & 
       if (!dependencies.isTrustedRequest(request)) return json({ error: "invalid_request" }, 403);
       try {
         const tenant = await dependencies.requireTenantContext();
-        await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_SETTINGS");
+        await dependencies.requirePermission(tenant.organizationId, "MANAGE_COURSES");
+        if (!await dependencies.isPlatformAdmin(tenant.userId, tenant.organizationId)) throw new AuthorizationError("forbidden");
         const settings = parseAiSettingsUpdate(await dependencies.readBody(request));
         if (!settings) return json({ error: "invalid_ai_settings" }, 400);
         const store = await dependencies.getStore();

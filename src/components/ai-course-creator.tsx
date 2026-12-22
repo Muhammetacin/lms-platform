@@ -134,7 +134,7 @@ export function AiCourseCreator({ availability }: { availability: AiAvailability
         <p className="ai-quiz-unavailable">
           {availability.reason === "not_configured"
             ? t("Cursus maken met AI is nog niet beschikbaar: de AI-koppeling is niet ingesteld op de server.", "Yapay zekâ ile kurs oluşturma henüz kullanılamıyor: yapay zekâ bağlantısı sunucuda ayarlanmadı.")
-            : t("Cursus maken met AI is uitgeschakeld. De schoolbeheerder kan dit aanzetten bij Beheer → AI-assistent.", "Yapay zekâ ile kurs oluşturma devre dışı. Okul yöneticisi bunu Yönetim → Yapay zekâ asistanı bölümünden açabilir.")}
+            : t("Cursus maken met AI is uitgeschakeld. Alleen de platformbeheerder kan dit voor de school aanzetten.", "Yapay zekâ ile kurs oluşturma devre dışı. Bunu okul için yalnızca platform yöneticisi açabilir.")}
         </p>
       </details>
     );

@@ -81,7 +81,6 @@ function dependencies(store: MemoryAiStore, generator: AiGenerator | null, role:
   const rank = { MEMBER: 1, COACH: 2, ADMIN: 3, OWNER: 4 };
   const required: Partial<Record<OrganizationPermission, keyof typeof rank>> = {
     MANAGE_COURSES: "COACH",
-    MANAGE_ORGANIZATION_SETTINGS: "ADMIN",
   };
   return {
     requireTenantContext: async () => ({ ...tenant, role }),
@@ -186,7 +185,7 @@ test("the daily limit per teacher and the monthly budget stop new generations", 
   // Budget of 4 cents = exactly one Sonnet quiz.
   budgetStore.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 4, dailyLimitPerMember: 20 });
   assert.equal((await runAiGeneration(dependencies(budgetStore, generator), request)).kind, "ok");
-  assert.deepEqual(await runAiGeneration(dependencies(budgetStore, generator), request), { kind: "error", code: "ai_budget_exhausted" });
+  assert.deepEqual(await runAiGeneration(dependencies(budgetStore, generator), request), { kind: "error", code: "ai_paused" });
   assert.equal(generator.calls, 3);
 });
 
@@ -194,10 +193,11 @@ function jsonRequest(body: unknown) {
   return new Request("https://lms.test/api/organizations/ai-settings", { method: "PUT", body: JSON.stringify(body) });
 }
 
-function settingsHandlers(store: MemoryAiStore, role: TenantContext["role"], configured = true) {
+function settingsHandlers(store: MemoryAiStore, role: TenantContext["role"], { configured = true, platformAdmin = false } = {}) {
   const base = dependencies(store, null, role);
   return createAiSettingsHandlers({
     ...base,
+    isPlatformAdmin: async (id, school) => platformAdmin && id === userId && school === organizationId,
     isConfigured: () => configured,
     model: () => defaultAiModel,
     isTrustedRequest: () => true,
@@ -205,34 +205,43 @@ function settingsHandlers(store: MemoryAiStore, role: TenantContext["role"], con
   });
 }
 
-test("school admins manage AI settings; teachers only view them", async () => {
+test("only the platform administrator manages AI settings and sees budget, usage and model", async () => {
   const store = new MemoryAiStore();
-  const admin = settingsHandlers(store, "ADMIN");
+  const platform = settingsHandlers(store, "OWNER", { platformAdmin: true });
   const update = { enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 25 };
-  const saved = await admin.PUT(jsonRequest(update));
+  const saved = await platform.PUT(jsonRequest(update));
   assert.equal(saved.status, 200);
   assert.deepEqual(await saved.json(), { settings: update });
-  assert.equal((await admin.PUT(jsonRequest({ enabled: true }))).status, 400);
-
-  const teacher = settingsHandlers(store, "COACH", false);
-  assert.equal((await teacher.PUT(jsonRequest(update))).status, 403);
-  const view = await teacher.GET();
-  assert.equal(view.status, 200);
-  assert.deepEqual(await view.json(), {
+  assert.equal((await platform.PUT(jsonRequest({ enabled: true }))).status, 400);
+  assert.deepEqual(await (await platform.GET()).json(), {
+    canManage: true,
     settings: update,
     usage: { monthCostCents: 0, monthGenerations: 0 },
-    configured: false,
+    configured: true,
     model: defaultAiModel,
-    canManage: false,
   });
+});
 
+test("nobody of the school changes AI settings or sees more than on or off", async () => {
+  const store = new MemoryAiStore();
+  const settings = { enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 25 };
+  store.settings.set(organizationId, settings);
+  for (const role of ["COACH", "ADMIN", "OWNER"] as const) {
+    const handlers = settingsHandlers(store, role);
+    assert.equal((await handlers.PUT(jsonRequest({ ...settings, enabled: false }))).status, 403, role);
+    assert.deepEqual(await (await handlers.GET()).json(), { canManage: false, enabled: true }, role);
+    assert.deepEqual(await (await settingsHandlers(store, role, { configured: false }).GET()).json(), { canManage: false, enabled: false }, role);
+  }
   assert.equal((await settingsHandlers(store, "MEMBER").GET()).status, 403);
+  assert.equal((await settingsHandlers(store, "MEMBER").PUT(jsonRequest(settings))).status, 403);
+  assert.deepEqual(store.settings.get(organizationId), settings);
 });
 
 test("untrusted settings requests are rejected", async () => {
   const store = new MemoryAiStore();
   const handlers = createAiSettingsHandlers({
     ...dependencies(store, null, "OWNER"),
+    isPlatformAdmin: async () => true,
     isConfigured: () => true,
     model: () => defaultAiModel,
     isTrustedRequest: () => false,

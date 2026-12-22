@@ -196,7 +196,7 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 
 ## Beheer: AI-assistent en auditlog (v1.4.27)
 
-- AI-assistent: kaart "Zo werkt het" met drie stappen (icoon, kop, uitleg), drie tegels (aan/uit, generaties met het model, verbruik als `KProgressBar` met "%" en een waarschuwing als het budget op is) en het instellingenformulier met de schakelaar `role="switch"` en uitleg, zoals bij een klas.
+- AI-assistent: kaart "Zo werkt het" met drie stappen (icoon, kop, uitleg), en alleen voor de platformbeheerder (sinds v1.4.34) drie tegels (aan/uit, generaties met het model, verbruik als `KProgressBar` met "%" en een waarschuwing als het budget op is) en het instellingenformulier met de schakelaar `role="switch"` en uitleg, zoals bij een klas. De school ziet alleen de tegel aan/uit met een `.k-note` ernaast.
 - Auditlog: `ol.audit-events` in een kaart. Elke gebeurtenis: `KIconTile` van de soort (`auditActionCategory` in `audit-log-core.ts`; privacy in accentkleur), "**wie** · actie", waarover, en tijd · soort in klein grijs. Leeg = `KStateCard`.
 
 ## Melden (v1.4.28)

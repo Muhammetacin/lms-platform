@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.34 — 2026-12-22
+
+- AI-assistent: alleen de platformbeheerder zet de AI per school aan of uit en ziet het budget, het verbruik en het AI-model. Iedereen van de school, ook de directeur, ziet alleen of de AI aan of uit staat; de API geeft de andere gegevens niet meer aan de school.
+
 ## v1.4.29 — 2026-12-22
 
 - Overige pagina's, een melding openen (#216): kruimelpad, kop met nummer en soort, status als icoon + woord en de cursus erbij; links de beschrijving, de screenshots met de privacyregel en de tijdlijn met avatars (nieuwste eerst, reacties in een ballon), rechts de gegevens. De demoschool krijgt een melding van een leraar met tijdlijn.

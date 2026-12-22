@@ -42,7 +42,7 @@ function AiTaskPanel({ panel, address, onDraft, interfaceLanguage }: {
       <p className="ai-quiz-unavailable">
         {panel.reason === "not_configured"
           ? t("Taak maken met AI is nog niet beschikbaar: de AI-koppeling is niet ingesteld op de server.", "Yapay zekâ ile görev oluşturma henüz kullanılamıyor: yapay zekâ bağlantısı sunucuda ayarlanmadı.")
-          : t("Taak maken met AI is uitgeschakeld. De schoolbeheerder kan dit aanzetten bij Beheer → AI-assistent.", "Yapay zekâ ile görev oluşturma devre dışı. Okul yöneticisi bunu Yönetim → Yapay zekâ asistanı bölümünden açabilir.")}
+          : t("Taak maken met AI is uitgeschakeld. Alleen de platformbeheerder kan dit voor de school aanzetten.", "Yapay zekâ ile görev oluşturma devre dışı. Bunu okul için yalnızca platform yöneticisi açabilir.")}
       </p>
     );
   }
