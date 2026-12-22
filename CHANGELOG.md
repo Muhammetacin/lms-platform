@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.28 — 2026-12-22
+
+- Overige pagina's, Melden (#216): het meldvenster toont de soort als zes tegels met icoon en uitleg, laat alleen de nodige velden zien, en zet de waarschuwing over leerlinggegevens vlak boven de knoppen. Na het versturen: een bevestiging met het meldingsnummer en wat er nu gebeurt in vier stappen. Nieuw gedeeld uitlegkader `.k-note` (info en waarschuwing).
+
 ## v1.4.27 — 2026-12-21
 
 - Beheer deel 2, AI-assistent en auditlog (#215): de AI-pagina legt in drie stappen uit hoe een voorstel werkt, toont status, generaties en het verbruik van het maandbudget als balk, en heeft de schakelaar met uitleg zoals bij een klas. De auditlog is een lijst van gebeurtenissen met een icoon per soort (leden, privacy, klassen, cursussen, klasbadges, klasboek, school), wie, wat, waarover en wanneer. De demoschool krijgt een korte auditgeschiedenis.

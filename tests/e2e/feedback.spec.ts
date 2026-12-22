@@ -7,10 +7,16 @@ test("staff report a bug with a screenshot and the directeur reads it", async ({
   await login(page, e2e.users.adminA);
   await page.goto("/admin/courses");
   await page.getByRole("button", { name: "Melden" }).first().click();
-  const dialog = page.getByRole("dialog", { name: "Melding doen" });
+  const dialog = page.getByRole("dialog", { name: "Bug, idee of vraag melden" });
   await expect(dialog).toBeVisible();
-  // The category uses the themed dropdown; the send button stays in view while the fields scroll.
-  await expect(dialog.getByRole("combobox", { name: "Soort melding" })).toHaveText("Bug");
+  // v1.4.28 (#216): the kind is a group of tiles (Bug first); the send button stays in view while the fields scroll.
+  const kinds = dialog.getByRole("group", { name: "Wat wil je melden?" });
+  await expect(kinds.getByRole("radio")).toHaveCount(6);
+  await expect(kinds.getByRole("radio", { name: /^Bug/ })).toBeChecked();
+  await kinds.getByRole("radio", { name: /^Vraag/ }).check({ force: true });
+  await expect(dialog.getByLabel("Stappen om het na te doen")).toHaveCount(0);
+  await kinds.getByText("Bug", { exact: true }).click();
+  await expect(kinds.getByRole("radio", { name: /^Bug/ })).toBeChecked();
   await expect(dialog.getByRole("button", { name: "Melding versturen" })).toBeInViewport();
   await dialog.getByLabel("Titel").fill(title);
   await dialog.getByLabel("Beschrijving").fill("Na Opslaan gebeurt er niets.");

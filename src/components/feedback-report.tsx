@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent } from "react";
 import { CourseBuilderSelect } from "@/components/course-builder-select";
-import { UiIcon } from "@/components/ui-icon";
+import { KIconTile } from "@/components/kademe-ui";
+import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import { useInterfaceLanguage } from "@/components/interface-language-context";
 import {
   FEEDBACK_LIMITS,
@@ -21,6 +22,22 @@ type Shot = { key: string; file: File; name: string; url: string };
 type Sent = { id: string; number: number; failedUploads: number };
 
 const megabytes = FEEDBACK_LIMITS.attachmentMaxBytes / 1024 / 1024;
+
+// v1.4.28 (#216): elke soort is een tegel met icoon en een korte uitleg.
+const categoryIcons: Record<FeedbackCategory, UiIconName> = {
+  BUG: "alert", FEATURE: "sparkle", CHANGE: "refresh", UX: "lamp", QUESTION: "info", LESSON_CONTENT: "book",
+};
+
+function categoryHint(category: FeedbackCategory, t: (nl: string, tr: string) => string) {
+  return {
+    BUG: t("Iets werkt niet zoals het hoort.", "Bir şey olması gerektiği gibi çalışmıyor."),
+    FEATURE: t("Iets nieuws dat Kademe nog niet kan.", "Kademe'nin henüz yapamadığı yeni bir şey."),
+    CHANGE: t("Iets dat er al is, maar anders moet.", "Zaten var ama farklı olmalı."),
+    UX: t("Iets dat makkelijker of duidelijker kan.", "Daha kolay veya daha anlaşılır olabilir."),
+    QUESTION: t("Je weet niet hoe iets werkt.", "Bir şeyin nasıl çalıştığını bilmiyorsunuz."),
+    LESSON_CONTENT: t("Spelfout, fout antwoord, kapotte link.", "Yazım hatası, yanlış cevap, bozuk bağlantı."),
+  }[category];
+}
 
 /** LMS-145: "Melden" button with the report dialog (Regie-style). For teachers and up. */
 export function FeedbackReportButton({ variant = "header", canView = false }: {
@@ -182,49 +199,82 @@ export function FeedbackReportDialog({ onClose, canView = false }: { onClose(): 
     <dialog ref={dialogRef} className="fb-dialog" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); if (!pending) close(); }}
       onPaste={sent ? undefined : onPaste}>
       {sent ? (
-        <div className="fb-dialog-body">
+        <div className="fb-dialog-body fb-thanks">
           <div className="fb-dialoghead">
-            <h2 id={titleId}>{t("Bedankt voor je melding", "Bildiriminiz için teşekkürler")}</h2>
-            <button type="button" className="fb-close" onClick={close} aria-label={t("Sluiten", "Kapat")}>×</button>
+            <span className="fb-thanks-icon" aria-hidden="true"><UiIcon name="checkCircle" /></span>
+            <button type="button" className="fb-close" onClick={close} aria-label={t("Sluiten", "Kapat")}><UiIcon name="close" /></button>
           </div>
-          <p className="fb-sent">
-            {canView
-              ? t(`Je melding staat geregistreerd als ${feedbackTicketCode(sent.number)}. Je volgt de status onder Meldingen.`,
-                `Bildiriminiz ${feedbackTicketCode(sent.number)} olarak kaydedildi. Durumunu Bildirimler bölümünden takip edebilirsiniz.`)
-              : t(`Je melding staat geregistreerd als ${feedbackTicketCode(sent.number)}. De directeur en het Kademe-team bekijken ze.`,
-                `Bildiriminiz ${feedbackTicketCode(sent.number)} olarak kaydedildi. Müdür ve Kademe ekibi inceleyecek.`)}
-          </p>
-          {sent.failedUploads > 0 ? (
-            <p className="fb-notice" role="alert">
-              {canView
-                ? t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. Je kunt ze op de meldingspagina opnieuw toevoegen.`,
-                  `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirim sayfasından tekrar ekleyebilirsiniz.`)
-                : t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. De melding zelf is wel verstuurd.`,
-                  `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirimin kendisi gönderildi.`)}
+          <div className="fb-fields">
+            <div className="fb-wide">
+              <h2 id={titleId}>{t("Bedankt voor je melding", "Bildiriminiz için teşekkürler")}</h2>
+              <p className="fb-sent">
+                {t("Je melding staat geregistreerd als ", "Bildiriminiz ")}
+                <strong className="fb-ticket-code">{feedbackTicketCode(sent.number)}</strong>
+                {t(". Bewaar dit nummer als je erover wilt praten.", " olarak kaydedildi. Konuşmak isterseniz bu numarayı saklayın.")}
+              </p>
+            </div>
+            {sent.failedUploads > 0 ? (
+              <p className="fb-notice fb-wide" role="alert">
+                {canView
+                  ? t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. Je kunt ze op de meldingspagina opnieuw toevoegen.`,
+                    `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirim sayfasından tekrar ekleyebilirsiniz.`)
+                  : t(`${sent.failedUploads} screenshot(s) konden niet worden opgeslagen. De melding zelf is wel verstuurd.`,
+                    `${sent.failedUploads} ekran görüntüsü kaydedilemedi. Bildirimin kendisi gönderildi.`)}
+              </p>
+            ) : null}
+            <div className="fb-wide">
+              <h3 className="fb-steps-title">{t("Wat gebeurt er nu?", "Şimdi ne olacak?")}</h3>
+              <ol className="fb-steps">
+                {[
+                  [t("Nieuw", "Yeni"), t("Je melding staat in de wachtrij.", "Bildiriminiz sırada.")],
+                  [t("In beoordeling", "İnceleniyor"), t("Kademe bekijkt wat er nodig is.", "Kademe neyin gerektiğine bakıyor.")],
+                  [t("Gepland of in uitvoering", "Planlandı veya yapılıyor"), t("We werken eraan.", "Üzerinde çalışıyoruz.")],
+                  [t("Afgesloten", "Kapatıldı"), t("Opgelost, of we leggen uit waarom niet.", "Çözüldü ya da nedenini açıklıyoruz.")],
+                ].map(([step, text], index) => (
+                  <li key={step} data-done={index === 0 || undefined}>
+                    <span className="fb-step-number" aria-hidden="true">{index === 0 ? <UiIcon name="check" /> : index + 1}</span>
+                    <span><strong>{step}</strong><span>{text}</span></span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <p className="k-note fb-wide" data-tone="info">
+              <UiIcon name="bell" />
+              <span>{canView
+                ? t("Verandert de status, dan zie je dat onder Meldingen.", "Durum değişirse bunu Bildirimler altında görürsünüz.")
+                : t("De directeur en het Kademe-team bekijken je melding.", "Müdür ve Kademe ekibi bildiriminizi inceleyecek.")}</span>
             </p>
-          ) : null}
+          </div>
           <div className="fb-dialogfoot">
-            <button type="button" onClick={close}>{t("Sluiten", "Kapat")}</button>
-            {canView ? <a className="fb-primary" href={`/admin/feedback/${sent.id}`}>{t("Melding bekijken", "Bildirimi görüntüle")}</a> : null}
+            <button type="button" className="secondary-action" onClick={close}>{t("Sluiten", "Kapat")}</button>
+            {canView ? <a className="primary-action ui-action-with-icon" href={`/admin/feedback/${sent.id}`}><UiIcon name="view" />{t("Melding bekijken", "Bildirimi görüntüle")}</a> : null}
           </div>
         </div>
       ) : (
         <form className="fb-dialog-body" onSubmit={submit} noValidate={false}>
           <div className="fb-dialoghead">
-            <div>
-              <h2 id={titleId}>{t("Melding doen", "Bildirim yap")}</h2>
-              <p>{t("Een bug, idee, wijziging of vraag over Kademe.", "Kademe hakkında bir hata, fikir, değişiklik veya soru.")}</p>
+            <KIconTile icon="flag" size={56} />
+            <div className="fb-dialoghead-text">
+              <h2 id={titleId}>{t("Bug, idee of vraag melden", "Hata, fikir veya soru bildir")}</h2>
+              <p>{t("Je rol, school en deze pagina weten we al van je account.", "Rolünüzü, okulunuzu ve bu sayfayı hesabınızdan biliyoruz.")}</p>
             </div>
-            <button type="button" className="fb-close" onClick={close} aria-label={t("Sluiten", "Kapat")} disabled={pending}>×</button>
+            <button type="button" className="fb-close" onClick={close} aria-label={t("Sluiten", "Kapat")} disabled={pending}><UiIcon name="close" /></button>
           </div>
 
           <div className="fb-fields">
-            <div className="fb-field fb-wide">
-              <span id={`${titleId}-category`}>{t("Soort melding", "Bildirim türü")}</span>
-              <CourseBuilderSelect<FeedbackCategory> id={`${titleId}-category-select`} labelId={`${titleId}-category`} name="category"
-                value={category} onValueChange={setCategory}
-                options={feedbackCategories.map((value) => ({ value, label: feedbackCategoryLabel(value, language) }))} />
-            </div>
+            <fieldset className="fb-wide fb-kinds">
+              <legend>{t("Wat wil je melden?", "Ne bildirmek istiyorsunuz?")}</legend>
+              <div className="fb-kind-grid">
+                {feedbackCategories.map((value) => (
+                  <label key={value} className="fb-kind">
+                    <input type="radio" name="category" value={value} checked={category === value} disabled={pending}
+                      onChange={() => setCategory(value)} />
+                    <span className="fb-kind-title"><UiIcon name={categoryIcons[value]} />{feedbackCategoryLabel(value, language)}</span>
+                    <small>{categoryHint(value, t)}</small>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             {category === "LESSON_CONTENT" ? (
               <>
@@ -276,7 +326,7 @@ export function FeedbackReportDialog({ onClose, canView = false }: { onClose(): 
             ) : null}
 
             <div className="fb-wide">
-              <span className="fb-label">{t("Screenshots", "Ekran görüntüleri")}</span>
+              <span className="fb-label">{t("Screenshots", "Ekran görüntüleri")} <span className="fb-optional">{t("(mag, hoeft niet)", "(isteğe bağlı)")}</span></span>
               <div className={`fb-drop${dragging ? " fb-drop--active" : ""}`}
                 onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
                 onDragLeave={() => setDragging(false)} onDrop={onDrop}>
@@ -303,8 +353,6 @@ export function FeedbackReportDialog({ onClose, canView = false }: { onClose(): 
                   ))}
                 </ul>
               ) : null}
-              <p className="fb-hint">{t("Zet geen privégegevens van leerlingen in een screenshot als dat niet nodig is.",
-                "Gerekli değilse ekran görüntüsünde öğrencilerin kişisel bilgilerini göstermeyin.")}</p>
             </div>
 
             <details className="fb-wide fb-context">
@@ -327,8 +375,15 @@ export function FeedbackReportDialog({ onClose, canView = false }: { onClose(): 
 
           {error ? <p className="fb-error" role="alert">{error}</p> : null}
           <div className="fb-dialogfoot">
-            <button type="button" onClick={close} disabled={pending}>{t("Annuleren", "İptal")}</button>
-            <button type="submit" className="fb-primary" disabled={pending}>{pending ? t("Versturen…", "Gönderiliyor…") : t("Melding versturen", "Bildirimi gönder")}</button>
+            <p className="k-note" data-tone="warning">
+              <UiIcon name="alert" />
+              <span>{t("Laat in een screenshot geen namen of gegevens van leerlingen zien als dat niet nodig is.",
+                "Gerekli değilse ekran görüntüsünde öğrencilerin adlarını veya bilgilerini göstermeyin.")}</span>
+            </p>
+            <div className="fb-dialog-actions">
+              <button type="button" className="secondary-action" onClick={close} disabled={pending}>{t("Annuleren", "İptal")}</button>
+              <button type="submit" className="primary-action ui-action-with-icon" disabled={pending}><UiIcon name="arrow" />{pending ? t("Versturen…", "Gönderiliyor…") : t("Melding versturen", "Bildirimi gönder")}</button>
+            </div>
           </div>
         </form>
       )}

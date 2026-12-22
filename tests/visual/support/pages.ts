@@ -31,6 +31,13 @@ export type VisualPage = {
   viewportOnly?: boolean;
 };
 
+/** v1.4.28: Melden staat op de telefoon in de menulade. */
+async function openFeedbackDialog(page: Page) {
+  const menu = page.getByRole("button", { name: "Menu openen" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: "Melden" }).filter({ visible: true }).first().click();
+}
+
 /** v1.4.14: de quiz die de leerling halverwege nu moet maken (lesregel met status "nu"). */
 async function currentQuizHref(page: Page) {
   const course = await busyCourseHref(page);
@@ -137,6 +144,14 @@ export const visualPages: VisualPage[] = [
   { name: "leerlingen-en-leraren", role: "schoolbeheerder", path: "/admin/employees" },
   // v1.4.26 (#215d): rapportage met tegels, weekgrafiek en cursuslijst.
   { name: "rapportage", role: "schoolbeheerder", path: "/admin/reports", key: true },
+  // v1.4.28 (#216): het meldvenster open boven Cursussen.
+  {
+    name: "melden", role: "leraar", path: "/admin/courses", viewportOnly: true,
+    prepare: async (page) => {
+      await openFeedbackDialog(page);
+      await page.getByRole("dialog", { name: "Bug, idee of vraag melden" }).waitFor();
+    },
+  },
   // v1.4.27 (#215d): AI-assistent (instellingen) en auditlog (alleen de directeur).
   { name: "ai-assistent", role: "schoolbeheerder", path: "/admin/ai" },
   { name: "auditlog", role: "platformbeheerder", path: "/admin/audit" },
