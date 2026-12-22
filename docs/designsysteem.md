@@ -204,3 +204,8 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 - Uitlegkader `.k-note` (gedeeld): icoon + zin, `data-tone="info"` (primaire rand) of `"warning"` (oranje rand, oranje icoon); de tekst blijft altijd inktkleur.
 - Meldvenster: kop met `KIconTile` vlag, titel "Bug, idee of vraag melden" en sluitknop van 44px. De soort is een `fieldset` met zes radiotegels (icoon, woord, uitleg; gekozen = groene rand + lichte vulling, niet alleen kleur). De waarschuwing over leerlinggegevens staat vast onderaan, boven Annuleren en Melding versturen.
 - Bevestiging: groen vinkje in een tegel van 64px, het meldingsnummer (breekt niet af), "Wat gebeurt er nu?" als vier genummerde stappen (de eerste afgevinkt) en een info-kader.
+
+## Een melding openen (v1.4.29)
+
+- Kop: `KCrumbs` (Meldingen › KD-nummer), eyebrow "KD-nummer · soort", h1 (28-36px), status als `KStatusText` (Nieuw = info, In beoordeling = waarschuwing, Gepland = klok, In uitvoering = afspelen, Opgeleverd = vinkje, Afgewezen = kruis) en de cursus als grijs label met icoon.
+- Twee kolommen (onder 960px onder elkaar): beschrijving, screenshots (met slotje en de bewaarregel) en tijdlijn; rechts de gegevens als lijst. De tijdlijn toont nieuwste eerst, elke regel met `KAvatar`, "**naam** wat er gebeurde" en de tijd; een reactie staat in een ballon.

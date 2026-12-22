@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v1.4.29 — 2026-12-22
+
+- Overige pagina's, een melding openen (#216): kruimelpad, kop met nummer en soort, status als icoon + woord en de cursus erbij; links de beschrijving, de screenshots met de privacyregel en de tijdlijn met avatars (nieuwste eerst, reacties in een ballon), rechts de gegevens. De demoschool krijgt een melding van een leraar met tijdlijn.
+
 ## v1.4.28 — 2026-12-22
 
 - Overige pagina's, Melden (#216): het meldvenster toont de soort als zes tegels met icoon en uitleg, laat alleen de nodige velden zien, en zet de waarschuwing over leerlinggegevens vlak boven de knoppen. Na het versturen: een bevestiging met het meldingsnummer en wat er nu gebeurt in vier stappen. Nieuw gedeeld uitlegkader `.k-note` (info en waarschuwing).

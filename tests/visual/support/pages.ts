@@ -152,6 +152,16 @@ export const visualPages: VisualPage[] = [
       await page.getByRole("dialog", { name: "Bug, idee of vraag melden" }).waitFor();
     },
   },
+  // v1.4.29 (#216): een melding openen (de demomelding van Elif, via Hele school).
+  {
+    name: "melding", role: "platformbeheerder", key: true,
+    path: async (page) => {
+      await page.goto("/admin/feedback?scope=school");
+      const href = await page.getByRole("link", { name: "Quiz telt een goed antwoord als fout" }).first().getAttribute("href");
+      if (!href) throw new Error("No demo feedback ticket found.");
+      return href;
+    },
+  },
   // v1.4.27 (#215d): AI-assistent (instellingen) en auditlog (alleen de directeur).
   { name: "ai-assistent", role: "schoolbeheerder", path: "/admin/ai" },
   { name: "auditlog", role: "platformbeheerder", path: "/admin/audit" },
