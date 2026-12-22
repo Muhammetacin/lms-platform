@@ -65,7 +65,7 @@ test("switching schools rejects changes from an old tab", async ({ page, context
   const staleTab = await context.newPage();
   try {
     await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
-    await login(page, e2e.users.ownerA);
+    await login(page, e2e.users.ownerA, "/platform");
     await staleTab.goto("/admin/courses/new");
     await staleTab.getByLabel("Titel").fill(staleTitle);
     await staleTab.getByLabel("Beschrijving").fill("Mag niet in de nieuwe school worden opgeslagen.");
@@ -96,7 +96,10 @@ test("only platform administrators can create, remove and restore organizations"
   const memberContext = await browser.newContext({ baseURL });
   try {
     await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
-    await login(page, e2e.users.ownerA);
+    await login(page, e2e.users.ownerA, "/platform");
+    // v1.4.35 (#216): de platformbeheerder begint op de eigen startpagina.
+    await expect(page.getByRole("heading", { name: "Te doen" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Start", exact: true })).toHaveAttribute("aria-current", "page");
     await page.goto("/organizations");
     const external = organizationRow(page, e2e.organizationB.name);
     await expect(external).toBeVisible();
@@ -227,7 +230,7 @@ test("the platform administrator opens every school as directeur without a membe
       WHERE u.email = $1 AND m."organizationId" = $2
     `, [e2e.users.ownerA.email, e2e.organizationB.id]);
     expect(rows[0].count).toBe(0);
-    await login(page, e2e.users.ownerA);
+    await login(page, e2e.users.ownerA, "/platform");
     await page.goto("/organizations");
     await organizationRow(page, e2e.organizationB.name).getByRole("button", { name: `Beheren: ${e2e.organizationB.name}` }).click();
     await expect(page).toHaveURL("/admin");

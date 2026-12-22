@@ -28,6 +28,7 @@ Schooltaal: in de code en de database heten de begrippen anders. De vertaling:
 - Hij staat daardoor nooit in lijsten van leerlingen, leraren, klassen of rapporten. In de kop ziet hij "Platformbeheerder" in plaats van een schoolrol.
 - Alleen de platformbeheerder kan scholen **aanmaken**, op inactief zetten, weer activeren, **archiveren** en terugzetten (pagina `/organizations`).
 - **De scholenpagina (`/organizations`, menu Scholen) is alleen voor de platformbeheerder** (sinds v1.2.13). Een directeur, schoolbeheerder, leraar of leerling ziet het menu niet; wie de pagina toch opent, gaat naar het beheer (personeel) of naar `/learn` (leerling). Wie in meer scholen lid is, kan daardoor zelf niet meer wisselen en komt in zijn standaardschool.
+- **Startpagina** (sinds v1.4.35): na het aanmelden komt de platformbeheerder op `/platform` (menu Platform › Start), niet op het dashboard van een school. Daar staat eerst wat aandacht vraagt (nieuwe meldingen met de oudste en het aantal met prioriteit hoog of dringend, inactieve scholen), dan cijfers over alle scholen samen (scholen, open meldingen, leerlingen, urgente bugs) en de drie laatste open meldingen. Alleen de platformbeheerder ziet deze pagina; de groep Platform staat voor hem bovenaan de zijbalk.
 - Alleen de platformbeheerder kan iemand tot **directeur** benoemen of een directeur een andere rol geven.
 - Al zijn acties komen in het auditlog van de betreffende school.
 - Een school definitief wissen kan niemand (nog niet gebouwd).
