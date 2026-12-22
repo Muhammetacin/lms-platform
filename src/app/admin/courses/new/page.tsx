@@ -7,9 +7,10 @@ import {
 } from "@/components/admin-portal-view";
 import { CreateCoursePageView } from "@/components/course-management-view";
 import { CourseForm } from "@/components/course-form";
-import { AiCourseCreator, type AiAvailability } from "@/components/ai-course-creator";
+import { AiCourseCreator, type AiAvailability, type AiCourseDraft } from "@/components/ai-course-creator";
+import { storedAiCourse } from "@/lib/ai-course-core";
 import { getAdminPortalAccess } from "@/lib/admin-portal-server";
-import { getAiAvailability } from "@/lib/ai-generation-server";
+import { getAiAvailability, getAiProposalForBuilder } from "@/lib/ai-generation-server";
 import "@/components/quiz.css";
 import "@/components/ai-quiz.css";
 
@@ -21,7 +22,8 @@ export async function generateMetadata() {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export default async function NewCoursePage() {
+export default async function NewCoursePage({ searchParams }: { searchParams: Promise<{ voorstel?: string | string[] }> }) {
+  const { voorstel } = await searchParams;
   const language = await readInterfaceLanguage();
   const access = await getAdminPortalAccess();
   if (access.kind === "unauthenticated") redirect("/login");
@@ -30,13 +32,18 @@ export default async function NewCoursePage() {
 
   // LMS-132: the AI panel only shows for staff who may manage courses.
   let availability: AiAvailability | null = null;
+  let initialDraft: AiCourseDraft | null = null;
   try {
     availability = await getAiAvailability();
+    // v1.6.1: a course outline from "Eerder gemaakt" opens here as a preview.
+    const proposal = typeof voorstel === "string" ? await getAiProposalForBuilder(voorstel, { builder: "course" }) : null;
+    const outline = proposal ? storedAiCourse(proposal.output) : null;
+    if (proposal && outline) initialDraft = { generationId: proposal.id, course: outline };
   } catch {
     availability = null;
   }
 
   return <CreateCoursePageView language={language}
-    aiPanel={availability ? <AiCourseCreator availability={availability} /> : null}
+    aiPanel={availability ? <div id="ai-course"><AiCourseCreator availability={availability} initialDraft={initialDraft} /></div> : null}
     form={<CourseForm mode="create" />} />;
 }

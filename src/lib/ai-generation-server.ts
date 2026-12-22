@@ -17,6 +17,7 @@ import { createPrismaAiCourseStore } from "@/lib/ai-course-prisma-store";
 import { createPrismaAiTaskStore } from "@/lib/ai-task-prisma-store";
 import { createAiProposalHandlers, getAiProposal, listAiProposals } from "@/lib/ai-proposals-core";
 import { createPrismaAiProposalStore } from "@/lib/ai-proposals-prisma-store";
+import { listAiWorkplaceCourses } from "@/lib/ai-workplace-prisma-store";
 import { requireTenantContext } from "@/lib/tenant-context";
 
 function apiKey() {
@@ -154,4 +155,29 @@ export function getAiProposalList() {
 
 export function getAiProposalDetail(id: string) {
   return getAiProposal(proposalDependencies, id);
+}
+
+/** v1.6.1: everything the AI-werkplek page needs; the caller handles access errors. */
+export async function getAiWorkplace() {
+  const view = await loadAiSettingsView(settingsDependencies);
+  const tenant = await requireTenantContext();
+  const { db } = await import("@/lib/db");
+  const [courses, proposals] = await Promise.all([
+    listAiWorkplaceCourses(db, tenant.organizationId),
+    listAiProposals(proposalDependencies),
+  ]);
+  return { view, courses, proposals, role: tenant.role };
+}
+
+/**
+ * v1.6.1: a proposal from "Eerder gemaakt" or the AI-werkplek, opened in the builder it was made for.
+ * Only a proposal that still waits for review, of the right kind and for this lesson; otherwise null.
+ */
+export async function getAiProposalForBuilder(id: string | undefined, expected: { builder: "quiz" | "task" | "course"; lessonId?: string }) {
+  if (!id) return null;
+  const proposal = await getAiProposal(proposalDependencies, id).catch(() => null);
+  if (!proposal || proposal.status !== "review" || proposal.output === null) return null;
+  const builder = proposal.kind === "COURSE" ? "course" : proposal.kind === "TASK" ? "task" : "quiz";
+  if (builder !== expected.builder || (expected.lessonId && proposal.lessonId !== expected.lessonId)) return null;
+  return proposal;
 }

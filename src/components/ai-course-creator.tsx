@@ -20,7 +20,8 @@ import { FilePicker } from "@/components/file-picker";
 
 export type AiAvailability = { available: boolean; reason: "ready" | "not_configured" | "disabled" };
 
-type Draft = { generationId: string; course: AiCourseOutline };
+export type AiCourseDraft = { generationId: string; course: AiCourseOutline };
+type Draft = AiCourseDraft;
 
 function readBase64(file: File) {
   return new Promise<string>((resolve, reject) => {
@@ -36,7 +37,15 @@ function inRange(value: string, max: number) {
   return Number.isInteger(number) && number >= 1 && number <= max ? number : null;
 }
 
-export function AiCourseCreator({ availability }: { availability: AiAvailability }) {
+/**
+ * variant "plain" (v1.6.1): inside the AI-werkplek, without the fold-out panel.
+ * initialDraft: an earlier proposal opened from "Eerder gemaakt".
+ */
+export function AiCourseCreator({ availability, variant = "panel", initialDraft = null }: {
+  availability: AiAvailability;
+  variant?: "panel" | "plain";
+  initialDraft?: AiCourseDraft | null;
+}) {
   const interfaceLanguage = useInterfaceLanguage();
   const t = interfaceText(interfaceLanguage);
   const router = useRouter();
@@ -49,7 +58,7 @@ export function AiCourseCreator({ availability }: { availability: AiAvailability
   const [file, setFile] = useState<File | null>(null);
   const [pending, setPending] = useState<"generate" | "create" | null>(null);
   const [error, setError] = useState("");
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(initialDraft);
 
   async function send(path: string, body: unknown) {
     const response = await tenantFetch(path, {
@@ -140,9 +149,8 @@ export function AiCourseCreator({ availability }: { availability: AiAvailability
     );
   }
 
-  return (
-    <details className="ai-quiz-panel" open>
-      <summary>{t("Cursus maken met AI", "Yapay zekâ ile kurs oluştur")}</summary>
+  const content = (
+    <>
       <form className="ai-quiz-form" onSubmit={generate} noValidate>
         <fieldset disabled={pending !== null}>
           <div className="form-field">
@@ -235,6 +243,13 @@ export function AiCourseCreator({ availability }: { availability: AiAvailability
           </div>
         </section>
       ) : null}
+    </>
+  );
+  if (variant === "plain") return <div className="k-card ai-course-plain">{content}</div>;
+  return (
+    <details className="ai-quiz-panel" open>
+      <summary>{t("Cursus maken met AI", "Yapay zekâ ile kurs oluştur")}</summary>
+      {content}
     </details>
   );
 }
