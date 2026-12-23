@@ -5,6 +5,8 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
+import { aiWorkplaceHref } from "@/lib/ai-workplace-core";
+import { UiIcon } from "@/components/ui-icon";
 import { AiProposalBanner } from "@/components/ai-proposal-banner";
 import { AiTaskAuthoring, type AiTaskDraft } from "@/components/ai-task-authoring";
 import { CourseTaskForm } from "@/components/course-task-form";
@@ -54,6 +56,13 @@ export default async function ReviewTaskPage({ params, searchParams }: {
       <div className="admin-page quiz-page">
         <Link className="back-link" href={`/admin/courses/${address.courseId}`}>{t("← Terug naar cursus", "← Kursa dön")}</Link>
         <PageHeader title={authoring.title} eyebrow={t("Taak opstellen", "Görev hazırlama")} />
+        {panel.available && !initialDraft ? (
+          <p className="ai-workplace-entry">
+            <Link className="secondary-action ui-action-with-icon" href={aiWorkplaceHref("TASK", address.courseId, address.lessonId)} prefetch={false}>
+              <UiIcon name="sparkle" />{t("Met de AI-assistent", "Yapay zekâ asistanıyla")}
+            </Link>
+          </p>
+        ) : null}
         {initialDraft ? <AiProposalBanner generationId={initialDraft.generationId} returnHref={`/admin/courses/${address.courseId}/tasks/${address.lessonId}`}
           subject={t("de opdracht", "ödevi")} /> : null}
         <AiTaskAuthoring address={address} task={{ instructions: authoring.instructions, criteria: authoring.criteria }} panel={panel} initialDraft={initialDraft} />

@@ -65,13 +65,18 @@ export function aiBuilderHref(kind: AiWorkplaceKind, courseId: string, lessonId:
 
 /** Choices passed from a lesson's "Met de AI-assistent" button: only well-formed values are kept. */
 export function parseAiWorkplacePreset(params: { soort?: string; cursus?: string; les?: string }) {
-  // An exam is made with the "Toets of examen" tile.
-  const soort = params.soort === "EXAM" ? "TEST" : params.soort;
-  const kind = aiWorkplaceKinds.includes(soort as AiWorkplaceKind) ? soort as AiWorkplaceKind : null;
+  // An exam is made with the "Toets of examen" tile, with Examen chosen.
+  const kind = aiWorkplaceKinds.includes(params.soort as AiWorkplaceKind) || params.soort === "EXAM" ? params.soort as AiWorkplaceKind : null;
   const id = /^[0-9a-f-]{36}$/i;
   return {
     kind,
     courseId: params.cursus && id.test(params.cursus) ? params.cursus : null,
     lessonId: params.les && id.test(params.les) ? params.les : null,
   };
+}
+
+/** v1.6.5: the "Met de AI-assistent" button of a builder opens the workplace with this lesson already chosen. */
+export function aiWorkplaceHref(kind: AiWorkplaceKind, courseId: string, lessonId: string) {
+  const query = new URLSearchParams({ soort: kind, cursus: courseId, les: lessonId });
+  return `/admin/ai?${query.toString()}`;
 }
