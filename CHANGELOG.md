@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.0 — 2026-12-23
+
+- Versie voor de pilotschool. Kademe heeft nu het nieuwe design (licht en donker, alle pagina's voor telefoon, tablet en computer), de AI-werkplek (maken, eerder gemaakt, nakijken in de gewone bouwer, gebruik als percentage) en de pilotpunten (schoolexport, tweestapslogin voor de platformbeheerder, klaar voor grote scholen). Vanaf hier telt de volgende epic als 2.1.0.
+
 ## v1.6.5 — 2026-12-22
 
 - AI-werkplek deel 3: de quiz- en opdrachtbouwer hebben de knop "Met de AI-assistent", die de werkplek opent met de cursus, les en soort al ingevuld.

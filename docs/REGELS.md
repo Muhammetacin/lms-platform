@@ -4,7 +4,7 @@ Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, 
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
-> **Versienummers** (vanaf 12 december 2026, besluit Muhammet): `MAJOR.MINOR.PATCH`. Elke **epic** verhoogt MINOR met 1 en zet PATCH op 0 (de eerste PR van de epic krijgt bv. 1.1.0). Elk volgend **ticket** binnen die epic verhoogt PATCH (1.1.1, 1.1.2 …). Een losse PR buiten een epic verhoogt PATCH van de huidige versie. Na **15 epics** volgt een echte major release: MAJOR +1, MINOR en PATCH op 0. Elke PR werkt `package.json`, `src/lib/release-version.ts` en `CHANGELOG.md` bij.
+> **Versienummers** (vanaf 12 december 2026, besluit Muhammet): `MAJOR.MINOR.PATCH`. Elke **epic** verhoogt MINOR met 1 en zet PATCH op 0 (de eerste PR van de epic krijgt bv. 1.1.0). Elk volgend **ticket** binnen die epic verhoogt PATCH (1.1.1, 1.1.2 …). Een losse PR buiten een epic verhoogt PATCH van de huidige versie. Na **15 epics** volgt een echte major release: MAJOR +1, MINOR en PATCH op 0. Elke PR werkt `package.json`, `src/lib/release-version.ts` en `CHANGELOG.md` bij. **Eenmalige uitzondering:** v2.0.0 (23 december 2026, besluit Muhammet) is de versie voor de pilotschool, uitgebracht na het nieuwe design, de AI-werkplek en de pilotpunten. Daarna geldt het schema weer: de volgende epic wordt 2.1.0 en de teller van 15 epics begint opnieuw bij 2.0.0.
 
 Schooltaal: in de code en de database heten de begrippen anders. De vertaling:
 
