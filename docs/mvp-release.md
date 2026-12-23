@@ -2,7 +2,9 @@
 
 ## Current state
 
-The public release and pilot require CEO acceptance. A source merge authorizes integration. It does not constitute a deployment, operational sign-off or pilot invitation. Store the final reviewed commit, CI run and reasons for any exclusions in the release record on the associated GitHub pull request.
+Version 2.0.0 (23 December 2026) is the version meant for the pilot school. There is no production environment yet; `main` runs on staging. The open work is in issues #35 (production) and #36 (pilot).
+
+The public release and pilot require Muhammet's (CEO) acceptance. A source merge authorizes integration. It does not constitute a deployment, operational sign-off or pilot invitation. Store the final reviewed commit, CI run and reasons for any exclusions in the release record on the associated GitHub pull request.
 
 | Gate | Required evidence |
 |---|---|
@@ -13,6 +15,8 @@ The public release and pilot require CEO acceptance. A source merge authorizes i
 | Audit | Retention 365 days and access (directeur and platformbeheerder via `/admin/audit`) are confirmed, see ADR-058. Schedule `pnpm db:audit-cleanup` daily. Verify a staging action produces an event with actor, organization, action, target and timestamp. |
 | Recovery | Staging backup and successful restore rehearsal. Record measured recovery time and acceptable data loss with the operational owner. |
 | Monitoring and support | Named operational owner, notification route, support contact (`SUPPORT_EMAIL`), incident response coverage and tested alerts. Health endpoint `/api/health` (200/503), see [monitoring](monitoring.md). |
+| Platform administrator | Two-factor sign-in is on (`/platform/security`) and the recovery codes are stored safely, before the first real learner is added. |
+| Retention | `pnpm db:retention-cleanup` and `pnpm db:feedback-cleanup` run daily next to `db:audit-cleanup`, after Muhammet's approval. Run each once with `--dry-run` first. |
 | Pilot | Named test organization, approved participant list, one sample course, rollback owner and explicit CEO go decision. |
 
 ## Production verification in CI

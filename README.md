@@ -1,17 +1,20 @@
-# LMS Platform
+# Kademe
 
-A multi-tenant learning platform (v1.0.4) with an Admin Portal and a Learner Portal, fully available in Dutch and Turkish.
+Kademe is a multi-tenant learning platform for schools (v2, see [CHANGELOG.md](./CHANGELOG.md)), with a school administration area and a learner area, fully available in Dutch and Turkish. The current business rules, roles and permissions are described in [docs/REGELS.md](./docs/REGELS.md) (in Dutch). In the code a school is an `Organization`, a class is a `Team` and a learner is a `MEMBER`.
 
 ## Features
 
-- **Platform and organizations:** one global platform administrator, organization selection, renaming, archiving and temporarily deactivating organizations, with tenant isolation and audit logging.
-- **Roles:** organization owner, organization administrator, coach/teacher and member/learner, with server-side authorization.
-- **People:** employee management, invitations with single-use activation, CSV import, teams and team membership.
-- **Course authoring:** courses with ordered modules and lessons, lesson media (images, video, documents), preview, publishing and taking courses offline.
-- **Learning:** course catalog with self-enrolment, assignments to members and teams, progress tracking, quizzes, tests and exams (pass mark, optional attempt limit), crosswords and practical tasks with review.
-- **Reporting:** course and learner progress reports for authorized administrators.
-- **Achievements:** badges and certificates, shareable learner profiles and a leaderboard within the organization.
-- **AI course assistant:** teachers generate a draft course outline (from a topic or PDF), a quiz, test, exam or crossword (single or multiple answers, true/false, open questions checked by the teacher), or a task with assessment criteria from text or PDF lessons (NL/TR) and review it before saving. Per-school on/off switch, monthly budget and daily limit per teacher, and a log of every AI draft with tokens and cost. Requires `ANTHROPIC_API_KEY` on the server; default model `claude-sonnet-5-5`.
+- **Platform and schools:** one global platform administrator with full access to every school, a start page with what needs attention, creating, deactivating, archiving and restoring schools, two-factor sign-in, tenant isolation and audit logging.
+- **Roles:** director (`OWNER`), school administrator (`ADMIN`), teacher (`COACH`) and learner (`MEMBER`), with server-side authorization.
+- **People and classes:** learner management with search and paging, invitations with single-use activation (one by one or for a whole class), CSV import with a class column, password reset, and classes that can be archived.
+- **Course authoring:** courses with ordered modules and lessons, lesson media (images, documents and video links; video upload is switched off during the pilot), preview, publishing and taking courses offline.
+- **Learning:** course catalog with self-enrolment, assignments to learners and classes, progress tracking, quizzes, tests and exams (pass mark, optional attempt limit), crosswords and practical tasks. Teachers review submitted work on one page.
+- **Classbook:** attendance per lesson, lesson notes and homework, with a weekly overview for the learner (and a parent through the learner's account). Switched on per school.
+- **Rewards:** XP and 99 levels, trophies, course badges and certificates, class badges awarded by the teacher, and a leaderboard within the learner's own class. Classmates see someone's rewards only when that learner turns this on.
+- **Reporting:** monthly and school-year figures, progress per course and CSV download for the director and school administrators.
+- **AI assistant:** one workplace where teachers generate a draft quiz, test, exam, crossword, task or course outline from lessons or a PDF (NL/TR) and review it in the regular editor before saving. The platform administrator switches it on per school and sets the model, monthly budget and daily limit; the school only sees its usage as a percentage. No learner data is sent to the AI. Requires `ANTHROPIC_API_KEY` on the server; default model `claude-sonnet-5-5`.
+- **Reports to Kademe:** school staff report a bug, idea or question in the app and follow the answer; the platform administrator handles them in one queue.
+- **Privacy:** privacy statement that every user confirms, download of one person's data or of the whole school (zip), retention periods and the GDPR file in [docs/avg/](./docs/avg/).
 
 ## Requirements
 
@@ -39,7 +42,7 @@ Open [http://localhost:3000](http://localhost:3000) and sign in with the bootstr
 
 Transactional invitation email setup and safe local testing are documented in [Email Delivery Setup](./docs/email-delivery.md). Brevo credentials and a verified sender address are required for live sends; automated tests use a mock provider.
 
-A demo school for presentations (Weekendschool Yıldız: directeur, schoolbeheerder, leraren, klassen, leerlingen, cursussen with every quiz type, voortgang, XP, trofeeën and badges) is built with `pnpm demo:seed`; see [demo school](./docs/demo-school.md).
+A demo school for presentations (Weekendschool Yıldız: a director, school administrator, teachers, classes, learners, courses with every quiz type, progress, XP, trophies, badges and a classbook) is built with `pnpm demo:seed`; see [demo school](./docs/demo-school.md).
 
 The AI course assistant needs a server-side `ANTHROPIC_API_KEY` from the Anthropic Console (optional `AI_MODEL`, default `claude-sonnet-5-5`). Without a key the AI features stay off; automated tests use a fake generator and never call the API.
 
@@ -58,50 +61,47 @@ The AI course assistant needs a server-side `ANTHROPIC_API_KEY` from the Anthrop
 | `pnpm test:db-config` | Test database configuration validation |
 | `pnpm test:e2e` | Run real Chromium acceptance against a dedicated local `lms_platform_e2e` database |
 | `pnpm test:e2e:headed` | Run the same browser acceptance with a visible browser |
+| `pnpm test:visual` | Compare the key pages with their baseline screenshots, see [screenshot tests](./docs/schermafbeeldingstests.md) |
+| `pnpm tokens:generate` | Generate the design token stylesheet from `src/lib/design-tokens.ts` |
+| `pnpm demo:seed` | Build the demo school (never in production) |
+| `pnpm db:configure-platform-admin` | Grant the platform administrator role to an existing account |
+| `pnpm db:reset-two-factor` | Switch off two-factor sign-in when phone and recovery codes are lost |
+| `pnpm db:retention-cleanup`, `db:feedback-cleanup`, `db:audit-cleanup` | Delete data past its retention period (`--dry-run` only counts). Not scheduled yet |
 
 ## Project structure
 
 ```text
 src/app/                 App Router pages, API routes, and global styles
-src/components/          Accessible Admin, Course Builder, and Preview UI
-src/lib/                 Authentication, authorization, tenant, and Course domain logic
-tests/e2e/               Real-browser Course Epic acceptance
-docs/                    Product direction, setup, acceptance, and architecture
+src/components/          Shared Kademe components and page views
+src/lib/                 Authentication, authorization, tenant, and domain logic
+tests/e2e/               Real-browser acceptance, role and security checks
+tests/visual/            Screenshot and mobile layout checks
+docs/                    Business rules, setup, design system, GDPR file, and architecture
 tickets/                 Scoped development tickets and acceptance criteria
 .github/workflows/       Existing regression CI and browser E2E CI
 ```
 
 ## Project guidance
 
-Read [AGENT_RULES.md](./AGENT_RULES.md) before making changes. The product direction and Course Epic completion gate are in [docs/00-product-vision.md](./docs/00-product-vision.md). The [central MVP backlog](./docs/mvp-backlog.md) records the remaining epic order, dependencies, acceptance criteria, and parallel commercial planning. Windows E2E setup and the CEO’s acceptance checklist are in [docs/course-epic-local-acceptance.md](./docs/course-epic-local-acceptance.md), with browser scenarios under `tests/e2e/`. The Course Epic remains **ACCEPTANCE PENDING** until the CEO explicitly signs off on the final reviewed commit.
+Read [AGENT_RULES.md](./AGENT_RULES.md) before making changes. Every change to a rule or permission also updates [docs/REGELS.md](./docs/REGELS.md); ideas for later are in [docs/IDEEEN.md](./docs/IDEEEN.md). The product direction is in [docs/00-product-vision.md](./docs/00-product-vision.md), the visual design in [docs/designsysteem.md](./docs/designsysteem.md). The [central MVP backlog](./docs/mvp-backlog.md) is the record of the first version; open work is tracked in GitHub issues. Windows E2E setup and the CEO’s acceptance checklist are in [docs/course-epic-local-acceptance.md](./docs/course-epic-local-acceptance.md), with browser scenarios under `tests/e2e/`. The Course Epic was formally accepted on 29 November 2026.
 
-### Organisaties beheren
+### Scholen beheren
 
-Via **Organisaties** kiest een gebruiker een actief eigen lidmaatschap. De gekozen
-organisatie geldt voor de browsersessie. Beheerders en eigenaars kunnen hun eigen
-organisatie hernoemen. Bij een organisatiewissel moet een oud tabblad worden
-herladen voordat het opnieuw wijzigingen kan opslaan.
+Alleen de platformbeheerder ziet de pagina **Scholen** (`/organizations`). Daar
+maakt hij scholen aan, zet hij ze op inactief of actief, archiveert en herstelt hij
+ze, en zet hij het klasboek per school aan. In elke school die niet gearchiveerd is
+heeft hij de rechten van een directeur, zonder lidmaatschap. Alleen hij benoemt een
+directeur. Archiveren blokkeert de toegang voor iedereen; herstellen behoudt alle
+cursus-, leer- en auditgegevens.
 
-De platformbeheerrol staat los van lidmaatschappen. Alleen een databasebeheerder
-kan die rol via het veld `User.platformAdmin` aan een expliciet aangewezen,
-bestaande account toekennen of intrekken. Toekenning verloopt per omgeving en
-wordt buiten het LMS geregistreerd. De rol geeft toegang tot de organisatiecatalogus
-en beheeracties. Voor toegang tot cursussen en medewerkers blijft een actief
-lidmaatschap nodig. Wie een organisatie aanmaakt, wordt daar eigenaar.
-
-Verwijderen archiveert de organisatie en blokkeert toegang voor leden. Een
-platformbeheerder kan de organisatie herstellen met behoud van cursus-,
-leer- en auditgegevens. Aanmaken, hernoemen, verwijderen en herstellen
-worden vastgelegd in het auditlog.
+De schoolnaam wijzigt de directeur (of de platformbeheerder) op het dashboard bij
+**Schoolgegevens**. Daar downloadt hij ook alle gegevens van de school.
 
 Er kan per database hoogstens één platformbeheerder zijn. Stel voor een
-bestaand, geactiveerd LMS-account `LMS_PLATFORM_ADMIN_EMAIL` in en voer na
+bestaand, geactiveerd account `LMS_PLATFORM_ADMIN_EMAIL` in en voer na
 de migraties `pnpm db:configure-platform-admin` uit. Het commando kan opnieuw
 worden uitgevoerd voor hetzelfde account. Een wissel vereist dat een
-databasebeheerder de vorige toekenning eerst intrekt.
+databasebeheerder de vorige toekenning eerst intrekt. Zet de tweestapslogin aan
+(`/platform/security`) vóór de eerste echte leerling in Kademe staat.
 
-Via een medewerkersprofiel wijst een organisatie-eigenaar extra
-organisatiebeheerders aan. Eigenaars en organisatiebeheerders kunnen een
-geactiveerd lid coach of leraar maken. Coaches beheren cursussen, teams en
-gewone medewerkers binnen hun organisatie. Organisatie-instellingen,
-roltoekenning en organisatiebrede rapportage zijn voor bevoegde beheerders.
+De volledige rechtentabel per rol staat in [docs/REGELS.md](./docs/REGELS.md), hoofdstuk 1.

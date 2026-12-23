@@ -12,7 +12,7 @@ LMS-021 adds a required Lesson child through `(moduleId, organizationId) → Cou
 
 ## API
 
-All routes derive tenant identity from `requireTenantContext()` and require the existing `MANAGE_COURSES` permission. OWNER and ADMIN may manage Courses; MEMBER is denied. Every query includes the trusted organization ID and route Course ID. Detail and mutation queries include the route Module ID as well. Foreign/missing/malformed Course IDs return `404 course_not_found`; a missing, foreign-tenant, wrong-Course, or malformed Module ID returns `404 module_not_found` after the Course is scoped. All responses use `Cache-Control: no-store`.
+All routes derive tenant identity from `requireTenantContext()` and require the existing `MANAGE_COURSES` permission. OWNER, ADMIN and COACH may manage Courses; MEMBER is denied. Every query includes the trusted organization ID and route Course ID. Detail and mutation queries include the route Module ID as well. Foreign/missing/malformed Course IDs return `404 course_not_found`; a missing, foreign-tenant, wrong-Course, or malformed Module ID returns `404 module_not_found` after the Course is scoped. All responses use `Cache-Control: no-store`.
 
 | Method | Route | Behavior |
 | --- | --- | --- |
@@ -37,4 +37,4 @@ LMS-022 uses this same Course row lock for Lesson structure/content mutations an
 
 Module lists and details remain readable for both DRAFT and PUBLISHED Courses. All Module mutations on a PUBLISHED Course return `409 published_course_structure_locked`. LMS-023 validates contiguous ordering and requires every Module to contain a Lesson before publication.
 
-LMS-020 adds no Lesson model or content, learner flows, Course Builder UI, publishing endpoint/versioning, or audit subsystem. LMS-021 owns the Lesson model and LMS-022 owns its secure management API. LMS-023 owns publishing; LMS-024 owns preview and rendering; LMS-058 owns audit integration.
+LMS-020 adds no Lesson model or content, learner flows, Course Builder UI, publishing endpoint/versioning, or audit subsystem. LMS-021 owns the Lesson model and LMS-022 owns its secure management API. LMS-023 owns publishing; LMS-024 owns preview and rendering; LMS-058 owns the audit log.

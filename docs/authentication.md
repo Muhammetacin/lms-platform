@@ -15,7 +15,7 @@ Authentication does not select a tenant, trust a client-provided organization ID
 
 The current application has no identity-provider account or provider configuration. LMS-007 uses a small server-only email/password implementation on the existing Next.js App Router, Node.js crypto, and Prisma/PostgreSQL foundation. This avoids a new external service and gives logout immediate server-side revocation. The implementation owns its credential and session handling; the security model and boundaries are recorded in [ADR-004](decisions/ADR-004-authentication.md).
 
-Authentication is exposed through same-origin JSON `POST /api/auth/login` and `POST /api/auth/logout` handlers. A server-only `provisionUserPassword()` helper hashes and inserts an initial credential for a known user ID; it is not exposed as an endpoint and does not create a user. No public registration, password reset, email verification, social login, SSO, or MFA workflow is included. LMS-014 adds a separate employee invitation path for initial activation; it does not alter login or reset an existing credential. A `User` without a `PasswordCredential` cannot log in. No default account or password is created.
+Authentication is exposed through same-origin JSON `POST /api/auth/login` and `POST /api/auth/logout` handlers. A server-only `provisionUserPassword()` helper hashes and inserts an initial credential for a known user ID; it is not exposed as an endpoint and does not create a user. There is no public registration, separate email verification, social login or SSO. LMS-014 adds the invitation path for initial activation, LMS-152 (#162) the password reset, and LMS-189 (#268) two-factor sign-in for the platform administrator; all three are described below. A `User` without a `PasswordCredential` cannot log in. No default account or password is created.
 
 ## Credentials
 
@@ -27,11 +27,11 @@ Passwords are accepted only by the server-side login handler and password-hashin
 
 ## Sessions and cookies
 
-A successful login creates a session with a 7-day fixed expiry. The cookie carries a cryptographically random 32-byte opaque token in Base64URL form. PostgreSQL stores only the token's SHA-256 digest, never the usable token. SHA-256 is appropriate here because the input is a uniformly random 256-bit token; password hashes use scrypt. Session records include `expiresAt`, and expired sessions are rejected even if their rows remain in the database. The migration adds an expiry index for future cleanup; this ticket does not add a scheduled cleanup job.
+A successful login creates a session that expires 7 days after the last visit and at most 30 days after sign-in (#267); the expiry is renewed at most once a day. The cookie carries a cryptographically random 32-byte opaque token in Base64URL form. PostgreSQL stores only the token's SHA-256 digest, never the usable token. SHA-256 is appropriate here because the input is a uniformly random 256-bit token; password hashes use scrypt. Session records include `expiresAt`, and expired sessions are rejected even if their rows remain in the database. `pnpm db:retention-cleanup` deletes expired sessions; it is not scheduled on the hosting yet.
 
 The session cookie is `HttpOnly`, `SameSite=Lax`, scoped to `/`, and has an explicit matching expiry and max age. It is `Secure` in production. Production uses the `__Host-lms_session` prefix with no `Domain` attribute; local HTTP development uses `lms_session`. The token is not returned in JSON and is not stored in browser JavaScript storage. Login returns only `{ id, email, name }`.
 
-`getAuthenticatedUser()` reads the server cookie, hashes its token, and looks up a non-expired session. It returns `{ id, email, name }` or `null`; it does not include membership data or authorize anything. Logout deletes the matching database session before expiring the browser cookie. A previously issued token then fails the server lookup.
+`getAuthenticatedUser()` reads the server cookie, hashes its token, and looks up a non-expired session. It returns `{ id, email, name }` or `null`; it does not include membership data or authorize anything. After sign-in every user first confirms the current privacy statement on `/privacy/accept` (#228); until then all pages redirect there. Logout deletes the matching database session before expiring the browser cookie. A previously issued token then fails the server lookup.
 
 ## Request protection and operational limits
 
@@ -53,11 +53,17 @@ An invitation token is 32 cryptographically random bytes encoded as Base64URL. O
 
 Activation reuses `hashPassword()` and the exact LMS-007 password policy and scrypt parameters. A serializable PostgreSQL transaction rechecks token expiry/consumption, the active MEMBER membership, and the absence of a credential, then consumes the invitation and inserts the unique `PasswordCredential` together. A failed insert rolls back token consumption. Existing credentials are never overwritten; invitations are refused for users who already have credentials, and activation rechecks that condition.
 
-The repository does not yet contain the LMS-052 email service. A narrow delivery boundary is present, but the production adapter is explicitly unavailable: the admin endpoint returns `503 invitation_delivery_unavailable` and creates no invitation until a real email adapter is connected. No fake sender or token-returning admin response is used. Invitation delivery must be wired through LMS-052. No LMS-058 audit service exists; invitation audit events remain dependent on that shared mechanism.
+Invitations are sent through the LMS-052 Brevo adapter, see [Transactional Email Setup](email-delivery.md). Without email configuration the endpoint returns `503 invitation_delivery_unavailable` and creates no invitation. The admin response never contains the token. Sending and activating an invitation are recorded in the audit log (LMS-058).
+
+A learner whose link expired asks for a new one with **Account activeren** on the sign-in page (`POST /api/auth/invitations/request`). The answer is the same whether or not the address exists. Limits: 1 request per address and 10 per network address in 5 minutes.
+
+## Password reset (LMS-152, #162)
+
+`/api/auth/password-reset/request`, `validate` and `complete` let a user with an existing credential choose a new password. The link works once, for 1 hour, and only its digest is stored. The answer never reveals whether an address exists. Completing a reset deletes all sessions of that user. The director and school administrators can send the link to a member they may manage; it always goes to the member's own address. Limits: 3 requests per address and 10 per network address in 5 minutes.
 
 ## Deliberate exclusions
 
-LMS-007 does not implement self-registration, password reset, email verification, OAuth/social login, Microsoft/Google SSO, MFA, authorization/RBAC, organization access checks, active tenant context, tenant isolation, or PostgreSQL RLS. LMS-008 now owns the separate authorization layer; LMS-009 owns tenant context, and LMS-010 owns tenant isolation. LMS-014 owns employee invitation and one-time initial activation; it is not a password reset workflow.
+There is no self-registration, separate email verification, OAuth/social login or Microsoft/Google SSO, and no two-factor sign-in for roles other than the platform administrator. This layer does not implement authorization/RBAC, organization access checks, active tenant context, tenant isolation, or PostgreSQL RLS. LMS-008 now owns the separate authorization layer; LMS-009 owns tenant context, and LMS-010 owns tenant isolation. LMS-014 owns employee invitation and one-time initial activation; it is not a password reset workflow.
 
 ## Two-factor sign-in for the platform administrator (LMS-189, #268)
 

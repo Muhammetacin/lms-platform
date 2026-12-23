@@ -12,7 +12,7 @@ Kademe stelt het leerplatform Kademe ter beschikking van de school. Daarbij verw
 
 ## 2. Welke gegevens, van wie en waarom
 - **Betrokkenen**: leerlingen, leraren, schoolbeheerders en de directeur van de school.
-- **Gegevens**: naam, e-mailadres, rol, klas, optioneel telefoonnummer, functie, afdeling en leerlingnummer; profielfoto (optioneel); leervoortgang, quizantwoorden en -scores, ingediende opdrachten en feedback, aanwezigheid en opmerkingen in het klasboek (als de school dat gebruikt), XP, trofeeën, badges en certificaten; inloggegevens (wachtwoord alleen als versleutelde hash); auditlog van acties van beheerders; meldingen met eventuele screenshots.
+- **Gegevens**: naam, e-mailadres, rol, klas, optioneel telefoonnummer, functie, groep en leerlingnummer; profielfoto (optioneel); leervoortgang, quizantwoorden en -scores, ingediende opdrachten en feedback, aanwezigheid en opmerkingen in het klasboek (als de school dat gebruikt), XP, trofeeën, badges en certificaten; de keuze om beloningen aan de klas te tonen; de bevestiging van de privacyverklaring (versie en tijdstip); inloggegevens (wachtwoord alleen als versleutelde hash); auditlog van acties van beheerders; meldingen met eventuele screenshots.
 - **Doel**: het aanbieden van lessen, het opvolgen van leervoortgang, het toekennen van badges en certificaten, en het beheer van het platform. Niets anders.
 - **Geen bijzondere gegevens**: de school zet geen gegevens over gezondheid, godsdienst of andere bijzondere categorieën (art. 9 AVG) in vrije tekstvelden, tenzij nodig voor het onderwijs en vooraf afgesproken. Lesinhoud over godsdienst is geen persoonsgegeven.
 
@@ -49,9 +49,10 @@ Opgemaakt te [plaats] op [datum], in twee exemplaren.
 ## Bijlage A: beveiligingsmaatregelen
 - Versleutelde verbinding (HTTPS, HSTS) en beveiligingsheaders.
 - Wachtwoorden alleen als scrypt-hash; minimaal 12 tekens; beperking van inlogpogingen.
-- Sessies van 7 dagen in een `HttpOnly`/`Secure`-cookie; alleen een hash in de database.
+- Sessies in een `HttpOnly`/`Secure`-cookie: 7 dagen geldig na het laatste bezoek, uiterlijk 30 dagen na het aanmelden; alleen een hash in de database.
+- Tweestapslogin voor de platformbeheerder, met een code uit een app; staat aan vóór de eerste echte leerling in Kademe staat.
 - Strikte scheiding tussen scholen: elk verzoek wordt getoetst aan een actief lidmaatschap.
-- Rechten per rol (leerling, leraar, schoolbeheerder, directeur); één platformbeheerder.
+- Rechten per rol (leerling, leraar, schoolbeheerder, directeur); één platformbeheerder. Leerlingen zien van klasgenoten alleen naam, klas en level, tenzij de leerling zelf zijn beloningen toont.
 - Auditlog van beheeracties, 1 jaar bewaard.
 - Uploads gecontroleerd op type en inhoud, privé en niet in de cache.
 - Dagelijkse back-ups bij de hostingprovider; jaarlijkse herstelproef (#45).

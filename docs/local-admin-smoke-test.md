@@ -1,5 +1,7 @@
 # Local Admin Portal smoke test
 
+> The labels below are the original English ones. Since then the interface is in Dutch and Turkish and was redesigned (v1.4); the steps and expected results still apply. After the first sign-in you confirm the privacy statement before `/admin` opens.
+
 For automated Chromium acceptance and the CEO's final sign-off record, see [Course Epic — Windows E2E and local acceptance](./course-epic-local-acceptance.md). This manual flow continues to use the development database and `http://localhost:3000`; the automated suite uses a separate disposable database and port.
 
 This flow creates a local `OWNER` account using the application's existing password hashing and session implementation. It does not reset a database, create sample Courses, or use `TEST_DATABASE_URL`.

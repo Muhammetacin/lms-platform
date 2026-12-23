@@ -1,4 +1,4 @@
-# Schermafbeeldingstests (Kademe 2.0)
+# Schermafbeeldingstests
 
 Sinds v1.4.0 legt `tests/visual/` de sleutelpagina's vast als basisbeeld: aanmelden, leerlingstart,
 catalogus, cursus, scorebord, profiel, klasboek (leerling en leraar), leraarstart, klasbadges en

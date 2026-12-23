@@ -1,4 +1,4 @@
-# Designsysteem Kademe 2.0
+# Designsysteem Kademe
 
 Richting A "Tegel + Podium" (gekozen 20 december 2026, epic #205). Licht is effen (geen kleurverlopen),
 donker is dekkend (geen glaskaarten; glas alleen voor kopbalk en dialogen). Beloningen krijgen het meeste
@@ -49,9 +49,9 @@ driehoek, kruis, i) via een CSS-masker, zodat status nooit alleen van kleur afha
 
 De beheerzijbalk staat in groepen, elk met een kopje (`.admin-nav-group-label`) en een eigen lijst die naar dat kopje verwijst:
 
-- **Lesgeven**: Dashboard, Cursussen, Klasboek, Klasbadges, AI-assistent.
+- **Platform** (alleen platformbeheerder, sinds v1.4.35 bovenaan): Start, Scholen, Wachtrij meldingen.
+- **Lesgeven**: Dashboard, Nakijken (met teller), Cursussen, Klasboek (als het aanstaat), Klasbadges, AI-assistent.
 - **Mijn school**: Leerlingen, Klassen, Rapportage, Meldingen, Auditlog.
-- **Platform** (alleen platformbeheerder): Scholen, Wachtrij meldingen.
 
 Een groep zonder zichtbare links valt weg. Menuregels zijn 44px hoog (`--k-tap-target`). Leerlingen houden de bovenbalk; op de telefoon blijft de menulade.
 
@@ -227,3 +227,16 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 - `tests/visual/mobile.spec.ts` draait in de job Schermafbeeldingen: elke pagina op 320 en 390 px (telefoon) en 768 en 1024 px (tablet/iPad staand en liggend), geen horizontaal scrollen, elk aanraakdoel minstens 24 x 24 px (WCAG 2.2 AA, 2.5.8). Uitzonderingen: een link midden in een zin, een selectievakje binnen zijn label en `.k-stretched-link` (de kaart is het doel). Een beheerpagina (`.k-admin-page`) heeft één kolom `minmax(0, 1fr)`: een brede lijst schuift dan binnen haar eigen kader (`overflow-x: auto`, `position: relative`), nooit de hele pagina.
 - Een losse tekstlink (kruimelpad, naam in een lijst, voettekst) krijgt `display: inline-flex; min-height: 24px`.
 - Nieuwe pagina in de schermafbeeldingstests = vanzelf ook in deze controle.
+
+## Start van de platformbeheerder en wachtrij (v1.4.35, v1.4.36)
+
+- `/platform`: `KPageHeader` met een begroeting, dan **Te doen** (actietegels met `KIconTile` 56; niets te doen = grijs met een vinkje), **In cijfers** (vier `KStatTile`s: scholen, open meldingen, leerlingen, urgente bugs) en **Laatste meldingen**.
+- `/feedback` (Wachtrij meldingen) staat in dezelfde beheeromgeving als de andere pagina's (`AdminWorkspace`), met `KPageHeader`, tellers, filters en bulkacties.
+- `/platform/security` (v1.6.3): kruimelpad en `KPageHeader`, met de stappen voor de tweestapslogin.
+
+## AI-werkplek (v1.6.0 tot v1.6.5)
+
+- De pagina AI-assistent heeft de onderdelen Maken en Eerder gemaakt, en voor de platformbeheerder ook Instellingen. Dit vervangt het formulier uit v1.4.27.
+- Maken is één formulier in drie stappen: "Wat wil je maken?", "Waaruit maak je het?" en "Hoe moet het worden?". Fouten zijn `role="alert"`, de voortgang `role="status"`.
+- De school ziet haar gebruik als `KProgressBar` met een percentage, nooit een bedrag of model. AI uit of limiet bereikt = een kaart met `KIconTile` pauze en een verwijzing naar de gewone bouwers.
+- Een voorstel opent in de gewone bouwer met bovenaan de balk "Voorstel van de AI nakijken".

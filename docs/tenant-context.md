@@ -18,7 +18,7 @@ The caller may omit an organization candidate. In that case the server selects t
 
 A caller may explicitly request an organization by passing its ID to `getTenantContext()` or `requireTenantContext()`. That value is only an untrusted candidate. The server validates its UUID format and verifies the exact `(authenticated userId, organizationId)` membership before returning context. If the candidate is malformed or the user is not a member, the resolver returns `invalid_organization_context`; it never falls back to the default organization. `undefined` means no explicit selection; `null` is invalid.
 
-No organization ID is persisted in a browser cookie, session claim, or other client-controlled storage. There is no organization-switching UI or request parameter wired into a product route in LMS-009. A future caller that reads an ID from a header, URL, or form must pass it as this untrusted candidate and still use the verified context server-side.
+The platform administrator opens a school from the Scholen page; that choice is kept in the `lms_organization` cookie and is only a candidate, checked against the stored membership or the platform role on every request. Other users have no way to switch (v1.2.13) and work in their default school. A future caller that reads an ID from a header, URL, or form must pass it as this untrusted candidate and still use the verified context server-side.
 
 ## Failures
 

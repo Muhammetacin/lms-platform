@@ -43,9 +43,10 @@ LMS-008 permission check for tenant.organizationId
 Organization lookup/update filtered by tenant.organizationId
 ```
 
-LMS-008's existing `VIEW_ORGANIZATION` permission allows OWNER, ADMIN, and
-MEMBER to read. `MANAGE_ORGANIZATION_SETTINGS` allows OWNER and ADMIN to update;
-MEMBER receives 403. Authentication errors remain 401, invalid/missing tenant
+LMS-008's existing `VIEW_ORGANIZATION` permission allows every role to read.
+`RENAME_ORGANIZATION` allows only the OWNER (directeur) and the platform
+administrator to change the name since v1.2.13; every other role receives 403.
+The change is recorded in the audit log. Authentication errors remain 401, invalid/missing tenant
 membership uses LMS-009's existing 403 semantics, and authorization/tenant
 storage failures remain fail-closed 503 responses. The resource layer scopes
 Organization settings to the trusted tenant. LMS-010 separately implements and
@@ -78,7 +79,7 @@ level if the product chooses to define them.
 
 ## Out of scope
 
-Slug changes, organization switching, a settings dashboard, membership or
+Slug changes, organization switching for members of several schools, membership or
 employee/team/course workflows, branding, billing, integrations, notification
 settings, RLS, query middleware, and automatic scoping of other tenant-owned
 resources are out of scope.

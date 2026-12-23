@@ -1,5 +1,7 @@
 # Teams
 
+> A Team is a class (klas) in the interface. **Current roles:** this page was written before the teacher role existed. Where it says OWNER and ADMIN manage teams, the teacher (`COACH`) can do so too since that role was added. The current permissions are in [Authorization](authorization.md) and, in school language, in [REGELS.md](REGELS.md).
+
 ## Ownership and fields
 
 A Team is a logical group owned by exactly one Organization. It contains a UUID `id`, required `organizationId` and `name`, optional `description`, and `createdAt`/`updatedAt` timestamps. Deleting an Organization cascades to its Teams. Deleting a Team is a hard delete.
@@ -14,7 +16,7 @@ Team names are unique within an organization through the PostgreSQL unique index
 
 ## Authorization and tenant isolation
 
-The API uses `requireTenantContext()` to derive its organization from the authenticated user's active membership. It never selects a tenant from request JSON, query parameters, or headers. OWNER and ADMIN have the existing `MANAGE_TEAMS` capability; all organization members have the existing `VIEW_ORGANIZATION` capability and may list or view Teams.
+The API uses `requireTenantContext()` to derive its organization from the authenticated user's active membership. It never selects a tenant from request JSON, query parameters, or headers. OWNER, ADMIN and COACH have the `MANAGE_TEAMS` capability; all organization members have the existing `VIEW_ORGANIZATION` capability and may list or view Teams.
 
 The production Prisma Team store receives the trusted `organizationId` on every operation. List queries filter by organization in PostgreSQL. Detail, update, and delete predicates include both the Team ID and organization ID. A Team in another organization produces the same `team_not_found` 404 as a missing ID.
 
@@ -24,7 +26,7 @@ The production Prisma Team store receives the trusted `organizationId` on every 
 
 The database unique key `(teamId, membershipId)` prevents duplicate links, including concurrent inserts. `Team` and `OrganizationMembership` each expose a unique `(id, organizationId)` key. `TeamMembership` references both using composite foreign keys `(teamId, organizationId)` and `(membershipId, organizationId)`, plus a direct organization foreign key. PostgreSQL therefore rejects mismatched tenant tuples even if a caller bypasses the API or makes an application scoping mistake. The production store still scopes every query with the trusted tenant ID.
 
-Only active employees can be newly added. Add checks active state and writes the link inside a serializable transaction. A duplicate returns HTTP 409 `{ "error": "team_membership_conflict" }`; PostgreSQL uniqueness is authoritative under races. Reads return up to 100 active employees ordered by `employeeName ASC`, then membership ID. OWNER and ADMIN responses include membership ID, email, employee name, job title, and department. MEMBER responses keep membership ID, email, and employee name for organization reads, while job title and department are included only on the current MEMBER's own membership. The internal global user ID is never returned.
+Only active employees can be newly added. Add checks active state and writes the link inside a serializable transaction. A duplicate returns HTTP 409 `{ "error": "team_membership_conflict" }`; PostgreSQL uniqueness is authoritative under races. Reads return active employees ordered by `employeeName ASC`, then membership ID. Staff responses include membership ID, email, employee name, job title, and department. A MEMBER sees only the names of classmates, never their email address (v1.2.2). The internal global user ID is never returned.
 
 Deactivation remains owned by LMS-012. Deactivating an employee leaves existing TeamMembership rows in place, while operational member lists filter inactive employees out. A hard delete of the Team or OrganizationMembership cascades to its TeamMembership rows; organization deletion cascades as well.
 
@@ -33,16 +35,16 @@ Deactivation remains owned by LMS-012. Deactivating an employee leaves existing 
 | Method | Path | Access |
 | --- | --- | --- |
 | GET | `/api/organizations/teams` | Any active organization member |
-| POST | `/api/organizations/teams` | OWNER or ADMIN |
+| POST | `/api/organizations/teams` | OWNER, ADMIN or COACH |
 | GET | `/api/organizations/teams/:teamId` | Any active organization member |
-| PATCH | `/api/organizations/teams/:teamId` | OWNER or ADMIN |
-| DELETE | `/api/organizations/teams/:teamId` | OWNER or ADMIN |
+| PATCH | `/api/organizations/teams/:teamId` | OWNER, ADMIN or COACH |
+| DELETE | `/api/organizations/teams/:teamId` | OWNER, ADMIN or COACH |
 | GET | `/api/organizations/teams/:teamId/members` | Any active organization member |
-| POST | `/api/organizations/teams/:teamId/members` | OWNER or ADMIN |
-| DELETE | `/api/organizations/teams/:teamId/members/:employeeId` | OWNER or ADMIN |
+| POST | `/api/organizations/teams/:teamId/members` | OWNER, ADMIN or COACH |
+| DELETE | `/api/organizations/teams/:teamId/members/:employeeId` | OWNER, ADMIN or COACH |
 
 Team list results return up to 100 Teams ordered by `name ASC`, then `id ASC`. Member reads return `{ "members": [...] }`; the add body accepts only `{ "employeeId": "<OrganizationMembership.id>" }`; successful add and removal return 201 and 200 respectively. Foreign Teams and employees use safe not-found responses. Responses are private and not cached.
 
 ## Scope
 
-LMS-016 adds Team Membership only. It does not add Team managers, hierarchy, assignments, courses, reporting, or an audit system. Team and membership mutation audit events can be handled by LMS-058 when that ticket is implemented.
+LMS-016 adds Team Membership only. It does not add Team managers, hierarchy, assignments, courses, reporting, or an audit system. Later changes added audit events, archiving and restoring a class (v1.4.20), a leaderboard and celebration setting per class (`MANAGE_ORGANIZATION_SETTINGS`), and inviting every member without an account (`/members/without-account`, v1.6.4).
