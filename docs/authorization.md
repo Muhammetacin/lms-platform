@@ -1,5 +1,7 @@
 # Authorization
 
+> The rules per role in school language are in [REGELS.md](REGELS.md), chapter 1. `ORGANIZATION_PERMISSION_ROLES` in `src/lib/authorization-core.ts` is the source of truth.
+
 LMS-008 establishes centralized, server-side authorization on top of the identity returned by LMS-007. Authentication answers who the current user is. Authorization checks what that user may do in one explicitly supplied organization. Tenant context and tenant isolation remain separate responsibilities.
 
 ## Architecture
@@ -20,33 +22,32 @@ The lookup selects only `OrganizationMembership.role` and filters by both authen
 
 Roles are structural roles scoped to one organization. Their hierarchy is centralized in `authorization-core.ts`:
 
-| Required role | OWNER | ADMIN | MEMBER |
-| --- | ---: | ---: | ---: |
-| OWNER | ✅ | ❌ | ❌ |
-| ADMIN | ✅ | ✅ | ❌ |
-| MEMBER | ✅ | ✅ | ✅ |
+| Required role | OWNER | ADMIN | COACH | MEMBER |
+| --- | ---: | ---: | ---: | ---: |
+| OWNER (directeur) | ✅ | ❌ | ❌ | ❌ |
+| ADMIN (schoolbeheerder) | ✅ | ✅ | ❌ | ❌ |
+| COACH (leraar) | ✅ | ✅ | ✅ | ❌ |
+| MEMBER (leerling) | ✅ | ✅ | ✅ | ✅ |
 
-An `OWNER` therefore satisfies all lower-level checks; an `ADMIN` satisfies admin and member checks; a `MEMBER` satisfies only member checks. The role is not a global application role, platform-admin role, permission list, or tenant-isolation mechanism. `PLATFORM_ADMIN` and other roadmap roles are not part of `OrganizationRole`.
+A higher role satisfies every lower-level check. The one platform administrator (`User.platformAdmin`) is not an `OrganizationRole`: that account acts as `OWNER` in every school that is not archived, without a membership.
 
-## Initial authorization matrix
+## Authorization matrix
 
-The core supports these initial decisions. It does not implement the future product features named in the matrix.
+| Capability | OWNER | ADMIN | COACH | MEMBER |
+| --- | ---: | ---: | ---: | ---: |
+| `VIEW_ORGANIZATION`, `VIEW_OWN_MEMBERSHIP`, `MANAGE_OWN_PROFILE` | ✅ | ✅ | ✅ | ✅ |
+| `VIEW_EMPLOYEE_PROFILES`, `MANAGE_MEMBERS` | ✅ | ✅ | ✅ | ❌ |
+| `MANAGE_TEAMS`, `MANAGE_COURSES`, `ASSIGN_TRAINING`, `MANAGE_CLASSBOOK` | ✅ | ✅ | ✅ | ❌ |
+| `SUBMIT_FEEDBACK` | ✅ | ✅ | ✅ | ❌ |
+| `MANAGE_ORGANIZATION_SETTINGS` (class and leaderboard settings) | ✅ | ✅ | ❌ | ❌ |
+| `VIEW_ORGANIZATION_REPORTS`, `SEND_PASSWORD_RESET` | ✅ | ✅ | ❌ | ❌ |
+| `DELETE_LEARNER_HISTORY`, `DELETE_RECORDED_CLASS_SESSION` | ✅ | ✅ | ❌ | ❌ |
+| `RENAME_ORGANIZATION`, `EXPORT_ORGANIZATION` | ✅ | ❌ | ❌ | ❌ |
+| `VIEW_AUDIT_LOG`, `VIEW_SCHOOL_FEEDBACK`, `MANAGE_ORGANIZATION_OWNERSHIP` | ✅ | ❌ | ❌ | ❌ |
 
-| Capability | OWNER | ADMIN | MEMBER |
-| --- | ---: | ---: | ---: |
-| View organization | ✅ | ✅ | ✅ |
-| View own membership | ✅ | ✅ | ✅ |
-| View employee profiles | ✅ | ✅ | ❌ |
-| Manage own employee profile | ✅ | ✅ | ✅ |
-| Manage organization settings | ✅ | ✅ | ❌ |
-| Manage members | ✅ | ✅ | ❌ |
-| Manage teams | ✅ | ✅ | ❌ |
-| Manage courses | ✅ | ✅ | ❌ |
-| Assign training | ✅ | ✅ | ❌ |
-| View organization reports | ✅ | ✅ | ❌ |
-| Manage organization ownership | ✅ | ❌ | ❌ |
+`MANAGE_MEMBERS` is limited further by the role of the target: a teacher manages learners only, a school administrator learners and teachers.
 
-"View own membership" applies only to the authenticated user's membership. This capability does not authorize viewing other people's membership records. LMS-013 uses `VIEW_EMPLOYEE_PROFILES` for OWNER/ADMIN access to profiles throughout their organization and `MANAGE_OWN_PROFILE` for MEMBER self-service writes; the profile handler also verifies that a MEMBER's target membership belongs to the authenticated user. OWNER and ADMIN profile writes use `MANAGE_MEMBERS`.
+"View own membership" applies only to the authenticated user's membership. This capability does not authorize viewing other people's membership records. LMS-013 uses `VIEW_EMPLOYEE_PROFILES` for staff access to profiles throughout their organization and `MANAGE_OWN_PROFILE` for MEMBER self-service writes; the profile handler also verifies that a MEMBER's target membership belongs to the authenticated user. Staff profile writes use `MANAGE_MEMBERS`.
 
 ## Failures and enforcement
 
@@ -54,7 +55,7 @@ Authorization fails closed. Missing identity produces `AuthorizationError` code 
 
 Route Handlers should map the error's stable `status` and `code` to a generic response. Server Actions and business operations should let the `require*` check stop the operation. Place mandatory authorization close to the protected data read or mutation. UI state, hidden or disabled controls, a role supplied by the browser, and a previous `can()` result are not security enforcement.
 
-Employee operations and the LMS-015 Team API call the centralized server-side checks for their protected operations. Team reads use `VIEW_ORGANIZATION`; Team create, update, and delete use the existing `MANAGE_TEAMS` capability, which requires ADMIN or OWNER. Authentication-only routes such as login and logout do not access organization data. Future protected operations must call the centralized server-side checks themselves.
+Employee operations and the LMS-015 Team API call the centralized server-side checks for their protected operations. Team reads use `VIEW_ORGANIZATION`; Team create, update, and delete use the existing `MANAGE_TEAMS` capability, which requires COACH or higher. Authentication-only routes such as login and logout do not access organization data. Future protected operations must call the centralized server-side checks themselves.
 
 ## Responsibility boundaries
 

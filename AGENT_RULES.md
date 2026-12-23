@@ -10,7 +10,7 @@
 ## Epic delivery and acceptance
 
 - Deliver functional epics vertically: Database → Backend/API → Frontend/UI → Integration/E2E → Local acceptance → Epic DONE.
-- A code-complete ticket or green CI does not make its parent epic DONE. Keep the Course Epic at **ACCEPTANCE PENDING** until the CEO records explicit acceptance against the final reviewed commit and local acceptance checklist.
+- A code-complete ticket or green CI does not make its parent epic DONE. An epic is accepted only when Muhammet says so explicitly (the Course Epic was accepted on 29 November 2026).
 - Record the exact tested commit, CI run, local environment, results, and blockers in the epic acceptance record. Do not infer acceptance from silence, merge status, or a successful automated run.
 
 ## Engineering conventions

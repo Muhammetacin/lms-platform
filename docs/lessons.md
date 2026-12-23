@@ -1,6 +1,6 @@
 # Lessons
 
-**Status: LMS-021 model foundation, LMS-022 Lesson Builder API, and LMS-023 publication completeness are complete; learner rendering remains future work.**
+**Status: in use. The model, the Lesson Builder API, publication checks and the learner screens are complete; every lesson has its own learner page since v1.4.11.**
 
 ## Hierarchy and ownership
 
@@ -24,13 +24,13 @@ PostgreSQL enforces `(moduleId, organizationId) → CourseModule(id, organizatio
 
 The stable `Lesson_type_content_consistency_check` constraint allows draft content to be null while preventing content fields that do not match `type`. `TEXT` forbids a URL, `VIDEO`/`PDF`/`IMAGE`/`LINK` forbid text, and `QUIZ` stores questions in the separate Quiz relation.
 
-`LessonType` contains `TEXT`, `VIDEO`, `PDF`, `IMAGE`, `LINK`, and `QUIZ`. Create requires an explicit exact enum value and accepts no initial content. A type change clears both content fields in the same Course-locked transaction. A same-type update preserves existing content.
+`LessonType` contains `TEXT`, `VIDEO`, `PDF`, `IMAGE`, `LINK`, `QUIZ`, and `TASK` (a practical task that the teacher reviews, see [ADR-119](decisions/ADR-119-course-tasks.md)). Create requires an explicit exact enum value and accepts no initial content. A type change clears both content fields in the same Course-locked transaction. A same-type update preserves existing content.
 
 `TEXT` is source text, not trusted HTML. The API preserves surrounding formatting whitespace, normalizes CRLF/CR to LF, turns blank text into `null`, allows ordinary tabs and newlines, rejects other controls and unpaired surrogates, and limits content to 100,000 Unicode code points. Future rendering must escape it safely; that rendering belongs to LMS-024.
 
 `VIDEO`, `PDF`, `IMAGE`, and `LINK` support an absolute HTTPS URL, limited to 2,048 characters, with a hostname and without URL credentials. Blank values become `null`. The server does not fetch remote URLs.
 
-LMS-124 also allows one private file per image, video or PDF/Word lesson. Images accept JPEG, PNG or WebP up to 5 MiB and require alternative text. Video accepts MP4 or WebM up to 20 MiB. Documents accept PDF, DOC or DOCX up to 10 MiB. Files are stored in PostgreSQL and are served through the existing organization, course and learner-access checks. Media requests support byte ranges. Word files are served as downloads, and PDFs offer both inline viewing and download.
+LMS-124 also allows one private file per image, video or PDF/Word lesson. Images accept JPEG, PNG or WebP up to 5 MiB and require alternative text. Video accepts MP4 or WebM up to 20 MiB, but **uploading a video is switched off during the pilot** (v1.5.3, `VIDEO_UPLOAD_ENABLED`): teachers paste a link, and videos uploaded earlier keep working. Documents accept PDF, DOC or DOCX up to 10 MiB. Files are stored in PostgreSQL and are served through the existing organization, course and learner-access checks. Media requests support byte ranges. Word files are served as downloads, and PDFs offer both inline viewing and download.
 
 Uploading a file replaces the existing source. Saving an external HTTPS source replaces the upload. Both changes require a draft course, and deleting the lesson or changing its type removes the upload.
 
@@ -38,7 +38,7 @@ Uploading a file replaces the existing source. Saving an external HTTPS source r
 
 ## API
 
-All endpoints require trusted tenant context and `MANAGE_COURSES` (OWNER/ADMIN). Tenant identity comes only from `requireTenantContext()`; client tenant headers and query parameters do not select an Organization. Reads and writes use hierarchy-scoped Course, Module, and Lesson lookups. Foreign and malformed resources use the same safe 404 code as missing resources at that hierarchy level. All success and error responses set `Cache-Control: no-store`.
+All endpoints require trusted tenant context and `MANAGE_COURSES` (OWNER, ADMIN and COACH). Tenant identity comes only from `requireTenantContext()`; client tenant headers and query parameters do not select an Organization. Reads and writes use hierarchy-scoped Course, Module, and Lesson lookups. Foreign and malformed resources use the same safe 404 code as missing resources at that hierarchy level. All success and error responses set `Cache-Control: no-store`.
 
 | Method | Route | Behavior |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ LMS-024 renders TEXT Lesson source as escaped React text with preserved line bre
 
 ## Course Builder UI (LMS-086)
 
-The protected `/admin/courses/:courseId` page edits Lessons inside their existing Modules. DRAFT Lessons can be created with one of the exact `TEXT`, `VIDEO`, `PDF`, `IMAGE`, `LINK`, or `QUIZ` enum values; title and type edits use `PATCH`, content uses the existing `PUT .../:lessonId/content`, and deletion and ordering use the existing `DELETE` and `POST .../:lessonId/move` routes. Move up/down buttons send the backend position, and server data is refreshed after each successful mutation.
+The protected `/admin/courses/:courseId` page edits Lessons inside their existing Modules. DRAFT Lessons can be created with one of the exact `LessonType` values; title and type edits use `PATCH`, content uses the existing `PUT .../:lessonId/content`, and deletion and ordering use the existing `DELETE` and `POST .../:lessonId/move` routes. Move up/down buttons send the backend position, and server data is refreshed after each successful mutation.
 
 TEXT uses a multiline plain-text editor with the backend's 100,000 Unicode code-point limit. URL lesson types use HTTPS-only inputs, limited to 2,048 code points with no credentials. Published summaries show a parsed hostname and an explicit safe external link. Type changes that clear configured content require confirmation. QUIZ lessons link to the authoring form or the published read-only view.
 

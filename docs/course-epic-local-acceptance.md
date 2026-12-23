@@ -1,5 +1,7 @@
 # Course Epic — Windows E2E and local acceptance
 
+> **Formally accepted on 29 November 2026.** This page is kept as the acceptance record; the local setup is still valid, but use `main` instead of the candidate branch named below.
+
 This guide runs the complete Course Epic through the real Next.js app, browser, authentication, tenant authorization, and PostgreSQL APIs. Playwright uses the disposable `lms_platform_e2e` database. Never point it at the development database (`lms_platform`) or the existing integration-test database (`lms_platform_test`): setup and teardown reset the E2E database.
 
 ## Local prerequisites

@@ -1,5 +1,7 @@
 # MVP Backlog
 
+> **Historisch document (stand van de eerste versie, eind 2026).** Het nieuwe design, het klasboek, de AI-werkplek en de pilotpunten kwamen daarna en staan in [CHANGELOG.md](../CHANGELOG.md). Wat Kademe nu doet staat in [REGELS.md](REGELS.md); open werk staat in de GitHub-issues.
+
 > **Onafhankelijke QA-audit (30 november 2026):** [bevindingen, prioriteiten en acceptatiematrix](independent-qa-review-2026-11-30.md). Dit verslag onderscheidt geverifieerde CI-resultaten van nog openstaande onafhankelijke runtime-, security- en stagingchecks.
 
 This document is the central planning view for the remaining functional MVP and the parallel business-readiness work. It was first prepared on 2026-10-25 after reviewing the 30 then-existing ticket files (`LMS-001`–`LMS-024` and `LMS-084`–`LMS-089`), and is updated here for LMS-090 and LMS-091 delivery.
@@ -14,7 +16,6 @@ Op 29 november 2026 gaf Muhammet Cin formeel akkoord voor de technisch afgeslote
 | --- | --- |
 | [#35 Productievoorbereiding en operationele verificatie](https://github.com/Muhammetacin/lms-platform/issues/35) | #42–#46 |
 | [#36 Pilot en commerciële voorbereiding](https://github.com/Muhammetacin/lms-platform/issues/36) | #47–#48 |
-| [#37 Echte uitnodigingsmail via Brevo](https://github.com/Muhammetacin/lms-platform/issues/37) | #49–#50, latere release |
 
 Op 29 november 2026 zijn de onderstaande merges gecontroleerd op `main` en is de technische oplevering goedgekeurd en gesloten namens de COO. De geautomatiseerde V2-controles op [commit `1e47a9f`](https://github.com/Muhammetacin/lms-platform/commit/1e47a9fb6769feef8d293b8e2250ccaf5a599093) zijn geslaagd, inclusief 46 browsertests en 2 controles op de productiebuild. De producteigenaar bevestigde de uitgifte van het certificaat voor **Test 1** op staging. [GitHub CI](https://github.com/Muhammetacin/lms-platform/actions/runs/46289343284)
 

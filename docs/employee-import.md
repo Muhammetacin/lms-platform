@@ -15,8 +15,8 @@ email,name
 Optional: `jobTitle`, `department`, `phone`, `employeeNumber`, and `class` (LMS-190).
 
 ```csv
-email,name,jobTitle,department,phone,employeeNumber
-jane@example.com,"Doe, Jane",Teacher,Learning,+32 2 555 01 23,EMP-001
+email,name,jobTitle,department,phone,employeeNumber,class
+jane@example.com,"Doe, Jane",,Groep 3,+32 2 555 01 23,2026-001,Klas 3A
 ```
 
 The parser accepts RFC4180 quoting, escaped quotes, commas inside quoted values, LF or CRLF line endings, UTF-8, and a UTF-8 BOM. It rejects malformed CSV, wrong row widths, duplicate headers, unknown headers, and missing required headers. Headers are not trimmed or case-folded. `role`, `active`, organization/tenant identifiers, password, and invitation fields are not supported.
@@ -29,7 +29,7 @@ The first employee record is reported as row 2 because row 1 is the header. Row 
 
 ## Authorization and tenant boundary
 
-The endpoint requires the existing same-origin trusted-request check for `multipart/form-data`, authenticated tenant context, and `MANAGE_MEMBERS`. OWNER and ADMIN can import; MEMBER receives 403 and an unauthenticated caller receives 401. The organization ID comes only from `requireTenantContext()`; multipart fields, headers, query values, and filenames do not select or change the tenant.
+The endpoint requires the existing same-origin trusted-request check for `multipart/form-data`, authenticated tenant context, and `MANAGE_MEMBERS`. OWNER, ADMIN and COACH can import; MEMBER receives 403 and an unauthenticated caller receives 401. The organization ID comes only from `requireTenantContext()`; multipart fields, headers, query values, and filenames do not select or change the tenant.
 
 All imported memberships are created under that trusted organization with `role = MEMBER` and `active = true`. A global `User` with the exact email is reused without changing its name, credentials, or other memberships. An existing membership in the current organization is a row conflict. An employee number conflicts only with another membership in the same organization.
 
@@ -43,7 +43,7 @@ Invalid CSV rows return `employee_import_invalid` with at most 100 `{ row, field
 
 ## Side effects and retention
 
-Import creates only missing `User` records and new `OrganizationMembership` records, plus a `TeamMembership` for rows with a `class`. It does not create credentials, invitations, an import-history record, or an audit subsystem. It sends no email. The uploaded CSV exists only for request processing and is not persisted.
+Import creates only missing `User` records and new `OrganizationMembership` records, plus a `TeamMembership` for rows with a `class`. It does not create credentials, invitations or an import-history record. The import is recorded in the audit log. It sends no email. The uploaded CSV exists only for request processing and is not persisted.
 
 `csv-parse@7.0.3` is the direct CSV parser dependency. Its sync API is used only after the request has been bounded to 1 MiB; it handles CSV quoting and record structure. The package is MIT-licensed and has no runtime dependencies.
 

@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v1.1.3, 12 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.1, 23 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -67,7 +67,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 
 ### 1.3 Wie komt waar terecht
 - Een **leerling** komt na het aanmelden in de leeromgeving (`/learn`).
-- Een **leraar, schoolbeheerder of directeur** komt in het beheer (`/admin`). Een leraar ziet het menu Rapporten niet.
+- Een **leraar, schoolbeheerder of directeur** komt in het beheer (`/admin`). Een leraar ziet het menu Rapportage niet.
 - Alleen een actief lid met de rol leerling kan cursussen volgen, XP verdienen en op het scorebord staan. Personeel leert dus niet mee.
 
 ### 1.4 Rollen wijzigen
@@ -94,6 +94,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - CSV-import: maximaal 500 leerlingen per bestand van maximaal 1 MB; alles of niets. In de optionele kolom `class` staat de naam van een **bestaande, niet gearchiveerde** klas (hoofdletters maken niet uit); de leerling zit dan meteen in die klas. Bestaat een klas niet, dan wordt er niets geïmporteerd (sinds v1.6.4, #269).
 - Het e-mailadres is het inlogadres voor het hele platform en kan niet gewijzigd worden.
 - Een **uitnodiging** kan alleen voor een actieve leerling zonder wachtwoord. De link is **72 uur** geldig en werkt één keer. Een nieuwe uitnodiging maakt de vorige ongeldig. Deactiveren maakt openstaande uitnodigingen ongeldig.
+- **Zelf een nieuwe link vragen**: is de link verlopen of kwijt, dan vraagt de leerling via **Account activeren** op het aanmeldscherm zelf een nieuwe aan. Het scherm zegt altijd hetzelfde, ook als het adres niet bestaat; alleen een actieve leerling zonder wachtwoord in een actieve school krijgt een mail. Afremmen: 1 aanvraag per e-mailadres en 10 per netwerkadres per 5 minuten.
 - **Hele klas uitnodigen** (sinds v1.6.4, #269): op de pagina van een klas stuurt leraar, schoolbeheerder of directeur in één keer een uitnodiging naar elke actieve leerling zonder wachtwoord. Wie al een uitnodiging heeft die nog geldig is, krijgt geen nieuwe. Lukt een mail niet, dan toont het venster voor wie.
 - De lijst Leerlingen toont 50 mensen per keer; zoeken en filteren gebeurt altijd in de hele school (sinds v1.6.4).
 - Bij het activeren kiest de leerling een wachtwoord van **minstens 12 tekens**. Daarna meldt hij zich gewoon aan.
@@ -330,7 +331,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Kleurthema en licht/donker gelden voor iedereen, ook in het beheer.
 - **Gebruikersmenu**: taal, kleur, licht/donker en **Uitloggen** zitten voor alle rollen in één menu rechts in de bovenbalk (naam met een klein driehoekje). Op een smal scherm (tot 640 px) staat dit menu niet in de bovenbalk (sinds v1.3.6): naam, rol en dezelfde keuzes staan dan alleen onderaan het menu achter de menuknop. Uitloggen staat onderaan, onder een scheidingslijn. Het versienummer en de knop **Melden** blijven onderaan in de zijbalk van het beheer (supportlink en versienummer gecentreerd); leerlingen zien het versienummer naast het menu (op een smal scherm onderaan in het menu).
 - Zichtbare teksten gebruiken schooltaal (leerling, klas, leraar, directeur), nooit "student", "medewerker" of "team". Ook "afdeling" heet "groep" en "werkruimte" heet "school".
-- In **lichte** modus zijn knoppen en vlakken effen (geen kleurverlopen); de donkere modus houdt verlopen. Het lettertype is Inter.
+- Knoppen, kaarten en vlakken zijn effen, zonder kleurverlopen, in lichte en donkere modus (sinds v1.4, zie `docs/designsysteem.md`). Het lettertype is Inter.
 - In de leeromgeving is het menu-item actief dat bij het adres hoort: een cursus, quiz of taak valt onder **Mijn cursussen**, het profiel van een andere leerling onder **Scorebord**.
 - Op een smal scherm (tot 640 px) zitten het menu van het beheer en van de leeromgeving achter een **menuknop**. Het menu vult het hele scherm onder de bovenbalk en scrolt als het niet past (sinds v1.3.5). Onderaan staan de naam en rol van wie aangemeld is, met daaronder taal, kleur, licht/donker, de privacylink en **Uitloggen**; bovenaan het menu van het beheer staat de school. De menuknop wordt een kruisje; dat kruisje, Escape of een andere pagina sluit het menu. De bovenbalk van het beheer blijft op een smal scherm bovenaan staan bij het scrollen.
 
@@ -340,7 +341,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 14a. Meldingen en tickets (epic #145)
 
-Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Kademe een melding doen: een bug, een nieuwe feature, een wijziging aan een bestaande feature, een UX-verbetering, een vraag of een fout in lesinhoud. De regels hieronder zijn besloten op 12 december 2026. **Stand v1.5.4: melden, eigen meldingen volgen en beantwoorden (al het personeel), de meldingen van de school lezen (directeur) en de wachtrij voor de platformbeheerder werken.**
+Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Kademe een melding doen: een bug, een nieuwe feature, een wijziging aan een bestaande feature, een UX-verbetering, een vraag of een fout in lesinhoud. De regels hieronder zijn besloten op 12 december 2026. Alles hieronder is gebouwd: melden, eigen meldingen volgen en beantwoorden (al het personeel), de meldingen van de school lezen (directeur) en de wachtrij voor de platformbeheerder.
 
 - **Waar**: de knop **Melden** staat onderaan in de zijbalk van het beheer (op een smal scherm in de menulade) en rechtsonder in de cursusvoorvertoning. Het menu **Meldingen** (`/admin/feedback`) ziet elke leraar, schoolbeheerder en directeur en de platformbeheerder: daar staan de eigen meldingen. **Hele school** (alle meldingen van de school) zien alleen de **directeur** en de **platformbeheerder**. Een melding openen toont beschrijving, screenshots, tijdlijn en gegevens.
 - **Screenshots** sleep je in het meldvenster, kies je als bestand of plak je met Ctrl+V. Te grote of verkeerde bestanden en meer dan 5 worden meteen geweigerd met een melding.
@@ -368,10 +369,10 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Ka
 
 ## 14b. Klasboek (epic #194)
 
-Het klasboek zit sinds 22 december 2026 in **elk abonnement** (niet meer apart te verkopen, besluit Muhammet in de verkoopstrategie); technisch blijft het een module met een schakelaar per school. De leraar houdt per les de aanwezigheid bij en schrijft wat er gedaan is. Besloten op 16 december 2026 (Muhammet): **per les**, ouders kijken mee via het **leerlingaccount** van hun kind (weekoverzicht per klas, ook oudere weken en geplande lessen), en aanwezigheid telt mee voor **XP en trofeeën**. **Stand v1.3.4: volledig gebouwd** (klasboek van de leraar, schakelaar, weekoverzicht, XP en trofeeën).
+Het klasboek zit sinds 22 december 2026 in **elk abonnement** (niet meer apart te verkopen, besluit Muhammet in de verkoopstrategie); technisch blijft het een module met een schakelaar per school. De leraar houdt per les de aanwezigheid bij en schrijft wat er gedaan is. Besloten op 16 december 2026 (Muhammet): **per les**, ouders kijken mee via het **leerlingaccount** van hun kind (weekoverzicht per klas, ook oudere weken en geplande lessen), en aanwezigheid telt mee voor **XP en trofeeën**. **Volledig gebouwd sinds v1.3.4** (klasboek van de leraar, schakelaar, weekoverzicht, XP en trofeeën).
 
 - **Module per school**: standaard **uit**. Alleen de **platformbeheerder** zet het klasboek aan of uit, op de pagina **Scholen** (`/organizations`) met de boekknop per school; de school krijgt dan het label Klasboek. Staat het uit, dan is er geen menu en weigert de server.
-- **Scherm van de leraar**: menu **Klasboek** (`/admin/klasboek`, onder Klassen, alleen als de module aanstaat). Kies een klas en blader per week (vorige, deze, volgende). Per les: dag, beginuur, onderwerp, wat er gedaan is, huiswerk en een telling van de aanwezigheid. **Les toevoegen** kan ook vooruit (label Gepland). **Aanwezigheid** opent een lade met alle leerlingen van de klas, vier keuzes per leerling, een opmerking (zichtbaar voor ouders) en de knop "Iedereen zonder stand aanwezig". Wie niet meer in de klas zit maar al een stand had, blijft in de lijst staan.
+- **Scherm van de leraar**: menu **Klasboek** (`/admin/klasboek`, in de groep Lesgeven, alleen als de module aanstaat). Kies een klas en blader per week (vorige, deze, volgende). Per les: dag, beginuur, onderwerp, wat er gedaan is, huiswerk en een telling van de aanwezigheid. **Les toevoegen** kan ook vooruit (label Gepland). **Aanwezigheid** opent een lade met alle leerlingen van de klas, vier keuzes per leerling, een opmerking (zichtbaar voor ouders) en de knop "Iedereen zonder stand aanwezig". Wie niet meer in de klas zit maar al een stand had, blijft in de lijst staan.
 - **Lesmoment**: een klas, een lesdag (kalenderdatum, Brusselse tijd), optioneel een beginuur (UU:MM), een **onderwerp** (verplicht, tot 120 tekens), een **lesnotitie** (wat er gedaan is, tot 2000 tekens) en **huiswerk** (tot 1000 tekens). Een les mag vooruit gepland worden.
 - **Aanwezigheid** per leerling: **aanwezig**, **te laat**, **gewettigd afwezig** of **ongewettigd afwezig**, met een opmerking tot 200 tekens. Invullen kan pas vanaf de lesdag zelf. Aanwezig en te laat tellen als "in de les geweest".
 - **Wie**: leraar, schoolbeheerder en directeur houden het klasboek bij voor elke klas van de school (recht `MANAGE_CLASSBOOK`). Een lesmoment waarvan de aanwezigheid al is ingevuld, verwijderen alleen schoolbeheerder en directeur (recht `DELETE_RECORDED_CLASS_SESSION`), zoals bij leerhistoriek (5.1a).
@@ -389,11 +390,11 @@ Het klasboek zit sinds 22 december 2026 in **elk abonnement** (niet meer apart t
 
 ## 15. Nog niet gebouwd
 
-Ideeën voor later staan in `docs/IDEEEN.md`. Dit is gebouwd werk dat nog ontbreekt:
-
+Ideeën voor later staan in `docs/IDEEEN.md`. Dit ontbreekt nog of staat nog niet aan:
 
 - Dagelijkse geplande opruimtaak voor screenshots van meldingen (`pnpm db:feedback-cleanup`) op de hosting.
 - Een hele school definitief wissen.
 - Dagelijkse geplande opruimtaak voor het auditlog op Railway.
 - Dagelijkse geplande opruimtaak voor de bewaartermijnen (`pnpm db:retention-cleanup`) op Railway.
 - Railway-healthcheck op `/api/health`, uptime-monitor en `SUPPORT_EMAIL` op de hosting.
+- Video uploaden: gebouwd, maar uitgezet tijdens de pilot (zie 5.3).

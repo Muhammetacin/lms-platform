@@ -1,5 +1,7 @@
 # Employee Management
 
+> **Current roles:** this page was written before the teacher role existed. Where it says OWNER and ADMIN manage members, the teacher (`COACH`) can do so too since that role was added, for learners only; a school administrator manages learners and teachers. The current permissions are in [Authorization](authorization.md) and, in school language, in [REGELS.md](REGELS.md).
+
 LMS-012 represents an employee as the existing user's organization membership. It does not create another authentication identity or a separate HR model.
 
 ## Domain and lifecycle
@@ -19,7 +21,7 @@ Every operation calls LMS-009 `requireTenantContext()` without a client-provided
 
 | Method and route | Capability | Behavior |
 | --- | --- | --- |
-| `GET /api/organizations/employees` | `VIEW_ORGANIZATION` | List up to 100 memberships, ordered by creation time and membership ID; includes active and inactive records. |
+| `GET /api/organizations/employees` | `VIEW_ORGANIZATION` | List up to 2,000 memberships, ordered by creation time; includes active and inactive records. A MEMBER receives only their own record. |
 | `POST /api/organizations/employees` | `MANAGE_MEMBERS` | Create a user identity if needed and a MEMBER membership. |
 | `GET /api/organizations/employees/:employeeId` | `VIEW_ORGANIZATION` | Read one membership scoped to its ID and the trusted organization ID. |
 | `PATCH /api/organizations/employees/:employeeId` | `MANAGE_MEMBERS` | Change only the organization-specific display name. |
@@ -27,19 +29,19 @@ Every operation calls LMS-009 `requireTenantContext()` without a client-provided
 | `POST /api/organizations/employees/:employeeId/reactivate` | Same as deactivation | Restore access and keep the existing membership and learning history. |
 | `DELETE /api/organizations/employees/:employeeId` | Same as deactivation | Permanently remove the inactive membership and its dependent records. Returns 204 on deletion and 409 for an active employee. |
 
-The Admin Employee Management UI uses the bounded list endpoint and includes organization-specific job title and department values in each returned row. Search and filters operate on the loaded set of at most 100 employees. The profile screen reads and updates organization-specific name, job title, department, phone, and employee number through the LMS-013 profile endpoint; email, role, and active status stay read-only in that editor.
+The Admin Employee Management UI uses the bounded list endpoint and includes organization-specific job title and department values in each returned row. The list shows 50 people at a time; search and filters cover the whole school (#269). The profile screen reads and updates organization-specific name, job title, department, phone, and employee number through the LMS-013 profile endpoint; email, role, and active status stay read-only in that editor.
 
-Member creation always defaults to MEMBER. A user can hold different roles and active states in different organizations. Permanent deletion removes this organization’s profile, team links, invitations, course assignments and enrollments, learning activity, and awards through the membership’s database relations. The global sign-in identity and memberships elsewhere remain available. Reactivation and deletion each record an audit event when the change takes effect.
+Member creation always defaults to MEMBER. A user can hold different roles and active states in different organizations. Changing a role is a separate endpoint (`/role`), limited by the caller's own role. A member who has been inactive for 12 months is deleted by `pnpm db:retention-cleanup`. Permanent deletion removes this organization’s profile, team links, invitations, course assignments and enrollments, learning activity, and awards through the membership’s database relations. Memberships elsewhere remain available; without any other membership the sign-in account is deleted too (#169). Reactivation and deletion each record an audit event when the change takes effect.
 
-OWNER and ADMIN can manage ordinary memberships; MEMBER can read. Only OWNER has the LMS-008 ownership capability. The final active OWNER cannot be deactivated; the database mutation and owner count run in a serializable transaction. Deactivating one's own membership is permitted only when the caller has management permission and another active OWNER remains; the current session identity remains intact, but that organization will no longer resolve as an active tenant for that user.
+OWNER, ADMIN and COACH can manage ordinary memberships; MEMBER reads only their own record. Only OWNER has the LMS-008 ownership capability. The final active OWNER cannot be deactivated; the database mutation and owner count run in a serializable transaction. Deactivating one's own membership is permitted only when the caller has management permission and another active OWNER remains; the current session identity remains intact, but that organization will no longer resolve as an active tenant for that user.
 
 ## Employee invitation and account activation (LMS-014)
 
-`POST /api/organizations/employees/:employeeId/invitation` uses `MANAGE_MEMBERS` (OWNER and ADMIN) after deriving the trusted tenant context. The store locates the target with both membership ID and organization ID, and accepts only an active MEMBER with no existing `PasswordCredential`. Cross-tenant IDs share the same 404 response as missing IDs; ineligible employees receive a generic 409. Tenant and role fields are not accepted in the request body.
+`POST /api/organizations/employees/:employeeId/invitation` uses `MANAGE_MEMBERS` after deriving the trusted tenant context. The store locates the target with both membership ID and organization ID, and accepts only an active MEMBER with no existing `PasswordCredential`. Cross-tenant IDs share the same 404 response as missing IDs; ineligible employees receive a generic 409. Tenant and role fields are not accepted in the request body.
 
 The `EmployeeInvitation` row points to exactly one global user, organization, and membership. It stores only the SHA-256 digest of a random 256-bit Base64URL token, expires after 72 hours, and is consumed once. The raw token travels in the activation URL fragment so it is not sent to the web server in the page request. The page removes it from the address bar before making an API request. Creating a replacement invitation and consuming prior unconsumed rows run in one serializable transaction. The employee's active state is checked on validation and again during the activation transaction, so deactivation makes outstanding invitations unusable.
 
-`POST /api/auth/invitations/validate` and `POST /api/auth/invitations/activate` are separate same-origin JSON endpoints and do not require a logged-in session. The client cannot choose a tenant. Activation inserts a `PasswordCredential` using LMS-007's existing scrypt helper and policy while consuming the invitation in one serializable transaction. Existing credentials are never replaced; LMS-014 does not implement password reset or session creation. Successful activation is followed by ordinary LMS-007 login.
+`POST /api/auth/invitations/validate` and `POST /api/auth/invitations/activate` are separate same-origin JSON endpoints and do not require a logged-in session. The client cannot choose a tenant. Activation inserts a `PasswordCredential` using LMS-007's existing scrypt helper and policy while consuming the invitation in one serializable transaction. Existing credentials are never replaced; the password reset is a separate flow, see [Authentication](authentication.md). Successful activation is followed by ordinary LMS-007 login.
 
 The [LMS-052 invitation adapter](email-delivery.md) uses Brevo when configured. Missing provider configuration returns a generic 503 without creating a token. The raw token goes only to the delivery provider and never appears in the admin API. [LMS-058 audit events](decisions/ADR-058-audit-events.md) record invitation creation and successful activation without storing the token or recipient address.
 
@@ -62,7 +64,7 @@ Every profile query uses both membership ID and the trusted tenant organization 
 
 `employeeNumber` is optional and unique within an organization through the database unique index on `(organizationId, employeeNumber)`. The value is trimmed and case-preserving, so uniqueness follows PostgreSQL's exact string comparison; the same value is valid in another organization. Null values do not conflict. Optional fields (`jobTitle`, `department`, `phone`, and `employeeNumber`) are trimmed, may be cleared with `null`, reject blank strings and control characters, and are bounded to 120 Unicode code points. `employeeName` reuses LMS-012's 2–120 code point validation and does not accept `null` on PATCH. Phone numbers are not format-parsed.
 
-Profile changes are not audited by a local custom logger. No LMS-058 audit-log implementation exists in this repository; audit recording remains a dependency on LMS-058's shared mechanism.
+Profile changes are recorded in the shared [audit log](decisions/ADR-058-audit-events.md).
 
 ## Ownership and security boundary
 
@@ -74,8 +76,8 @@ The shared LMS-008/LMS-009 membership lookup now requires `active: true`. Deacti
 
 ## Employee CSV import (LMS-017)
 
-OWNER and ADMIN can create up to 500 employees from one CSV through `POST /api/organizations/employees/import`. The import reuses existing employee identity and profile rules, creates only `User` plus organization-scoped `OrganizationMembership`, and sets every new membership to MEMBER and active. It is create-only, validates the whole batch, and writes atomically in a serializable PostgreSQL transaction. The CSV is request-scoped and is not retained. See [Employee CSV Import](employee-import.md) for the exact headers, limits, error codes, and tenant/security behavior.
+Staff with `MANAGE_MEMBERS` can create up to 500 employees from one CSV through `POST /api/organizations/employees/import`. The import reuses existing employee identity and profile rules, creates only `User` plus organization-scoped `OrganizationMembership`, and sets every new membership to MEMBER and active. It is create-only, validates the whole batch, and writes atomically in a serializable PostgreSQL transaction. The CSV is request-scoped and is not retained. See [Employee CSV Import](employee-import.md) for the exact headers, limits, error codes, and tenant/security behavior.
 
 ## Out of scope
 
-Role changes, ownership transfer, organization switching, email changes, profile pictures, additional HR fields, employee dashboard, RLS, and automatic tenant scoping for future resources.
+Organization switching, email changes, additional HR fields, RLS, and automatic tenant scoping for future resources.

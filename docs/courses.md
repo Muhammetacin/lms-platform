@@ -1,6 +1,6 @@
 # Courses
 
-**Status: CODE COMPLETE — independent QA/security review required.** LMS-018 establishes the Course model, LMS-019 provides organization-scoped Course CRUD, LMS-020 adds tenant-owned Course Modules, and LMS-023 adds the first safe publication transition.
+**Status: in use since v1.0.0.** LMS-018 establishes the Course model, LMS-019 provides organization-scoped Course CRUD, LMS-020 adds tenant-owned Course Modules, and LMS-023 adds the first safe publication transition.
 
 ## Ownership and fields
 
@@ -17,7 +17,7 @@ Every Course belongs to exactly one Organization through the required `Course.or
 | `createdAt` | Required timestamp, set on insert |
 | `updatedAt` | Required timestamp, maintained by Prisma on Prisma writes |
 
-Organization hard deletion cascades to its Courses. LMS-019 permits Course managers to hard-delete only `DRAFT` Courses. Published Courses are retained until a separately reviewed lifecycle operation exists.
+Organization hard deletion cascades to its Courses. Course managers hard-delete only `DRAFT` Courses. A published Course first goes back to draft. A draft with learner history (completed lessons, attempts, submissions, awards) can be deleted only with `DELETE_LEARNER_HISTORY` (ADMIN and OWNER) after typing the course name (#66).
 
 ## Tenant integrity
 
@@ -29,7 +29,7 @@ The FK and candidate key enforce database integrity, but they do not provide aut
 
 ## Management API (LMS-019)
 
-All endpoints require the trusted tenant from `requireTenantContext()` and the existing `MANAGE_COURSES` capability. `OWNER` and `ADMIN` can manage Courses. `MEMBER` cannot use these generic management reads or writes; learner visibility belongs to a later assignment/enrollment flow. Every response sets `Cache-Control: no-store` and exposes only `id`, `title`, `description`, `status`, `publishedAt`, `createdAt`, and `updatedAt`.
+All endpoints require the trusted tenant from `requireTenantContext()` and the existing `MANAGE_COURSES` capability. `OWNER`, `ADMIN` and `COACH` can manage Courses. `MEMBER` cannot use these generic management reads or writes; learner visibility belongs to a later assignment/enrollment flow. Every response sets `Cache-Control: no-store` and exposes only `id`, `title`, `description`, `status`, `publishedAt`, `createdAt`, and `updatedAt`.
 
 | Method and path | Result |
 | --- | --- |
@@ -39,6 +39,7 @@ All endpoints require the trusted tenant from `requireTenantContext()` and the e
 | `PATCH /api/organizations/courses/:courseId` | Updates Course metadata and returns `{ "course": ... }` |
 | `DELETE /api/organizations/courses/:courseId` | Hard-deletes a draft and returns `{ "deleted": true }` |
 | `POST /api/organizations/courses/:courseId/publish` | Validates completeness and publishes a DRAFT Course; exact body `{}` |
+| `DELETE /api/organizations/courses/:courseId/publish` | Takes a PUBLISHED Course back to DRAFT |
 
 Create accepts only `title` and optional `description`; a new Course is always `DRAFT`. PATCH accepts only `title` and/or `description`, with at least one field. Status is read-only. Create and update reject unknown fields, including tenant, status, and server metadata fields. Mutations use the existing same-origin `application/json` request guard.
 
@@ -50,7 +51,7 @@ The common safe errors are `invalid_request`, `course_not_found`, `published_cou
 
 ## Lifecycle foundation
 
-`CourseStatus` contains `DRAFT` and `PUBLISHED`. A new Course defaults to `DRAFT` with `publishedAt = NULL`. LMS-023 supports only `DRAFT → PUBLISHED`; it has no unpublish endpoint. PostgreSQL enforces that DRAFT has a null timestamp and PUBLISHED has a non-null timestamp. The migration backfills historical PUBLISHED rows from `updatedAt` before adding the CHECK constraint. Generic Course CRUD cannot write status or `publishedAt`; metadata edits remain allowed after publication and deletion remains forbidden.
+`CourseStatus` contains `DRAFT` and `PUBLISHED`. A new Course defaults to `DRAFT` with `publishedAt = NULL`. LMS-023 added `DRAFT → PUBLISHED`; a Course can also go back to `DRAFT`, which clears `publishedAt`. PostgreSQL enforces that DRAFT has a null timestamp and PUBLISHED has a non-null timestamp. The migration backfills historical PUBLISHED rows from `updatedAt` before adding the CHECK constraint. Generic Course CRUD cannot write status or `publishedAt`; metadata edits remain allowed after publication and deletion remains forbidden.
 
 Publication is implemented by [`Course Publishing`](course-publishing.md). Its completion checks and status update run inside one transaction while holding the tenant-scoped Course row lock shared by Module and Lesson mutations. A published Course keeps the timestamp from its first successful transition; repeat publish is idempotent. Module/Lesson structure and content mutations remain locked after publication.
 
@@ -62,23 +63,23 @@ The API is available under `/api/organizations/courses/:courseId/modules`: `GET`
 
 `position` begins at 1 and is unique within a Course. PostgreSQL also checks `position >= 1`. Create appends at `MAX(position) + 1` inside the structural-write transaction. Move positions are restricted to `1..moduleCount`; a move shifts the intervening rows and preserves Module IDs and timestamps. Delete compacts every later position in the same transaction. Moving to the current position is a safe no-op. There is no minimum Module count.
 
-Only `OWNER` and `ADMIN` with `MANAGE_COURSES` can list or manage Modules; `MEMBER` is denied. Reads work for DRAFT and PUBLISHED Courses. All Module mutations return `409 published_course_structure_locked` for a PUBLISHED Course. Each mutation locks its scoped parent Course row before checking status or positions. LMS-023 publication acquires this same row lock before transitioning status and evaluating completeness, serializing publication against Module structure writes.
+Only `OWNER`, `ADMIN` and `COACH` with `MANAGE_COURSES` can list or manage Modules; `MEMBER` is denied. Reads work for DRAFT and PUBLISHED Courses. All Module mutations return `409 published_course_structure_locked` for a PUBLISHED Course. Each mutation locks its scoped parent Course row before checking status or positions. LMS-023 publication acquires this same row lock before transitioning status and evaluating completeness, serializing publication against Module structure writes.
 
 The database directly enforces the Module's Organization FK and the composite `(courseId, organizationId) → Course(id, organizationId)` FK. The latter rejects a Course/Organization mismatch even for writes outside the application. `CourseModule` also has `(id, organizationId)` as a candidate key for LMS-021 child integrity. See [Course Modules](course-modules.md) and [LMS-020](../tickets/LMS-020.md) for the implementation and verification record.
 
 ## Scope
 
-LMS-020 does not add Lessons, module content, a Course Builder UI, publishing transitions/completeness rules, versioning, or a parallel audit log. Audit integration depends on LMS-058. See [LMS-018](../tickets/LMS-018.md), [LMS-019](../tickets/LMS-019.md), and [LMS-020](../tickets/LMS-020.md) for the implementation records.
+LMS-020 does not add Lessons, module content, a Course Builder UI, publishing transitions/completeness rules, versioning, or a parallel audit log. See [LMS-018](../tickets/LMS-018.md), [LMS-019](../tickets/LMS-019.md), and [LMS-020](../tickets/LMS-020.md) for the implementation records.
 
 The Course model PostgreSQL test runs against the dedicated `lms_platform_test` database and is included in CI's PostgreSQL 16 job.
 
-LMS-024 adds read-only admin preview for DRAFT and PUBLISHED Courses at `/courses/:courseId/preview` and `GET /api/organizations/courses/:courseId/preview`. OWNER/ADMIN authorization, private rendering, and the safe content policy are documented in [Course Preview](course-preview.md). Preview does not alter lifecycle, structure, or content.
+LMS-024 adds read-only admin preview for DRAFT and PUBLISHED Courses at `/courses/:courseId/preview` and `GET /api/organizations/courses/:courseId/preview`. The `MANAGE_COURSES` authorization, private rendering, and the safe content policy are documented in [Course Preview](course-preview.md). Preview does not alter lifecycle, structure, or content.
 
 ## Course management UI (LMS-085)
 
 The protected Admin Portal offers `/admin/courses` with **New course**, **Manage**, and **Preview** actions. `/admin/courses/new` creates a Course and redirects to `/admin/courses/:courseId`; that detail page is the metadata management home for later Course Builder work. It shows a visible DRAFT/PUBLISHED status, description, last-updated and published dates, Preview, and editable Title and Description. DRAFT Courses can be permanently deleted after an explicit inline confirmation. A PUBLISHED Course remains metadata-editable and previewable but has no delete control; the API also returns `409 published_course_delete_forbidden` if publication races with deletion.
 
-The UI reuses `POST /api/organizations/courses`, `PATCH /api/organizations/courses/:courseId`, and `DELETE /api/organizations/courses/:courseId`. It does not add a mutation endpoint or status transition. The server page verifies Admin Portal access and obtains the trusted tenant with `requireTenantContext()` before calling the tenant-scoped `courseStore.get(organizationId, courseId)`. Malformed, missing, and foreign Course IDs all use the same Next.js `notFound()` result. Forms send only `title` and `description`; delete sends `{}`. No organization or tenant selector/field is accepted. OWNER and ADMIN with `MANAGE_COURSES` can manage; MEMBER is denied by the existing server-side access layer.
+The UI reuses `POST /api/organizations/courses`, `PATCH /api/organizations/courses/:courseId`, and `DELETE /api/organizations/courses/:courseId`. It does not add a mutation endpoint or status transition. The server page verifies Admin Portal access and obtains the trusted tenant with `requireTenantContext()` before calling the tenant-scoped `courseStore.get(organizationId, courseId)`. Malformed, missing, and foreign Course IDs all use the same Next.js `notFound()` result. Forms send only `title` and `description`; delete sends `{}`. No organization or tenant selector/field is accepted. OWNER, ADMIN and COACH with `MANAGE_COURSES` can manage; MEMBER is denied by the existing server-side access layer.
 
 Client validation mirrors the existing backend title (trimmed 2–160 Unicode code points) and description (optional, maximum 4,000 Unicode code points, blank becomes `null`) limits for feedback. The backend remains authoritative. Known API error codes map to generic user messages, request buttons guard duplicate submissions, and successful edits refresh server-rendered Course data. Course Builder editing for Modules and Lessons is LMS-086; browser-flow acceptance is LMS-087.
 
@@ -98,4 +99,4 @@ The Builder uses same-origin JSON request helpers with strict body allowlists. T
 
 ## Course Epic gate
 
-After LMS-086, **Course Epic status: FEATURE COMPLETE — ACCEPTANCE PENDING**. LMS-087 remains the final E2E/browser acceptance, local smoke-test, and final DONE gate. LMS-087 is not expected to add Builder features.
+The Course Epic was formally accepted on 29 November 2026, see the [backlog](mvp-backlog.md). The screens were redesigned in v1.4, see the [design system](designsysteem.md); the sections above describe the API and data rules, not the current layout.

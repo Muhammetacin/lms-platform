@@ -2,7 +2,7 @@
 
 ## Purpose and access
 
-Course Preview is an authenticated, read-only authoring capability for `OWNER` and `ADMIN` members with `MANAGE_COURSES`. `MEMBER` and anonymous users cannot preview a Course. It supports both `DRAFT` and `PUBLISHED` Courses; a draft is labelled **Draft preview** and a published Course is labelled **Published**, with its `publishedAt` timestamp when present.
+Course Preview is an authenticated, read-only authoring capability for `OWNER`, `ADMIN` and `COACH` members with `MANAGE_COURSES`. `MEMBER` and anonymous users cannot preview a Course. It supports both `DRAFT` and `PUBLISHED` Courses; a draft is labelled **Draft preview** and a published Course is labelled **Published**, with its `publishedAt` timestamp when present.
 
 Preview does not change Course lifecycle, content, ordering, or structure. It does not provide learner access, enrollment, assignment, progress, completion, quiz attempts, certificates, or a public/share URL. Quiz authoring belongs to LMS-025; learning and learner flows belong to later learning-flow tickets.
 
