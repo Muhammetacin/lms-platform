@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.2 — 2026-12-24
+
+- Turks is de standaardtaal: wie nog geen taal koos, ziet Kademe in het Turks. Wie zelf Nederlands of Turks koos, houdt die keuze.
+
 ## v2.0.1 — 2026-12-23
 
 - Alle documentatie bijgewerkt naar versie 2: README, regeldocument, ideeënlijst, AVG-dossier, aanmelden, e-mail, designsysteem en de technische uitleg (leraarrol, terug naar concept, video via link). Geen wijziging aan de app zelf.

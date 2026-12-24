@@ -10,6 +10,21 @@ async function openUserMenu(page: Page) {
   return menu;
 }
 
+test.describe("without a language choice", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("the app opens in Turkish and keeps Dutch once chosen", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.locator("html")).toHaveAttribute("lang", "tr-TR");
+    await expect(page.getByRole("button", { name: "Oturum aç", exact: true })).toBeVisible();
+    await page.locator(".language-picker summary").click();
+    await page.getByRole("button", { name: "Nederlands" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl-BE");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl-BE");
+  });
+});
+
 test("the language choice persists across authentication and sidebar scrolling", async ({ page, e2e }) => {
   await page.setViewportSize({ width: 1100, height: 325 });
   await page.goto("/login");

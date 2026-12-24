@@ -1,5 +1,6 @@
 import { expect, test } from "./support/fixtures.ts";
 import { apiRequest, login } from "./support/flows.ts";
+import { allButLanguage } from "./support/language.ts";
 
 /** LMS-152 (#162). The full mail flow runs in the production suite; here the screens and rights. */
 test("the sign-in page links to the reset request, and a broken link is refused", async ({ page }) => {
@@ -26,7 +27,7 @@ test("only the schoolbeheerder and directeur can send a reset link", async ({ pa
   // Without a mail service the request is refused, never half-done; for the directeur it is forbidden.
   expect((await apiRequest(page, `/api/organizations/employees/${owner.id}/password-reset`, "POST", {})).status).toBe(403);
 
-  await page.context().clearCookies();
+  await page.context().clearCookies(allButLanguage);
   await login(page, e2e.users.memberA);
   expect((await apiRequest(page, `/api/organizations/employees/${member.id}/password-reset`, "POST", {})).status).toBe(403);
 });
