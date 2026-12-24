@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TARGET: https://staging-gateway-staging-39b6fd6e.up.railway.app
+  TARGET: https://staging.kademe.online
 
 jobs:
   zap:
