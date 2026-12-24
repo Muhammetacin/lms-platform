@@ -3,15 +3,15 @@ import test from "node:test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 import { createPrismaClassBadgeStore } from "../src/lib/class-badge-prisma-store.ts";
-import { DEMO_SCHOOL } from "../src/lib/demo-seed-content.ts";
 import { buildDemoPlan, DemoSeedError } from "../src/lib/demo-seed-core.ts";
+import { demoSchools } from "../src/lib/demo-seed-schools.ts";
 import { writeDemoSchool } from "../src/lib/demo-seed-prisma-store.ts";
 import { readLessonActivity } from "../src/lib/learning-progress-prisma-store.ts";
 import { readMemberStats } from "../src/lib/learner-xp-prisma-store.ts";
 
 const dbUrl = process.env.TEST_DATABASE_URL;
 
-test("the demo seed builds a lively school, can run again and never touches another school's account", {
+for (const demoSchool of demoSchools) test(`${demoSchool.slug}: the demo seed builds a lively school, can run again and never touches another school's account`, {
   skip: !dbUrl && process.env.CI !== "true",
 }, async () => {
   if (!dbUrl) throw new Error("TEST_DATABASE_URL is required for the demo seed integration test.");
@@ -20,14 +20,14 @@ test("the demo seed builds a lively school, can run again and never touches anot
   const now = new Date();
   const otherOrg = crypto.randomUUID();
   try {
-    const first = await writeDemoSchool(db, buildDemoPlan(now), "hash-one");
-    const second = await writeDemoSchool(db, buildDemoPlan(now), "hash-two");
+    const first = await writeDemoSchool(db, buildDemoPlan(now, demoSchool), "hash-one");
+    const second = await writeDemoSchool(db, buildDemoPlan(now, demoSchool), "hash-two");
     assert.equal(second.replaced, true);
     assert.equal(second.accounts, first.accounts);
 
-    const school = await db.organization.findUniqueOrThrow({ where: { slug: DEMO_SCHOOL.slug }, select: { id: true } });
+    const school = await db.organization.findUniqueOrThrow({ where: { slug: demoSchool.slug }, select: { id: true } });
     const organizationId = school.id;
-    assert.equal(await db.organization.count({ where: { slug: DEMO_SCHOOL.slug } }), 1);
+    assert.equal(await db.organization.count({ where: { slug: demoSchool.slug } }), 1);
     const members = await db.organizationMembership.findMany({ where: { organizationId }, select: { id: true, role: true, user: { select: { passwordCredential: { select: { passwordHash: true } } } } } });
     assert.equal(members.length, second.accounts);
     assert.ok(members.every(({ user }) => user.passwordCredential?.passwordHash === "hash-two"));
@@ -71,14 +71,14 @@ test("the demo seed builds a lively school, can run again and never touches anot
     assert.ok(stats.some(({ trophies }) => trophies.some(({ id, earned }) => id === "trouwe-leerling" && earned)));
 
     // An account that also belongs to another school is never taken over.
-    const demoUser = await db.user.findFirstOrThrow({ where: { email: `elif.kaya@${DEMO_SCHOOL.emailDomain}` }, select: { id: true } });
+    const demoUser = await db.user.findFirstOrThrow({ where: { email: demoSchool.staff.find(({ role }) => role === "COACH")!.email }, select: { id: true } });
     await db.organization.create({ data: { id: otherOrg, slug: otherOrg, name: "Other school" } });
     await db.organizationMembership.create({ data: { organizationId: otherOrg, userId: demoUser.id } });
-    await assert.rejects(writeDemoSchool(db, buildDemoPlan(now), "hash-three"), DemoSeedError);
-    assert.equal(await db.organization.count({ where: { slug: DEMO_SCHOOL.slug } }), 1);
+    await assert.rejects(writeDemoSchool(db, buildDemoPlan(now, demoSchool), "hash-three"), DemoSeedError);
+    assert.equal(await db.organization.count({ where: { slug: demoSchool.slug } }), 1);
   } finally {
-    await db.organization.deleteMany({ where: { OR: [{ slug: DEMO_SCHOOL.slug }, { id: otherOrg }] } });
-    await db.user.deleteMany({ where: { email: { endsWith: `@${DEMO_SCHOOL.emailDomain}` } } });
+    await db.organization.deleteMany({ where: { OR: [{ slug: demoSchool.slug }, { id: otherOrg }] } });
+    await db.user.deleteMany({ where: { email: { endsWith: `@${demoSchool.emailDomain}` } } });
     await db.$disconnect();
   }
 });

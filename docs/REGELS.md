@@ -341,7 +341,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 14. Demoschool
 
-- `pnpm demo:seed` bouwt de fictieve Weekendschool Yıldız met testdata. Alleen na bevestiging, herhaalbaar, **nooit in productie** en zonder e-mails. Zie `docs/demo-school.md`.
+- `pnpm demo:seed` bouwt één fictieve school met testdata: Weekendschool Yıldız (Nederlands en Turks naast elkaar) of, sinds v2.0.11, Çınar Okulu (alles in het Turks) of School De Zonnewijzer (alles in het Nederlands). De drie scholen staan los van elkaar. Alleen na bevestiging met de naam van de school, herhaalbaar, **nooit in productie** en zonder e-mails. Zie `docs/demo-school.md`.
 
 ## 14a. Meldingen en tickets (epic #145)
 

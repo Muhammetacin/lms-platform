@@ -1,15 +1,13 @@
 /**
- * LMS-139: builds the demo school as plain rows, ready to insert. Pure and deterministic apart from the ids
+ * LMS-139: builds a demo school as plain rows, ready to insert. Pure and deterministic apart from the ids
  * (course ids are fixed, see demoCourseId) and the dates, which are placed on the weekends before `now` so the demo always looks recent.
  * Progress follows the same rules as the app: quiz answers are graded with gradeQuizAnswers, open answers
  * and tasks are checked by a teacher, and a badge or certificate is only issued once every lesson is done.
  */
 import { createHash, randomUUID } from "node:crypto";
 import type { Prisma } from "../generated/prisma/client.ts";
-import {
-  DEMO_SCHOOL, demoClassBadges, demoClassbookLessons, demoClasses, demoCourses, demoLearners, demoOpenAnswers, demoStaff, demoTaskAnswers, demoTaskFeedback,
-  type DemoLesson, type DemoQuiz,
-} from "./demo-seed-content.ts";
+import { yildizSchool, type DemoLesson, type DemoQuiz, type DemoSchool } from "./demo-seed-content.ts";
+import { demoSchools } from "./demo-seed-schools.ts";
 import { classBadgeExpiry } from "./class-badge-core.ts";
 import { gradeQuizAnswers, quizQuestionRow, quizQuestionSnapshot, quizScore, validQuizSettings, type AuthorQuizQuestion, type GradedQuizAnswer, type QuizAnswer } from "./quiz-core.ts";
 
@@ -23,10 +21,10 @@ export class DemoSeedError extends Error {
 export const DEMO_SEED_WEEKS = 10;
 const MIN_PASSWORD_LENGTH = 12;
 
-export type DemoSeedConfig = { password: string };
+export type DemoSeedConfig = { school: DemoSchool; password: string };
 
 /**
- * The seed deletes and rebuilds one school, so it only runs when DEMO_SEED_CONFIRM names that school.
+ * The seed deletes and rebuilds one school, so it only runs when DEMO_SEED_CONFIRM names that school by its slug.
  * A deployment marked as production (APP_ENV, DEPLOYMENT_ENV, ENVIRONMENT, VERCEL_ENV or RAILWAY_ENVIRONMENT_NAME) is always refused.
  * NODE_ENV is not checked on purpose: a staging server runs with NODE_ENV=production.
  */
@@ -35,14 +33,15 @@ export function readDemoSeedConfig(environment: Readonly<Record<string, string |
   if (markers.some((value) => /^(prod|production)$/i.test(value?.trim() ?? ""))) {
     throw new DemoSeedError("The demo seed never runs in a production environment.");
   }
-  if (environment.DEMO_SEED_CONFIRM !== DEMO_SCHOOL.slug) {
-    throw new DemoSeedError(`Set DEMO_SEED_CONFIRM=${DEMO_SCHOOL.slug} to rebuild the demo school (its existing data is replaced).`);
+  const school = demoSchools.find(({ slug }) => slug === environment.DEMO_SEED_CONFIRM);
+  if (!school) {
+    throw new DemoSeedError(`Set DEMO_SEED_CONFIRM to the demo school to rebuild (its existing data is replaced): ${demoSchools.map(({ slug }) => slug).join(", ")}.`);
   }
   const password = environment.DEMO_SEED_PASSWORD ?? "";
   if ([...password].length < MIN_PASSWORD_LENGTH || /\s/.test(password)) {
     throw new DemoSeedError(`Set DEMO_SEED_PASSWORD to at least ${MIN_PASSWORD_LENGTH} characters without spaces; every demo account uses it.`);
   }
-  return { password };
+  return { school, password };
 }
 
 /** Small seeded generator (mulberry32) so every run gives the same demo. */
@@ -82,8 +81,8 @@ export function demoDays(now: Date, weeks = DEMO_SEED_WEEKS): DemoDay[] {
  * v1.4.7: vaste cursus-id per demo-cursus (UUID-vorm, versie 5 uit de schoolslug en de volgorde). Zo houdt een demo-cursus
  * na elke seed hetzelfde cursusbeeld (kleur + motief hangen aan de id) en blijven de schermafbeeldingstests stabiel.
  */
-export function demoCourseId(courseIndex: number) {
-  const bytes = createHash("sha1").update(`kademe-demo-course:${DEMO_SCHOOL.slug}:${courseIndex}`).digest().subarray(0, 16);
+export function demoCourseId(courseIndex: number, schoolSlug = yildizSchool.slug) {
+  const bytes = createHash("sha1").update(`kademe-demo-course:${schoolSlug}:${courseIndex}`).digest().subarray(0, 16);
   bytes[6] = (bytes[6]! & 0x0f) | 0x50;
   bytes[8] = (bytes[8]! & 0x3f) | 0x80;
   const hex = bytes.toString("hex");
@@ -141,11 +140,11 @@ function answerQuestion(question: AuthorQuizQuestion, right: boolean, openAnswer
   return right ? question.correctIndex : (question.correctIndex + 1) % question.options.length;
 }
 
-export function buildDemoPlan(now: Date): DemoPlan {
+export function buildDemoPlan(now: Date, school: DemoSchool = yildizSchool): DemoPlan {
   const organizationId = randomUUID();
   const scope = { organizationId };
   const plan: DemoPlan = {
-    organization: { id: organizationId, name: DEMO_SCHOOL.name, slug: DEMO_SCHOOL.slug, classbookEnabled: true, createdAt: new Date(now.getTime() - (DEMO_SEED_WEEKS + 2) * 7 * DAY) },
+    organization: { id: organizationId, name: school.name, slug: school.slug, classbookEnabled: true, createdAt: new Date(now.getTime() - (DEMO_SEED_WEEKS + 2) * 7 * DAY) },
     users: [], memberships: [], teams: [], teamMemberships: [], courses: [], modules: [], lessons: [], quizzes: [], questions: [],
     teamAssignments: [], enrollments: [], completions: [], attempts: [], submissions: [], awards: [], classBadges: [], classBadgeAwards: [],
     classSessions: [], classAttendance: [], auditEvents: [], feedbackTickets: [], feedbackComments: [],
@@ -153,7 +152,7 @@ export function buildDemoPlan(now: Date): DemoPlan {
 
   const userIdByKey = new Map<string, string>();
   const membershipByKey = new Map<string, string>();
-  for (const person of demoStaff) {
+  for (const person of school.staff) {
     const userId = randomUUID();
     const membershipId = randomUUID();
     userIdByKey.set(person.key, userId);
@@ -165,7 +164,7 @@ export function buildDemoPlan(now: Date): DemoPlan {
   }
 
   const teamByKey = new Map<string, string>();
-  for (const demoClass of demoClasses) {
+  for (const demoClass of school.classes) {
     const teamId = randomUUID();
     teamByKey.set(demoClass.key, teamId);
     plan.teams.push({ id: teamId, ...scope, name: demoClass.name, description: demoClass.description });
@@ -175,13 +174,13 @@ export function buildDemoPlan(now: Date): DemoPlan {
   }
 
   const learners: Array<Learner & { classKey: string }> = [];
-  for (const [index, person] of demoLearners.entries()) {
+  for (const [index, person] of school.learners.entries()) {
     const userId = randomUUID();
     const membershipId = randomUUID();
     plan.users.push({ id: userId, email: person.email, name: person.name });
     plan.memberships.push({
       id: membershipId, ...scope, userId, role: "MEMBER", employeeName: person.name, employeeNumber: person.number,
-      jobTitle: "Leerling · Öğrenci", department: demoClasses.find(({ key }) => key === person.classKey)!.name,
+      jobTitle: school.texts.learnerTitle, department: school.classes.find(({ key }) => key === person.classKey)!.name,
       // LMS-186 (#265): most learners show their rewards to their class.
       rewardsShared: index % 3 !== 2,
     });
@@ -197,8 +196,8 @@ export function buildDemoPlan(now: Date): DemoPlan {
   const publishedAt = new Date(now.getTime() - (DEMO_SEED_WEEKS + 1) * 7 * DAY);
   const lessonsByCourse: PlannedLesson[][] = [];
   const quizById = new Map<string, DemoQuiz>();
-  for (const [courseIndex, course] of demoCourses.entries()) {
-    const courseId = demoCourseId(courseIndex);
+  for (const [courseIndex, course] of school.courses.entries()) {
+    const courseId = demoCourseId(courseIndex, school.slug);
     plan.courses.push({
       id: courseId, ...scope, title: course.title, description: course.description,
       status: course.published ? "PUBLISHED" : "DRAFT", publishedAt: course.published ? publishedAt : null,
@@ -239,11 +238,11 @@ export function buildDemoPlan(now: Date): DemoPlan {
     }
   }
 
-  simulateProgress(plan, now, learners, lessonsByCourse, quizById, userIdByKey);
-  planClassBadges(plan, now, learners, userIdByKey);
-  planClassbook(plan, now, learners, userIdByKey);
+  simulateProgress(plan, school, now, learners, lessonsByCourse, quizById, userIdByKey);
+  planClassBadges(plan, school, now, learners, userIdByKey);
+  planClassbook(plan, school, now, learners, userIdByKey);
   planAuditEvents(plan, userIdByKey.get("directeur")!);
-  planFeedback(plan, now, userIdByKey);
+  planFeedback(plan, school, now, userIdByKey);
   return plan;
 }
 
@@ -251,17 +250,17 @@ export function buildDemoPlan(now: Date): DemoPlan {
  * LMS-166: one Klasboek lesson per class per week on its own weekday, from `DEMO_SEED_WEEKS` weeks ago up to next week.
  * Past lessons have a note and attendance (active learners are nearly always there); lessons from today on are planned.
  */
-function planClassbook(plan: DemoPlan, now: Date, learners: Array<Learner & { classKey: string }>, teacherUserIds: Map<string, string>) {
+function planClassbook(plan: DemoPlan, school: DemoSchool, now: Date, learners: Array<Learner & { classKey: string }>, teacherUserIds: Map<string, string>) {
   const organizationId = plan.organization.id!;
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const monday = today - ((new Date(today).getUTCDay() + 6) % 7) * DAY;
   const firstWeek = -DEMO_SEED_WEEKS;
-  for (const [classIndex, demoClass] of demoClasses.entries()) {
+  for (const [classIndex, demoClass] of school.classes.entries()) {
     const teamId = plan.teams[classIndex]!.id!;
     const teacher = teacherUserIds.get(demoClass.teachers[0]!)!;
     const roll = random(5000 + classIndex);
     const classLearners = learners.filter(({ classKey }) => classKey === demoClass.key);
-    for (const [index, lesson] of demoClassbookLessons.entries()) {
+    for (const [index, lesson] of school.classbookLessons.entries()) {
       const day = monday + (firstWeek + index) * 7 * DAY + ((demoClass.weekday + 6) % 7) * DAY;
       const date = new Date(day);
       const recorded = day < today;
@@ -282,7 +281,7 @@ function planClassbook(plan: DemoPlan, now: Date, learners: Array<Learner & { cl
         const status = there ? (roll() < 0.12 && learner.engagement < 0.95 ? "LATE" : "PRESENT") : (roll() < 0.5 ? "EXCUSED" : "ABSENT");
         plan.classAttendance.push({
           sessionId, organizationId, membershipId: learner.membershipId, status,
-          note: status === "LATE" ? "Kwam 10 minuten te laat · 10 dakika geç geldi" : status === "EXCUSED" ? "Ziek gemeld door ouders · Veli hasta olduğunu bildirdi" : null,
+          note: status === "LATE" ? school.texts.lateNote : status === "EXCUSED" ? school.texts.excusedNote : null,
           recordedById: teacher, recordedAt: lessonEnd, updatedAt: lessonEnd,
         });
       }
@@ -298,9 +297,9 @@ function classDay(now: Date, weeksAgo: number) {
 }
 
 /** LMS-140: class badges, handed out by a teacher of the class to its most active learners. */
-function planClassBadges(plan: DemoPlan, now: Date, learners: Array<Learner & { classKey: string }>, teacherUserIds: Map<string, string>) {
+function planClassBadges(plan: DemoPlan, school: DemoSchool, now: Date, learners: Array<Learner & { classKey: string }>, teacherUserIds: Map<string, string>) {
   const organizationId = plan.organization.id!;
-  for (const badge of demoClassBadges) {
+  for (const badge of school.classBadges) {
     const badgeId = randomUUID();
     const teacher = teacherUserIds.get(badge.teacher)!;
     const awardedAt = classDay(now, badge.awardedWeeksAgo);
@@ -354,30 +353,30 @@ function planAuditEvents(plan: DemoPlan, directorUserId: string) {
   }
 }
 
-/** v1.4.29 (#216): Elif meldt een fout in een quiz; de status staat op In beoordeling. */
-function planFeedback(plan: DemoPlan, now: Date, userIdByKey: Map<string, string>) {
+/** v1.4.29 (#216): een leraar meldt een fout in een quiz; de status staat op In beoordeling. */
+function planFeedback(plan: DemoPlan, school: DemoSchool, now: Date, userIdByKey: Map<string, string>) {
   const organizationId = plan.organization.id!;
+  const { author, language, comment, ...report } = school.texts.feedback;
+  const authorUserId = userIdByKey.get(author)!;
   const course = plan.courses.find(({ status }) => status === "PUBLISHED")!;
   const reportedAt = new Date(now.getTime() - 2 * DAY);
   const ticketId = randomUUID();
   plan.feedbackTickets.push({
-    id: ticketId, organizationId, authorUserId: userIdByKey.get("elif")!, authorRole: "COACH", category: "BUG", status: "IN_REVIEW", priority: "HIGH",
-    title: "Quiz telt een goed antwoord als fout",
-    description: "In de quiz na de les kiest een leerling het juiste antwoord, maar de quiz zegt \"Niet juist\".",
-    stepsToReproduce: "1. Open de quiz in de les.\n2. Beantwoord vraag 1 en 2.\n3. Kies bij vraag 3 het juiste antwoord.",
-    expected: "Dat het antwoord goed gerekend wordt.", actual: "De quiz zegt \"Niet juist\" en de leerling krijgt geen punt.",
-    courseId: course.id, courseTitleSnapshot: course.title, pagePath: "/learn/courses", viewport: "390 x 844", appVersion: "demo", language: "nl",
+    id: ticketId, organizationId, authorUserId, authorRole: "COACH", category: "BUG", status: "IN_REVIEW", priority: "HIGH",
+    ...report,
+    courseId: course.id, courseTitleSnapshot: course.title, pagePath: "/learn/courses", viewport: "390 x 844", appVersion: "demo", language,
     createdAt: reportedAt,
   });
   plan.feedbackComments.push(
     { id: randomUUID(), ticketId, authorUserId: userIdByKey.get("directeur")!, kind: "STATUS_CHANGE", fromValue: "NEW", toValue: "IN_REVIEW", createdAt: new Date(reportedAt.getTime() + DAY) },
-    { id: randomUUID(), ticketId, authorUserId: userIdByKey.get("elif")!, kind: "COMMENT", body: "Het gebeurt ook in Groep 5-6, bij twee leerlingen.", createdAt: new Date(reportedAt.getTime() + DAY + 3_600_000) },
+    { id: randomUUID(), ticketId, authorUserId, kind: "COMMENT", body: comment, createdAt: new Date(reportedAt.getTime() + DAY + 3_600_000) },
   );
 }
 
 /** Walks every learner through their courses on the weekends before `now`. */
 function simulateProgress(
   plan: DemoPlan,
+  school: DemoSchool,
   now: Date,
   learners: Array<Learner & { classKey: string }>,
   lessonsByCourse: PlannedLesson[][],
@@ -386,11 +385,13 @@ function simulateProgress(
 ) {
   const organizationId = plan.organization.id!;
   const days = demoDays(now);
-  const catalogCourse = demoCourses.findIndex((course) => course.catalogListed);
+  const catalogCourse = school.courses.findIndex((course) => course.catalogListed);
 
   for (const [learnerIndex, learner] of learners.entries()) {
     const roll = learner.random;
-    const courseIndexes = demoCourses.flatMap((course, index) => course.published && course.classes.includes(learner.classKey) ? [index] : []);
+    const ages = school.classes.find(({ key }) => key === learner.classKey)!.ages;
+    const learnerAge = ages ? ages[0] + (learnerIndex % (ages[1] - ages[0] + 1)) : 8 + (learnerIndex % 8);
+    const courseIndexes = school.courses.flatMap((course, index) => course.published && course.classes.includes(learner.classKey) ? [index] : []);
     // A few younger, very active learners also enrol themselves in the catalogue course.
     if (catalogCourse >= 0 && !courseIndexes.includes(catalogCourse) && learner.engagement >= 0.9) {
       courseIndexes.push(catalogCourse);
@@ -438,7 +439,10 @@ function simulateProgress(
           attemptsUsed.set(item.quizId!, used);
           // A retry goes better: the learner has looked at the lesson again.
           const accuracy = Math.min(0.98, learner.accuracy + 0.15 * (used - 1));
-          const answers = quiz.questions.map((question) => answerQuestion(question, roll() < accuracy, demoOpenAnswers[(learnerIndex + used) % demoOpenAnswers.length]!));
+          const answers = quiz.questions.map((question) => {
+            const openAnswers = school.openAnswersByPrompt?.[question.prompt] ?? school.openAnswers;
+            return answerQuestion(question, roll() < accuracy, openAnswers[(learnerIndex + used) % openAnswers.length]!);
+          });
           const graded = gradeQuizAnswers(quiz.questions, answers);
           if (!graded) throw new DemoSeedError(`Demo answers do not fit quiz "${item.lesson.title}".`);
           const hasOpen = graded.some((answer) => answer.correct === null);
@@ -463,15 +467,15 @@ function simulateProgress(
           else break;
         } else {
           const submitted = plan.submissions.filter((row) => row.lessonId === item.id && row.membershipId === learner.membershipId).length;
-          const text = demoTaskAnswers[item.courseIndex % demoTaskAnswers.length]!
-            .replace("{first}", learner.first).replace("{age}", String(8 + (learnerIndex % 8)));
+          const text = (item.lesson.answers?.[learnerIndex % item.lesson.answers.length] ?? school.taskAnswers[item.courseIndex % school.taskAnswers.length]!)
+            .replace("{first}", learner.first).replace("{age}", String(learnerAge));
           // The first try of some learners is too short and is sent back.
           const rejected = reviewed && submitted === 0 && roll() > 0.75;
           const status = !reviewed ? "PENDING" : rejected ? "REJECTED" : "APPROVED";
           plan.submissions.push({
             id: randomUUID(), organizationId, lessonId: item.id, membershipId: learner.membershipId, requestId: randomUUID(),
             text: rejected ? text.split(".")[0]! + "." : text, status,
-            feedback: status === "APPROVED" ? demoTaskFeedback.approved[learnerIndex % demoTaskFeedback.approved.length]! : status === "REJECTED" ? demoTaskFeedback.rejected : null,
+            feedback: status === "APPROVED" ? school.taskFeedback.approved[learnerIndex % school.taskFeedback.approved.length]! : status === "REJECTED" ? school.taskFeedback.rejected : null,
             reviewedAt: reviewed ? reviewAt : null, reviewerId: reviewed ? teacher : null, createdAt: at,
           });
           if (status === "APPROVED") doneAt.set(item.id, reviewAt);
@@ -483,22 +487,22 @@ function simulateProgress(
     }
 
     for (const courseIndex of courseIndexes) {
-      const course = demoCourses[courseIndex]!;
+      const course = school.courses[courseIndex]!;
       const lessons = lessonsByCourse[courseIndex]!;
       if (!course.awardKind || !lessons.every(({ id }) => doneAt.has(id))) continue;
       const issuedAt = new Date(Math.max(...lessons.map(({ id }) => doneAt.get(id)!.getTime())));
       plan.awards.push({
         id: randomUUID(), organizationId, courseId: plan.courses[courseIndex]!.id!, membershipId: learner.membershipId, kind: course.awardKind,
-        courseTitle: course.title, organizationName: DEMO_SCHOOL.name, recipientName: learner.name,
+        courseTitle: course.title, organizationName: school.name, recipientName: learner.name,
         issuedAt,
       });
     }
   }
 }
 
-export function demoAccounts() {
+export function demoAccounts(school: DemoSchool = yildizSchool) {
   return [
-    ...demoStaff.map(({ email, name, role }) => ({ email, name, role })),
-    ...demoLearners.map(({ email, name }) => ({ email, name, role: "MEMBER" as const })),
+    ...school.staff.map(({ email, name, role }) => ({ email, name, role })),
+    ...school.learners.map(({ email, name }) => ({ email, name, role: "MEMBER" as const })),
   ];
 }

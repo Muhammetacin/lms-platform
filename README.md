@@ -42,7 +42,7 @@ Open [http://localhost:3000](http://localhost:3000) and sign in with the bootstr
 
 Transactional invitation email setup and safe local testing are documented in [Email Delivery Setup](./docs/email-delivery.md). Brevo credentials and a verified sender address are required for live sends; automated tests use a mock provider.
 
-A demo school for presentations (Weekendschool Yıldız: a director, school administrator, teachers, classes, learners, courses with every quiz type, progress, XP, trophies, badges and a classbook) is built with `pnpm demo:seed`; see [demo school](./docs/demo-school.md).
+Three demo schools for presentations (Weekendschool Yıldız in Dutch and Turkish, Çınar Okulu in Turkish, School De Zonnewijzer in Dutch; each with a director, school administrator, teachers, classes, learners, courses with every quiz type, progress, XP, trophies, badges and a classbook) are built with `pnpm demo:seed`; see [demo school](./docs/demo-school.md).
 
 The AI course assistant needs a server-side `ANTHROPIC_API_KEY` from the Anthropic Console (optional `AI_MODEL`, default `claude-sonnet-5-5`). Without a key the AI features stay off; automated tests use a fake generator and never call the API.
 
@@ -65,7 +65,7 @@ The AI course assistant needs a server-side `ANTHROPIC_API_KEY` from the Anthrop
 | `pnpm website:dev` / `pnpm website:build` | Run or build the separate marketing website in `website/`, see [website](./docs/website.md) |
 | `pnpm test:website` | Test every button, link and text of the built website |
 | `pnpm tokens:generate` | Generate the design token stylesheet from `src/lib/design-tokens.ts` |
-| `pnpm demo:seed` | Build the demo school (never in production) |
+| `pnpm demo:seed` | Build the demo school named in `DEMO_SEED_CONFIRM` (never in production) |
 | `pnpm db:create-platform-admin` | Create the first platform administrator in an empty database, see [production](./docs/productie.md) |
 | `pnpm db:configure-platform-admin` | Grant the platform administrator role to an existing account |
 | `pnpm db:reset-two-factor` | Switch off two-factor sign-in when phone and recovery codes are lost |
