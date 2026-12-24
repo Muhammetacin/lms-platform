@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter",
 
 export function siteMetadata(language: InterfaceLanguage): Metadata {
   const title = pageTitle(language);
-  const description = interfaceText(language)("Les, aanwezigheid en vooruitgang van uw weekendschool op één plek, in het Nederlands en het Turks.", "Okulunuzun dersleri, yoklaması ve ilerlemesi tek yerde, Hollandaca ve Türkçe.");
+  const description = interfaceText(language)("Les, aanwezigheid en vooruitgang van uw school op één plek, in het Nederlands en het Turks.", "Okulunuzun dersleri, yoklaması ve ilerlemesi tek yerde, Hollandaca ve Türkçe.");
   return {
     title,
     description,
