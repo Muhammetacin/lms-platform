@@ -225,6 +225,9 @@ for (const width of widths) for (const language of ["tr", "nl"] as const) {
       const submit = page.locator(".l-form button[type=submit]");
       await submit.click();
       await expect(page.locator(".l-form .field-error")).toHaveCount(4);
+      await page.locator(".l-form-privacy summary").click();
+      await expect(page.locator(".l-form-privacy a")).toBeVisible();
+      await page.locator("#demo-name").focus();
       await expect(page.locator("#demo-name")).toBeFocused();
       await check("formulierfouten");
       await page.fill("#demo-name", "Test");

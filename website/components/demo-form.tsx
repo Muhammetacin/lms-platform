@@ -5,7 +5,7 @@ import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { KIconTile } from "@/components/kademe-ui";
 import { UiIcon } from "@/components/ui-icon";
 import { defaultLanguage, type Translate } from "../language";
-import { demoFormUrl } from "../settings";
+import { contactEmail, demoFormUrl } from "../settings";
 import { GoldStar } from "./hero";
 import { Section } from "./sections";
 
@@ -134,8 +134,24 @@ function DemoForm({ t }: { t: Translate }) {
       {outcome === "failed" ? <p className="field-error" role="alert"><UiIcon name="alert" /><span>{t("Versturen is niet gelukt. Uw gegevens staan er nog; probeer het opnieuw.", "Gönderilemedi. Bilgileriniz duruyor; lütfen tekrar deneyin.")}</span></p> : null}
       {outcome === "offline" ? <p className="k-note" data-tone="info" role="status"><UiIcon name="info" /><span>{t("Demo's aanvragen kan binnenkort. Er is nu nog niets verstuurd.", "Demo talebi yakında mümkün olacak. Şu anda hiçbir şey gönderilmedi.")}</span></p> : null}
       <p className="form-hint">{t("We gebruiken deze gegevens alleen om uw aanvraag te beantwoorden.", "Bu bilgileri yalnızca talebinizi yanıtlamak için kullanırız.")}</p>
+      {demoFormUrl ? <FormPrivacy t={t} /> : null}
     </form>
   </>;
+}
+
+/** Privacytekst bij het formulier; een mens moet die nakijken vóór het formulier aangaat (docs/website.md). */
+function FormPrivacy({ t }: { t: Translate }) {
+  return (
+    <details className="l-form-privacy">
+      <summary>{t("Wat gebeurt er met uw gegevens?", "Bilgilerinize ne olur?")}<span className="picker-chevron" aria-hidden="true" /></summary>
+      <ul>
+        <li>{t("We krijgen wat u hier invult per e-mail en gebruiken het om te antwoorden en de demo te plannen.", "Buraya yazdıklarınız bize e-postayla gelir; yanıt vermek ve demoyu planlamak için kullanırız.")}</li>
+        <li>{t("De e-mail wordt bezorgd door Brevo, een Frans bedrijf. We geven uw gegevens niet aan anderen voor reclame.", "E-postayı Fransız şirketi Brevo iletir. Bilgilerinizi reklam için başkalarına vermeyiz.")}</li>
+        <li>{t("U kunt altijd vragen welke gegevens we van u hebben en ze laten verbeteren of wissen.", "Hangi bilgilerinizin bizde olduğunu her zaman sorabilir, düzeltilmesini veya silinmesini isteyebilirsiniz.")} <a href={`mailto:${contactEmail}`}>{contactEmail}</a></li>
+        <li>{t("Bent u niet tevreden, dan kunt u een klacht indienen bij de privacytoezichthouder van uw land.", "Memnun kalmazsanız ülkenizin veri koruma kurumuna şikâyette bulunabilirsiniz.")}</li>
+      </ul>
+    </details>
+  );
 }
 
 function FieldError({ id, text }: { id: string; text: string }) {

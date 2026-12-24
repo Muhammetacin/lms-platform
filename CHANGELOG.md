@@ -5,6 +5,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 ## v2.0.2 — 2026-12-24
 
 - Website van Kademe in de map `website/`, los van de app: één pagina in het Turks (standaard) en Nederlands, met dezelfde onderdelen als de app en zeven schermen om zelf te proberen. Nog niet online. Zie `docs/website.md`.
+- Demo-aanvragen van de website gaan via `/api/demo-request` als mail naar Kademe; staat uit zolang `DEMO_REQUEST_EMAIL` en `WEBSITE_ORIGIN` leeg zijn.
 
 ## v2.0.1 — 2026-12-23
 

@@ -412,6 +412,9 @@ jobs:
       - name: School export unit tests
         run: pnpm test:school-export
 
+      - name: Demo request unit tests
+        run: pnpm test:demo-request
+
       - name: Health and support unit tests
         run: pnpm test:health
 

@@ -49,6 +49,7 @@ export function createBrevoEmailProvider(
           body: JSON.stringify({
             sender: { email: configuration.senderEmail!.trim(), name: configuration.senderName!.trim() },
             to: [{ email: message.to, contactPixelTrackingConsent: false }],
+            ...(message.replyTo ? { replyTo: { email: message.replyTo } } : {}),
             subject: message.subject,
             htmlContent: message.html,
             textContent: message.text,

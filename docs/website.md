@@ -37,7 +37,13 @@ pnpm test:website
 | `NEXT_PUBLIC_WEBSITE_LOGIN_URL` (aanmeldpagina van de app) | Er staat geen link Inloggen |
 | `NEXT_PUBLIC_WEBSITE_FORM_URL` (ontvangt het demoformulier) | Het formulier zegt dat er nog niets verstuurd is |
 
-Het formulier stuurt een POST met JSON: `name`, `school`, `email`, `phone`, `size` (`50`, `150`, `300`, `500` of `501` voor meer dan 500) en `language` (`tr` of `nl`). Een antwoord uit de 200-reeks telt als gelukt. De ontvanger bestaat nog niet.
+Het formulier stuurt een POST met JSON: `name`, `school`, `email`, `phone`, `size` (`50`, `150`, `300`, `500` of `501` voor meer dan 500) en `language` (`tr` of `nl`). Een antwoord uit de 200-reeks telt als gelukt.
+
+De ontvanger zit in de app: `/api/demo-request` (`src/lib/demo-request-core.ts`). Die mailt de aanvraag naar Kademe en bewaart niets. Zet het formulier zo aan:
+
+1. In de app: `DEMO_REQUEST_EMAIL` (beslist: `contact@kademe.online`), `WEBSITE_ORIGIN` (`https://kademe.online`) en de bestaande Brevo-instellingen. Zonder de eerste twee bestaat het adres niet (404).
+2. Bij het bouwen van de website: `NEXT_PUBLIC_WEBSITE_FORM_URL=https://app.kademe.online/api/demo-request`. Dan verschijnt ook de privacytekst onder het formulier.
+3. Verstuur zelf één aanvraag en controleer of die aankomt en of beantwoorden naar de aanvrager gaat.
 
 ## Hoe de onderdelen gedeeld worden
 
@@ -46,9 +52,13 @@ Het formulier stuurt een POST met JSON: `name`, `school`, `email`, `phone`, `siz
 - **Indeling**: alleen `website/website.css`, met klassen die met `l-` beginnen.
 - **Schermbeelden bovenaan**: `website/images`, uit de demoschool. Maak ze opnieuw als die schermen in de app zichtbaar veranderen. In de Turkse beelden staan ook de namen van cursussen en lessen in het Turks.
 
+## Hosting
+
+Beslist op 24-12-2026: de website komt op `kademe.online`, zonder extra kosten, en de app op `app.kademe.online`. De website is een map met gewone bestanden en past op elk hostingpakket met Apache of LiteSpeed. Zet de volledige inhoud van `website/out` in de webmap, ook het verborgen bestand `.htaccess` (uit `website/public`). Dat regelt https, het doorsturen van `www`, de 404-pagina, de bewaartijd van bestanden en de beveiliging. Zet eerst een certificaat (https) aan bij de host.
+
 ## Vóór de website online gaat
 
-- Domeinnaam en hosting kiezen, en de drie instellingen hierboven invullen.
-- Een ontvanger voor het formulier en een privacyverklaring voor de website.
+- Vul de drie instellingen hierboven in.
+- Het formulier pas aanzetten als contact@kademe.online mail ontvangt en een mens de privacytekst onder het formulier heeft nagekeken. Die noemt nog geen bedrijf en geen bewaartermijn.
 - Bedrijfsgegevens toevoegen zodra het bedrijf bestaat; laat een mens nakijken wat wettelijk op de website moet staan.
 - Het Turks laten nalezen door een moedertaalspreker.
