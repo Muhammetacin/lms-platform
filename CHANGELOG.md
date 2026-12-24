@@ -4,7 +4,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 ## v2.0.3 — 2026-12-24
 
-- Klaar voor productie op kademe.online (#290): `pnpm db:create-platform-admin` maakt de platformbeheerder in een lege database aan, en `docs/productie.md` beschrijft de instellingen, het domein en de e-mail.
+- Klaar voor productie op app.kademe.online (#290): `pnpm db:create-platform-admin` maakt de platformbeheerder in een lege database aan, en `docs/productie.md` beschrijft de instellingen, het domein en de e-mail.
 
 ## v2.0.1 — 2026-12-23
 
