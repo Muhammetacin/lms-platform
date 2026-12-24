@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.2, 24 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.4, 24 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -23,7 +23,7 @@ Schooltaal: in de code en de database heten de begrippen anders. De vertaling:
 ## 1. Rollen en rechten
 
 ### 1.1 Platformbeheerder
-- Er is **precies één** platformbeheerder op het hele platform (Muhammet). Een unieke index in de database (`User_single_platform_admin`) maakt een tweede onmogelijk. Instellen gebeurt met `pnpm db:configure-platform-admin`.
+- Er is **precies één** platformbeheerder op het hele platform (Muhammet). Een unieke index in de database (`User_single_platform_admin`) maakt een tweede onmogelijk. Instellen gebeurt met `pnpm db:configure-platform-admin` voor een bestaand account. In een lege database (productie) maakt `pnpm db:create-platform-admin` het eerste account (sinds v2.0.3); het wachtwoord kiest de platformbeheerder zelf via "Wachtwoord vergeten?". Zie `docs/productie.md`.
 - De platformbeheerder heeft in **elke school** die niet gearchiveerd is directeursrechten, ook als de school op inactief staat. Daarvoor is geen lidmaatschap nodig.
 - Hij staat daardoor nooit in lijsten van leerlingen, leraren, klassen of rapporten. In de kop ziet hij "Platformbeheerder" in plaats van een schoolrol.
 - Alleen de platformbeheerder kan scholen **aanmaken**, op inactief zetten, weer activeren, **archiveren** en terugzetten (pagina `/organizations`).
@@ -284,7 +284,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 12. E-mail
 
-- Het platform verstuurt **uitnodigingsmails** en **herstelmails** (wachtwoord vergeten), allebei in TR en NL met het Turks eerst (sinds v2.0.2), via Brevo met afzendernaam "Kademe". Zonder e-mailinstellingen weigert het uitnodigen of herstellen, zonder dat er een link wordt gemaakt.
+- Het platform verstuurt **uitnodigingsmails** en **herstelmails** (wachtwoord vergeten), allebei in TR en NL met het Turks eerst (sinds v2.0.4), via Brevo met afzendernaam "Kademe". Zonder e-mailinstellingen weigert het uitnodigen of herstellen, zonder dat er een link wordt gemaakt.
 - De **uitnodigingsmail** is in het Turks en Nederlands (sinds v1.5.5) en noemt de school, de naam van de leerling en de stappen: link openen, wachtwoord kiezen, aanmelden met dit e-mailadres. Hij is ook geschreven voor een ouder die hem voor een kind ontvangt. In het onderwerp staat alleen de school, nooit de naam van de leerling.
 - De uitnodigings- en herstellink staan alleen in de mail en zijn nooit zichtbaar in het beheer.
 - Er gaat geen live e-mail of deploy de deur uit zonder uitdrukkelijke toestemming van Muhammet.
@@ -327,7 +327,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 ## 13. Taal en weergave
 
-- Alle schermen zijn er in het **Nederlands en Turks**; iedereen kiest zelf de taal. **Turks is de standaardtaal** (sinds v2.0.2): wie nog niets koos, ziet Turks. De keuze wordt per browser een jaar onthouden, dus op een nieuw toestel begint Kademe weer in het Turks.
+- Alle schermen zijn er in het **Nederlands en Turks**; iedereen kiest zelf de taal. **Turks is de standaardtaal** (sinds v2.0.4): wie nog niets koos, ziet Turks. De keuze wordt per browser een jaar onthouden, dus op een nieuw toestel begint Kademe weer in het Turks.
 - Kleurthema en licht/donker gelden voor iedereen, ook in het beheer.
 - **Gebruikersmenu**: taal, kleur, licht/donker en **Uitloggen** zitten voor alle rollen in één menu rechts in de bovenbalk (naam met een klein driehoekje). Op een smal scherm (tot 640 px) staat dit menu niet in de bovenbalk (sinds v1.3.6): naam, rol en dezelfde keuzes staan dan alleen onderaan het menu achter de menuknop. Uitloggen staat onderaan, onder een scheidingslijn. Het versienummer en de knop **Melden** blijven onderaan in de zijbalk van het beheer (supportlink en versienummer gecentreerd); leerlingen zien het versienummer naast het menu (op een smal scherm onderaan in het menu).
 - Zichtbare teksten gebruiken schooltaal (leerling, klas, leraar, directeur), nooit "student", "medewerker" of "team". Ook "afdeling" heet "groep" en "werkruimte" heet "school".
