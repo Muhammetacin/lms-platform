@@ -90,7 +90,7 @@ function storeLanguage(language: InterfaceLanguage) {
 
 const names = { nl: "Nederlands", tr: "Türkçe" };
 
-function LanguageFlag({ language }: { language: InterfaceLanguage }) {
+export function LanguageFlag({ language }: { language: InterfaceLanguage }) {
   return (
     <svg viewBox="0 0 30 20" aria-hidden="true" focusable="false">
       {language === "nl" ? <>

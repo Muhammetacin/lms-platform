@@ -7,6 +7,11 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 - Taal kiezen op de aanmeldpagina en filters aanvinken werken nu ook in Safari (Mac, iPhone, iPad). Elke wijziging wordt voortaan getest in Chrome, Edge, Firefox, Safari en op telefoon en tablet.
 - Op een tablet staan de lijsten (leerlingen, klassen, rapportage, scholen, meldingen) als kaarten, zodat namen en knoppen niet meer wegvallen.
 
+## v2.0.6 — 2026-12-24
+
+- Website van Kademe in de map `website/`, los van de app: één pagina in het Turks (standaard) en Nederlands, met dezelfde onderdelen als de app en zeven schermen om zelf te proberen. Zie `docs/website.md`.
+- Demo-aanvragen van de website gaan via `/api/demo-request` als mail naar Kademe; staat uit zolang `DEMO_REQUEST_EMAIL` en `WEBSITE_ORIGIN` leeg zijn.
+
 ## v2.0.5 — 2026-12-24
 
 - Mails volgen de taal van de app: wie zelf een link aanvraagt, krijgt de mail alleen in de taal waarin die Kademe gebruikt. Verstuurt de school de uitnodiging of herstellink, dan staan beide talen erin, met de taal van de verzender eerst.

@@ -1,20 +1,12 @@
 import { LearnerTrophyTile } from "@/components/learner-trophy-tile";
 import type { MedalGrade } from "@/components/kademe-ui";
-import { UiIcon, type UiIconName } from "@/components/ui-icon";
+import { trophyIcons } from "@/components/trophy-icons";
+import { UiIcon } from "@/components/ui-icon";
 import { interfaceLocale, interfaceNumber, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 import { trophyGradeLabel, trophyXp, type TrophyGrade, type TrophyStatus } from "@/lib/learner-trophy-core";
 import "@/app/learn/learner-trophies.css";
 
 const gradeOrder: TrophyGrade[] = ["BRONZE", "SILVER", "GOLD", "PLATINUM"];
-
-/** Een eigen icoon per trofee, zodat de kast niet uit achttien gelijke bekers bestaat. */
-const trophyIcons: Record<string, UiIconName> = {
-  "eerste-stap": "flag", quizstarter: "quiz", "aan-de-slag": "pencil", "eerste-badge": "badge", "dat-ben-ik": "person",
-  "op-dreef": "flame", leesrat: "book", foutloos: "target", herkansing: "refresh", gediplomeerd: "certificate",
-  doorzetter: "trend", verzamelaar: "layers", boekenwurm: "book", perfectionist: "star", onstuitbaar: "flame",
-  "gouden-standaard": "medal", "halverwege-de-top": "signal", present: "calendar", "trouwe-leerling": "hands",
-  "altijd-paraat": "clock", "een-jaar-lang-present": "calendar", "meester-van-het-platform": "trophy",
-};
 
 export function medalGrade(grade: TrophyGrade): MedalGrade {
   return grade.toLowerCase() as MedalGrade;

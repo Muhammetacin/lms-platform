@@ -44,3 +44,10 @@ next-env.d.ts
 /tests/visual/.auth/
 /playwright-browsers-report/
 /browsers-test-results/
+
+# Website (docs/website.md)
+/website/.next/
+/website/out/
+/website/app.generated.css
+/playwright-website-report/
+/website-test-results/
