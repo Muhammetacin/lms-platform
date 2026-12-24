@@ -364,7 +364,7 @@ test("the leaderboard ranks XP from badges and certificates within the own class
     await expect(periods.getByRole("link", { name: "Altijd" })).toHaveAttribute("aria-current", "page");
     await expect(podium.getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
     await expect(page.getByText("Je hebt nog geen XP verdiend.")).toBeVisible();
-    await page.context().addCookies([{ name: "lms-interface-language", value: "tr", url: page.url() }]);
+    await page.context().addCookies([{ name: "lms-interface-language", value: "tr", url: new URL("/", page.url()).href }]);
     await page.reload();
     await expect(page.getByRole("list", { name: "Kürsü" }).getByRole("link")).toHaveText(["Adam", "Cleo", "Bo"]);
     await expect(page.getByRole("navigation", { name: "Dönem" }).getByRole("link", { name: "Tüm zamanlar" })).toHaveAttribute("aria-current", "page");

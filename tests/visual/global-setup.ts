@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { readVisualEnvironment, VISUAL_CLIENT_IP_HEADER, VISUAL_FROZEN_TIME, VISUAL_TIME_ZONE } from "./support/environment.ts";
+import { dutchStorageState } from "../e2e/support/language.ts";
 import { visualPlatformAdmin, visualRoles } from "./support/pages.ts";
 
 export const authDirectory = resolve("tests/visual/.auth");
@@ -43,6 +44,7 @@ export default async function globalSetup() {
         baseURL: environment.baseURL,
         // De browsertests (tests/browsers) draaien achter https met een eigen testcertificaat.
         ignoreHTTPSErrors: environment.baseURL.startsWith("https:"),
+        storageState: dutchStorageState(environment.baseURL),
         extraHTTPHeaders: { [VISUAL_CLIENT_IP_HEADER]: `10.${randomInt(1, 250)}.${randomInt(1, 250)}.${randomInt(1, 250)}` },
       });
       const page = await context.newPage();

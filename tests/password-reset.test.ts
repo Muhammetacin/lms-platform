@@ -128,10 +128,10 @@ test("the request accepts exactly one e-mail field", () => {
   assert.equal(parseResetEmail({ email: "a@b.c", extra: true }), null);
 });
 
-test("the reset mail is in Dutch and Turkish and escapes the link", () => {
+test("the reset mail is in Turkish first, then Dutch, and escapes the link", () => {
   const mail = createPasswordResetEmail(target.email, "https://kademe.example.test/auth/reset-password#token=a&b");
-  assert.match(mail.subject, /wachtwoord/);
-  assert.match(mail.subject, /parola/);
+  assert.match(mail.subject, /parola.*wachtwoord/);
+  assert.ok(mail.html.indexOf("Kademe için yeni bir") < mail.html.indexOf("Je hebt gevraagd"));
   assert.match(mail.text, /1 uur geldig/);
   assert.match(mail.text, /1 saat geçerlidir/);
   assert.match(mail.html, /#token=a&amp;b/);

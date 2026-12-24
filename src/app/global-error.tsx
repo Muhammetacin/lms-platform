@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { PublicStatePage } from "@/components/auth-layout";
 import { ErrorState } from "@/components/error-state";
-import { interfaceLanguageCookie, interfaceLocale, interfaceText, parseInterfaceLanguage } from "@/lib/interface-language";
+import { defaultInterfaceLanguage, interfaceLanguageCookie, interfaceLocale, interfaceText, parseInterfaceLanguage } from "@/lib/interface-language";
 import "./tokens.generated.css";
 import "./globals.css";
 import "./kademe-ui.css";
@@ -17,7 +17,7 @@ function cookieLanguage() {
 
 /** LMS-188 (#267): vangnet als de hoofdopmaak zelf stukgaat (bv. de database is weg). De taal komt uit de cookie. */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
-  const language = useSyncExternalStore(() => () => {}, cookieLanguage, () => "nl" as const);
+  const language = useSyncExternalStore(() => () => {}, cookieLanguage, () => defaultInterfaceLanguage);
   return (
     <html lang={interfaceLocale(language)}>
       <body>

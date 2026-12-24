@@ -2,8 +2,11 @@ export type InterfaceLanguage = "nl" | "tr";
 
 export const interfaceLanguageCookie = "lms-interface-language";
 
+/** Turks voor wie nog geen (geldige) taal koos; een eigen keuze staat in de cookie. */
+export const defaultInterfaceLanguage: InterfaceLanguage = "tr";
+
 export function parseInterfaceLanguage(value: string | undefined): InterfaceLanguage {
-  return value === "tr" ? "tr" : "nl";
+  return value === "nl" || value === "tr" ? value : defaultInterfaceLanguage;
 }
 
 export function interfaceLocale(language: InterfaceLanguage) {
