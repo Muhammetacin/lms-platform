@@ -269,7 +269,7 @@ test("mock Brevo acceptance sends the activation link while persisting only its 
   const delivery: EmployeeInvitationDelivery = {
     available: true,
     async send(email, activationUrl, details) {
-      await provider.send(createEmployeeInvitationEmail(email, activationUrl, details));
+      await provider.send(createEmployeeInvitationEmail(email, activationUrl, details, ["tr", "nl"]));
     },
   };
   const events: Array<{ result: string; reason?: string }> = [];

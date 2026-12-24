@@ -128,11 +128,17 @@ test("the request accepts exactly one e-mail field", () => {
   assert.equal(parseResetEmail({ email: "a@b.c", extra: true }), null);
 });
 
-test("the reset mail is in Turkish first, then Dutch, and escapes the link", () => {
-  const mail = createPasswordResetEmail(target.email, "https://kademe.example.test/auth/reset-password#token=a&b");
-  assert.match(mail.subject, /parola.*wachtwoord/);
-  assert.ok(mail.html.indexOf("Kademe için yeni bir") < mail.html.indexOf("Je hebt gevraagd"));
-  assert.match(mail.text, /1 uur geldig/);
-  assert.match(mail.text, /1 saat geçerlidir/);
-  assert.match(mail.html, /#token=a&amp;b/);
+test("the reset mail follows the given languages and escapes the link", () => {
+  const url = "https://kademe.example.test/auth/reset-password#token=a&b";
+  const nl = createPasswordResetEmail(target.email, url, ["nl"]);
+  const tr = createPasswordResetEmail(target.email, url, ["tr"]);
+  assert.equal(nl.subject, "Nieuw wachtwoord voor Kademe");
+  assert.equal(tr.subject, "Kademe için yeni parola");
+  for (const body of [nl.text, nl.html]) { assert.match(body, /1 uur/); assert.doesNotMatch(body, /parola|Düğme/); }
+  for (const body of [tr.text, tr.html]) { assert.match(body, /1 saat/); assert.doesNotMatch(body, /wachtwoord|knop/); }
+  assert.match(nl.html, /#token=a&amp;b/);
+
+  const both = createPasswordResetEmail(target.email, url, ["nl", "tr"]);
+  assert.equal(both.subject, "Nieuw wachtwoord voor Kademe / Kademe için yeni parola");
+  for (const body of [both.text, both.html]) assert.ok(body.indexOf("Je hebt gevraagd") < body.indexOf("Kademe için yeni bir"));
 });
