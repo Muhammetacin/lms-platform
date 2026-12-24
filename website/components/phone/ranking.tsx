@@ -50,7 +50,7 @@ export function RankingScreen({ best, language }: { best: number | null; languag
   return (
     <div className="learner-main">
       <div className="learner-ranking-page">
-        <PhoneHeader eyebrow={t("Prestaties", "Başarılar")} title={t("Scorebord", "Liderlik tablosu")} description="Groep 3-4" actions={
+        <PhoneHeader eyebrow={t("Prestaties", "Başarılar")} title={t("Scorebord", "Liderlik tablosu")} description={t("Groep 3-4", "Grup 3-4")} actions={
           <div className="ranking-segment" role="group" aria-label={t("Periode", "Dönem")}>
             {periods.map(({ id, name }) => (
               <button type="button" key={id} aria-pressed={period === id} onClick={() => setPeriod(id)}>{period === id ? <UiIcon name="check" /> : null}{name}</button>

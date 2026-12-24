@@ -26,7 +26,7 @@ export function AttendanceForm({ marks, language, onChange, onSave }: { marks: M
   return (
     <div className="course-builder-dialog course-builder-dialog--drawer">
       <div className="course-builder-dialog__header">
-        <div><h3 className="as-h2">{t("Aanwezigheid opnemen", "Yoklama al")}</h3><p>{t("Groep 3-4 · Zaterdag 19 december · Soera An-Nas", "Groep 3-4 · 19 Aralık Cumartesi · Nas suresi")}</p></div>
+        <div><h3 className="as-h2">{t("Aanwezigheid opnemen", "Yoklama al")}</h3><p>{t("Groep 3-4 · Zaterdag 19 december · Soera An-Nas", "Grup 3-4 · 19 Aralık Cumartesi · Nas suresi")}</p></div>
       </div>
       <div className="course-builder-dialog__body">
         <div className="course-form classbook-attendance">
@@ -89,10 +89,10 @@ export function AttendanceSaved({ marks, language, onEdit, onShowParent }: { mar
   return (
     <div className="admin-main">
       <div className="admin-page classbook-page">
-        <PhoneHeader eyebrow={t("Lesgeven", "Ders verme")} title={t("Klasboek", "Sınıf defteri")} description={t("Groep 3-4 · 6 leerlingen", "Groep 3-4 · 6 öğrenci")} />
+        <PhoneHeader eyebrow={t("Lesgeven", "Ders verme")} title={t("Klasboek", "Sınıf defteri")} description={t("Groep 3-4 · 6 leerlingen", "Grup 3-4 · 6 öğrenci")} />
         <section className="classbook-today">
           <DayTile weekday={t("za", "Cmt")} day={19} />
-          <div className="classbook-today-text"><p className="classbook-today-eyebrow">{t("Aanwezigheid opgeslagen", "Yoklama kaydedildi")}</p><h4 className="l-ph2" lang="nl">Soera An-Nas</h4></div>
+          <div className="classbook-today-text"><p className="classbook-today-eyebrow">{t("Aanwezigheid opgeslagen", "Yoklama kaydedildi")}</p><h4 className="l-ph2">{t("Soera An-Nas", "Nas suresi")}</h4></div>
           <ul className="l-sum" role="status">
             {counts.map(({ status, count }) => (
               <li key={status}><KStatusText status={statusLook[status].kind} icon={statusLook[status].icon}>{`${statusName(status, t)}: ${count}`}</KStatusText></li>

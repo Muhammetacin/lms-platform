@@ -9,7 +9,10 @@ import { languages, type Translate } from "../../language";
 import { parentOf, statusLook, statusName, type Mark } from "./class";
 import { DayTile, PhoneHeader } from "./phone-parts";
 
-/** Het weekoverzicht zoals een ouder het ziet; de ouder kiest een eigen taal, los van de website. */
+/**
+ * Het weekoverzicht zoals een ouder het ziet; de ouder kiest een eigen taal (p), los van de website (t).
+ * Wat de school zelf typt (klas, les, huiswerk) wisselt niet mee met de ouder, net als in de app.
+ */
 export function ParentScreen({ mark, t }: { mark?: Mark; t: Translate }) {
   const [language, setLanguage] = useState<InterfaceLanguage>("tr");
   const p = interfaceText(language);
@@ -26,14 +29,14 @@ export function ParentScreen({ mark, t }: { mark?: Mark; t: Translate }) {
           ))}
         </div>
         <div lang={language}>
-          <PhoneHeader eyebrow={p("Mijn klas", "Sınıfım")} title={p("Klasboek", "Sınıf defteri")} description={`${parentOf} · Groep 3-4`} />
+          <PhoneHeader eyebrow={p("Mijn klas", "Sınıfım")} title={p("Klasboek", "Sınıf defteri")} description={`${parentOf} · ${t("Groep 3-4", "Grup 3-4")}`} />
           <div className="classbook-layout">
             <section className="classbook-main">
               <section className="classbook-homework-card">
                 <KIconTile icon="book" tone="accent" size={40} />
                 <div className="classbook-homework-body">
                   <h4 className="as-h2">{p("Huiswerk", "Ödev")}</h4>
-                  <p className="classbook-homework-text" lang="nl">An-Nas helemaal uit het hoofd leren.</p>
+                  <p className="classbook-homework-text" lang={t("nl", "tr")}>{t("An-Nas helemaal uit het hoofd leren.", "Nas suresini tamamen ezberle.")}</p>
                   <p className="classbook-homework-meta">{p("Bij de les van zaterdag 19 december", "19 Aralık Cumartesi dersinde verildi")}</p>
                 </div>
               </section>
@@ -43,7 +46,7 @@ export function ParentScreen({ mark, t }: { mark?: Mark; t: Translate }) {
                   <li className="classbook-timeline-item">
                     <DayTile weekday={p("za", "Cmt")} day={19} />
                     <article className="classbook-lesson">
-                      <header className="classbook-lesson-head"><div><h5 className="as-h3">Soera An-Nas · Nas suresi</h5><p className="classbook-lesson-when">{p("Zaterdag 19 december · 10:00", "19 Aralık Cumartesi · 10:00")}</p></div></header>
+                      <header className="classbook-lesson-head"><div><h5 className="as-h3" lang={t("nl", "tr")}>{t("Soera An-Nas · Nas suresi", "Nas suresi")}</h5><p className="classbook-lesson-when">{p("Zaterdag 19 december · 10:00", "19 Aralık Cumartesi · 10:00")}</p></div></header>
                       <p className="l-status"><KStatusText status={statusLook[status].kind} icon={statusLook[status].icon}>{statusName(status, p)}</KStatusText></p>
                       {note ? (
                         <div className="classbook-teacher-note">

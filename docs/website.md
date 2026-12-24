@@ -44,7 +44,7 @@ Het formulier stuurt een POST met JSON: `name`, `school`, `email`, `phone`, `siz
 - **Componenten**: rechtstreeks uit `src/components` (via `@/`). De lijst met trofeeën komt uit `src/lib/learner-trophy-core.ts`.
 - **Stijl**: `scripts/generate-website-css.mjs` haalt de CSS van de app op en schrijft `website/app.generated.css`. Dat bestand staat niet in git; elke bouw maakt het opnieuw, dus een wijziging in de app komt vanzelf mee. In de telefoon op de pagina (`.app`) gelden de regels voor een scherm van 390 px breed.
 - **Indeling**: alleen `website/website.css`, met klassen die met `l-` beginnen.
-- **Schermbeelden bovenaan**: `website/images`, uit de demoschool. Maak ze opnieuw als die schermen in de app zichtbaar veranderen.
+- **Schermbeelden bovenaan**: `website/images`, uit de demoschool. Maak ze opnieuw als die schermen in de app zichtbaar veranderen. In de Turkse beelden staan ook de namen van cursussen en lessen in het Turks.
 
 ## Vóór de website online gaat
 
