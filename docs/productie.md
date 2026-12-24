@@ -20,7 +20,7 @@ Zet geheimen alleen in Railway, nooit in de repo, een issue of een bericht.
 
 De gateway met een browserwachtwoord is er om staging af te schermen. Productie heeft dat slot niet nodig: Kademe heeft een eigen aanmeldpagina.
 
-De app staat op `app.kademe.online`. `www.kademe.online` is voor de website, en `kademe.online` verwijst daarnaar door.
+De app staat op `app.kademe.online`. `kademe.online` is voor de website; die draait bij een andere host en krijgt alleen DNS-records bij het domein in Railway.
 
 Koppel `app.kademe.online` rechtstreeks aan de LMS-dienst (poort 3000). Railway [overschrijft `X-Real-IP`](https://station.railway.com/questions/official-x-real-ip-trust-guarantees-for-baaf8ac9) aan de rand van zijn netwerk, dus een bezoeker kan die header niet zelf invullen. Dat voldoet aan [ADR-060](decisions/ADR-060-login-rate-limiting.md). Staat er later een proxy zoals Cloudflare voor het domein, bekijk deze keuze dan opnieuw.
 
