@@ -8,7 +8,7 @@ export const languages: InterfaceLanguage[] = ["tr", "nl"];
 export const languagePaths: Record<InterfaceLanguage, string> = { tr: "/", nl: "/nl/" };
 
 export function pageTitle(language: InterfaceLanguage) {
-  return interfaceText(language)("Kademe, het leerplatform voor uw weekendschool", "Kademe, hafta sonu okulunuzun öğrenme platformu");
+  return interfaceText(language)("Kademe, het leerplatform voor uw weekendschool", "Kademe, okulunuzun öğrenme platformu");
 }
 
 export function percent(value: number, language: InterfaceLanguage) {

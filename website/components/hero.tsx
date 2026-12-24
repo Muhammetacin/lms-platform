@@ -37,7 +37,7 @@ export function Hero({ language, onTry }: { language: InterfaceLanguage; onTry(s
     <section id="top">
       <div className="l-w l-two l-hero">
         <div className="l-intro">
-          <h1 className="l-h1">{t("Het leerplatform voor uw weekendschool.", "Hafta sonu okulunuzun öğrenme platformu.")}</h1>
+          <h1 className="l-h1">{t("Het leerplatform voor uw weekendschool.", "Okulunuzun öğrenme platformu.")}</h1>
           <p className="l-lead">{t("Les, aanwezigheid en vooruitgang op één plek. Wisselt een leraar, dan blijven de lessen en het klasboek bewaard.", "Ders, yoklama ve ilerleme tek yerde. Öğretmen değişse de dersler ve sınıf defteri yerinde kalır.")}</p>
           <div className="l-acts">
             <a className="primary-action" href="#demo">{t("Vraag een demo aan", "Demo isteyin")}</a>
