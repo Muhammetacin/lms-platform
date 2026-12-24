@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { after } from "next/server";
 import { isTrustedAuthRequest, readJsonBody } from "@/lib/auth-core";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { createLoginRateLimitStore, loginRateLimitKeys, LOGIN_RETRY_AFTER } from "@/lib/login-rate-limit";
 import { parseResetEmail, resetPageUrl, sendResetLink } from "@/lib/password-reset-core";
 import { passwordResetDelivery, passwordResetStore } from "@/lib/password-reset-server";
@@ -15,7 +16,9 @@ export async function POST(request: Request) {
   const email = parseResetEmail(await readJsonBody(request, 1024));
   if (!email) return Response.json({ error: "invalid_request" }, { status: 400, headers });
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (!resetPageUrl(appUrl) || !passwordResetDelivery.available) {
+  // The mail follows the language in which the requester uses the app.
+  const delivery = passwordResetDelivery([await readInterfaceLanguage()]);
+  if (!resetPageUrl(appUrl) || !delivery.available) {
     return Response.json({ error: "reset_unavailable" }, { status: 503, headers });
   }
   try {
@@ -37,7 +40,7 @@ export async function POST(request: Request) {
         const store = await passwordResetStore();
         const target = await store.findTargetByEmail(email);
         if (!target) return;
-        if (await sendResetLink(target, store, passwordResetDelivery, appUrl) !== "sent") console.error("Password reset email delivery failed.");
+        if (await sendResetLink(target, store, delivery, appUrl) !== "sent") console.error("Password reset email delivery failed.");
       } catch {
         console.error("Password reset request could not be completed.");
       }

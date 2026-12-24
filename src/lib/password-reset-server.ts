@@ -1,5 +1,6 @@
 import "server-only";
 import { createBrevoEmailProvider, isBrevoEmailConfigured } from "./brevo-email-provider.ts";
+import type { InterfaceLanguage } from "./interface-language.ts";
 import type { PasswordResetDelivery, PasswordResetStore } from "./password-reset-core.ts";
 import { createPasswordResetEmail } from "./password-reset-email.ts";
 import { createPrismaPasswordResetStore } from "./password-reset-prisma-store.ts";
@@ -12,14 +13,14 @@ function brevoConfiguration() {
   };
 }
 
-export const passwordResetDelivery: PasswordResetDelivery = {
+export const passwordResetDelivery = (languages: InterfaceLanguage[]): PasswordResetDelivery => ({
   get available() {
     return isBrevoEmailConfigured(brevoConfiguration());
   },
   async send(email, resetUrl) {
-    await createBrevoEmailProvider(brevoConfiguration()).send(createPasswordResetEmail(email, resetUrl));
+    await createBrevoEmailProvider(brevoConfiguration()).send(createPasswordResetEmail(email, resetUrl, languages));
   },
-};
+});
 
 export async function passwordResetStore(): Promise<PasswordResetStore> {
   const { db } = await import("@/lib/db");

@@ -1,6 +1,6 @@
 # Browsertests
 
-Sinds v2.0.5 test `tests/browsers/` Kademe in alle gangbare browsers. De CI-job "Alle browsers" draait op elke PR.
+Sinds v2.0.7 test `tests/browsers/` Kademe in alle gangbare browsers. De CI-job "Alle browsers" draait op elke PR.
 
 | Test | Browser | Waar |
 |---|---|---|

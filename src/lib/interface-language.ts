@@ -9,6 +9,11 @@ export function parseInterfaceLanguage(value: string | undefined): InterfaceLang
   return value === "nl" || value === "tr" ? value : defaultInterfaceLanguage;
 }
 
+/** For a mail to someone whose own language is unknown: the sender's language first, then the other one. */
+export function bothLanguages(first: InterfaceLanguage): InterfaceLanguage[] {
+  return first === "tr" ? ["tr", "nl"] : ["nl", "tr"];
+}
+
 export function interfaceLocale(language: InterfaceLanguage) {
   return language === "tr" ? "tr-TR" : "nl-BE";
 }

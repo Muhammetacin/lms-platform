@@ -2,6 +2,8 @@ import { isTrustedAuthRequest, readJsonBody } from "@/lib/auth-core";
 import { requireOrganizationPermission } from "@/lib/authorization";
 import { AuthorizationError } from "@/lib/authorization-core";
 import { isEmployeeId } from "@/lib/employee-management-core";
+import { bothLanguages } from "@/lib/interface-language";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { sendResetLink } from "@/lib/password-reset-core";
 import { passwordResetDelivery, passwordResetStore } from "@/lib/password-reset-server";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
@@ -25,7 +27,8 @@ export async function POST(request: Request, { params }: Context) {
     if (target === "not_found") return json({ error: "employee_not_found" }, 404);
     if (target === "forbidden") return json({ error: "forbidden" }, 403);
     if (target === "unavailable") return json({ error: "password_reset_unavailable" }, 409);
-    const result = await sendResetLink(target, store, passwordResetDelivery, process.env.NEXT_PUBLIC_APP_URL);
+    const delivery = passwordResetDelivery(bothLanguages(await readInterfaceLanguage()));
+    const result = await sendResetLink(target, store, delivery, process.env.NEXT_PUBLIC_APP_URL);
     if (result === "unavailable") return json({ error: "reset_delivery_unavailable" }, 503);
     if (result === "delivery_failed") return json({ error: "reset_delivery_failed" }, 503);
     await store.recordSent(tenant.organizationId, tenant.userId, employeeId);

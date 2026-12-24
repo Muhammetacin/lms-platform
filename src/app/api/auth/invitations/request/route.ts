@@ -5,6 +5,7 @@ import { normalizeEmployeeEmail } from "@/lib/employee-management-core";
 import { createEmployeeInvitation } from "@/lib/employee-invitation-core";
 import { employeeInvitationDelivery } from "@/lib/employee-invitation-delivery";
 import { employeeInvitationStore } from "@/lib/employee-invitation-store";
+import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { createLoginRateLimitStore, loginRateLimitKeys, LOGIN_RETRY_AFTER } from "@/lib/login-rate-limit";
 
 const headers = { "Cache-Control": "no-store" };
@@ -26,7 +27,9 @@ export async function POST(request: Request) {
   if (!email) return Response.json({ error: "invalid_request" }, { status: 400, headers });
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (!appUrl || !employeeInvitationDelivery.available) return activationUnavailable();
+  // The mail follows the language in which the requester uses the app.
+  const delivery = employeeInvitationDelivery([await readInterfaceLanguage()]);
+  if (!appUrl || !delivery.available) return activationUnavailable();
   try {
     const keys = loginRateLimitKeys(request.headers, email.toLowerCase(), {
       production: process.env.NODE_ENV === "production",
@@ -55,7 +58,7 @@ export async function POST(request: Request) {
         });
         if (!membership) return;
         const result = await createEmployeeInvitation(
-          membership.organizationId, membership.id, employeeInvitationStore, employeeInvitationDelivery, appUrl,
+          membership.organizationId, membership.id, employeeInvitationStore, delivery, appUrl,
         );
         if (result.status === "delivery_failed") console.error("First sign-in email delivery failed.");
       } catch {
