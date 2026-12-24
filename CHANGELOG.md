@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.8 — 2026-12-24
+
+- Stappenplan voor productie bijgewerkt (#290): mailboxen en website bij Vimexx, versturen via Brevo, en waar de DNS-records staan. Geen wijziging aan de app zelf.
+
 ## v2.0.7 — 2026-12-24
 
 - Taal kiezen op de aanmeldpagina en filters aanvinken werken nu ook in Safari (Mac, iPhone, iPad). Elke wijziging wordt voortaan getest in Chrome, Edge, Firefox, Safari en op telefoon en tablet.
