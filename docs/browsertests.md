@@ -17,7 +17,7 @@ De telefoons en de iPad zijn nagebootst (schermmaat, tikken, browserkern), geen 
 ## Wat wordt getest
 
 - **Elke pagina** (`pages.spec.ts`, dezelfde lijst als de [schermafbeeldingstests](schermafbeeldingstests.md)): opent zonder
-  fouten in de browser en er steekt niets opzij uit. Van elke pagina zit een beeld in het rapport.
+  fouten in de browser en er steekt niets opzij uit of valt weg. Van elke pagina zit een beeld in het rapport.
 - **Handelingen** (`actions.spec.ts`), met muis of vinger en nooit met het toetsenbord: taal kiezen en aanmelden, taal,
   weergave en kleur in het menu, en filters aanvinken.
 

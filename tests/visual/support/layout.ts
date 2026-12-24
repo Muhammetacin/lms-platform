@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
 
-/** Wat opzij uitsteekt (overflow) en wat te klein is om aan te tikken (target, onder 24 x 24 px). */
-export type LayoutProblem = { kind: "overflow" | "target"; detail: string };
+/** Wat opzij uitsteekt (overflow), wat te klein is om aan te tikken (target, onder 24 x 24 px) en tekst die is weggedrukt (clipped). */
+export type LayoutProblem = { kind: "overflow" | "target" | "clipped"; detail: string };
 
 export async function findLayoutProblems(page: Page): Promise<LayoutProblem[]> {
   return page.evaluate(() => {
-    const problems: Array<{ kind: "overflow" | "target"; detail: string }> = [];
+    const problems: Array<{ kind: "overflow" | "target" | "clipped"; detail: string }> = [];
     const viewport = document.documentElement.clientWidth;
     const describe = (element: Element) => {
       const name = (element.getAttribute("aria-label") ?? element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
@@ -24,6 +24,12 @@ export async function findLayoutProblems(page: Page): Promise<LayoutProblem[]> {
         })
         .slice(0, 3);
       problems.push({ kind: "overflow", detail: `${document.documentElement.scrollWidth}px > ${viewport}px: ${wide.map(describe).join(", ")}` });
+    }
+    // Tekst met "..." waarvan bijna niets meer te zien is, bv. een naam in een te smalle kolom.
+    for (const element of document.querySelectorAll("main *")) {
+      if (getComputedStyle(element).textOverflow !== "ellipsis" || !element.textContent?.trim()) continue;
+      if (element.getClientRects().length === 0 || element.closest(".k-visually-hidden, .sr-only")) continue;
+      if (element.clientWidth < 48 && element.scrollWidth > element.clientWidth) problems.push({ kind: "clipped", detail: `${element.clientWidth}px ${describe(element)}` });
     }
     const interactive = document.querySelectorAll("a[href], button, summary, input:not([type=hidden]), select, textarea, [role=button], [role=switch], [role=tab]");
     for (const element of interactive) {

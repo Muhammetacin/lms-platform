@@ -5,6 +5,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 ## v2.0.7 — 2026-12-24
 
 - Taal kiezen op de aanmeldpagina en filters aanvinken werken nu ook in Safari (Mac, iPhone, iPad). Elke wijziging wordt voortaan getest in Chrome, Edge, Firefox, Safari en op telefoon en tablet.
+- Op een tablet staan de lijsten (leerlingen, klassen, rapportage, scholen, meldingen) als kaarten, zodat namen en knoppen niet meer wegvallen.
 
 ## v2.0.5 — 2026-12-24
 

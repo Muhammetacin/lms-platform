@@ -184,14 +184,17 @@
   font-weight: 700;
 }
 
-/* Op de telefoon wordt elke melding een kaart (k-data-list); het vinkje staat bovenaan. */
-@media (max-width: 640px) {
+/* Op telefoon en tablet wordt elke melding een kaart (k-data-list, tot 1100 px); het vinkje staat bovenaan. */
+@media (max-width: 1100px) {
   .tr-data-list .tr-table { min-width: 0; }
   .tr-data-list thead { display: none; }
   .tr-data-list [data-column="title"] { min-width: 0; }
   .tr-data-list tbody tr { position: relative; padding-left: calc(var(--k-card-padding) + 32px); }
   .tr-data-list .tr-check { position: absolute; top: var(--k-card-padding); left: var(--k-card-padding); width: auto; }
   .tr-data-list td.tr-empty { padding: 0; }
+}
+
+@media (max-width: 640px) {
   .tr-bulk label > span { flex-wrap: wrap; }
   .tr-bulk label > span button { flex: 1 1 100%; }
   .tr-filter-actions > * { flex: 1 1 0; }

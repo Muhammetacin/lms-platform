@@ -831,7 +831,8 @@
   white-space: nowrap;
 }
 
-@media (max-width: 640px) {
+/* v2.0.7: ook op een tablet (tot 1100 px); naast de zijbalk past de tabel daar niet en vielen namen weg. */
+@media (max-width: 1100px) {
   .k-data-list {
     border: 0;
     background: transparent;
@@ -855,6 +856,7 @@
 
   .k-data-list tbody {
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: var(--k-space-3);
   }
 
