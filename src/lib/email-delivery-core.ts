@@ -1,5 +1,7 @@
 export type TransactionalEmail = {
   to: string;
+  /** Antwoorden gaan naar dit adres in plaats van naar de afzender. */
+  replyTo?: string;
   subject: string;
   html: string;
   text: string;

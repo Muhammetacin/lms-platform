@@ -24,7 +24,7 @@ const details = { schoolName: "Weekendschool Test", learnerName: "Leerling Eén"
 
 test("the invitation names the school and the learner in Dutch and Turkish (LMS-185)", () => {
   const url = `https://lms.example.test/auth/activate#token=${"A".repeat(43)}`;
-  const email = createEmployeeInvitationEmail("<employee@example.test>", url, details);
+  const email = createEmployeeInvitationEmail("<employee@example.test>", url, details, ["tr", "nl"]);
   assert.equal(email.to, "<employee@example.test>");
   assert.match(email.subject, /^Weekendschool Test: Kademe hesabını etkinleştirme \/ Kademe-account activeren$/);
   assert.ok(email.text.indexOf("Bağlantıyı açın") < email.text.indexOf("Open de link"), "Turkish comes first");
@@ -41,13 +41,25 @@ test("the invitation names the school and the learner in Dutch and Turkish (LMS-
   }
 });
 
+test("an invitation in one language holds only that language", () => {
+  const url = "https://lms.example.test/auth/activate#token=x";
+  const nl = createEmployeeInvitationEmail("a@example.test", url, details, ["nl"]);
+  const tr = createEmployeeInvitationEmail("a@example.test", url, details, ["tr"]);
+  assert.equal(nl.subject, "Weekendschool Test: Kademe-account activeren");
+  assert.equal(tr.subject, "Weekendschool Test: Kademe hesabını etkinleştirme");
+  assert.match(nl.html, /<html lang="nl">/);
+  assert.match(tr.html, /<html lang="tr">/);
+  for (const body of [nl.text, nl.html]) assert.doesNotMatch(body, /Bağlantı|Düğme/);
+  for (const body of [tr.text, tr.html]) assert.doesNotMatch(body, /wachtwoord|knop/);
+});
+
 test("names from the school cannot add markup or lines to the invitation", () => {
   const url = "https://lms.example.test/auth/activate#token=x";
-  const email = createEmployeeInvitationEmail("a@example.test", url, { schoolName: "School\r\nBcc: x", learnerName: "<img src=x>\nKlik hier" });
+  const email = createEmployeeInvitationEmail("a@example.test", url, { schoolName: "School\r\nBcc: x", learnerName: "<img src=x>\nKlik hier" }, ["nl"]);
   assert.doesNotMatch(email.subject, /[\r\n]/);
   assert.doesNotMatch(email.html, /<img/);
   assert.match(email.html, /&lt;img src=x&gt; Klik hier/);
-  assert.match(createEmployeeInvitationEmail("a@example.test", url, { schoolName: "School", learnerName: null }).text, /een account voor je gemaakt/);
+  assert.match(createEmployeeInvitationEmail("a@example.test", url, { schoolName: "School", learnerName: null }, ["nl"]).text, /een account voor je gemaakt/);
 });
 
 test("Brevo adapter sends both email alternatives with server-only credentials", async () => {
@@ -60,7 +72,7 @@ test("Brevo adapter sends both email alternatives with server-only credentials",
       return Response.json({ messageId: "mock-message-id" }, { status: 201 });
     },
   });
-  const message = createEmployeeInvitationEmail("employee@example.test", "https://lms.example.test/#token=secret-token", details);
+  const message = createEmployeeInvitationEmail("employee@example.test", "https://lms.example.test/#token=secret-token", details, ["tr", "nl"]);
   await provider.send(message);
 
   assert.equal(requestUrl, "https://api.brevo.com/v3/smtp/email");
@@ -85,7 +97,7 @@ test("Brevo rejection is sanitized and never includes provider body or request d
     fetchImplementation: async () => Response.json({ message: `${secret} ${token}` }, { status: 401 }),
   });
   await assert.rejects(
-    provider.send(createEmployeeInvitationEmail("employee@example.test", `https://example.test/#${token}`, details)),
+    provider.send(createEmployeeInvitationEmail("employee@example.test", `https://example.test/#${token}`, details, ["tr", "nl"])),
     (error: unknown) => {
       assert.ok(error instanceof EmailDeliveryError);
       assert.equal(error.code, "provider_rejected");
@@ -104,7 +116,7 @@ test("missing Brevo configuration fails before making a network request", async 
     },
   });
   await assert.rejects(
-    provider.send(createEmployeeInvitationEmail("employee@example.test", "https://example.test/#token", details)),
+    provider.send(createEmployeeInvitationEmail("employee@example.test", "https://example.test/#token", details, ["tr", "nl"])),
     (error: unknown) => error instanceof EmailDeliveryError && error.code === "configuration",
   );
   assert.equal(requestCount, 0);
@@ -118,7 +130,7 @@ test("Brevo request timeout is translated without exposing the underlying error"
     }),
   });
   await assert.rejects(
-    provider.send(createEmployeeInvitationEmail("employee@example.test", "https://example.test/#token", details)),
+    provider.send(createEmployeeInvitationEmail("employee@example.test", "https://example.test/#token", details, ["tr", "nl"])),
     (error: unknown) => {
       assert.ok(error instanceof EmailDeliveryError);
       assert.equal(error.code, "timeout");

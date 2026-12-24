@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { LanguageOptions } from "@/components/interface-language";
 import { ModeOptions, ThemeOptions } from "@/components/interface-theme";
 import { useInterfaceLanguage } from "@/components/interface-language-context";
 import { LogoutButton } from "@/components/logout-button";
+import { useCloseOutside } from "@/components/use-close-outside";
 import { interfaceText } from "@/lib/interface-language";
 
 /**
@@ -20,26 +21,12 @@ export function UserMenu({ name, detail }: { name?: string | null; detail?: Reac
   const t = interfaceText(language);
   const menu = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState(false);
   const label = name?.trim() || t("Mijn account", "Hesabım");
 
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: Event) => {
-      const element = menu.current;
-      if (element && event.target instanceof Node && !element.contains(event.target)) element.open = false;
-    };
-    document.addEventListener("pointerdown", closeOutside);
-    document.addEventListener("focusin", closeOutside);
-    return () => {
-      document.removeEventListener("pointerdown", closeOutside);
-      document.removeEventListener("focusin", closeOutside);
-    };
-  }, [open]);
+  useCloseOutside(menu);
 
   return (
     <details className="user-menu" ref={menu}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
       onKeyDown={(event) => {
         if (event.key === "Escape" && event.currentTarget.open) {
           event.currentTarget.open = false;

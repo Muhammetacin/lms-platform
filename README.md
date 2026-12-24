@@ -62,6 +62,8 @@ The AI course assistant needs a server-side `ANTHROPIC_API_KEY` from the Anthrop
 | `pnpm test:e2e` | Run real Chromium acceptance against a dedicated local `lms_platform_e2e` database |
 | `pnpm test:e2e:headed` | Run the same browser acceptance with a visible browser |
 | `pnpm test:visual` | Compare the key pages with their baseline screenshots, see [screenshot tests](./docs/schermafbeeldingstests.md) |
+| `pnpm website:dev` / `pnpm website:build` | Run or build the separate marketing website in `website/`, see [website](./docs/website.md) |
+| `pnpm test:website` | Test every button, link and text of the built website |
 | `pnpm tokens:generate` | Generate the design token stylesheet from `src/lib/design-tokens.ts` |
 | `pnpm demo:seed` | Build the demo school (never in production) |
 | `pnpm db:create-platform-admin` | Create the first platform administrator in an empty database, see [production](./docs/productie.md) |
