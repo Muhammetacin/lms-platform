@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useInterfaceLanguage } from "./interface-language-context";
+import { useCloseOutside } from "./use-close-outside";
 import { interfaceLocale, interfaceText } from "@/lib/interface-language";
 
 export function FilterPicker<Value extends string>({ label, allLabel, options, selected, onChange }: {
@@ -14,20 +15,19 @@ export function FilterPicker<Value extends string>({ label, allLabel, options, s
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const [query, setQuery] = useState("");
+  const picker = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  useCloseOutside(picker);
   const normalize = (text: string) => text.toLocaleLowerCase(interfaceLocale(language)).normalize("NFD").replace(/\p{M}/gu, "");
   const visible = options.filter((option) => normalize(option.label).includes(normalize(query.trim())));
   const selectedLabel = selected.length === 0 ? allLabel : options.filter(({ value }) => selected.includes(value)).map((option) => option.label).join(", ");
 
   return (
-    <details className="filter-picker form-field"
+    <details className="filter-picker form-field" ref={picker}
       onToggle={(event) => {
         if (event.currentTarget.open) search.current?.focus();
         else setQuery("");
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && event.currentTarget.open) {

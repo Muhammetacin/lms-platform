@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { interfaceLanguageCookie, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 
 import { InterfaceAppearanceContext, InterfaceLanguageContext, useInterfaceLanguage } from "./interface-language-context";
+import { useCloseOutside } from "./use-close-outside";
 import type { InterfaceAppearance } from "@/lib/interface-theme";
 
 export { useInterfaceLanguage };
@@ -35,12 +36,10 @@ export function LanguagePicker() {
 
   const picker = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
+  useCloseOutside(picker);
 
   return (
     <details className="language-picker" ref={picker}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && event.currentTarget.open) {
           event.currentTarget.open = false;
