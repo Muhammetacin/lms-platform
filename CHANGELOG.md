@@ -4,7 +4,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 ## v2.0.9 — 2026-12-24
 
-- De Nederlandse website zegt "uw school" in plaats van "uw weekendschool", ook in de paginatitel en de omschrijving voor zoekmachines.
+- Overal "school" en "okul" in plaats van "weekendschool" en "hafta sonu okulu": op de Nederlandse website (ook de paginatitel en de omschrijving voor zoekmachines) en op de aanmeldpagina van de app.
 
 ## v2.0.8 — 2026-12-24
 
