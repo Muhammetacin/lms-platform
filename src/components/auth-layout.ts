@@ -58,8 +58,8 @@ export function AuthLayout({
         h(StepsArt),
         h("p", { className: "k-auth-panel-title" }, t("Leren in stappen", "Adım adım öğren")),
         h("p", { className: "k-auth-panel-text" }, t(
-          "Lessen, quizzen en klasbadges van je eigen weekendschool, op één plek.",
-          "Kendi hafta sonu okulunun dersleri, sınavları ve sınıf rozetleri tek bir yerde.",
+          "Lessen, quizzen en klasbadges van je eigen school, op één plek.",
+          "Kendi okulunun dersleri, sınavları ve sınıf rozetleri tek bir yerde.",
         )),
       ),
     ),

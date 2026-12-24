@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.9 — 2026-12-24
+
+- Overal "school" en "okul" in plaats van "weekendschool" en "hafta sonu okulu": op de Nederlandse website (ook de paginatitel en de omschrijving voor zoekmachines) en op de aanmeldpagina van de app.
+
 ## v2.0.8 — 2026-12-24
 
 - Stappenplan voor productie bijgewerkt (#290): mailboxen en website bij Vimexx, versturen via Brevo, en waar de DNS-records staan. Geen wijziging aan de app zelf.
