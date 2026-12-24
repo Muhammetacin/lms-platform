@@ -37,6 +37,9 @@ test("a CSV-imported employee requests their first password from the sign-in pag
     await expect.poll(() => readFile(messagePath, "utf8").then(() => true, () => false)).toBe(true);
     const message = JSON.parse(await readFile(messagePath, "utf8")) as { to: string; textContent: string };
     expect(message.to).toBe(email);
+    // Someone who asks for the link gets the mail only in the language of their own app.
+    expect(message.textContent).toContain("Open de link");
+    expect(message.textContent).not.toContain("Bağlantıyı açın");
     const link = message.textContent.split("\n").find((line) => line.startsWith("https://"));
     if (!link) throw new Error("The captured first sign-in email did not contain an activation link.");
 
@@ -77,6 +80,9 @@ test("a newly invited employee activates once and completes a course visible in 
     textContent: string;
   };
   expect(message.to).toBe(email);
+  // The school does not know the language of the recipient: both, starting with the language of the sender.
+  expect(message.textContent.indexOf("Open de link")).toBeGreaterThan(-1);
+  expect(message.textContent.indexOf("Bağlantıyı açın")).toBeGreaterThan(message.textContent.indexOf("Open de link"));
   const link = message.textContent.split("\n").find((line) => line.startsWith("https://"));
   if (!link) throw new Error("The captured invitation did not contain an activation link.");
   const activationUrl = new URL(link);

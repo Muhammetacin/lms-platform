@@ -7,6 +7,10 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 - Website van Kademe in de map `website/`, los van de app: één pagina in het Turks (standaard) en Nederlands, met dezelfde onderdelen als de app en zeven schermen om zelf te proberen. Zie `docs/website.md`.
 - Demo-aanvragen van de website gaan via `/api/demo-request` als mail naar Kademe; staat uit zolang `DEMO_REQUEST_EMAIL` en `WEBSITE_ORIGIN` leeg zijn.
 
+## v2.0.5 — 2026-12-24
+
+- Mails volgen de taal van de app: wie zelf een link aanvraagt, krijgt de mail alleen in de taal waarin die Kademe gebruikt. Verstuurt de school de uitnodiging of herstellink, dan staan beide talen erin, met de taal van de verzender eerst.
+
 ## v2.0.4 — 2026-12-24
 
 - Turks is de standaardtaal: wie nog geen taal koos, ziet Kademe in het Turks. Wie zelf Nederlands of Turks koos, houdt die keuze. In de uitnodigings- en herstelmail staat het Turks nu eerst, daarna het Nederlands.
