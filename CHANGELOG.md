@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.10 — 2026-12-24
+
+- Staging heeft een eigen adres: staging.kademe.online. De beveiligingsscan en het stappenplan voor productie gebruiken dat adres.
+
 ## v2.0.9 — 2026-12-24
 
 - Overal "school" en "okul" in plaats van "weekendschool" en "hafta sonu okulu": op de Nederlandse website (ook de paginatitel en de omschrijving voor zoekmachines) en op de aanmeldpagina van de app.

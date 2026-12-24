@@ -18,7 +18,7 @@ Zet geheimen alleen in Railway, nooit in de repo, een issue of een bericht.
 
 ## Toegang
 
-De gateway met een browserwachtwoord is er om staging af te schermen. Productie heeft dat slot niet nodig: Kademe heeft een eigen aanmeldpagina.
+De gateway met een browserwachtwoord is er om staging (https://staging.kademe.online) af te schermen. Dat adres staat bij de dienst Staging Gateway, en `NEXT_PUBLIC_APP_URL` van de staging-app is hetzelfde adres: inloggen op staging werkt dus alleen daar, niet op het oude Railway-adres. Productie heeft dat slot niet nodig: Kademe heeft een eigen aanmeldpagina.
 
 De app staat op `app.kademe.online`. `kademe.online` is voor de website; die staat op de webhosting bij Vimexx (map `public_html`, certificaat van Let's Encrypt met automatische vernieuwing) en krijgt alleen DNS-records bij het domein in Railway.
 
