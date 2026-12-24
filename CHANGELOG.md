@@ -2,6 +2,11 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.6 — 2026-12-24
+
+- Website van Kademe in de map `website/`, los van de app: één pagina in het Turks (standaard) en Nederlands, met dezelfde onderdelen als de app en zeven schermen om zelf te proberen. Zie `docs/website.md`.
+- Demo-aanvragen van de website gaan via `/api/demo-request` als mail naar Kademe; staat uit zolang `DEMO_REQUEST_EMAIL` en `WEBSITE_ORIGIN` leeg zijn.
+
 ## v2.0.5 — 2026-12-24
 
 - Mails volgen de taal van de app: wie zelf een link aanvraagt, krijgt de mail alleen in de taal waarin die Kademe gebruikt. Verstuurt de school de uitnodiging of herstellink, dan staan beide talen erin, met de taal van de verzender eerst.

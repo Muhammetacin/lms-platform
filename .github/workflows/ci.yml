@@ -188,6 +188,53 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  website:
+    name: Website (volledige controle)
+    # De losse website van Kademe (docs/website.md): bouwen en elke knop, link en tekst testen. Geen database nodig.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.25.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the website
+        run: pnpm website:build
+        env:
+          NEXT_PUBLIC_WEBSITE_FORM_URL: /demo-aanvraag
+          NEXT_PUBLIC_WEBSITE_LOGIN_URL: /aanmelden
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Test the website
+        run: pnpm test:website
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-playwright-${{ github.run_id }}
+          path: |
+            playwright-website-report/
+            website-test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
   validate:
     name: Lint, database checks, typecheck, and build
     runs-on: ubuntu-latest
@@ -364,6 +411,9 @@ jobs:
 
       - name: School export unit tests
         run: pnpm test:school-export
+
+      - name: Demo request unit tests
+        run: pnpm test:demo-request
 
       - name: Health and support unit tests
         run: pnpm test:health

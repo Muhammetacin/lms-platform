@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.5, 24 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.6, 24 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -287,6 +287,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - Het platform verstuurt **uitnodigingsmails** en **herstelmails** (wachtwoord vergeten), via Brevo met afzendernaam "Kademe". Zonder e-mailinstellingen weigert het uitnodigen of herstellen, zonder dat er een link wordt gemaakt.
 - De **uitnodigingsmail** noemt de school, de naam van de leerling en de stappen: link openen, wachtwoord kiezen, aanmelden met dit e-mailadres. Hij is ook geschreven voor een ouder die hem voor een kind ontvangt. In het onderwerp staat alleen de school, nooit de naam van de leerling.
 - **Taal van de mail** (sinds v2.0.5): de mail volgt de taal van de app. Wie zelf een link aanvraagt (wachtwoord vergeten of eerste keer aanmelden), krijgt de mail alleen in de taal waarin die op dat moment Kademe gebruikt. Verstuurt de school de uitnodiging of herstellink, dan is de taal van de ontvanger niet bekend: de mail bevat dan beide talen, met de taal van de verzender eerst.
+- **Demo-aanvragen** van de website (sinds v2.0.6) gaan als mail naar `DEMO_REQUEST_EMAIL` en worden niet in het platform bewaard. Beantwoorden gaat rechtstreeks naar de aanvrager; die krijgt zelf geen automatische mail. Per 5 minuten: hoogstens 5 per netwerk, 2 per e-mailadres en 30 in totaal. Zonder instellingen staat dit uit.
 - De uitnodigings- en herstellink staan alleen in de mail en zijn nooit zichtbaar in het beheer.
 - Er gaat geen live e-mail of deploy de deur uit zonder uitdrukkelijke toestemming van Muhammet.
 

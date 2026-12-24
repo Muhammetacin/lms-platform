@@ -31,6 +31,8 @@ export function CourseBuilderSelect<Value extends string>({
   value,
   options,
   disabled = false,
+  describedBy,
+  invalid = false,
   onValueChange,
 }: {
   id: string;
@@ -39,6 +41,9 @@ export function CourseBuilderSelect<Value extends string>({
   value: Value;
   options: SelectOption<Value>[];
   disabled?: boolean;
+  /** Id van de foutmelding onder het veld. */
+  describedBy?: string;
+  invalid?: boolean;
   onValueChange?(value: Value): void;
 }) {
   const uniqueId = useId();
@@ -195,6 +200,8 @@ export function CourseBuilderSelect<Value extends string>({
       "aria-expanded": open,
       "aria-controls": open ? listboxId : undefined,
       "aria-activedescendant": open && activeDescendant ? `${listboxId}-${activeDescendant.value}` : undefined,
+      "aria-describedby": describedBy,
+      "aria-invalid": invalid || undefined,
       disabled,
       onClick: () => (open ? closeListbox() : openListbox()),
       onKeyDown: onTriggerKeyDown,
