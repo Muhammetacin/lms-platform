@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.5 — 2026-12-24
+
+- Taal kiezen op de aanmeldpagina en filters aanvinken werken nu ook in Safari (Mac, iPhone, iPad). Elke wijziging wordt voortaan getest in Chrome, Edge, Firefox, Safari en op telefoon en tablet.
+
 ## v2.0.4 — 2026-12-24
 
 - Turks is de standaardtaal: wie nog geen taal koos, ziet Kademe in het Turks. Wie zelf Nederlands of Turks koos, houdt die keuze. In de uitnodigings- en herstelmail staat het Turks nu eerst, daarna het Nederlands.
