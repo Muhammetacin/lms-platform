@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -58,6 +58,10 @@
     "test:release-gates:db": "node --conditions=react-server --experimental-strip-types --test tests/release-gates-postgres.test.ts",
     "test:reporting:db": "node --conditions=react-server --experimental-strip-types --test tests/reporting-postgres.test.ts",
     "test:learning-progress:db": "node --conditions=react-server --experimental-strip-types --test tests/learning-progress-postgres.test.ts tests/course-awards-postgres.test.ts",
+    "website:css": "node scripts/generate-website-css.mjs",
+    "website:dev": "pnpm website:css && next dev website --port 3300",
+    "website:build": "pnpm website:css && next build website",
+    "test:website": "playwright test --config playwright.website.config.ts",
     "tokens:generate": "node --experimental-strip-types scripts/generate-design-tokens.ts",
     "tokens:check": "node --experimental-strip-types scripts/generate-design-tokens.ts --check",
     "test:design-tokens": "node --experimental-strip-types --test tests/design-tokens.test.ts",
