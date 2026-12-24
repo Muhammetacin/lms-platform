@@ -1,6 +1,6 @@
 import type { PrismaClient } from "../generated/prisma/client.ts";
-import { DEMO_SCHOOL } from "./demo-seed-content.ts";
 import { DemoSeedError, type DemoPlan } from "./demo-seed-core.ts";
+import { demoSchools } from "./demo-seed-schools.ts";
 
 export type DemoSeedSummary = {
   replaced: boolean;
@@ -16,18 +16,19 @@ export type DemoSeedSummary = {
 };
 
 /**
- * Replaces the demo school with the plan in one transaction: the old demo school (found by its slug) is deleted
+ * Replaces one demo school with the plan in one transaction: the old demo school (found by its slug) is deleted
  * with everything in it, demo accounts are reused by e-mail address and get the given password.
  * Refuses when a demo address belongs to an account that is also a member of another school.
  */
 export async function writeDemoSchool(db: PrismaClient, plan: DemoPlan, passwordHash: string): Promise<DemoSeedSummary> {
   const emails = plan.users.map(({ email }) => email);
-  if (plan.organization.slug !== DEMO_SCHOOL.slug || emails.some((email) => !email.endsWith(`@${DEMO_SCHOOL.emailDomain}`))) {
-    throw new DemoSeedError("The demo plan may only hold the demo school and demo addresses.");
+  const school = demoSchools.find(({ slug }) => slug === plan.organization.slug);
+  if (!school || emails.some((email) => !email.endsWith(`@${school.emailDomain}`))) {
+    throw new DemoSeedError("The demo plan may only hold a demo school and its demo addresses.");
   }
 
   return db.$transaction(async (transaction) => {
-    const existing = await transaction.organization.findUnique({ where: { slug: DEMO_SCHOOL.slug }, select: { id: true } });
+    const existing = await transaction.organization.findUnique({ where: { slug: school.slug }, select: { id: true } });
     const foreign = await transaction.organizationMembership.findFirst({
       where: { user: { email: { in: emails } }, ...(existing ? { organizationId: { not: existing.id } } : {}) },
       select: { user: { select: { email: true } } },

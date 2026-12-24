@@ -1,5 +1,6 @@
 /**
- * LMS-139: content of the demo school. Every name and e-mail address here is fictitious;
+ * LMS-139: content of the demo school Yıldız (Dutch and Turkish side by side) and the shape every demo school has.
+ * The single-language schools are in demo-seed-content-tr.ts and demo-seed-content-nl.ts. Every name and e-mail address here is fictitious;
  * all addresses use the reserved example.com domain so no message can ever reach a real person.
  */
 import type { AuthorQuizQuestion, QuizKind } from "./quiz-core.ts";
@@ -25,7 +26,7 @@ export const demoStaff: readonly DemoStaff[] = [
 ];
 
 /** `weekday` (0 = Sunday, 6 = Saturday) and `startTime` place the weekly lesson in the Klasboek (LMS-166). */
-export type DemoClass = { key: string; name: string; description: string; teachers: string[]; weekday: number; startTime: string };
+export type DemoClass = { key: string; name: string; description: string; teachers: string[]; weekday: number; startTime: string; /** Ages in the class, for texts where a learner gives their age. */ ages?: readonly [number, number] };
 
 export const demoClasses: readonly DemoClass[] = [
   { key: "g34", name: "Groep 3-4 · 7-9 yaş", description: "Zaterdag 10:00-12:30 · Cumartesi 10:00-12:30", teachers: ["elif", "zeynep"], weekday: 6, startTime: "10:00" },
@@ -34,8 +35,10 @@ export const demoClasses: readonly DemoClass[] = [
   { key: "tieners", name: "Tieners · 14-16 yaş", description: "Zondag 13:00-15:30 · Pazar 13:00-15:30", teachers: ["elif", "murat", "zeynep"], weekday: 0, startTime: "13:00" },
 ];
 
+export type DemoLearnerNames = ReadonlyArray<readonly [string, string, string]>;
+
 /** Learners: [first name, last name, class]. Engagement (how much they do) is derived from the position, so the demo is always the same. */
-const learnerNames: ReadonlyArray<readonly [string, string, string]> = [
+const learnerNames: DemoLearnerNames = [
   ["Emre", "Aydın", "g34"], ["Zehra", "Koç", "g34"], ["Yusuf", "Demir", "g34"], ["Ela", "Polat", "g34"], ["Kerem", "Yalçın", "g34"], ["Defne", "Erdoğan", "g34"],
   ["Mert", "Kılıç", "g56"], ["Elif Naz", "Çetin", "g56"], ["Ömer", "Kurt", "g56"], ["Ecrin", "Özkan", "g56"], ["Berat", "Aksoy", "g56"], ["Nisa", "Şimşek", "g56"],
   ["Burak", "Doğan", "brug"], ["Hira", "Güneş", "brug"], ["Eymen", "Tekin", "brug"], ["Azra", "Bulut", "brug"], ["Kaan", "Uçar", "brug"], ["Meryem", "Acar", "brug"],
@@ -48,20 +51,24 @@ const asciiFold = (value: string) => value
 
 export type DemoLearner = { key: string; name: string; email: string; classKey: string; number: string };
 
-export const demoLearners: readonly DemoLearner[] = learnerNames.map(([first, last, classKey], index) => ({
-  key: `learner-${index + 1}`,
-  name: `${first} ${last}`,
-  email: mail(`${asciiFold(first)}.${asciiFold(last)}`),
-  classKey,
-  number: `L${String(index + 1).padStart(3, "0")}`,
-}));
+export function demoLearnerAccounts(names: DemoLearnerNames, emailDomain: string): readonly DemoLearner[] {
+  return names.map(([first, last, classKey], index) => ({
+    key: `learner-${index + 1}`,
+    name: `${first} ${last}`,
+    email: `${asciiFold(first)}.${asciiFold(last)}@${emailDomain}`,
+    classKey,
+    number: `L${String(index + 1).padStart(3, "0")}`,
+  }));
+}
+
+export const demoLearners = demoLearnerAccounts(learnerNames, DEMO_SCHOOL.emailDomain);
 
 export type DemoQuiz = { kind: QuizKind; minimumScore: number | null; maxAttempts: number | null; questions: AuthorQuizQuestion[] };
 
 export type DemoLesson =
   | { title: string; type: "TEXT"; text: string }
   | { title: string; type: "LINK"; url: string }
-  | { title: string; type: "TASK"; text: string; criteria: string[]; teacher: string }
+  | { title: string; type: "TASK"; text: string; criteria: string[]; teacher: string; /** What learners hand in; without it `taskAnswers` of the school is used. */ answers?: string[] }
   | { title: string; type: "QUIZ"; quiz: DemoQuiz; teacher: string };
 
 export type DemoCourse = {
@@ -467,10 +474,11 @@ export const demoTaskFeedback = {
  * every state: forever valid, valid for a year, due for review soon and expired (or renewed after expiry).
  */
 export type DemoClassBadge = {
+  /** A school in one language fills only the first title and description; the app shows those in both languages. */
   titleNl: string;
-  titleTr: string;
+  titleTr: string | null;
   descriptionNl: string;
-  descriptionTr: string;
+  descriptionTr: string | null;
   icon: "BOOK" | "STAR" | "MOON" | "HEART" | "MEDAL" | "LAMP" | "PEN" | "HANDS";
   grade: "BRONZE" | "SILVER" | "GOLD";
   validityMonths: number | null;
@@ -535,3 +543,68 @@ export const demoClassbookLessons: readonly DemoClassbookLesson[] = [
   { topic: "Soera An-Nas · Nas suresi", summary: "Samen gereciteerd en de betekenis besproken.", homework: "An-Nas helemaal uit het hoofd leren." },
   { topic: "Ramadan voorbereiden · Ramazan", summary: "", homework: null },
 ];
+
+/** Texts the seed writes around the content: attendance notes, the learner's label and one reported problem. */
+export type DemoTexts = {
+  learnerTitle: string;
+  lateNote: string;
+  excusedNote: string;
+  feedback: {
+    /** Key of the teacher who reports it. */
+    author: string;
+    language: "nl" | "tr";
+    title: string;
+    description: string;
+    stepsToReproduce: string;
+    expected: string;
+    actual: string;
+    comment: string;
+  };
+};
+
+/** Everything the seed needs to build one school. The staff has the keys `directeur` and `beheer`; the other keys are free. */
+export type DemoSchool = {
+  name: string;
+  slug: string;
+  emailDomain: string;
+  staff: readonly DemoStaff[];
+  classes: readonly DemoClass[];
+  learners: readonly DemoLearner[];
+  courses: readonly DemoCourse[];
+  /** Answers to an open question, by its prompt; other open questions get one of `openAnswers`. */
+  openAnswersByPrompt?: Readonly<Record<string, readonly string[]>>;
+  openAnswers: readonly string[];
+  taskAnswers: readonly string[];
+  taskFeedback: { approved: readonly string[]; rejected: string };
+  classBadges: readonly DemoClassBadge[];
+  classbookLessons: readonly DemoClassbookLesson[];
+  texts: DemoTexts;
+};
+
+export const yildizSchool: DemoSchool = {
+  ...DEMO_SCHOOL,
+  staff: demoStaff,
+  classes: demoClasses,
+  learners: demoLearners,
+  courses: demoCourses,
+  openAnswers: demoOpenAnswers,
+  taskAnswers: demoTaskAnswers,
+  taskFeedback: demoTaskFeedback,
+  classBadges: demoClassBadges,
+  classbookLessons: demoClassbookLessons,
+  texts: {
+    learnerTitle: "Leerling · Öğrenci",
+    lateNote: "Kwam 10 minuten te laat · 10 dakika geç geldi",
+    excusedNote: "Ziek gemeld door ouders · Veli hasta olduğunu bildirdi",
+    feedback: {
+      author: "elif",
+      language: "nl",
+      title: "Quiz telt een goed antwoord als fout",
+      description: "In de quiz na de les kiest een leerling het juiste antwoord, maar de quiz zegt \"Niet juist\".",
+      stepsToReproduce: "1. Open de quiz in de les.\n2. Beantwoord vraag 1 en 2.\n3. Kies bij vraag 3 het juiste antwoord.",
+      expected: "Dat het antwoord goed gerekend wordt.",
+      actual: "De quiz zegt \"Niet juist\" en de leerling krijgt geen punt.",
+      comment: "Het gebeurt ook in Groep 5-6, bij twee leerlingen.",
+    },
+  },
+};
