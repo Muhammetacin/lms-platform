@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "2.0.1",
+  "version": "2.0.3",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -16,6 +16,7 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:migrate:e2e": "node --experimental-strip-types scripts/migrate-e2e.ts",
     "db:reset-two-factor": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/reset-two-factor.mjs",
+    "db:create-platform-admin": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/create-platform-admin.mjs",
     "db:configure-platform-admin": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/configure-platform-admin.mjs",
     "db:health": "node --experimental-strip-types scripts/db-health.mjs",
     "db:feedback-cleanup": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/feedback-cleanup.mjs",
@@ -80,7 +81,7 @@
     "test:school-export:db": "node --conditions=react-server --experimental-strip-types --test tests/school-export-postgres.test.ts",
     "test:audit-log:db": "node --conditions=react-server --experimental-strip-types --test tests/audit-log-postgres.test.ts",
     "test:platform-admin": "node --experimental-strip-types --test tests/platform-admin.test.ts tests/platform-start.test.ts tests/two-factor.test.ts",
-    "test:platform-admin:db": "node --conditions=react-server --experimental-strip-types --test tests/platform-admin-postgres.test.ts tests/two-factor-postgres.test.ts",
+    "test:platform-admin:db": "node --conditions=react-server --experimental-strip-types --test tests/platform-admin-postgres.test.ts tests/platform-admin-create-postgres.test.ts tests/two-factor-postgres.test.ts",
     "test:class-badge": "node --experimental-strip-types --test tests/class-badge.test.ts",
     "test:classbook": "node --experimental-strip-types --test tests/classbook.test.ts tests/classbook-api.test.ts",
     "test:classbook:db": "node --conditions=react-server --experimental-strip-types --test tests/classbook-postgres.test.ts tests/classbook-store-postgres.test.ts",
