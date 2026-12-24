@@ -64,6 +64,7 @@ The AI course assistant needs a server-side `ANTHROPIC_API_KEY` from the Anthrop
 | `pnpm test:visual` | Compare the key pages with their baseline screenshots, see [screenshot tests](./docs/schermafbeeldingstests.md) |
 | `pnpm tokens:generate` | Generate the design token stylesheet from `src/lib/design-tokens.ts` |
 | `pnpm demo:seed` | Build the demo school (never in production) |
+| `pnpm db:create-platform-admin` | Create the first platform administrator in an empty database, see [production](./docs/productie.md) |
 | `pnpm db:configure-platform-admin` | Grant the platform administrator role to an existing account |
 | `pnpm db:reset-two-factor` | Switch off two-factor sign-in when phone and recovery codes are lost |
 | `pnpm db:retention-cleanup`, `db:feedback-cleanup`, `db:audit-cleanup` | Delete data past its retention period (`--dry-run` only counts). Not scheduled yet |

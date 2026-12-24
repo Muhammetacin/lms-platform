@@ -23,7 +23,7 @@ Schooltaal: in de code en de database heten de begrippen anders. De vertaling:
 ## 1. Rollen en rechten
 
 ### 1.1 Platformbeheerder
-- Er is **precies één** platformbeheerder op het hele platform (Muhammet). Een unieke index in de database (`User_single_platform_admin`) maakt een tweede onmogelijk. Instellen gebeurt met `pnpm db:configure-platform-admin`.
+- Er is **precies één** platformbeheerder op het hele platform (Muhammet). Een unieke index in de database (`User_single_platform_admin`) maakt een tweede onmogelijk. Instellen gebeurt met `pnpm db:configure-platform-admin` voor een bestaand account. In een lege database (productie) maakt `pnpm db:create-platform-admin` het eerste account (sinds v2.0.3); het wachtwoord kiest de platformbeheerder zelf via "Wachtwoord vergeten?". Zie `docs/productie.md`.
 - De platformbeheerder heeft in **elke school** die niet gearchiveerd is directeursrechten, ook als de school op inactief staat. Daarvoor is geen lidmaatschap nodig.
 - Hij staat daardoor nooit in lijsten van leerlingen, leraren, klassen of rapporten. In de kop ziet hij "Platformbeheerder" in plaats van een schoolrol.
 - Alleen de platformbeheerder kan scholen **aanmaken**, op inactief zetten, weer activeren, **archiveren** en terugzetten (pagina `/organizations`).
