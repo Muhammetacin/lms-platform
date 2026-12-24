@@ -5,6 +5,7 @@ import {
   assertNoHorizontalOverflow,
   login,
 } from "./support/flows.ts";
+import { allButLanguage } from "./support/language.ts";
 
 const teamsPath = "/api/organizations/teams";
 const employeesPath = "/api/organizations/employees";
@@ -354,7 +355,7 @@ test("MEMBER retains team reads without other employees' protected fields and ca
   expect((await apiRequest(page, teamsPath + "/" + team.id + "/members", "POST", { employeeId: memberEmployee!.id })).status).toBe(201);
   expect((await apiRequest(page, teamsPath + "/" + team.id + "/members", "POST", { employeeId: otherEmployee.id })).status).toBe(201);
 
-  await page.context().clearCookies();
+  await page.context().clearCookies(allButLanguage);
   await login(page, e2e.users.memberA);
   const teamList = await apiRequest(page, teamsPath, "GET");
   expect(teamList.status).toBe(200);
@@ -389,7 +390,7 @@ test("foreign and invalid Team identifiers use safe not-found behavior", async (
   const employees = await apiRequest(page, employeesPath, "GET");
   const employee = (employees.body as { employees: Array<{ id: string; email: string }> }).employees.find(({ email }) => email === e2e.users.ownerA.email)!;
 
-  await page.context().clearCookies();
+  await page.context().clearCookies(allButLanguage);
   await login(page, e2e.users.ownerB);
   const foreignDetail = await apiRequest(page, teamsPath + "/" + team.id, "GET");
   const missingDetail = await apiRequest(page, teamsPath + "/" + crypto.randomUUID(), "GET");

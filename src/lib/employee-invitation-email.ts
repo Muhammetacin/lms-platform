@@ -20,7 +20,7 @@ function oneLine(value: string | null, max = 120): string {
 }
 
 /**
- * LMS-185 (#264): the invitation in Dutch and Turkish. The subject names the school but never the learner,
+ * LMS-185 (#264): the invitation in Turkish (the default language) and Dutch. The subject names the school but never the learner,
  * because a subject is readable on a locked phone.
  */
 export function createEmployeeInvitationEmail(
@@ -30,7 +30,7 @@ export function createEmployeeInvitationEmail(
 ): TransactionalEmail {
   const school = oneLine(details.schoolName) || "Kademe";
   const learner = oneLine(details.learnerName);
-  const subject = `${school}: Kademe-account activeren / Kademe hesabını etkinleştirme`;
+  const subject = `${school}: Kademe hesabını etkinleştirme / Kademe-account activeren`;
 
   const nl = {
     intro: learner
@@ -61,9 +61,9 @@ export function createEmployeeInvitationEmail(
 
   const numbered = (steps: string[]) => steps.map((step, index) => `${index + 1}. ${step}`);
   const text = [
-    nl.intro, nl.parent, "", ...numbered(nl.steps), "", activationUrl, "", nl.validity, nl.ignore,
-    "", "----------", "",
     tr.intro, tr.parent, "", ...numbered(tr.steps), "", activationUrl, "", tr.validity, tr.ignore,
+    "", "----------", "",
+    nl.intro, nl.parent, "", ...numbered(nl.steps), "", activationUrl, "", nl.validity, nl.ignore,
     "", "Kademe",
   ].join("\n");
 
@@ -78,16 +78,16 @@ export function createEmployeeInvitationEmail(
             <p style="margin:0;color:#4b5563;font-size:14px;line-height:1.6;">${copy.validity} ${copy.ignore}</p>
           </div>`;
   const html = `<!doctype html>
-<html lang="nl">
+<html lang="tr">
   <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head>
   <body style="margin:0;background:#f3f6f3;color:#17231e;font-family:Arial,Helvetica,sans-serif;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:36px 12px;"><tr><td align="center">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden;">
         <tr><td style="background:#205b3d;padding:22px 32px;color:#fff;font-size:18px;font-weight:700;">Kademe</td></tr>
-        <tr><td style="padding:32px;">${block("nl", "Account activeren", "Wachtwoord kiezen", nl)}
-          <hr style="margin:28px 0;border:0;border-top:1px solid #e5eae5;">${block("tr", "Hesabı etkinleştirin", "Parola belirleyin", tr)}
+        <tr><td style="padding:32px;">${block("tr", "Hesabı etkinleştirin", "Parola belirleyin", tr)}
+          <hr style="margin:28px 0;border:0;border-top:1px solid #e5eae5;">${block("nl", "Account activeren", "Wachtwoord kiezen", nl)}
           <hr style="margin:28px 0;border:0;border-top:1px solid #e5eae5;">
-          <p style="margin:0;color:#667085;font-size:12px;line-height:1.6;">Werkt de knop niet? Kopieer deze link: / <span lang="tr">Düğme çalışmıyorsa bu bağlantıyı kopyalayın:</span><br><a href="${url}" style="color:#205b3d;word-break:break-all;">${url}</a></p>
+          <p style="margin:0;color:#667085;font-size:12px;line-height:1.6;">Düğme çalışmıyorsa bu bağlantıyı kopyalayın: / <span lang="nl">Werkt de knop niet? Kopieer deze link:</span><br><a href="${url}" style="color:#205b3d;word-break:break-all;">${url}</a></p>
         </td></tr>
       </table>
     </td></tr></table>

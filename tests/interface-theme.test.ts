@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parseInterfaceLanguage } from "../src/lib/interface-language.ts";
 import { interfaceModes, interfaceThemeName, interfaceThemes, parseInterfaceAppearance } from "../src/lib/interface-theme.ts";
 
 test("without cookies learners get Gece & Altın in light mode", () => {
@@ -22,4 +23,9 @@ test("choices saved before light variants existed keep their look", () => {
 test("theme names are available in Dutch and Turkish", () => {
   assert.equal(interfaceThemeName("gece", "nl"), "Gece & Altın");
   assert.equal(interfaceThemeName("lacivert", "tr"), "Lacivert & Turkuaz");
+});
+
+test("the interface is Turkish until someone chooses Dutch", () => {
+  for (const value of [undefined, "", "NL", "en", "tr"]) assert.equal(parseInterfaceLanguage(value), "tr");
+  assert.equal(parseInterfaceLanguage("nl"), "nl");
 });

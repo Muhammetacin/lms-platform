@@ -26,7 +26,9 @@ test("the invitation names the school and the learner in Dutch and Turkish (LMS-
   const url = `https://lms.example.test/auth/activate#token=${"A".repeat(43)}`;
   const email = createEmployeeInvitationEmail("<employee@example.test>", url, details);
   assert.equal(email.to, "<employee@example.test>");
-  assert.match(email.subject, /^Weekendschool Test: Kademe-account activeren \/ /);
+  assert.match(email.subject, /^Weekendschool Test: Kademe hesabını etkinleştirme \/ Kademe-account activeren$/);
+  assert.ok(email.text.indexOf("Bağlantıyı açın") < email.text.indexOf("Open de link"), "Turkish comes first");
+  assert.ok(email.html.indexOf("Bağlantıyı açın") < email.html.indexOf("Open de link"), "Turkish comes first");
   assert.doesNotMatch(email.subject, /Leerling Eén/, "the subject is readable on a locked phone");
   for (const body of [email.text, email.html]) {
     assert.match(body, /Weekendschool Test heeft op Kademe een account gemaakt voor Leerling Eén/);

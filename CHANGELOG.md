@@ -2,10 +2,18 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
-## v2.0.2 — 2026-12-24
+## v2.0.6 — 2026-12-24
 
-- Website van Kademe in de map `website/`, los van de app: één pagina in het Turks (standaard) en Nederlands, met dezelfde onderdelen als de app en zeven schermen om zelf te proberen. Nog niet online. Zie `docs/website.md`.
+- Website van Kademe in de map `website/`, los van de app: één pagina in het Turks (standaard) en Nederlands, met dezelfde onderdelen als de app en zeven schermen om zelf te proberen. Zie `docs/website.md`.
 - Demo-aanvragen van de website gaan via `/api/demo-request` als mail naar Kademe; staat uit zolang `DEMO_REQUEST_EMAIL` en `WEBSITE_ORIGIN` leeg zijn.
+
+## v2.0.4 — 2026-12-24
+
+- Turks is de standaardtaal: wie nog geen taal koos, ziet Kademe in het Turks. Wie zelf Nederlands of Turks koos, houdt die keuze. In de uitnodigings- en herstelmail staat het Turks nu eerst, daarna het Nederlands.
+
+## v2.0.3 — 2026-12-24
+
+- Klaar voor productie op app.kademe.online (#290): `pnpm db:create-platform-admin` maakt de platformbeheerder in een lege database aan, en `docs/productie.md` beschrijft de instellingen, het domein en de e-mail.
 
 ## v2.0.1 — 2026-12-23
 
