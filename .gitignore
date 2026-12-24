@@ -42,3 +42,5 @@ next-env.d.ts
 /playwright-visual-report/
 /visual-test-results/
 /tests/visual/.auth/
+/playwright-browsers-report/
+/browsers-test-results/

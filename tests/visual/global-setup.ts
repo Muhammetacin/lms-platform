@@ -41,6 +41,8 @@ export default async function globalSetup() {
       if (!email) continue;
       const context = await browser.newContext({
         baseURL: environment.baseURL,
+        // De browsertests (tests/browsers) draaien achter https met een eigen testcertificaat.
+        ignoreHTTPSErrors: environment.baseURL.startsWith("https:"),
         extraHTTPHeaders: { [VISUAL_CLIENT_IP_HEADER]: `10.${randomInt(1, 250)}.${randomInt(1, 250)}.${randomInt(1, 250)}` },
       });
       const page = await context.newPage();

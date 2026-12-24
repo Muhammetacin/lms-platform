@@ -188,6 +188,89 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  browsers:
+    name: Alle browsers (${{ matrix.name }})
+    # Elke pagina en de belangrijkste handelingen in elke browser, zie docs/browsertests.md.
+    # Safari draait op een Mac: alleen daar gedraagt een klik zich als in het echte Safari.
+    if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chrome, Edge, Firefox, Android
+            os: ubuntu-latest
+            engines: chromium firefox
+            projects: --project=chrome --project=edge --project=firefox --project=android
+          - name: Safari, iPhone, iPad
+            os: macos-latest
+            engines: chromium webkit
+            projects: --project=safari --project=iphone --project=ipad
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      VISUAL_DATABASE_URL: postgresql://lms_app@127.0.0.1:5433/lms_platform_browsers?schema=public
+      VISUAL_BASE_URL: https://127.0.0.1:3200
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.25.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Start PostgreSQL (services bestaan niet op macOS)
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install postgresql@16
+            bin="$(brew --prefix postgresql@16)/bin"
+          else
+            bin="$(pg_config --bindir)"
+          fi
+          "$bin/initdb" -D "$RUNNER_TEMP/pg" -U lms_app -A trust -E UTF8 --locale=C
+          "$bin/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" -w \
+            -o "-p 5433 -c listen_addresses=127.0.0.1 -c unix_socket_directories=''" start
+          "$bin/createdb" -h 127.0.0.1 -p 5433 -U lms_app lms_platform_browsers
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm db:generate
+
+      - name: Apply migrations to the browser test database
+        run: pnpm db:migrate:deploy
+        env:
+          DATABASE_URL: ${{ env.VISUAL_DATABASE_URL }}
+
+      - name: Build the app
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_APP_URL: ${{ env.VISUAL_BASE_URL }}
+
+      - name: Install browsers
+        run: pnpm exec playwright install --with-deps ${{ matrix.engines }}
+
+      - name: Test every page and action
+        run: pnpm test:browsers ${{ matrix.projects }}
+
+      - name: Upload browser report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browsers-${{ matrix.os }}-${{ github.run_id }}
+          path: |
+            playwright-browsers-report/
+            browsers-test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
   validate:
     name: Lint, database checks, typecheck, and build
     runs-on: ubuntu-latest
