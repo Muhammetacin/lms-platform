@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 import dotenv from "dotenv";
+import { dutchStorageState } from "./tests/e2e/support/language.ts";
 import { validateE2EEnvironment } from "./tests/e2e/support/database-url.ts";
 
 dotenv.config({ path: ".env.e2e.local" });
@@ -35,6 +36,7 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     baseURL,
+    storageState: dutchStorageState(baseURL),
     ignoreHTTPSErrors: production,
     browserName: "chromium",
     trace: "retain-on-failure",

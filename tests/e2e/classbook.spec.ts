@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { validateE2EDatabaseUrl } from "./support/database-url.ts";
 import { expect, test } from "./support/fixtures.ts";
 import { apiRequest, login } from "./support/flows.ts";
+import { allButLanguage } from "./support/language.ts";
 
 // LMS-164 (#194): the platform administrator turns the Klasboek on; staff keep a lesson with attendance.
 
@@ -24,7 +25,7 @@ test("the platform administrator switches the Klasboek on and off per school", a
     expect((await apiRequest(page, "/api/organizations/classbook/teams", "GET")).status).toBe(404);
     await page.goto("/admin/klasboek");
     await expect(page.getByRole("heading", { name: "Het klasboek staat niet aan" })).toBeVisible();
-    await page.context().clearCookies();
+    await page.context().clearCookies(allButLanguage);
 
     await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [e2e.users.ownerA.email]);
     await login(page, e2e.users.ownerA, "/platform");
