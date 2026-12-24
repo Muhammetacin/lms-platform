@@ -4,7 +4,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 ## v2.0.2 — 2026-12-24
 
-- Turks is de standaardtaal: wie nog geen taal koos, ziet Kademe in het Turks. Wie zelf Nederlands of Turks koos, houdt die keuze.
+- Turks is de standaardtaal: wie nog geen taal koos, ziet Kademe in het Turks. Wie zelf Nederlands of Turks koos, houdt die keuze. In de uitnodigings- en herstelmail staat het Turks nu eerst, daarna het Nederlands.
 
 ## v2.0.1 — 2026-12-23
 
