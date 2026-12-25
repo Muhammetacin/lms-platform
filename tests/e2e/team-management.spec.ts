@@ -67,6 +67,36 @@ test("persisted existing teams return distinct detail, empty membership, and emp
   expect(deleted.status).toBe(200);
 });
 
+test("the archived tab lists only archived classes and puts a class back", async ({ page, e2e }) => {
+  await login(page, e2e.users.ownerA);
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const activeName = `Actieve klas ${suffix}`;
+  const archivedName = `Oude klas ${suffix}`;
+  const ids: string[] = [];
+  for (const name of [activeName, archivedName]) {
+    const created = await apiRequest(page, teamsPath, "POST", { name });
+    expect(created.status).toBe(201);
+    ids.push((created.body as { team: { id: string } }).team.id);
+  }
+  expect((await apiRequest(page, `${teamsPath}/${ids[1]}`, "PATCH", { archived: true })).status).toBe(200);
+
+  await page.goto("/admin/teams");
+  await expect(page.getByRole("link", { name: activeName, exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: archivedName, exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Gearchiveerd", exact: true }).click();
+  await expect(page.getByRole("link", { name: archivedName, exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: activeName, exact: true })).toHaveCount(0);
+
+  await page.getByRole("link", { name: archivedName, exact: true }).click();
+  await page.getByRole("button", { name: "Terugzetten", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Klas archiveren…" })).toBeVisible();
+  await page.goto("/admin/teams");
+  await expect(page.getByRole("link", { name: archivedName, exact: true })).toBeVisible();
+
+  for (const id of ids) expect((await apiRequest(page, `${teamsPath}/${id}`, "DELETE", {})).status).toBe(200);
+});
+
 test("team overview creates, validates, edits, searches, and discards unsaved team forms", async ({ page, e2e }) => {
   await login(page, e2e.users.ownerA);
   await page.goto("/admin");
