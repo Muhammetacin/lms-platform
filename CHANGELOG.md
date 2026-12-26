@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.15 — 2026-12-26
+
+- Ideeënlijst: geluid in een les (uitspraak, dua, surah) staat genoteerd voor later. In de app verandert niets.
+
 ## v2.0.14 — 2026-12-26
 
 - Voor het bouwen zelf: Claude werkt in dit project met Ponytail (zo weinig mogelijk code) kan met unslop schermen nalopen op een standaard AI-uiterlijk en met EGM (Google) een ontwerp laten nalezen voor het bouwen. De projectregels en het ontwerp van Kademe gaan voor. In de app verandert niets.
