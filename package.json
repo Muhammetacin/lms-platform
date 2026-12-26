@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "2.0.19",
+  "version": "2.0.20",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -60,6 +60,8 @@
     "test:crossword": "node --experimental-strip-types --test tests/crossword.test.ts",
     "test:crossword:db": "node --conditions=react-server --experimental-strip-types --test tests/crossword-postgres.test.ts",
     "test:release-gates:db": "node --conditions=react-server --experimental-strip-types --test tests/release-gates-postgres.test.ts",
+    "test:release-version": "node --experimental-strip-types --test tests/release-version.test.ts",
+    "test:reporting": "node --experimental-strip-types --test tests/reporting-core.test.ts",
     "test:reporting:db": "node --conditions=react-server --experimental-strip-types --test tests/reporting-postgres.test.ts",
     "test:learning-progress:db": "node --conditions=react-server --experimental-strip-types --test tests/learning-progress-postgres.test.ts tests/course-awards-postgres.test.ts",
     "website:css": "node scripts/generate-website-css.mjs",

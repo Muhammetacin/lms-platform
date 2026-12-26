@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.19, 26 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.20, 26 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -149,8 +149,8 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ### 5.3 Lessen
 - Soorten: tekst, video, PDF/document, afbeelding, link, quiz en opdracht.
 - Bestandsgrootte: afbeelding tot 5 MB (jpg, png, webp), video tot 20 MB (mp4, webm), document tot 10 MB (pdf, doc, docx). Bestanden staan in de database.
-- **PDF lezen in Kademe** (sinds v2.0.19): "Document bekijken" opent de PDF in een venster boven de les, met alle bladzijden onder elkaar en knoppen voor groter en kleiner. Een Word-bestand kan een leerling alleen downloaden.
-- **PDF downloaden** (sinds v2.0.19): de leraar kiest per PDF met de schakelaar "Leerlingen mogen downloaden", ook als de cursus gepubliceerd is. Standaard staat hij aan. Staat hij uit, dan ziet de leerling geen downloadknop en weigert Kademe de download. De leraar kan altijd downloaden. Een leerling kan wel nog schermafbeeldingen maken; helemaal tegen kopiëren beschermen kan niet.
+- **PDF lezen in Kademe** (sinds v2.0.20): "Document bekijken" opent de PDF in een venster boven de les, met alle bladzijden onder elkaar en knoppen voor groter en kleiner. Een Word-bestand kan een leerling alleen downloaden.
+- **PDF downloaden** (sinds v2.0.20): de leraar kiest per PDF met de schakelaar "Leerlingen mogen downloaden", ook als de cursus gepubliceerd is. Standaard staat hij aan. Staat hij uit, dan ziet de leerling geen downloadknop en weigert Kademe de download. De leraar kan altijd downloaden. Een leerling kan wel nog schermafbeeldingen maken; helemaal tegen kopiëren beschermen kan niet.
 - **Video uploaden staat uit tijdens de pilot** (sinds v1.5.3, #262, besluit Muhammet 22 december 2026), voor alle scholen: een leraar plakt een link naar de video, bijvoorbeeld een verborgen video op YouTube. Video's die al geüpload waren, blijven werken en kunnen verwijderd worden. Weer aanzetten: `VIDEO_UPLOAD_ENABLED` in `src/lib/lesson-upload-core.ts`.
 - Een gewone les is afgerond als de leerling haar als afgerond markeert. Een **quizles** is afgerond als de leerling ervoor slaagt. Een **opdrachtles** is afgerond als de leraar de opdracht goedkeurt.
 - Elke les heeft een eigen scherm (`/learn/courses/<cursus>/lessons/<les>`, quiz en opdracht hun eigen adres). "Les afronden en verder" markeert de les als afgerond en opent de volgende les; de cursuspagina toont één knop naar de eerste les die nog niet klaar is. Een les die wacht op de leraar (ingeleverde opdracht, open vraag) telt nog niet als klaar.
