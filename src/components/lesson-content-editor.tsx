@@ -117,6 +117,11 @@ export function LessonContentEditor({
     if (result?.status === 409) setFieldError(t("Zet de cursus offline en open de les opnieuw om het bestand te wijzigen.", "Dosyayı değiştirmek için kursu yayından kaldırıp dersi yeniden açın."));
   }
 
+  function setDownloadable(downloadable: boolean) {
+    setFieldError(null);
+    void mutation.run(filePath, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ downloadable }) });
+  }
+
   async function saveContent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFieldError(null);
@@ -262,7 +267,20 @@ export function LessonContentEditor({
             mutation.setErrorMessage(null);
           }} />
       ) : undefined}
-      filePreview={lesson.upload ? <LessonUploadView language={language} courseId={courseId} lessonId={lesson.id} upload={lesson.upload} /> : null}
+      filePreview={lesson.upload ? <>
+        <LessonUploadView language={language} courseId={courseId} lessonId={lesson.id} upload={lesson.upload} />
+        {lesson.upload.mediaType === "application/pdf" ? <div className="team-switch-row">
+          <button type="button" role="switch" aria-checked={lesson.upload.downloadable} aria-describedby={`download-${lesson.id}`} className="learning-settings-switch team-switch"
+            disabled={mutation.pending} onClick={() => setDownloadable(!lesson.upload!.downloadable)}>
+            <span aria-hidden="true" className="learning-settings-switch-track"><span /></span>
+            <span>{t("Leerlingen mogen downloaden", "Öğrenciler indirebilir")}</span>
+          </button>
+          <p className="k-muted" id={`download-${lesson.id}`}>{lesson.upload.downloadable
+            ? t("Leerlingen kunnen het document lezen en downloaden.", "Öğrenciler belgeyi okuyabilir ve indirebilir.")
+            : t("Leerlingen kunnen het document alleen in Kademe lezen.", "Öğrenciler belgeyi yalnızca Kademe'de okuyabilir.")}</p>
+          {!editing && mutation.errorMessage ? <p className="error-message" role="alert">{mutation.errorMessage}</p> : null}
+        </div> : null}
+      </> : null}
       onEdit={() => {
         setDraft((current) => ({ ...current, text: current.savedText, url: current.savedUrl }));
         setFieldError(null);

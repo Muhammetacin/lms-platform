@@ -202,7 +202,8 @@ jobs:
             engines: chromium firefox
             projects: --project=chrome --project=edge --project=firefox --project=android
           - name: Safari, iPhone, iPad
-            os: macos-latest
+            # Intel-Mac: voor de arm64-Macs (macos-latest) had GitHub op 26-12-2026 urenlang geen plaats.
+            os: macos-15-intel
             engines: chromium webkit
             projects: --project=safari --project=iphone --project=ipad
     runs-on: ${{ matrix.os }}
@@ -228,8 +229,11 @@ jobs:
       - name: Start PostgreSQL (services bestaan niet op macOS)
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then
-            HOMEBREW_NO_AUTO_UPDATE=1 brew install postgresql@16
-            bin="$(brew --prefix postgresql@16)/bin"
+            # Homebrew heeft voor Intel-Macs geen kant-en-klare PostgreSQL meer en bouwt hem dan zelf (langer dan 15 minuten).
+            curl -fsSL -o "$RUNNER_TEMP/micromamba" https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-osx-64
+            chmod +x "$RUNNER_TEMP/micromamba"
+            "$RUNNER_TEMP/micromamba" create -y -r "$RUNNER_TEMP/mamba" -n pg --no-rc --override-channels -c conda-forge postgresql=16
+            bin="$RUNNER_TEMP/mamba/envs/pg/bin"
           else
             bin="$(pg_config --bindir)"
           fi

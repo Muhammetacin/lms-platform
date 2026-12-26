@@ -43,7 +43,7 @@ export async function readCoursePreviewRecord(
           textContent: true,
           richContent: true,
           contentUrl: true,
-          upload: { select: { name: true, mediaType: true, altText: true } },
+          upload: { select: { name: true, mediaType: true, altText: true, downloadable: true } },
           quiz: { select: { _count: { select: { questions: true } } } },
         },
       });

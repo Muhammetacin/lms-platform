@@ -1,4 +1,4 @@
-export type LessonUploadInfo = { mediaType: string; name: string; altText: string | null };
+export type LessonUploadInfo = { mediaType: string; name: string; altText: string | null; downloadable: boolean };
 export type UploadLessonType = "IMAGE" | "VIDEO" | "PDF";
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp"];

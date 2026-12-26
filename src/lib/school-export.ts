@@ -59,7 +59,7 @@ export async function collectSchoolData(db: Prisma.TransactionClient, organizati
           lessons: {
             select: {
               id: true, title: true, type: true, position: true, textContent: true, richContent: true, contentUrl: true, taskCriteria: true,
-              upload: { select: { name: true, mediaType: true, altText: true } },
+              upload: { select: { name: true, mediaType: true, altText: true, downloadable: true } },
               quiz: {
                 select: {
                   id: true, kind: true, minimumScore: true, maxAttempts: true,

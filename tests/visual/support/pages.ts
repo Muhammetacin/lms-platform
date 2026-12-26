@@ -100,11 +100,11 @@ async function openTodayClass(page: Page) {
   await page.locator(".classbook-today").first().waitFor();
 }
 
-/** v1.4.22 (#215c): een pagina onder de eerste gepubliceerde cursus in beheer (de demo-seed publiceert alle cursussen). */
+/** v1.4.22 (#215c): een pagina onder de eerste gepubliceerde cursus in beheer (de browsertests maken er een concept bij). */
 function adminCourseSubpage(subpage: "progress" | "assignments" | "") {
   return async (page: Page) => {
     await page.goto("/admin/courses");
-    const hrefs = await page.locator('main a[href^="/admin/courses/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+    const hrefs = await page.locator("main tr", { has: page.getByText(/^(Gepubliceerd|Yayımlandı)$/) }).locator('a[href^="/admin/courses/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
     const href = hrefs.map((value) => value.match(/^\/admin\/courses\/[0-9a-f-]{36}/)?.[0]).find(Boolean);
     if (!href) throw new Error("No course found in the course overview.");
     return subpage ? `${href}/${subpage}` : href;

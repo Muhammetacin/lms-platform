@@ -9,7 +9,7 @@ type BuilderDialogProps = {
   open: boolean;
   title: string;
   description?: string;
-  size?: "standard" | "drawer" | "confirmation";
+  size?: "standard" | "drawer" | "document" | "confirmation";
   dirty?: boolean;
   pending?: boolean;
   language?: "nl" | "en";
