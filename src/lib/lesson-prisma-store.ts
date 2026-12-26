@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from "../generated/prisma/client.ts";
+import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import type { LessonType } from "../generated/prisma/enums.ts";
 import type {
   LessonCreate,
@@ -10,6 +10,7 @@ import type {
   LessonUpdate,
 } from "./lesson-core.ts";
 import { isLessonBuilderId, parseLessonContent } from "./lesson-core.ts";
+import { richTextImageIds } from "./lesson-rich-text.ts";
 import { hasLearnerHistory } from "./learner-history-core.ts";
 import { learnerHistoryImpact } from "./learner-history-prisma.ts";
 import { recordAuditEvent } from "./audit-event.ts";
@@ -20,6 +21,7 @@ const lessonFields = {
   type: true,
   position: true,
   textContent: true,
+  richContent: true,
   contentUrl: true,
   createdAt: true,
   updatedAt: true,
@@ -216,9 +218,11 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
           return result<LessonRecord>("quiz_has_attempts");
         }
 
-        const data = { ...input } as { title?: string; type?: LessonType; textContent?: null; contentUrl?: null };
+        const data = { ...input } as { title?: string; type?: LessonType; textContent?: null; richContent?: typeof Prisma.DbNull; contentUrl?: null };
         if (input.type !== undefined && input.type !== existing.type) {
           data.textContent = null;
+          data.richContent = Prisma.DbNull;
+          await transaction.lessonImage.deleteMany({ where: { lessonId } });
           data.contentUrl = null;
           await transaction.lessonUpload.deleteMany({ where: { lessonId } });
         }
@@ -304,11 +308,16 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
         if (existing.type === "QUIZ") return result<LessonRecord>("quiz_content_not_available");
         const content = parseLessonContent(existing.type, body);
         if (!content) return result<LessonRecord>("invalid_content");
+        const imageIds = content.richContent ? richTextImageIds(content.richContent) : [];
+        if (await transaction.lessonImage.count({ where: { lessonId, id: { in: imageIds } } }) !== imageIds.length) {
+          return result<LessonRecord>("invalid_content");
+        }
         const updated = await transaction.lesson.updateMany({
           where: { id: lessonId, moduleId, organizationId },
-          data: content,
+          data: { ...content, richContent: content.richContent ?? Prisma.DbNull },
         });
         if (updated.count !== 1) return result<LessonRecord>("lesson_not_found");
+        await transaction.lessonImage.deleteMany({ where: { lessonId, id: { notIn: imageIds } } });
         await transaction.lessonUpload.deleteMany({ where: { lessonId } });
         const lesson = await getRecord(transaction, organizationId, moduleId, lessonId);
         return lesson ? { kind: "ok", value: lesson } : result<LessonRecord>("lesson_not_found");

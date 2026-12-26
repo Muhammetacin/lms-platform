@@ -258,6 +258,7 @@ test("PostgreSQL Course Preview enforces hierarchy, permissions, tenant scope, a
             type: "TEXT",
             position: 1,
             textContent: "After content",
+            richContent: null,
             contentUrl: null,
           }],
         }],

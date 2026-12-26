@@ -5063,3 +5063,185 @@ a.secondary-action {
     width: auto;
   }
 }
+
+/* Opgemaakte lestekst: dezelfde regels in de editor en bij de leerling, dus de leraar ziet wat de leerling krijgt. */
+.lesson-rich-text {
+  font-size: var(--k-text-lg);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.lesson-rich-text > :first-child,
+.lesson-rich-text :is(li, blockquote) > :first-child {
+  margin-top: 0;
+}
+
+.lesson-rich-text > :last-child,
+.lesson-rich-text :is(li, blockquote) > :last-child {
+  margin-bottom: 0;
+}
+
+.lesson-rich-text :is(p, ul, ol, blockquote) {
+  margin: 0 0 var(--k-space-4);
+}
+
+.lesson-rich-text :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.lesson-rich-text ul { list-style: disc; }
+.lesson-rich-text ol { list-style: decimal; }
+.lesson-rich-text li > p { margin-bottom: var(--k-space-1); }
+
+.lesson-rich-text :is(h2, h3, h5, h6) {
+  margin: var(--k-space-6) 0 var(--k-space-2);
+  color: var(--k-color-ink);
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.lesson-rich-text :is(h3, h6) {
+  font-size: 1.15em;
+}
+
+.lesson-rich-text [data-align="center"] { text-align: center; }
+.lesson-rich-text [data-color="primary"] { color: var(--k-color-primary); }
+.lesson-rich-text [data-color="accent"] { color: var(--k-color-accent-text); }
+.lesson-rich-text [data-color="danger"] { color: var(--k-color-danger); }
+
+.lesson-rich-text a {
+  color: var(--k-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lesson-rich-text blockquote {
+  padding: var(--k-space-4);
+  border: 2px solid color-mix(in srgb, var(--k-color-primary) 45%, var(--k-color-border));
+  border-radius: var(--k-radius-md);
+  background: color-mix(in srgb, var(--k-color-primary) 6%, var(--k-color-surface));
+  color: var(--k-color-ink);
+}
+
+.lesson-rich-text img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: var(--k-space-4) auto;
+  border-radius: var(--k-radius-md);
+}
+
+@media (min-width: 640px) {
+  .lesson-rich-text img[data-width="half"] { width: 60%; }
+  .lesson-rich-text img[data-width="small"] { width: 35%; }
+}
+
+.rich-editor {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  border: 2px solid var(--k-color-control);
+  border-radius: var(--k-radius-md);
+  background: var(--k-color-surface);
+}
+
+.rich-editor--loading { min-height: 320px; }
+
+.rich-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-1);
+  padding: var(--k-space-1);
+  border-bottom: 1px solid var(--k-color-border);
+  border-radius: var(--k-radius-md) var(--k-radius-md) 0 0;
+  background: var(--k-color-surface-2);
+}
+
+@media (min-width: 640px) {
+  .rich-toolbar {
+    position: sticky;
+    z-index: 1;
+    /* Tegen de rand van de lade, over de binnenmarge van het formulier heen. */
+    top: -22px;
+  }
+}
+
+.lesson-content-field:has(.rich-editor) { flex: 1 0 auto; }
+
+.rich-toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.rich-toolbar__button {
+  display: inline-flex;
+  min-width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--k-color-ink);
+  font: inherit;
+  font-size: var(--k-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .rich-toolbar__button { min-width: 44px; min-height: 44px; }
+}
+
+.rich-toolbar__button .ui-icon { width: 20px; height: 20px; }
+.rich-toolbar__button:hover { background: var(--k-color-surface); }
+.rich-toolbar__button[aria-pressed="true"] { background: var(--k-color-surface); box-shadow: inset 0 0 0 2px var(--k-color-primary); }
+.rich-toolbar__button[aria-disabled="true"] { color: var(--k-color-muted); cursor: default; opacity: 0.55; }
+.rich-toolbar__button > span { padding: 0 3px; border-bottom: 4px solid currentColor; line-height: 1.15; font-weight: 700; }
+.rich-toolbar__button[data-color="primary"] > span { color: var(--k-color-primary); }
+.rich-toolbar__button[data-color="accent"] > span { color: var(--k-color-accent-text); }
+.rich-toolbar__button[data-color="danger"] > span { color: var(--k-color-danger); }
+
+.rich-panel {
+  display: grid;
+  gap: var(--k-space-3);
+  padding: var(--k-space-4);
+  border-bottom: 1px solid var(--k-color-border);
+}
+
+.rich-panel__check,
+.rich-panel__widths label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--k-space-2);
+}
+
+.rich-panel__widths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--k-space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rich-editor > .form-hint { margin: var(--k-space-2) var(--k-space-4) 0; }
+
+.rich-editor .tiptap {
+  min-height: 280px;
+  padding: var(--k-space-4);
+  outline: none;
+}
+
+.rich-editor:focus-within { border-color: var(--k-color-primary); }
+.rich-editor .ProseMirror-selectednode { outline: 3px solid var(--k-color-primary); outline-offset: 2px; }
+
+/* Een lege regel telt mee, zoals in de editor. */
+.lesson-rich-text p:empty:not(:last-child)::after { content: "\00a0"; }
+.rich-panel :is(input[type="radio"], input[type="checkbox"]) { width: 20px; height: 20px; min-height: 0; flex: none; }
+.rich-panel__widths label { white-space: nowrap; }

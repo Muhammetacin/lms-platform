@@ -10,6 +10,7 @@ import {
   canRecordAttendance,
   classAttendanceStatusLabel,
   classAttendanceStatuses,
+  openHomework,
   parseIsoDate,
   readClassAttendanceEntries,
   readClassSessionInput,
@@ -88,4 +89,21 @@ test("an attendance list names each learner once with a known status", () => {
   assert.equal(readClassAttendanceEntries([{ membershipId: "abc", status: "PRESENT" }]), null);
   assert.equal(readClassAttendanceEntries([{ membershipId: learner, status: "ABSENT", note: "x".repeat(CLASSBOOK_LIMITS.noteMax + 1) }]), null);
   assert.equal(readClassAttendanceEntries(Array.from({ length: CLASSBOOK_LIMITS.attendanceBatchMax + 1 }, () => ({}))), null);
+});
+
+test("homework stays open until the class has had its next lesson", () => {
+  const team = { id: "a", name: "Klas A" };
+  const lesson = (date: string, homework: string | null, from = team) =>
+    ({ id: date + from.id, team: from, date, startTime: null, topic: "Les", summary: null, homework, attendance: null });
+  const open = (today: string, sessions: ReturnType<typeof lesson>[], teams = [team]) =>
+    openHomework({ sessions, teams, today }).map((session) => session.homework);
+  const saturdays = [lesson("2026-12-19", "Oud"), lesson("2026-12-26", null), lesson("2027-01-02", "Te vroeg")];
+  assert.deepEqual(open("2026-12-19", saturdays), ["Oud"]);
+  assert.deepEqual(open("2026-12-21", saturdays), ["Oud"], "still there on Monday");
+  assert.deepEqual(open("2026-12-26", saturdays), ["Oud"], "stays on the day of the next lesson");
+  assert.deepEqual(open("2026-12-27", saturdays), [], "gone once the next lesson has passed");
+  assert.deepEqual(open("2027-01-02", saturdays), ["Te vroeg"], "new homework shows on the lesson day");
+  const other = { id: "b", name: "Klas B" };
+  assert.deepEqual(open("2026-12-21", [...saturdays, lesson("2026-12-20", "Klas B", other)], [team, other]), ["Oud", "Klas B"]);
+  assert.deepEqual(open("2026-12-21", [lesson("2026-12-20", "Klas B", other)]), [], "not from a class the learner has left");
 });

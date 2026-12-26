@@ -131,8 +131,8 @@ test("TEXT content preserves formatting, normalizes line endings, and enforces t
   assert.equal(unicodeLimit.valid, true);
   if (unicodeLimit.valid) assert.equal([...unicodeLimit.value!].length, 100_000);
   assert.equal(parseLessonTextContent("\udfff").valid, false);
-  assert.deepEqual(parseLessonContent("TEXT", { text: "body" }), { textContent: "body", contentUrl: null });
-  assert.deepEqual(parseLessonContent("TEXT", { text: null }), { textContent: null, contentUrl: null });
+  assert.deepEqual(parseLessonContent("TEXT", { text: "body" }), { textContent: "body", richContent: null, contentUrl: null });
+  assert.deepEqual(parseLessonContent("TEXT", { text: null }), { textContent: null, richContent: null, contentUrl: null });
   assert.equal(parseLessonContent("TEXT", { text: "body", url: "https://example.test" }), null);
   assert.equal(parseLessonContent("TEXT", { url: "https://example.test" }), null);
 });
@@ -147,10 +147,10 @@ test("URL content accepts only absolute HTTPS URLs without credentials and withi
     "https://example.com/line\nbreak", "https://example.com/bad\ud800",
   ]) assert.equal(parseLessonUrl(invalid).valid, false, invalid.slice(0, 40));
   assert.deepEqual(parseLessonContent("VIDEO", { url: "https://video.example.test/v" }), {
-    textContent: null, contentUrl: "https://video.example.test/v",
+    textContent: null, richContent: null, contentUrl: "https://video.example.test/v",
   });
   for (const type of ["VIDEO", "PDF", "IMAGE", "LINK"] as const) {
-    assert.deepEqual(parseLessonContent(type, { url: null }), { textContent: null, contentUrl: null });
+    assert.deepEqual(parseLessonContent(type, { url: null }), { textContent: null, richContent: null, contentUrl: null });
     assert.equal(parseLessonContent(type, { text: "not a url" }), null);
   }
   assert.equal(parseLessonContent("QUIZ", { text: "x" }), null);

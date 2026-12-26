@@ -58,7 +58,7 @@ export async function collectSchoolData(db: Prisma.TransactionClient, organizati
           id: true, title: true, description: true, position: true,
           lessons: {
             select: {
-              id: true, title: true, type: true, position: true, textContent: true, contentUrl: true, taskCriteria: true,
+              id: true, title: true, type: true, position: true, textContent: true, richContent: true, contentUrl: true, taskCriteria: true,
               upload: { select: { name: true, mediaType: true, altText: true } },
               quiz: {
                 select: {
@@ -341,7 +341,7 @@ const json = (value: unknown) => Buffer.from(JSON.stringify(value, null, 1), "ut
 
 /** The files of the archive. Lesson files, photos and quiz answers are read one by one while the download runs. */
 export async function* schoolExportFiles(
-  db: Pick<PrismaClient, "lessonUpload" | "learnerProfilePhoto" | "quizAttempt">,
+  db: Pick<PrismaClient, "lessonUpload" | "lessonImage" | "learnerProfilePhoto" | "quizAttempt">,
   data: SchoolExportData,
   language: InterfaceLanguage,
 ): AsyncGenerator<ZipFile> {
@@ -368,16 +368,18 @@ export async function* schoolExportFiles(
   }
 
   for (const [courseIndex, course] of data.courses.entries()) {
-    const withFile = course.modules.flatMap((module) => module.lessons).filter((lesson) => lesson.upload);
+    const withFile = course.modules.flatMap((module) => module.lessons).filter((lesson) => lesson.upload || lesson.richContent);
     for (const [index, lesson] of withFile.entries()) {
+      // The numbers keep two courses or lessons with the same title apart.
+      const folder = `${t("lesbestanden", "ders-dosyalari")}/${courseIndex + 1} ${zipSegment(course.title)}/${index + 1} ${zipSegment(lesson.title)}`;
+      const images = lesson.richContent
+        ? await db.lessonImage.findMany({ where: { lessonId: lesson.id, lesson: { organizationId } }, select: { id: true, mediaType: true, bytes: true } })
+        : [];
+      for (const image of images) yield { name: `${folder}/${image.id}.${image.mediaType.slice("image/".length)}`, data: image.bytes };
       const upload = await db.lessonUpload.findFirst({ where: { lessonId: lesson.id, lesson: { organizationId } }, select: { name: true, bytes: true } });
       // Removed by a teacher while the download runs.
       if (!upload) continue;
-      // The numbers keep two courses or lessons with the same title apart.
-      yield {
-        name: `${t("lesbestanden", "ders-dosyalari")}/${courseIndex + 1} ${zipSegment(course.title)}/${index + 1} ${zipSegment(lesson.title)}/${zipFileName(upload.name)}`,
-        data: upload.bytes,
-      };
+      yield { name: `${folder}/${zipFileName(upload.name)}`, data: upload.bytes };
     }
   }
 

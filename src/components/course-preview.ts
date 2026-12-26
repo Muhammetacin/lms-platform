@@ -2,6 +2,7 @@ import { interfaceLocale, type InterfaceLanguage } from "../lib/interface-langua
 import { createElement as h, type ReactNode } from "react";
 import type { CoursePreview, CoursePreviewLesson } from "../lib/course-preview-core.ts";
 import { isTextLesson, parseLessonUrl } from "../lib/lesson-core.ts";
+import { LessonRichTextView } from "./lesson-rich-text-view.ts";
 import { LessonUploadView } from "./lesson-upload-view.ts";
 import { PublicStatePage } from "./auth-layout.ts";
 import { KIconTile, KStateCard, KStatusText } from "./kademe-ui.ts";
@@ -14,7 +15,7 @@ function previewText(language: PreviewLanguage) {
   return (english: string, dutch: string, turkish: string) => language === "en" ? english : language === "tr" ? turkish : dutch;
 }
 
-function lessonContent(lesson: CoursePreviewLesson, language: PreviewLanguage, quizCourseId?: string, courseId = quizCourseId): ReactNode {
+function lessonContent(lesson: CoursePreviewLesson, language: PreviewLanguage, quizCourseId?: string, courseId = quizCourseId, headingShift = 0): ReactNode {
   const t = previewText(language);
   if (lesson.upload && courseId) return h(LessonUploadView, { courseId, lessonId: lesson.id, upload: lesson.upload, language: language === "tr" ? "tr" : "nl" });
   if (lesson.type === "TASK" && quizCourseId) {
@@ -27,6 +28,8 @@ function lessonContent(lesson: CoursePreviewLesson, language: PreviewLanguage, q
     const text = lesson.content !== null && "text" in lesson.content
       ? lesson.content.text
       : null;
+    const rich = lesson.content !== null && "rich" in lesson.content ? lesson.content.rich : undefined;
+    if (rich && courseId) return h(LessonRichTextView, { doc: rich, courseId, lessonId: lesson.id, headingShift });
     return text === null || text.trim().length === 0
       ? h("p", { className: "preview-placeholder" }, t("Content not configured", "Geen lesinhoud beschikbaar", "Ders içeriği yok"))
       : h("p", { className: "preview-text" }, text);
@@ -199,7 +202,7 @@ export function CourseContentView({
                           h("span", { className: "preview-type" }, t(lesson.type, learnerLessonTypes[lesson.type], turkishLessonTypes[lesson.type])),
                         ),
                         h("p", { className: "preview-lesson-index" }, `${t("Lesson", "Les", "Ders")} ${lessonIndex + 1}`),
-                        lessonContent(lesson, language, quizCourseId, courseId),
+                        lessonContent(lesson, language, quizCourseId, courseId, 3),
                         renderLessonProgress?.(lesson),
                       ),
                     ),
