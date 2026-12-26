@@ -100,12 +100,15 @@ export type ClassSessionInput = {
   topic: string;
   summary: string | null;
   homework: string | null;
+  homeworkModuleId: string | null;
 };
 
-export type ClassSessionInputError = "date" | "startTime" | "topic" | "summary" | "homework";
+export type ClassSessionInputError = "date" | "startTime" | "topic" | "summary" | "homework" | "homeworkModuleId";
 
 /** Control characters (except tab and line breaks) and lone surrogates never belong in klasboek text; PostgreSQL refuses NUL. */
 const forbiddenCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\p{Cs}]/u;
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function optionalText(value: unknown, max: number): string | null | undefined {
   if (value === undefined || value === null) return null;
@@ -131,15 +134,17 @@ export function readClassSessionInput(body: Record<string, unknown>):
   if (summary === undefined) return { ok: false, field: "summary" };
   const homework = optionalText(body.homework, CLASSBOOK_LIMITS.homeworkMax);
   if (homework === undefined) return { ok: false, field: "homework" };
+  const homeworkModuleId = body.homeworkModuleId || null;
+  if (homeworkModuleId !== null && !(typeof homeworkModuleId === "string" && uuidPattern.test(homeworkModuleId))) {
+    return { ok: false, field: "homeworkModuleId" };
+  }
   return {
     ok: true,
-    value: { date, startTime: typeof rawStart === "string" && rawStart ? rawStart : null, topic, summary, homework },
+    value: { date, startTime: typeof rawStart === "string" && rawStart ? rawStart : null, topic, summary, homework, homeworkModuleId: homeworkModuleId?.toLowerCase() ?? null },
   };
 }
 
 export type ClassAttendanceEntry = { membershipId: string; status: ClassAttendanceStatus; note: string | null };
-
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Validates the attendance list of one lesmoment: each leerling once, a known status, a short note. */
 export function readClassAttendanceEntries(value: unknown): ClassAttendanceEntry[] | null {
@@ -169,6 +174,9 @@ export type ClassbookTeam = { id: string; name: string };
 export type ClassbookLearner = { membershipId: string; name: string };
 export type ClassSessionAttendance = { membershipId: string; name: string; status: ClassAttendanceStatus; note: string | null };
 
+/** A module (lesweek) that homework can point to. */
+export type ClassbookModule = { id: string; title: string; courseTitle: string };
+
 export type ClassSessionView = {
   id: string;
   teamId: string;
@@ -177,6 +185,7 @@ export type ClassSessionView = {
   topic: string;
   summary: string | null;
   homework: string | null;
+  homeworkModule: ClassbookModule | null;
   attendanceTakenAt: string | null;
   attendance: ClassSessionAttendance[];
 };
@@ -187,6 +196,8 @@ export type ClassbookTeamWeek = {
   week: { start: string; end: string };
   learners: ClassbookLearner[];
   sessions: ClassSessionView[];
+  /** Modules of the courses assigned to the klas; a module of a course in draft is not visible to learners yet. */
+  modules: Array<ClassbookModule & { published: boolean }>;
 };
 
 export type LearnerClassSession = {
@@ -197,6 +208,8 @@ export type LearnerClassSession = {
   topic: string;
   summary: string | null;
   homework: string | null;
+  /** Only when the learner can open the course now. */
+  homeworkModule: { id: string; title: string; courseId: string } | null;
   /** The learner's own attendance; never that of classmates. */
   attendance: { status: ClassAttendanceStatus; note: string | null } | null;
 };
@@ -210,6 +223,10 @@ export type LearnerClassbookWeek = {
   schoolYear: { from: string; counts: Record<ClassAttendanceStatus, number> };
 };
 
+export function hasHomework(session: Pick<LearnerClassSession, "homework" | "homeworkModule">) {
+  return session.homework !== null || session.homeworkModule !== null;
+}
+
 /** Homework stays on the start page across a holiday, but not forever when no next lesson is entered. */
 export const HOMEWORK_WINDOW_DAYS = 28;
 
@@ -219,7 +236,7 @@ export function openHomework({ sessions, teams, today }: Pick<LearnerClassbookWe
     const held = sessions
       .filter((session) => session.team.id === team.id && session.date <= today)
       .sort((a, b) => b.date.localeCompare(a.date) || (b.startTime ?? "").localeCompare(a.startTime ?? ""));
-    const last = held.find((session) => session.homework || session.date < today);
-    return last?.homework ? [last] : [];
+    const last = held.find((session) => hasHomework(session) || session.date < today);
+    return last && hasHomework(last) ? [last] : [];
   });
 }

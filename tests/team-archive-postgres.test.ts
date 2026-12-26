@@ -62,7 +62,7 @@ test("PostgreSQL v1.4.20: klas archiveren, scorebord per klas en samenvatting va
     await assert.rejects(createPrismaTeamMembershipStore(db).add(orgId, tieners.id, ayse.id, teacher.userId), TeamMembershipTargetNotFoundError);
     const classbook = createPrismaClassbookStore(db);
     assert.deepEqual((await classbook.listTeams(orgId)).map(({ name }) => name), ["Groep 3-4"]);
-    const session = await classbook.createSession(orgId, teacher.userId, tieners.id, { date: "2026-12-19", startTime: null, topic: "Les", summary: null, homework: null });
+    const session = await classbook.createSession(orgId, teacher.userId, tieners.id, { date: "2026-12-19", startTime: null, topic: "Les", summary: null, homework: null, homeworkModuleId: null });
     assert.equal(session.kind, "not_found");
     assert.equal((await awards.getLeaderboard({ organizationId: orgId, userId: yusuf.userId }))?.enabled, false);
     // De indeling blijft bewaard; terugzetten maakt de klas weer gewoon bruikbaar.

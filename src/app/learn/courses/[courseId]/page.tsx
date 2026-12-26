@@ -30,7 +30,10 @@ export const dynamic = "force-dynamic";
  * naar de volgende les; modules als secties (alleen de module met de volgende les staat open); elke les een regel
  * met status als icoon + woord. De lesinhoud zelf staat op het lesscherm.
  */
-export default async function AssignedCoursePage({ params }: { params: Promise<{ courseId: string }> }) {
+export default async function AssignedCoursePage({ params, searchParams }: {
+  params: Promise<{ courseId: string }>;
+  searchParams: Promise<{ module?: string | string[] }>;
+}) {
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
   const { format } = interfaceNumber(language);
@@ -58,6 +61,9 @@ export default async function AssignedCoursePage({ params }: { params: Promise<{
   const { completed: done, total } = course.progress;
   const next = nextLessonId(course.modules, course.completedLessons);
   const nextPosition = next ? lessonPosition(course.modules, next) : null;
+  // Een link uit het klasboek opent de module van het huiswerk in plaats van die van de volgende les.
+  const { module: linkedId } = await searchParams;
+  const linkedModule = course.modules.find(({ id }) => id === linkedId);
   const progress = { completed: course.completedLessons, waiting: course.waitingLessons, next };
   const finished = total > 0 && done === total;
   const awardName = course.awardKind === "BADGE" ? t("badge", "rozet") : t("certificaat", "sertifika");
@@ -124,9 +130,9 @@ export default async function AssignedCoursePage({ params }: { params: Promise<{
           <h2 className="k-visually-hidden">{t("Lessen", "Dersler")}</h2>
           {course.modules.map((module, moduleIndex) => {
             const moduleDone = module.lessons.filter(({ id }) => course.completedLessons.has(id)).length;
-            const open = next ? module.lessons.some(({ id }) => id === next) : moduleIndex === 0;
+            const open = linkedModule ? module === linkedModule : next ? module.lessons.some(({ id }) => id === next) : moduleIndex === 0;
             return (
-              <details className="course-module" key={module.id} open={open}>
+              <details className="course-module" id={`module-${module.id}`} key={module.id} open={open}>
                 <summary>
                   <span className="course-module-number">{t(`Module ${format(moduleIndex + 1)}`, `Modül ${format(moduleIndex + 1)}`)}</span>
                   <span className="course-module-title">{module.title}</span>

@@ -178,6 +178,24 @@ test("the learner sees the week of the classbook with homework and only their ow
       [lesson.rows[0].id, e2e.organizationA.id, memberId, classmateId, e2e.users.adminA.email],
     );
 
+    // The homework points to the second module of a course of the klas.
+    const course = await db.query(
+      `INSERT INTO "Course" (id, "organizationId", title, status, "publishedAt", "createdAt", "updatedAt") VALUES (gen_random_uuid(), $1, $2, 'PUBLISHED', now(), now(), now()) RETURNING id`,
+      [e2e.organizationA.id, teamName],
+    );
+    await db.query(`INSERT INTO "CourseTeamAssignment" ("organizationId", "courseId", "teamId") VALUES ($1, $2, $3)`, [e2e.organizationA.id, course.rows[0].id, teamId]);
+    const modules = await db.query(
+      `INSERT INTO "CourseModule" (id, "organizationId", "courseId", title, position, "createdAt", "updatedAt")
+       SELECT gen_random_uuid(), $1, $2, 'Week ' || n, n, now(), now() FROM generate_series(1, 2) n RETURNING id, position`,
+      [e2e.organizationA.id, course.rows[0].id],
+    );
+    await db.query(`UPDATE "ClassSession" SET "homeworkModuleId" = $1 WHERE id = $2`, [modules.rows.find(({ position }) => position === 2).id, lesson.rows[0].id]);
+
+    await page.goto("/learn");
+    await page.getByRole("link", { name: "Open module: Week 2" }).click();
+    await expect(page.locator("details.course-module", { hasText: "Week 2" })).toHaveAttribute("open", "");
+    await expect(page.locator("details.course-module", { hasText: "Week 1" })).not.toHaveAttribute("open", "");
+
     await page.goto("/learn");
     await page.getByRole("link", { name: "Klasboek", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Klasboek", level: 1 })).toBeVisible();
@@ -218,6 +236,7 @@ test("the learner sees the week of the classbook with homework and only their ow
     await expect(trophies.getByRole("article", { name: "Een jaar lang present" })).toBeVisible();
     await expect(trophies.getByRole("article", { name: "Trouwe leerling" })).toBeVisible();
   } finally {
+    await db.query('DELETE FROM "Course" WHERE "organizationId" = $1 AND title = $2', [e2e.organizationA.id, teamName]);
     await db.query('DELETE FROM "Team" WHERE "organizationId" = $1 AND name = $2', [e2e.organizationA.id, teamName]);
     await db.query('DELETE FROM "User" WHERE email = $1', [classmateEmail]);
     await db.query('UPDATE "Organization" SET "classbookEnabled" = false WHERE id = $1', [e2e.organizationA.id]);

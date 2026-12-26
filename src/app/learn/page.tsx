@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
 import { LearnerShell } from "@/components/learner-shell";
+import { ClassbookHomeworkLink } from "@/components/classbook-ui";
 import { CourseCover, courseCoverFor } from "@/components/course-cover";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
 import {
@@ -163,7 +164,8 @@ function ClassWeek({ week, language }: { week: LearnerClassbookWeek; language: I
               <KIconTile icon="pencil" size={40} tone="accent" />
               <div>
                 <p className="home-class-week-label">{t("Huiswerk", "Ödev")}</p>
-                <p className="home-class-week-value home-class-week-homework">{session.homework}</p>
+                {session.homework ? <p className="home-class-week-value home-class-week-homework">{session.homework}</p> : null}
+                <ClassbookHomeworkLink module={session.homeworkModule} language={language} />
                 <p className="home-class-week-meta">
                   {t(`Van de les van ${day(session.date).toLocaleLowerCase(interfaceLocale(language))}`, `${day(session.date)} dersinden`)}
                   {week.teams.length > 1 ? ` · ${session.team.name}` : ""}

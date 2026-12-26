@@ -111,6 +111,7 @@ export async function collectSchoolData(db: Prisma.TransactionClient, organizati
     where,
     select: {
       id: true, teamId: true, date: true, startTime: true, topic: true, summary: true, homework: true, attendanceTakenAt: true,
+      homeworkModule: { select: { title: true, course: { select: { title: true } } } },
       attendance: { select: { membershipId: true, status: true, note: true, recordedAt: true }, orderBy: { membershipId: "asc" } },
     },
     orderBy: [{ date: "asc" }, { id: "asc" }],
@@ -281,8 +282,9 @@ export function schoolTables(data: SchoolExportData, language: InterfaceLanguage
     {
       name: t("klasboek-lessen", "sinif-defteri-dersler"),
       rows: [
-        [date, t("Beginuur", "Başlangıç"), klas, t("Onderwerp", "Konu"), t("Lesnotitie", "Ders notu"), t("Huiswerk", "Ödev")],
-        ...data.classbook.map((item) => [day(item.date), item.startTime, classes.get(item.teamId) ?? unknown, item.topic, item.summary, item.homework]),
+        [date, t("Beginuur", "Başlangıç"), klas, t("Onderwerp", "Konu"), t("Lesnotitie", "Ders notu"), t("Huiswerk", "Ödev"), t("Huiswerk: module", "Ödev: modül")],
+        ...data.classbook.map((item) => [day(item.date), item.startTime, classes.get(item.teamId) ?? unknown, item.topic, item.summary, item.homework,
+          item.homeworkModule && `${item.homeworkModule.course.title}: ${item.homeworkModule.title}`]),
       ],
     },
     {

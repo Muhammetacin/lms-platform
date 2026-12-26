@@ -251,6 +251,7 @@ model CourseModule {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   course       Course       @relation(fields: [courseId, organizationId], references: [id, organizationId], onDelete: Cascade)
   lessons      Lesson[]
+  homeworkSessions ClassSession[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -594,6 +595,8 @@ model ClassSession {
   /// Wat er in de les gedaan is; zichtbaar voor de leerlingen (en hun ouders).
   summary        String?
   homework       String?
+  /// De module (lesweek) in een cursus van de klas waar het huiswerk staat.
+  homeworkModuleId String?  @db.Uuid
   createdById    String    @db.Uuid
   updatedById    String?   @db.Uuid
   /// Gezet zodra de aanwezigheid voor het eerst is opgeslagen.
@@ -602,9 +605,11 @@ model ClassSession {
   updatedAt      DateTime  @updatedAt
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team           Team      @relation(fields: [teamId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  homeworkModule CourseModule? @relation(fields: [homeworkModuleId], references: [id], onDelete: SetNull)
   attendance     ClassAttendance[]
 
   @@unique([id, organizationId])
+  @@index([homeworkModuleId])
   @@index([organizationId, teamId, date])
   @@index([organizationId, date])
 }
