@@ -5,6 +5,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 ## v2.0.13 — 2026-12-26
 
 - Cursus uit een bestand laden: op Nieuwe cursus kies je een cursusbestand (.json) met modules, lessen, quizzen, toetsen en opdrachten. Kademe controleert het bestand, toont wat erin zit en maakt er in één keer een conceptcursus van. Zie `docs/course-import.md`.
+- Een gebruiker deactiveren geeft geen fout meer als er op hetzelfde moment iets anders wordt opgeslagen; Kademe probeert het dan vanzelf opnieuw.
 
 ## v2.0.12 — 2026-12-25
 
