@@ -29,7 +29,7 @@ Publishing never repairs ordering or writes content. URL validation checks synta
 
 The production store starts one database transaction by selecting the Course's `status` and `publishedAt` with `SELECT ... FOR UPDATE`, scoped to the trusted organization. It holds that row lock while it reads Modules and Lessons, checks completeness, and applies the transition. LMS-020 Module mutations and LMS-022 Lesson mutations take the same Course lock, so each finishes before publication validation or sees PUBLISHED afterward. Concurrent publish requests serialize; only the first transition sets the timestamp.
 
-Published Courses remain readable and their title/description may still be edited through LMS-019. While a Course is published, Module and Lesson structure/content mutations remain blocked with `published_course_structure_locked`. Generic Course deletion remains blocked with `published_course_delete_forbidden`.
+Published Courses remain readable and their title/description may still be edited through LMS-019. While a Course is published, titles of Modules and Lessons and the content of TEXT lessons can be corrected (v2.0.21); all other Module and Lesson mutations remain blocked with `published_course_structure_locked`. Generic Course deletion remains blocked with `published_course_delete_forbidden`.
 
 ## Verification
 

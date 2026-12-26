@@ -150,6 +150,10 @@ export function LessonContentEditor({
         setFieldError(t("De lesinhoud is te lang (maximaal 100.000 tekens) of bevat iets dat niet kan. Maak de tekst korter of wis de opmaak.", "Ders içeriği çok uzun (en fazla 100.000 karakter) veya desteklenmeyen bir öğe içeriyor. Metni kısaltın veya biçimi temizleyin."));
         return;
       }
+      if (!editable && !richTextToPlain(richText).trim()) {
+        setFieldError(t("Een gepubliceerde les kan niet leeg zijn.", "Yayımlanmış bir ders boş olamaz."));
+        return;
+      }
       const result = await mutation.run(contentPath, updateLessonContentRequest({ type: "TEXT", richText }));
       if (result?.ok) {
         const savedValue = richTextToPlain(richText).trim();

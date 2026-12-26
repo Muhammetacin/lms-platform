@@ -92,7 +92,7 @@ export function CourseModuleView({
           h("button", { type: "button", disabled: pending || index === moduleCount - 1, onClick: onMoveDown, "aria-label": t(`Verplaats ${module.title} omlaag`, `${module.title} aşağı taşı`) }, t("Omlaag verplaatsen", "Aşağı taşı")),
           h("button", { className: "ui-action-with-icon", type: "button", disabled: pending, onClick: onEdit }, h(UiIcon, { name: "pencil" }), t("Module bewerken", "Modülü düzenle")),
           h("button", { type: "button", className: "is-destructive", disabled: pending, onClick: onDelete }, t("Module verwijderen", "Modülü sil")),
-        ) : null,
+        ) : h("button", { className: "secondary-action ui-action-with-icon", type: "button", disabled: pending, onClick: onEdit }, h(UiIcon, { name: "pencil" }), t("Module bewerken", "Modülü düzenle")),
       ),
     ),
     h("div", { id: lessonsId, className: "course-module-lessons", hidden: !expanded },
@@ -105,7 +105,7 @@ export function CourseModuleView({
       children,
     ),
     h(CourseBuilderDialog, {
-      open: editing && editable,
+      open: editing,
       size: "drawer",
       title: t("Module bewerken", "Modülü düzenle"),
       dirty,

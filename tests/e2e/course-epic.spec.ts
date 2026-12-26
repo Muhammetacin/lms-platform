@@ -399,8 +399,14 @@ test("008 publish confirmation locks structure while metadata and preview remain
   await expect(page.getByText("Gepubliceerd", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Module toevoegen" })).toHaveCount(0);
   await expect(moduleCard(page, "Ready module").getByRole("button", { name: "Meer acties voor Ready module" })).toHaveCount(0);
-  await expect(moduleCard(page, "Ready module").getByRole("button", { name: "Module bewerken", exact: true })).toHaveCount(0);
   await expect(lessonCard(page, "Ready text").getByRole("button", { name: "Les bewerken" })).toHaveCount(0);
+  // A mistake in a title or text can be fixed while the course stays published.
+  await lessonCard(page, "Ready text").getByRole("button", { name: "Titel wijzigen" }).click();
+  await page.getByRole("dialog").getByLabel("Lestitel").fill("Fixed text");
+  await page.getByRole("dialog").getByRole("button", { name: "Les opslaan", exact: true }).click();
+  await expect(lessonCard(page, "Fixed text")).toBeVisible();
+  await saveLessonText(page, "Fixed text", "Corrected course content.");
+  await expect(moduleCard(page, "Ready module").getByRole("button", { name: "Module bewerken", exact: true })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Type", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Cursus verwijderen" })).toHaveCount(0);
   await page.getByRole("tab", { name: "Instellingen" }).click();

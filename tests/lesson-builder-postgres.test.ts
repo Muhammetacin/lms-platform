@@ -379,8 +379,6 @@ test("PostgreSQL Lesson Builder covers scoped CRUD, content constraints, seriali
     assert.equal((await ownerA.GET_ONE(courseIds.published, moduleIds.published, publishedDetailId)).status, 200);
     for (const response of [
       await ownerA.POST(request("POST", { title: "Blocked", type: "TEXT" }), courseIds.published, moduleIds.published),
-      await ownerA.PATCH(request("PATCH", { title: "Blocked" }), courseIds.published, moduleIds.published, publishedDetailId),
-      await ownerA.PUT_CONTENT(request("PUT", { text: "Blocked" }), courseIds.published, moduleIds.published, publishedDetailId),
       await ownerA.MOVE(request("POST", { position: 1 }), courseIds.published, moduleIds.published, publishedDetailId),
       await ownerA.DELETE(request("DELETE"), courseIds.published, moduleIds.published, publishedDetailId),
     ]) {

@@ -128,8 +128,8 @@ export function createPrismaCourseModuleStore(db: PrismaClient): CourseModuleSto
 
     async update(organizationId, courseId, moduleId, input: CourseModuleUpdate) {
       return db.$transaction(async (transaction) => {
-        const draft = await requireDraftCourse(transaction, organizationId, courseId);
-        if (draft !== "ready") return result<CourseModule>(draft);
+        // Titel en beschrijving mogen ook in een gepubliceerde cursus verbeterd worden.
+        if (!await lockCourse(transaction, organizationId, courseId)) return result<CourseModule>("course_not_found");
         const existing = await transaction.courseModule.findFirst({
           where: { id: moduleId, courseId, organizationId },
           select: { id: true },

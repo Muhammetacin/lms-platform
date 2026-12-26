@@ -233,7 +233,7 @@ export function builderApiErrorMessage(status: number, body: unknown, action: Bu
     return t("Deze cursusinhoud is niet meer beschikbaar. De pagina is vernieuwd.", "Bu kurs içeriği artık kullanılamıyor. Sayfa yenilendi.");
   }
   if (status === 409 && code === "published_course_structure_locked") {
-    return t("De inhoud van deze gepubliceerde cursus staat vast.", "Yayımlanmış kursun içeriği kilitli.");
+    return t("Deze cursus is gepubliceerd. Je kunt alleen titels en lestekst verbeteren.", "Bu kurs yayımlandı. Yalnızca başlıkları ve ders metnini düzeltebilirsiniz.");
   }
   if (status === 409 && code === "quiz_content_not_available") {
     return t("Stel de quiz eerst in.", "Önce testi yapılandırın.");

@@ -35,6 +35,6 @@ LMS-022 uses this same Course row lock for Lesson structure/content mutations an
 
 ## Course lifecycle and scope
 
-Module lists and details remain readable for both DRAFT and PUBLISHED Courses. All Module mutations on a PUBLISHED Course return `409 published_course_structure_locked`. LMS-023 validates contiguous ordering and requires every Module to contain a Lesson before publication.
+Module lists and details remain readable for both DRAFT and PUBLISHED Courses. Title and description of a Module can be corrected in a PUBLISHED Course (v2.0.21). All other Module mutations return `409 published_course_structure_locked`. LMS-023 validates contiguous ordering and requires every Module to contain a Lesson before publication.
 
 LMS-020 adds no Lesson model or content, learner flows, Course Builder UI, publishing endpoint/versioning, or audit subsystem. LMS-021 owns the Lesson model and LMS-022 owns its secure management API. LMS-023 owns publishing; LMS-024 owns preview and rendering; LMS-058 owns the audit log.
