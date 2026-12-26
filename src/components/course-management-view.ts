@@ -16,7 +16,7 @@ export function CourseStatusBadge({ status, language = "nl" }: { status: Course[
   return h(StatusBadge, { tone: status === "PUBLISHED" ? "positive" : "neutral" }, status === "PUBLISHED" ? t("Gepubliceerd", "Yayımlandı") : t("Concept", "Taslak"));
 }
 
-export function CreateCoursePageView({ form, aiPanel = null, language = "nl" }: { form: ReactNode; aiPanel?: ReactNode; language?: InterfaceLanguage }) {
+export function CreateCoursePageView({ form, aiPanel = null, importPanel = null, language = "nl" }: { form: ReactNode; aiPanel?: ReactNode; importPanel?: ReactNode; language?: InterfaceLanguage }) {
   const t = interfaceText(language);
   return h("div", { className: "admin-page k-admin-page course-create-page" },
     h(KCrumbs, { label: t("Kruimelpad", "Konum"), items: [{ label: t("Cursussen", "Kurslar"), href: "/admin/courses" }, { label: t("Nieuwe cursus", "Yeni kurs") }] }),
@@ -26,7 +26,8 @@ export function CreateCoursePageView({ form, aiPanel = null, language = "nl" }: 
       description: t("Vul de basis in. Modules en lessen voeg je daarna toe in de cursusbouwer.", "Temel bilgileri girin. Modülleri ve dersleri ardından kurs oluşturucuda eklersiniz."),
     }),
     aiPanel,
-    aiPanel ? h("h2", { className: "course-create-manual-title" }, t("Of begin met een lege cursus", "Veya boş bir kursla başlayın")) : null,
+    importPanel,
+    aiPanel || importPanel ? h("h2", { className: "course-create-manual-title" }, t("Of begin met een lege cursus", "Veya boş bir kursla başlayın")) : null,
     h("div", { className: "course-create-grid" },
       h("section", { className: "k-card course-form-card", "aria-label": t("Cursusgegevens invoeren", "Kurs bilgilerini girin") }, form),
       // v1.4.24 (#215c): het cursusbeeld komt vanzelf; dit is een voorbeeld van hoe het eruitziet.

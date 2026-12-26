@@ -227,7 +227,7 @@ export function createPrismaEmployeeManagementStore(
     },
 
     async deactivate(organizationId, employeeId, actorUserId) {
-      return db.$transaction(async (transaction) => {
+      return retryOnSerializationFailure(() => db.$transaction(async (transaction) => {
         const where = await employeeWriteScope(transaction, organizationId, employeeId, actorUserId);
         const target = await transaction.organizationMembership.findFirst({
           where,
@@ -256,7 +256,7 @@ export function createPrismaEmployeeManagementStore(
           },
         });
         return row ? toEmployee(row) : null;
-      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }));
     },
 
     async reactivate(organizationId, employeeId, actorUserId) {
@@ -305,6 +305,22 @@ export function createPrismaEmployeeManagementStore(
       });
     },
   };
+}
+
+// PostgreSQL may abort a Serializable transaction because of an unrelated concurrent write; the
+// aborted transaction changed nothing, so running it again is safe.
+async function retryOnSerializationFailure<T>(run: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await run();
+    } catch (error) {
+      if (attempt >= 5 || !isSerializationFailure(error)) throw error;
+    }
+  }
+}
+
+function isSerializationFailure(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "P2034";
 }
 
 function isUniqueConstraintViolation(error: unknown): boolean {

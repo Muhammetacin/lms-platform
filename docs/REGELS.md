@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.6, 24 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.13, 26 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -127,6 +127,8 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Bij een gepubliceerde cursus liggen modules en lessen vast; alleen titel en beschrijving kunnen nog wijzigen. Om de inhoud te wijzigen zet je de cursus terug naar concept.
 - Een gepubliceerde cursus kan niet verwijderd worden; eerst terug naar concept.
 - Een cursus verwijder je onderaan het tabblad **Instellingen** (blok "Cursus verwijderen"); er is geen apart tabblad meer.
+
+- **Cursus uit een bestand laden** (sinds v2.0.13): op **Nieuwe cursus** kiest het personeel een cursusbestand (.json, tot 2 MB) met modules, lessen, quizzen, toetsen, examens en opdrachten. Er komt altijd een nieuwe **conceptcursus**; een bestaande cursus verandert nooit. Dezelfde grenzen gelden als in de gewone bouwers. Klopt één onderdeel niet, dan wordt er niets aangemaakt en noemt de melding dat onderdeel. Zegt het bestand dat de inhoud met AI is gemaakt, dan geldt de goedkeuring hierboven. Afbeeldingen en andere bestanden zitten niet in het cursusbestand; die voeg je daarna toe in de bouwer. Uitleg: `docs/course-import.md`.
 
 ### 5.1a Verwijderen en leerhistoriek (#66)
 - **Leerhistoriek** = afgeronde lessen, ingeleverde opdrachten (met beoordeling), quizpogingen, inschrijvingen en uitgereikte badges of certificaten. XP wordt daaruit berekend.

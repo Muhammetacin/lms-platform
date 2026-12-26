@@ -7,6 +7,7 @@ import {
 } from "@/components/admin-portal-view";
 import { CreateCoursePageView } from "@/components/course-management-view";
 import { CourseForm } from "@/components/course-form";
+import { CourseImport } from "@/components/course-import";
 import { AiCourseCreator, type AiAvailability, type AiCourseDraft } from "@/components/ai-course-creator";
 import { storedAiCourse } from "@/lib/ai-course-core";
 import { getAdminPortalAccess } from "@/lib/admin-portal-server";
@@ -45,5 +46,6 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Pr
 
   return <CreateCoursePageView language={language}
     aiPanel={availability ? <div id="ai-course"><AiCourseCreator availability={availability} initialDraft={initialDraft} /></div> : null}
+    importPanel={<CourseImport />}
     form={<CourseForm mode="create" />} />;
 }
