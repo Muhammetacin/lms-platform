@@ -6,6 +6,10 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 - De knoppen met snelle feedback bij Nakijken staan alleen nog in de taal die de leraar koos, en vullen de feedback ook in die taal in. De knoppen Goedkeuren en Terugsturen plakken niet meer tegen het tekstvak en tegen elkaar.
 
+## v2.0.23 — 2026-12-26
+
+- Idee bewaard voor later: Engels als derde taal, met de vlag van het Verenigd Koninkrijk in de taalkeuze. In de app verandert niets.
+
 ## v2.0.22 — 2026-12-26
 
 - In het klasboek kan huiswerk naar een module (lesweek) van een cursus verwijzen. De leerling krijgt een knop die de cursus meteen op die module opent.
