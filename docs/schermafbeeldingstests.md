@@ -29,7 +29,9 @@ platformbeheerder). `/onderdelen` bestaat alleen met `KADEME_SHOWCASE=1`; elders
 3. `NEXT_PUBLIC_APP_URL=<VISUAL_BASE_URL> pnpm build` (die waarde zit vast in de build).
 4. `pnpm test:visual` om te vergelijken, `pnpm test:visual:update` om de basisbeelden te vernieuwen.
 
-Basisbeelden horen bij Linux en Chromium zoals in CI. Een bewuste designwijziging vernieuwt de
+Basisbeelden horen bij Linux en Chromium zoals in CI. De browser in een cloudthread van Claude tekent
+letters anders: neem basisbeelden daar altijd over uit het artefact van CI, met de skill
+`.claude/skills/schermafbeeldingen`. Een bewuste designwijziging vernieuwt de
 basisbeelden in dezelfde PR, zodat de reviewer het verschil ziet.
 
 Een schermafbeelding mag hoogstens 100 pixels afwijken (`maxDiffPixels`). Een grens als verhouding liet op lange pagina's een gewijzigde zijbalk ongemerkt door.

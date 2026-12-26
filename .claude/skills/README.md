@@ -1,3 +1,7 @@
+# Eigen skills
+
+`pr-klaarmaken` en `schermafbeeldingen` zijn voor Kademe geschreven; pas ze gewoon aan als de werkwijze verandert.
+
 # Skills van derden
 
 Nagekeken kopieën; ze werken zichzelf niet bij. Bijwerken: nieuwe versie nakijken, map vervangen en de commit hieronder aanpassen. Verwijderen: de map weghalen, voor Ponytail ook `.claude/rules/ponytail.md`, voor EGM ook `.claude/egm` en `.claude/agents/egm-*`. Pas daarna `.claude/rules/voorrang.md` aan.
