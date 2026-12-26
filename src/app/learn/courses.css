@@ -413,6 +413,7 @@
 }
 
 .course-module {
+  scroll-margin-top: 96px;
   border: 2px solid var(--k-color-border);
   border-radius: var(--k-radius-lg);
   background: var(--k-color-surface);
@@ -1143,4 +1144,13 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* De knop bij huiswerk (klasboek en Mijn cursussen). */
+.classbook-homework-link {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: var(--k-space-2);
+  overflow-wrap: anywhere;
 }

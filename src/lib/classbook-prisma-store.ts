@@ -9,6 +9,7 @@ import {
   type ClassSessionView,
 } from "./classbook-core.ts";
 import type { ClassbookStore } from "./classbook-handlers.ts";
+import { accessibleCourseWhere } from "./learner-course-prisma-store.ts";
 
 /** LMS-163 (#194): klasboek in PostgreSQL. Elke query is afgeschermd per school. */
 
@@ -18,8 +19,11 @@ function memberName(member: { employeeName: string | null; user: { name: string 
   return member.employeeName?.trim() || member.user.name?.trim() || member.user.email;
 }
 
+const moduleSelect = { id: true, title: true, course: { select: { title: true, status: true } } } as const;
+
 const sessionSelect = {
   id: true, teamId: true, date: true, startTime: true, topic: true, summary: true, homework: true, attendanceTakenAt: true,
+  homeworkModule: { select: moduleSelect },
   attendance: { select: { membershipId: true, status: true, note: true, membership: { select: memberSelect } } },
 } as const;
 
@@ -34,6 +38,7 @@ function toView(row: SessionRow): ClassSessionView {
     topic: row.topic,
     summary: row.summary,
     homework: row.homework,
+    homeworkModule: row.homeworkModule && { id: row.homeworkModule.id, title: row.homeworkModule.title, courseTitle: row.homeworkModule.course.title },
     attendanceTakenAt: row.attendanceTakenAt?.toISOString() ?? null,
     attendance: row.attendance
       .map((entry) => ({ membershipId: entry.membershipId, name: memberName(entry.membership), status: entry.status, note: entry.note }))
@@ -45,10 +50,19 @@ const sessionOrder = [{ date: "asc" }, { startTime: { sort: "asc", nulls: "first
 
 /** Locks a lesson of the organization so that saves of one lesson run one after another. */
 async function lockSession(transaction: Prisma.TransactionClient, organizationId: string, sessionId: string) {
-  const rows = await transaction.$queryRaw<Array<{ teamId: string; date: Date; attendanceTakenAt: Date | null }>>`
-    SELECT "teamId", "date", "attendanceTakenAt" FROM "ClassSession"
+  const rows = await transaction.$queryRaw<Array<{ teamId: string; date: Date; attendanceTakenAt: Date | null; homeworkModuleId: string | null }>>`
+    SELECT "teamId", "date", "attendanceTakenAt", "homeworkModuleId" FROM "ClassSession"
     WHERE "id" = ${sessionId}::uuid AND "organizationId" = ${organizationId}::uuid FOR UPDATE`;
   return rows[0] ?? null;
+}
+
+/** Modules that homework of this klas can point to: those of the courses assigned to the klas. */
+function teamModuleWhere(organizationId: string, teamId: string) {
+  return { organizationId, course: { teamAssignments: { some: { teamId } } } } satisfies Prisma.CourseModuleWhereInput;
+}
+
+async function isTeamModule(transaction: Prisma.TransactionClient, organizationId: string, teamId: string, id: string) {
+  return await transaction.courseModule.findFirst({ where: { ...teamModuleWhere(organizationId, teamId), id }, select: { id: true } }) !== null;
 }
 
 export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
@@ -65,7 +79,7 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
     async teamWeek(organizationId, teamId, weekStart, weekEnd) {
       const team = await db.team.findFirst({ where: { id: teamId, organizationId }, select: { id: true, name: true } });
       if (!team) return null;
-      const [members, sessions] = await Promise.all([
+      const [members, sessions, modules] = await Promise.all([
         db.teamMembership.findMany({
           where: { organizationId, teamId, membership: { active: true, role: "MEMBER" } },
           select: { membership: { select: memberSelect } },
@@ -75,6 +89,11 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
           orderBy: sessionOrder,
           select: sessionSelect,
         }),
+        db.courseModule.findMany({
+          where: teamModuleWhere(organizationId, teamId),
+          orderBy: [{ course: { title: "asc" } }, { courseId: "asc" }, { position: "asc" }],
+          select: moduleSelect,
+        }),
       ]);
       return {
         team,
@@ -83,6 +102,7 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
           .map(({ membership }) => ({ membershipId: membership.id, name: memberName(membership) }))
           .sort((a, b) => a.name.localeCompare(b.name, "nl")),
         sessions: sessions.map(toView),
+        modules: modules.map(({ id, title, course }) => ({ id, title, courseTitle: course.title, published: course.status === "PUBLISHED" })),
       };
     },
 
@@ -91,6 +111,7 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
         // v1.4.20: in een gearchiveerde klas komen geen nieuwe lessen meer.
         const team = await transaction.team.findFirst({ where: { id: teamId, organizationId, archivedAt: null }, select: { id: true } });
         if (!team) return { kind: "not_found" as const };
+        if (input.homeworkModuleId && !await isTeamModule(transaction, organizationId, teamId, input.homeworkModuleId)) return { kind: "invalid_module" as const };
         const row = await transaction.classSession.create({
           data: { ...input, date: dateFromIso(input.date), organizationId, teamId, createdById: userId },
           select: sessionSelect,
@@ -106,6 +127,9 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
         if (!current) return { kind: "not_found" as const };
         // A lesson with attendance cannot move to a day that has not come yet.
         if (current.attendanceTakenAt && input.date > today) return { kind: "future_attendance" as const };
+        // An unchanged module stays valid when the course is no longer assigned to the klas.
+        if (input.homeworkModuleId && input.homeworkModuleId !== current.homeworkModuleId
+          && !await isTeamModule(transaction, organizationId, current.teamId, input.homeworkModuleId)) return { kind: "invalid_module" as const };
         const row = await transaction.classSession.update({
           where: { id: sessionId },
           data: { ...input, date: dateFromIso(input.date), updatedById: userId },
@@ -187,7 +211,7 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
           },
           orderBy: sessionOrder,
           select: {
-            id: true, date: true, startTime: true, topic: true, summary: true, homework: true,
+            id: true, date: true, startTime: true, topic: true, summary: true, homework: true, homeworkModuleId: true,
             team: { select: { id: true, name: true } },
             attendance: { where: { membershipId: membership.id }, select: { status: true, note: true } },
           },
@@ -198,6 +222,11 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
           _count: { _all: true },
         }),
       ]);
+      const moduleIds = sessions.flatMap(({ homeworkModuleId }) => homeworkModuleId ?? []);
+      const modules = moduleIds.length ? await db.courseModule.findMany({
+        where: { id: { in: moduleIds }, course: accessibleCourseWhere({ organizationId, userId }) },
+        select: { id: true, title: true, courseId: true },
+      }) : [];
       const counts = Object.fromEntries(classAttendanceStatuses.map((status) => [status, 0])) as Record<(typeof classAttendanceStatuses)[number], number>;
       for (const row of yearRows) counts[row.status] = row._count._all;
       return {
@@ -212,6 +241,7 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
           topic: session.topic,
           summary: session.summary,
           homework: session.homework,
+          homeworkModule: modules.find(({ id }) => id === session.homeworkModuleId) ?? null,
           attendance: session.attendance[0] ?? null,
         })),
         schoolYear: { from, counts },

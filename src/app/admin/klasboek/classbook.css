@@ -163,6 +163,11 @@
   gap: 0 var(--k-space-4);
 }
 
+.classbook-form select {
+  width: 100%;
+  font: inherit;
+}
+
 .classbook-form textarea {
   resize: vertical;
 }

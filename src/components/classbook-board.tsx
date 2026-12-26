@@ -45,15 +45,18 @@ export function formatClassbookDay(date: string, language: InterfaceLanguage, st
     : { day: "numeric", month: "short", timeZone: "UTC" }).format(dateFromIso(date));
 }
 
-type SessionForm = { date: string; startTime: string; topic: string; summary: string; homework: string };
+type SessionForm = { date: string; startTime: string; topic: string; summary: string; homework: string; homeworkModuleId: string };
 
 function emptyForm(data: ClassbookTeamWeek, today: string): SessionForm {
   const inWeek = today >= data.week.start && today <= data.week.end;
-  return { date: inWeek ? today : data.week.start, startTime: "", topic: "", summary: "", homework: "" };
+  return { date: inWeek ? today : data.week.start, startTime: "", topic: "", summary: "", homework: "", homeworkModuleId: "" };
 }
 
 function formOf(session: ClassSessionView): SessionForm {
-  return { date: session.date, startTime: session.startTime ?? "", topic: session.topic, summary: session.summary ?? "", homework: session.homework ?? "" };
+  return {
+    date: session.date, startTime: session.startTime ?? "", topic: session.topic, summary: session.summary ?? "",
+    homework: session.homework ?? "", homeworkModuleId: session.homeworkModule?.id ?? "",
+  };
 }
 
 type Dialog =
@@ -161,7 +164,7 @@ export function ClassbookBoard({ teams, data, today, canDeleteRecorded }: {
       </section>
 
       {dialog && (dialog.kind === "create" || dialog.kind === "edit") && (
-        <SessionDialog key={dialog.kind === "edit" ? dialog.session.id : "new"} teamId={data.team.id}
+        <SessionDialog key={dialog.kind === "edit" ? dialog.session.id : "new"} teamId={data.team.id} modules={data.modules}
           session={dialog.kind === "edit" ? dialog.session : null}
           initial={dialog.kind === "edit" ? formOf(dialog.session) : emptyForm(data, today)}
           onClose={() => setDialog(null)}
@@ -232,10 +235,11 @@ function SessionRow({ session, learners, today, onAttendance, onEdit, onDelete }
             <p>{session.summary}</p>
           </div>
         )}
-        {session.homework && (
+        {(session.homework || session.homeworkModule) && (
           <div className="classbook-row-block">
             <h4>{t("Huiswerk", "Ödev")}</h4>
-            <p>{session.homework}</p>
+            {session.homework && <p>{session.homework}</p>}
+            {session.homeworkModule && <p>{t("Module", "Modül")}: {session.homeworkModule.title} ({session.homeworkModule.courseTitle})</p>}
           </div>
         )}
       </div>
@@ -262,8 +266,9 @@ function SessionRow({ session, learners, today, onAttendance, onEdit, onDelete }
   );
 }
 
-function SessionDialog({ teamId, session, initial, onClose, onSaved }: {
+function SessionDialog({ teamId, modules, session, initial, onClose, onSaved }: {
   teamId: string;
+  modules: ClassbookTeamWeek["modules"];
   session: ClassSessionView | null;
   initial: SessionForm;
   onClose(): void;
@@ -276,6 +281,10 @@ function SessionDialog({ teamId, session, initial, onClose, onSaved }: {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const dirty = JSON.stringify(values) !== JSON.stringify(initial);
+  const linked = session?.homeworkModule;
+  // The chosen module stays in the list when its course is no longer assigned to the klas.
+  const options = linked && !modules.some(({ id }) => id === linked.id) ? [{ ...linked, published: true }, ...modules] : modules;
+  const courseTitles = [...new Set(options.map(({ courseTitle }) => courseTitle))];
   const set = (key: keyof SessionForm, value: string) => setValues((current) => ({ ...current, [key]: value }));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -299,6 +308,7 @@ function SessionDialog({ teamId, session, initial, onClose, onSaved }: {
           topic: t("Vul een onderwerp in van hoogstens 120 tekens, op één regel en zonder speciale tekens.", "En fazla 120 karakterlik, tek satırlık ve özel karakter içermeyen bir konu girin."),
           summary: t("De lesnotitie is te lang of bevat ongeldige tekens.", "Ders notu çok uzun veya geçersiz karakterler içeriyor."),
           homework: t("Het huiswerk is te lang of bevat ongeldige tekens.", "Ödev çok uzun veya geçersiz karakterler içeriyor."),
+          homeworkModuleId: t("Deze module hoort niet (meer) bij een cursus van de klas. Kies een andere module.", "Bu modül artık sınıfın bir kursuna ait değil. Başka bir modül seçin."),
         };
         setError(code === "future_attendance"
           ? t("Deze les heeft al aanwezigheid en kan niet naar een dag in de toekomst.", "Bu dersin yoklaması var; gelecekteki bir güne taşınamaz.")
@@ -350,6 +360,25 @@ function SessionDialog({ teamId, session, initial, onClose, onSaved }: {
                 onChange={(event) => set("homework", event.currentTarget.value)} />
             </label>
           </div>
+          {options.length > 0 && (
+            <div className="form-field">
+              <label>{t("Module bij het huiswerk (optioneel)", "Ödevin modülü (isteğe bağlı)")}
+                <select value={values.homeworkModuleId} disabled={pending} onChange={(event) => set("homeworkModuleId", event.currentTarget.value)}>
+                  <option value="">{t("Geen module", "Modül yok")}</option>
+                  {courseTitles.map((courseTitle) => (
+                    <optgroup key={courseTitle} label={courseTitle}>
+                      {options.filter((module) => module.courseTitle === courseTitle).map((module) => (
+                        <option key={module.id} value={module.id}>
+                          {module.title}{module.published ? "" : t(" (cursus nog niet gepubliceerd)", " (kurs henüz yayımlanmadı)")}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+              <p className="classbook-muted">{t("Leerlingen krijgen een knop die deze module opent.", "Öğrenciler bu modülü açan bir düğme görür.")}</p>
+            </div>
+          )}
           <p className="classbook-muted">{t("Leerlingen en hun ouders zien het onderwerp, wat jullie gedaan hebben en het huiswerk.", "Öğrenciler ve velileri konuyu, yapılanları ve ödevi görür.")}</p>
           {error && <p role="alert" className="field-error">{error}</p>}
           <div className="form-actions">

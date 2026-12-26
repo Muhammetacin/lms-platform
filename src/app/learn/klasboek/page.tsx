@@ -2,13 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LearnerShell } from "@/components/learner-shell";
 import {
-  ClassbookDayTile, ClassbookWeekNav, attendanceStatusKind, classbookDay,
+  ClassbookDayTile, ClassbookHomeworkLink, ClassbookWeekNav, attendanceStatusKind, classbookDay,
 } from "@/components/classbook-ui";
 import { KIconTile, KPageHeader, KStateCard, KStatusText } from "@/components/kademe-ui";
 import { PortalAccessNotice } from "@/components/portal-access-notice";
 import { UiIcon } from "@/components/ui-icon";
 import {
-  addDays, brusselsToday, classAttendanceStatusLabel, classAttendanceStatuses, parseIsoDate, weekRange,
+  addDays, brusselsToday, classAttendanceStatusLabel, classAttendanceStatuses, hasHomework, parseIsoDate, weekRange,
   type LearnerClassSession, type LearnerClassbookWeek,
 } from "@/lib/classbook-core";
 import { getClassbookStore } from "@/lib/classbook-server";
@@ -66,7 +66,7 @@ export default async function LearnerClassbookPage({ searchParams }: { searchPar
   const previousWeek = parseIsoDate(addDays(week.week.start, -7)) ?? parseIsoDate(addDays(week.week.start, -1));
   const nextWeek = parseIsoDate(addDays(week.week.start, 7));
   const upcoming = sessions.find((session) => session.date >= today) ?? null;
-  const withHomework = [...sessions].reverse().find((session) => session.homework && session.date <= today) ?? sessions.find((session) => session.homework) ?? null;
+  const withHomework = [...sessions].reverse().find((session) => hasHomework(session) && session.date <= today) ?? sessions.find(hasHomework) ?? null;
   const dueSession = withHomework ? sessions.find((session) => session.date > withHomework.date) ?? null : null;
 
   return (
@@ -112,7 +112,8 @@ export default async function LearnerClassbookPage({ searchParams }: { searchPar
                         {t(`Voor ${classbookDay(dueSession.date, language).toLocaleLowerCase("nl-BE")}`, `${classbookDay(dueSession.date, language)} gününe kadar`)}
                       </p>
                     )}
-                    <p className="classbook-homework-text">{withHomework.homework}</p>
+                    {withHomework.homework && <p className="classbook-homework-text">{withHomework.homework}</p>}
+                    <ClassbookHomeworkLink module={withHomework.homeworkModule} language={language} />
                     <p className="classbook-homework-meta">
                       {t(`Bij de les van ${classbookDay(withHomework.date, language).toLocaleLowerCase("nl-BE")}`, `${classbookDay(withHomework.date, language)} dersinde verildi`)}
                     </p>
@@ -196,10 +197,11 @@ function LearnerSession({ session, today, language }: { session: LearnerClassSes
             <p>{session.summary}</p>
           </div>
         )}
-        {session.homework && (
+        {hasHomework(session) && (
           <div className="classbook-lesson-block">
             <h4>{t("Huiswerk", "Ödev")}</h4>
-            <p>{session.homework}</p>
+            {session.homework && <p>{session.homework}</p>}
+            <ClassbookHomeworkLink module={session.homeworkModule} language={language} />
           </div>
         )}
         {session.attendance?.note && (

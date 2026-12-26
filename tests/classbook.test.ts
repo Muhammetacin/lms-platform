@@ -60,14 +60,15 @@ test("attendance can be recorded from the lesson day on, in Brussels time", () =
 
 test("a lesson needs a date and topic; text is trimmed and length-checked", () => {
   const ok = readClassSessionInput({ date: "2026-12-19", startTime: "10:30", topic: "  Sura Al-Fatiha  ", summary: " Geoefend ", homework: "" });
-  assert.deepEqual(ok, { ok: true, value: { date: "2026-12-19", startTime: "10:30", topic: "Sura Al-Fatiha", summary: "Geoefend", homework: null } });
-  assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les" }), { ok: true, value: { date: "2026-12-19", startTime: null, topic: "Les", summary: null, homework: null } });
+  assert.deepEqual(ok, { ok: true, value: { date: "2026-12-19", startTime: "10:30", topic: "Sura Al-Fatiha", summary: "Geoefend", homework: null, homeworkModuleId: null } });
+  assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les" }), { ok: true, value: { date: "2026-12-19", startTime: null, topic: "Les", summary: null, homework: null, homeworkModuleId: null } });
   assert.deepEqual(readClassSessionInput({ date: "x", topic: "Les" }), { ok: false, field: "date" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", startTime: "25:00", topic: "Les" }), { ok: false, field: "startTime" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "   " }), { ok: false, field: "topic" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "x".repeat(CLASSBOOK_LIMITS.topicMax + 1) }), { ok: false, field: "topic" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les", summary: "x".repeat(CLASSBOOK_LIMITS.summaryMax + 1) }), { ok: false, field: "summary" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les", homework: 5 }), { ok: false, field: "homework" });
+  assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les", homeworkModuleId: "week 3" }), { ok: false, field: "homeworkModuleId" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les\u0000" }), { ok: false, field: "topic" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les\n2" }), { ok: false, field: "topic" });
   assert.deepEqual(readClassSessionInput({ date: "2026-12-19", topic: "Les", summary: "a\u0000b" }), { ok: false, field: "summary" });
@@ -94,7 +95,7 @@ test("an attendance list names each learner once with a known status", () => {
 test("homework stays open until the class has had its next lesson", () => {
   const team = { id: "a", name: "Klas A" };
   const lesson = (date: string, homework: string | null, from = team) =>
-    ({ id: date + from.id, team: from, date, startTime: null, topic: "Les", summary: null, homework, attendance: null });
+    ({ id: date + from.id, team: from, date, startTime: null, topic: "Les", summary: null, homework, homeworkModule: null, attendance: null });
   const open = (today: string, sessions: ReturnType<typeof lesson>[], teams = [team]) =>
     openHomework({ sessions, teams, today }).map((session) => session.homework);
   const saturdays = [lesson("2026-12-19", "Oud"), lesson("2026-12-26", null), lesson("2027-01-02", "Te vroeg")];

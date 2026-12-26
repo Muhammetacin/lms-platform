@@ -10,14 +10,14 @@ const team = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const session = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const learner = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const rank: Record<OrganizationRole, number> = { MEMBER: 1, COACH: 2, ADMIN: 3, OWNER: 4 };
-const view = { id: session, teamId: team, date: "2026-12-19", startTime: null, topic: "Les", summary: null, homework: null, attendanceTakenAt: null, attendance: [] };
+const view = { id: session, teamId: team, date: "2026-12-19", startTime: null, topic: "Les", summary: null, homework: null, homeworkModule: null, attendanceTakenAt: null, attendance: [] };
 
 function setup(role: OrganizationRole, options: { enabled?: boolean; recorded?: boolean } = {}) {
   const calls: Array<[string, ...unknown[]]> = [];
   const store: ClassbookStore = {
     isEnabled: async () => options.enabled ?? true,
     listTeams: async () => [{ id: team, name: "Klas 3A" }],
-    teamWeek: async (_o, teamId, start, end) => (calls.push(["teamWeek", teamId, start, end]), { team: { id: team, name: "Klas 3A" }, week: { start, end }, learners: [], sessions: [] }),
+    teamWeek: async (_o, teamId, start, end) => (calls.push(["teamWeek", teamId, start, end]), { team: { id: team, name: "Klas 3A" }, week: { start, end }, learners: [], sessions: [], modules: [] }),
     createSession: async (_o, _u, teamId, input) => (calls.push(["create", teamId, input]), { kind: "saved", session: view }),
     updateSession: async (_o, _u, id, input, today) => (calls.push(["update", id, input, today]), { kind: "saved", session: view }),
     findSession: async () => ({ recorded: options.recorded ?? false }),
@@ -67,7 +67,7 @@ test("teachers keep the classbook; learners cannot", async () => {
   assert.equal((await handlers.teams(get("/"))).status, 200);
   const created = await handlers.createSession(send("POST", { date: "2026-12-26", topic: " Sura Al-Fatiha ", homework: "Vers 1-3" }), team);
   assert.equal(created.status, 201);
-  assert.deepEqual(calls.at(-1), ["create", team, { date: "2026-12-26", startTime: null, topic: "Sura Al-Fatiha", summary: null, homework: "Vers 1-3" }]);
+  assert.deepEqual(calls.at(-1), ["create", team, { date: "2026-12-26", startTime: null, topic: "Sura Al-Fatiha", summary: null, homework: "Vers 1-3", homeworkModuleId: null }]);
 });
 
 test("changes need a trusted request and valid input", async () => {

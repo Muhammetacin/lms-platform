@@ -41,7 +41,7 @@ test("PostgreSQL classbook store: lessons, attendance, learner week and audit", 
     assert.deepEqual(await store.listTeams(orgId), [{ id: team.id, name: "Klas 3A" }]);
 
     // A teacher plans this Saturday's lesson and next Saturday's lesson.
-    const input = { date: "2026-12-19", startTime: "10:00", topic: "Sura Al-Fatiha", summary: "Samen gereciteerd.", homework: "Vers 1-3" };
+    const input = { date: "2026-12-19", startTime: "10:00", topic: "Sura Al-Fatiha", summary: "Samen gereciteerd.", homework: "Vers 1-3", homeworkModuleId: null };
     const created = await store.createSession(orgId, teacher.userId, team.id, input);
     assert.equal(created.kind, "saved");
     const lesson = created.kind === "saved" ? created.session : null;
@@ -92,6 +92,34 @@ test("PostgreSQL classbook store: lessons, attendance, learner week and audit", 
     assert.deepEqual(yusufWeek?.sessions.map((s) => [s.topic, s.attendance?.status, s.attendance?.note]), [["Sura Al-Fatiha", "LATE", null]]);
     assert.equal(await store.learnerWeek(orgId, teacher.userId, "2026-12-14", "2026-12-20", "2026-12-20"), null, "staff have no learner week");
 
+    // Homework can point to a module of a course assigned to the klas; learners only see it once they can open the course.
+    const course = async (organizationId: string, title: string) => {
+      const { id } = await db.course.create({ data: { organizationId, title } });
+      return { id, module: await db.courseModule.create({ data: { organizationId, courseId: id, title: "Week 3", position: 1 } }) };
+    };
+    const assigned = await course(orgId, "Koran lezen");
+    const unassigned = await course(orgId, "Andere cursus");
+    const foreign = await course(otherOrgId, "Cursus van een andere school");
+    await db.courseTeamAssignment.create({ data: { organizationId: orgId, courseId: assigned.id, teamId: team.id } });
+    const linked = { ...input, date: "2026-12-26", topic: "Sura An-Nas", homework: null, homeworkModuleId: assigned.module.id };
+    assert.deepEqual((await store.teamWeek(orgId, team.id, "2026-12-21", "2026-12-27"))?.modules,
+      [{ id: assigned.module.id, title: "Week 3", courseTitle: "Koran lezen", published: false }]);
+    for (const { module } of [unassigned, foreign]) {
+      assert.equal((await store.updateSession(orgId, teacher.userId, nextId, { ...linked, homeworkModuleId: module.id }, "2026-12-20")).kind, "invalid_module");
+      assert.equal((await store.createSession(orgId, teacher.userId, team.id, { ...linked, homeworkModuleId: module.id })).kind, "invalid_module");
+    }
+    const withModule = await store.updateSession(orgId, teacher.userId, nextId, linked, "2026-12-20");
+    assert.deepEqual(withModule.kind === "saved" ? withModule.session.homeworkModule : null, { id: assigned.module.id, title: "Week 3", courseTitle: "Koran lezen" });
+    const learnerModule = async () => (await store.learnerWeek(orgId, ayse.userId, "2026-12-21", "2026-12-27", "2026-12-20"))?.sessions[0]?.homeworkModule;
+    assert.equal(await learnerModule(), null, "a course in draft stays hidden");
+    await db.course.update({ where: { id: assigned.id }, data: { status: "PUBLISHED", publishedAt: new Date() } });
+    assert.deepEqual(await learnerModule(), { id: assigned.module.id, title: "Week 3", courseId: assigned.id });
+    await db.courseTeamAssignment.deleteMany({ where: { courseId: assigned.id } });
+    assert.equal(await learnerModule(), null, "no link to a course the learner can no longer open");
+    assert.equal((await store.updateSession(orgId, teacher.userId, nextId, { ...linked, topic: "An-Nas" }, "2026-12-20")).kind, "saved", "an unchanged module does not block other changes");
+    await db.courseModule.delete({ where: { id: assigned.module.id } });
+    assert.equal((await db.classSession.findUnique({ where: { id: nextId } }))?.homeworkModuleId, null, "the lesson survives a deleted module");
+
     // The personal data export holds the learner's attendance.
     const exported = await collectPersonalData(db, orgId, yusuf.id);
     assert.deepEqual(exported?.attendance, [{ date: "2026-12-19", class: "Klas 3A", lesson: "Sura Al-Fatiha", status: "LATE", note: null }]);
@@ -134,7 +162,7 @@ test("PostgreSQL classbook store: lessons, attendance, learner week and audit", 
 
     const actions = (await db.auditEvent.findMany({ where: { organizationId: orgId }, orderBy: { createdAt: "asc" }, select: { action: true, relatedId: true } }));
     assert.deepEqual(actions.map((a) => a.action), [
-      "CLASS_SESSION_CREATED", "CLASS_SESSION_CREATED", "CLASS_ATTENDANCE_RECORDED", "CLASS_ATTENDANCE_RECORDED", "CLASS_SESSION_UPDATED", "CLASS_SESSION_DELETED",
+      "CLASS_SESSION_CREATED", "CLASS_SESSION_CREATED", "CLASS_ATTENDANCE_RECORDED", "CLASS_ATTENDANCE_RECORDED", "CLASS_SESSION_UPDATED", "CLASS_SESSION_UPDATED", "CLASS_SESSION_UPDATED", "CLASS_SESSION_DELETED",
     ]);
     assert.ok(actions.every((a) => a.relatedId === team.id), "audit events point at the class");
     assert.equal(await teams.delete(orgId, team.id, teacher.userId, { allowRecordedAttendance: true }), true);

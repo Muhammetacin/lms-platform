@@ -2,7 +2,7 @@ import Link from "next/link";
 import { KStatusText, type KStatus } from "@/components/kademe-ui";
 import { UiIcon } from "@/components/ui-icon";
 import type { ClassAttendanceStatus } from "@/generated/prisma/enums";
-import { classAttendanceStatuses, dateFromIso } from "@/lib/classbook-core";
+import { classAttendanceStatuses, dateFromIso, type LearnerClassSession } from "@/lib/classbook-core";
 import { interfaceLocale, interfaceText, type InterfaceLanguage } from "@/lib/interface-language";
 
 /*
@@ -49,6 +49,17 @@ export function classbookWeekRange(start: string, end: string, language: Interfa
     ? { day: "numeric", month: "long", timeZone: "UTC" }
     : { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return format.formatRange(dateFromIso(start), dateFromIso(end));
+}
+
+/** Brengt de leerling van het huiswerk naar de module (lesweek) in de cursus. */
+export function ClassbookHomeworkLink({ module, language }: { module: LearnerClassSession["homeworkModule"]; language: InterfaceLanguage }) {
+  const t = interfaceText(language);
+  return module && (
+    <Link className="secondary-action ui-action-with-icon classbook-homework-link" prefetch={false}
+      href={`/learn/courses/${module.courseId}?module=${module.id}#module-${module.id}`}>
+      {t(`Open module: ${module.title}`, `Modülü aç: ${module.title}`)}<UiIcon name="arrow" />
+    </Link>
+  );
 }
 
 /** WeekNavigator: vorige (44x44), de week met kalendericoon als kop, volgende (44x44). Ook op 320px op één rij. */

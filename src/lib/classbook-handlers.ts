@@ -20,7 +20,8 @@ import { TenantContextError, type TenantContext } from "./tenant-context-core.ts
 export type ClassbookSaveResult =
   | { kind: "saved"; session: ClassSessionView }
   | { kind: "not_found" }
-  | { kind: "future_attendance" };
+  | { kind: "future_attendance" }
+  | { kind: "invalid_module" };
 
 export type ClassbookAttendanceResult =
   | { kind: "saved"; session: ClassSessionView }
@@ -97,6 +98,7 @@ export function createClassbookHandlers(dependencies: Dependencies) {
   function saved(result: ClassbookSaveResult, status: number) {
     if (result.kind === "not_found") return notFound();
     if (result.kind === "future_attendance") return json({ error: "future_attendance" }, 409);
+    if (result.kind === "invalid_module") return invalid("homeworkModuleId");
     return json({ session: result.session }, status);
   }
 
