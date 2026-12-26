@@ -207,6 +207,7 @@ const knownErrorCodes = new Set([
   "published_course_structure_locked",
   "course_module_management_unavailable",
   "quiz_content_not_available",
+  "quiz_has_attempts",
   "lesson_builder_unavailable",
   "course_not_publishable",
   "course_publishing_unavailable",
@@ -235,6 +236,9 @@ export function builderApiErrorMessage(status: number, body: unknown, action: Bu
   }
   if (status === 409 && code === "quiz_content_not_available") {
     return t("Stel de quiz eerst in.", "Önce testi yapılandırın.");
+  }
+  if (status === 409 && code === "quiz_has_attempts") {
+    return t("Leerlingen hebben deze quiz al gemaakt. Daarom kan het type niet meer veranderen. Maak een nieuwe les voor de andere inhoud.", "Öğrenciler bu testi zaten yaptı. Bu yüzden türü artık değiştirilemez. Diğer içerik için yeni bir ders oluşturun.");
   }
   if (status === 409 && code === "course_not_publishable") {
     return t("Los de punten hieronder op om de cursus te publiceren.", "Kursu yayımlamak için aşağıdaki sorunları giderin.");
