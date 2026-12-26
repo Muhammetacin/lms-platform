@@ -118,6 +118,16 @@ test("Issue #66: definitief verwijderen van inhoud met leerlinghistoriek", {
     assert.equal(await db.lesson.findUnique({ where: { id: textLesson.id } }), null);
     assert.equal(await db.lessonCompletion.count({ where: { lessonId: textLesson.id } }), 0);
 
+    // Een quizles met pogingen verandert niet van type, ook niet door de directeur; de titel wel.
+    const patch = (value: unknown) => new Request("https://lms.example.test/api/organizations/courses", {
+      method: "PATCH", headers: { "content-type": "application/json", origin: "https://lms.example.test" }, body: JSON.stringify(value),
+    });
+    const typeRefused = await lessons(users.owner).PATCH(patch({ type: "TEXT" }), course.id, firstModule.id, quizLesson.id);
+    assert.equal(typeRefused.status, 409);
+    assert.equal((await body(typeRefused)).error, "quiz_has_attempts");
+    assert.equal(await db.quizAttempt.count({ where: { quizId: quiz.id } }), 1);
+    assert.equal((await lessons(users.coach).PATCH(patch({ title: "Quiz 1", type: "QUIZ" }), course.id, firstModule.id, quizLesson.id)).status, 200);
+
     // Quizpogingen tellen mee.
     const quizWarned = await lessons(users.owner).DELETE(request(), course.id, firstModule.id, quizLesson.id);
     assert.equal(quizWarned.status, 409);
