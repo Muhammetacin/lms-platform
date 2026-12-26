@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.23 — 2026-12-26
+
+- Idee bewaard voor later: Engels als derde taal, met de vlag van het Verenigd Koninkrijk in de taalkeuze. In de app verandert niets.
+
 ## v2.0.22 — 2026-12-26
 
 - In het klasboek kan huiswerk naar een module (lesweek) van een cursus verwijzen. De leerling krijgt een knop die de cursus meteen op die module opent.
