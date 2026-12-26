@@ -366,6 +366,9 @@ jobs:
         env:
           DATABASE_URL: postgresql://lms_app:lms_test_password@localhost:5432/lms_platform_test?schema=public
 
+      - name: Release version is the same everywhere
+        run: pnpm test:release-version
+
       - name: Database configuration tests
         run: pnpm test:db-config
 
@@ -500,6 +503,9 @@ jobs:
 
       - name: Demo request unit tests
         run: pnpm test:demo-request
+
+      - name: Reporting unit tests
+        run: pnpm test:reporting
 
       - name: Health and support unit tests
         run: pnpm test:health
