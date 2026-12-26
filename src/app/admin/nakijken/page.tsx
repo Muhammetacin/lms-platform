@@ -10,6 +10,7 @@ import { interfaceLocale, interfaceNumber, interfaceText } from "@/lib/interface
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { parseReviewTab, reviewTabSlug, REVIEW_HISTORY_LIMIT, type ReviewItem, type ReviewTab } from "@/lib/teacher-work-prisma-store";
 import { getTeacherWorkStore } from "@/lib/teacher-work-server";
+import "@/components/quiz.css";
 import "./nakijken.css";
 
 export const dynamic = "force-dynamic";
@@ -18,14 +19,6 @@ export const revalidate = 0;
 export async function generateMetadata() {
   return { title: interfaceText(await readInterfaceLanguage())("Nakijken | Kademe", "Değerlendirme | Kademe") };
 }
-
-/** Korte feedback in schooltaal, NL en TR samen (zoals de rest van de leerlinginhoud). */
-const suggestions = [
-  "Goed gedaan! · Aferin!",
-  "Netjes gewerkt. · Düzenli çalışma.",
-  "Lees de opdracht nog eens goed. · Görevi tekrar dikkatlice oku.",
-  "Schrijf nog wat meer. · Biraz daha yaz.",
-];
 
 /**
  * Kademe 2.0 (v1.4.13, #215a): alle inzendingen die op de leraar wachten op één pagina, met tabbladen
@@ -36,6 +29,12 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   const language = await readInterfaceLanguage();
   const t = interfaceText(language);
   const { format } = interfaceNumber(language);
+  const suggestions = [
+    t("Goed gedaan!", "Aferin!"),
+    t("Netjes gewerkt.", "Düzenli çalışma."),
+    t("Lees de opdracht nog eens goed.", "Görevi tekrar dikkatlice oku."),
+    t("Schrijf nog wat meer.", "Biraz daha yaz."),
+  ];
   const tab = parseReviewTab((await searchParams).tab);
   let items: ReviewItem[];
   let pendingCount: number;

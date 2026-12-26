@@ -153,7 +153,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--k-space-2);
-  margin-bottom: var(--k-space-3);
 }
 
 .feedback-suggestion {

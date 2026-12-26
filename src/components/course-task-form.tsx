@@ -10,7 +10,7 @@ import { TASK_FEEDBACK_LIMIT, TASK_TEXT_LIMIT, parseTaskReview, parseTaskSubmiss
 export function CourseTaskForm({ endpoint, review = false, suggestions = [], label }: {
   endpoint: string;
   review?: boolean;
-  /** v1.4.13 (#215a): korte feedbackzinnen (NL/TR) die de leraar met één klik invult. */
+  /** v1.4.13 (#215a): korte feedbackzinnen in de gekozen taal die de leraar met één klik invult. */
   suggestions?: string[];
   /** Toegankelijke naam van het formulier, bv. de naam van de leerling. */
   label?: string;

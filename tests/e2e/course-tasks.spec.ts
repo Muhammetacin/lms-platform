@@ -68,8 +68,10 @@ test("a required task counts after approval and returned work can be resubmitted
     const item = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: title, exact: true }) });
     await expect(item).toHaveCount(1);
     await expect(item.getByText("Herwerkt antwoord met voorbeeld.")).toBeVisible();
-    await item.getByRole("button", { name: "Goed gedaan! · Aferin!" }).click();
-    await expect(item.getByRole("textbox", { name: "Feedback" })).toHaveValue("Goed gedaan! · Aferin!");
+    // The suggestions follow the chosen interface language only.
+    await expect(item.getByRole("group", { name: "Snelle feedback" }).getByRole("button")).toHaveText(["Goed gedaan!", "Netjes gewerkt.", "Lees de opdracht nog eens goed.", "Schrijf nog wat meer."]);
+    await item.getByRole("button", { name: "Goed gedaan!" }).click();
+    await expect(item.getByRole("textbox", { name: "Feedback" })).toHaveValue("Goed gedaan!");
     await item.getByRole("button", { name: "Goedkeuren" }).click();
     // Reviewed work leaves the list Te beoordelen.
     await expect(item).toHaveCount(0);
