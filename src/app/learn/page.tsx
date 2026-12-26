@@ -14,7 +14,7 @@ import { courseMeta } from "@/lib/course-card-meta";
 import { getLearnerCourseStore, type LearnerCourseStore } from "@/lib/learner-course-server";
 import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server";
 import { getClassbookStore } from "@/lib/classbook-server";
-import { brusselsToday, dateFromIso, weekRange, type LearnerClassbookWeek } from "@/lib/classbook-core";
+import { addDays, brusselsToday, dateFromIso, HOMEWORK_WINDOW_DAYS, openHomework, weekRange, type LearnerClassbookWeek } from "@/lib/classbook-core";
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import type { InterfaceLanguage } from "@/lib/interface-language";
@@ -131,7 +131,7 @@ function ClassWeek({ week, language }: { week: LearnerClassbookWeek; language: I
   const dayFormat = new Intl.DateTimeFormat(interfaceLocale(language), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const sessions = [...week.sessions].sort((a, b) => a.date.localeCompare(b.date) || (a.startTime ?? "").localeCompare(b.startTime ?? ""));
   const upcoming = sessions.find((session) => session.date >= week.today);
-  const withHomework = [...sessions].reverse().find((session) => session.homework && session.date <= week.today) ?? sessions.find((session) => session.homework);
+  const homework = openHomework(week);
   const day = (date: string) => {
     const text = dayFormat.format(dateFromIso(date));
     return text.charAt(0).toLocaleUpperCase(interfaceLocale(language)) + text.slice(1);
@@ -144,7 +144,7 @@ function ClassWeek({ week, language }: { week: LearnerClassbookWeek; language: I
           <UiIcon name="calendar" />{t("Open klasboek", "Sınıf defterini aç")}
         </Link>
       </div>
-      {upcoming || withHomework ? (
+      {upcoming || homework.length ? (
         <ul className="home-class-week-list">
           {upcoming ? (
             <li>
@@ -158,16 +158,19 @@ function ClassWeek({ week, language }: { week: LearnerClassbookWeek; language: I
               </div>
             </li>
           ) : null}
-          {withHomework ? (
-            <li>
+          {homework.map((session) => (
+            <li key={session.id}>
               <KIconTile icon="pencil" size={40} tone="accent" />
               <div>
                 <p className="home-class-week-label">{t("Huiswerk", "Ödev")}</p>
-                <p className="home-class-week-value home-class-week-homework">{withHomework.homework}</p>
-                <p className="home-class-week-meta">{t(`Van de les van ${day(withHomework.date).toLocaleLowerCase(interfaceLocale(language))}`, `${day(withHomework.date)} dersinden`)}</p>
+                <p className="home-class-week-value home-class-week-homework">{session.homework}</p>
+                <p className="home-class-week-meta">
+                  {t(`Van de les van ${day(session.date).toLocaleLowerCase(interfaceLocale(language))}`, `${day(session.date)} dersinden`)}
+                  {week.teams.length > 1 ? ` · ${session.team.name}` : ""}
+                </p>
               </div>
             </li>
-          ) : null}
+          ))}
         </ul>
       ) : (
         <p className="home-class-week-empty">{t("Er staan deze week geen lessen in het klasboek.", "Bu hafta sınıf defterinde ders yok.")}</p>
@@ -212,8 +215,7 @@ async function readClassWeek(organizationId: string, userId: string) {
   const store = await getClassbookStore();
   if (!await store.isEnabled(organizationId)) return null;
   const today = brusselsToday(new Date());
-  const range = weekRange(today);
-  return store.learnerWeek(organizationId, userId, range.start, range.end, today);
+  return store.learnerWeek(organizationId, userId, addDays(today, -HOMEWORK_WINDOW_DAYS), weekRange(today).end, today);
 }
 
 export default async function LearnerPage() {

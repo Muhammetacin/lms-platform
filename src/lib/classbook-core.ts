@@ -209,3 +209,17 @@ export type LearnerClassbookWeek = {
   /** Own attendance since 1 September, per status. */
   schoolYear: { from: string; counts: Record<ClassAttendanceStatus, number> };
 };
+
+/** Homework stays on the start page across a holiday, but not forever when no next lesson is entered. */
+export const HOMEWORK_WINDOW_DAYS = 28;
+
+/** Per class the homework of its last lesson, until that class has had its next lesson. On a lesson day without new homework the old one stays. */
+export function openHomework({ sessions, teams, today }: Pick<LearnerClassbookWeek, "sessions" | "teams" | "today">) {
+  return teams.flatMap((team) => {
+    const held = sessions
+      .filter((session) => session.team.id === team.id && session.date <= today)
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.startTime ?? "").localeCompare(a.startTime ?? ""));
+    const last = held.find((session) => session.homework || session.date < today);
+    return last?.homework ? [last] : [];
+  });
+}
