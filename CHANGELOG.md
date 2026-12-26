@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.21 — 2026-12-26
+
+- Een fout verbeteren kan nu terwijl de cursus gepubliceerd blijft: de tekst van een tekstles en de titels van modules en lessen. De leerlingen zien de verbetering meteen en houden hun voortgang. Quizvragen, opdrachten, bestanden en de opbouw van de cursus blijven op slot.
+
 ## v2.0.20 — 2026-12-26
 
 - Een PDF in een les opent nu in een venster in Kademe, ook op een telefoon: alle bladzijden onder elkaar, met knoppen voor groter en kleiner. Vroeger bleef de PDF leeg. De leraar kiest per PDF met een schakelaar of leerlingen hem mogen downloaden.

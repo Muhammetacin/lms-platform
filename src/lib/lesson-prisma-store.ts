@@ -57,21 +57,32 @@ function result<T>(kind: LessonMutation<T>["kind"]): LessonMutation<T> {
   return { kind } as LessonMutation<T>;
 }
 
+/** Vergrendelt de cursus en geeft haar status. De opbouw wijzigen mag alleen in een concept (requireDraftModule). */
+async function requireModule(
+  transaction: Transaction,
+  organizationId: string,
+  courseId: string,
+  moduleId: string,
+): Promise<"DRAFT" | "PUBLISHED" | "course_not_found" | "module_not_found"> {
+  const status = await lockCourse(transaction, organizationId, courseId);
+  if (status === null) return "course_not_found";
+  if (!isLessonBuilderId(moduleId)) return "module_not_found";
+  const courseModule = await transaction.courseModule.findFirst({
+    where: { id: moduleId, courseId, organizationId },
+    select: { id: true },
+  });
+  return courseModule ? status : "module_not_found";
+}
+
 async function requireDraftModule(
   transaction: Transaction,
   organizationId: string,
   courseId: string,
   moduleId: string,
 ): Promise<"ready" | "course_not_found" | "module_not_found" | "published_course_structure_locked"> {
-  const status = await lockCourse(transaction, organizationId, courseId);
-  if (status === null) return "course_not_found";
-  if (status === "PUBLISHED") return "published_course_structure_locked";
-  if (!isLessonBuilderId(moduleId)) return "module_not_found";
-  const courseModule = await transaction.courseModule.findFirst({
-    where: { id: moduleId, courseId, organizationId },
-    select: { id: true },
-  });
-  return courseModule ? "ready" : "module_not_found";
+  const status = await requireModule(transaction, organizationId, courseId, moduleId);
+  if (status === "DRAFT") return "ready";
+  return status === "PUBLISHED" ? "published_course_structure_locked" : status;
 }
 
 async function positionRows(transaction: Transaction, organizationId: string, moduleId: string) {
@@ -203,14 +214,19 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
 
     async update(organizationId, courseId, moduleId, lessonId, input: LessonUpdate) {
       return db.$transaction(async (transaction) => {
-        const ready = await requireDraftModule(transaction, organizationId, courseId, moduleId);
-        if (ready !== "ready") return result<LessonRecord>(ready);
+        const status = await requireModule(transaction, organizationId, courseId, moduleId);
+        if (status !== "DRAFT" && status !== "PUBLISHED") return result<LessonRecord>(status);
         if (!isLessonBuilderId(lessonId)) return result<LessonRecord>("lesson_not_found");
         const existing = await transaction.lesson.findFirst({
           where: { id: lessonId, moduleId, organizationId },
           select: { type: true },
         });
         if (!existing) return result<LessonRecord>("lesson_not_found");
+
+        // In een gepubliceerde cursus mag de titel verbeterd worden, het soort les niet.
+        if (status === "PUBLISHED" && input.type !== undefined && input.type !== existing.type) {
+          return result<LessonRecord>("published_course_structure_locked");
+        }
 
         const leavesQuiz = existing.type === "QUIZ" && input.type !== undefined && input.type !== "QUIZ";
         // Een ander type wist de quiz met alle pogingen; dat mag alleen via verwijderen, met de waarschuwing van #66.
@@ -297,17 +313,19 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
 
     async updateContent(organizationId, courseId, moduleId, lessonId, body) {
       return db.$transaction(async (transaction) => {
-        const ready = await requireDraftModule(transaction, organizationId, courseId, moduleId);
-        if (ready !== "ready") return result<LessonRecord>(ready);
+        const status = await requireModule(transaction, organizationId, courseId, moduleId);
+        if (status !== "DRAFT" && status !== "PUBLISHED") return result<LessonRecord>(status);
         if (!isLessonBuilderId(lessonId)) return result<LessonRecord>("lesson_not_found");
         const existing = await transaction.lesson.findFirst({
           where: { id: lessonId, moduleId, organizationId },
           select: { type: true },
         });
         if (!existing) return result<LessonRecord>("lesson_not_found");
+        // In een gepubliceerde cursus mag alleen lestekst verbeterd worden.
+        if (status === "PUBLISHED" && existing.type !== "TEXT") return result<LessonRecord>("published_course_structure_locked");
         if (existing.type === "QUIZ") return result<LessonRecord>("quiz_content_not_available");
         const content = parseLessonContent(existing.type, body);
-        if (!content) return result<LessonRecord>("invalid_content");
+        if (!content || (status === "PUBLISHED" && !content.textContent?.trim())) return result<LessonRecord>("invalid_content");
         const imageIds = content.richContent ? richTextImageIds(content.richContent) : [];
         if (await transaction.lessonImage.count({ where: { lessonId, id: { in: imageIds } } }) !== imageIds.length) {
           return result<LessonRecord>("invalid_content");

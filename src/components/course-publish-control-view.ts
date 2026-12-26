@@ -30,10 +30,10 @@ export function CoursePublishControlView({
   const actionClass = published ? "secondary-action" : "primary-action";
   const confirmation = published
     ? t("De cursus verdwijnt uit de catalogus en Mijn cursussen. Voortgang en cursusbewijzen blijven bewaard.", "Kurs katalogdan ve Kurslarım sayfasından kaldırılır. İlerleme ve kurs belgeleri saklanır.")
-    : t("Na publicatie staan de modules en lessen vast.", "Yayımlamadan sonra modüller ve dersler kilitlenir.");
+    : t("Na publicatie kun je alleen titels en lestekst nog verbeteren.", "Yayımladıktan sonra yalnızca başlıkları ve ders metnini düzeltebilirsiniz.");
   return h("section", { className: "course-publish-panel", "aria-labelledby": "course-publishing-heading" },
     h("h3", { id: "course-publishing-heading", tabIndex: -1 }, published ? t("Beschikbaarheid", "Erişilebilirlik") : t("Publiceren", "Yayımla")),
-    published ? null : h("p", null, t("Publiceren vergrendelt de cursusinhoud. Werk eerst alle modules en lessen af.", "Yayımlama kurs içeriğini kilitler. Önce tüm modülleri ve dersleri tamamlayın.")),
+    published ? null : h("p", null, t("Werk eerst alle modules en lessen af. Na publicatie staat de opbouw vast.", "Önce tüm modülleri ve dersleri tamamlayın. Yayımladıktan sonra kursun yapısı kilitlenir.")),
     errorMessage ? h("p", { className: "error-message", role: "alert" }, errorMessage) : null,
     issues.length ? h("ul", { className: "publish-issues", "aria-label": t("Publicatievereisten", "Yayımlama koşulları") }, issues.map((issue, index) => h("li", { key: `${index}-${issue}` }, issue))) : null,
     truncated ? h("p", { className: "form-hint" }, t("Los de getoonde punten op en controleer daarna opnieuw.", "Gösterilen sorunları giderip tekrar kontrol edin.")) : null,

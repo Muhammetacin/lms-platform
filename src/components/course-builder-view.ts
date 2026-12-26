@@ -23,7 +23,7 @@ export function CourseBuilderView({
     builder.status === "PUBLISHED"
       ? h("div", { className: "builder-published-banner", role: "status" },
           h("strong", null, t("Cursus gepubliceerd", "Kurs yayımlandı")),
-          h("p", null, t("De cursusinhoud is vergrendeld na publicatie.", "Kurs içeriği yayımlandıktan sonra kilitlenir.")),
+          h("p", null, t("Titels en lestekst kun je nog verbeteren; leerlingen zien dat meteen. De rest staat vast.", "Başlıkları ve ders metnini hâlâ düzeltebilirsiniz; öğrenciler bunu hemen görür. Diğer içerik kilitlidir.")),
           publishedDate ? h("p", null, t("Gepubliceerd op ", "Yayınlanma tarihi"), h("time", { dateTime: builder.publishedAt! }, publishedDate)) : null,
         )
       : null,

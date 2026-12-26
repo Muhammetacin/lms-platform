@@ -31,7 +31,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ cou
         select: { _count: { select: { images: true } } },
       });
       if (!lesson) return fail("lesson_not_found", 404);
-      if (course.status !== "DRAFT") return fail("published_course_structure_locked", 409);
       if (lesson._count.images >= lessonImageRules.maxPerLesson) return fail("too_many_images", 409);
       const { id } = await transaction.lessonImage.create({ data: { lessonId, mediaType, bytes }, select: { id: true } });
       return Response.json({ id }, { status: 201, headers });

@@ -249,7 +249,6 @@ test("PostgreSQL Course Modules enforce authorization, tenant integrity, orderin
     assert.equal((await ownerA.GET_ONE(courseIds.published, publishedModule.id)).status, 200);
     for (const response of [
       await ownerA.POST(request("POST", { title: "Blocked" }, moduleUrl(courseIds.published)), courseIds.published),
-      await ownerA.PATCH(request("PATCH", { title: "Blocked" }, moduleUrl(courseIds.published, publishedModule.id)), courseIds.published, publishedModule.id),
       await ownerA.MOVE(request("POST", { position: 1 }, moduleUrl(courseIds.published, publishedModule.id)), courseIds.published, publishedModule.id),
       await ownerA.DELETE(request("DELETE", undefined, moduleUrl(courseIds.published, publishedModule.id)), courseIds.published, publishedModule.id),
     ]) {

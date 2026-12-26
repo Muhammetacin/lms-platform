@@ -213,9 +213,7 @@ export function LessonRichTextEditor({ courseId, lessonId, initial, disabled, la
       if (!response.ok || !body?.id) {
         return fail(body?.error === "too_many_images"
           ? t(`Een les kan hoogstens ${lessonImageRules.maxPerLesson} afbeeldingen bevatten.`, `Bir derste en fazla ${lessonImageRules.maxPerLesson} görsel olabilir.`)
-          : body?.error === "published_course_structure_locked"
-            ? t("Zet de cursus offline om afbeeldingen toe te voegen.", "Görsel eklemek için kursu yayından kaldırın.")
-            : t("De afbeelding is niet opgeslagen. Probeer het opnieuw.", "Görsel kaydedilemedi. Yeniden deneyin."));
+          : t("De afbeelding is niet opgeslagen. Probeer het opnieuw.", "Görsel kaydedilemedi. Yeniden deneyin."));
       }
       chain().insertContent([{ type: "image", attrs: { imageId: body.id, alt, width: current.width } }, { type: "paragraph" }]).run();
       setPanel(null);

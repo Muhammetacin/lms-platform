@@ -94,7 +94,8 @@ export function LessonContentEditorDrawerView({
         }, t("Bron openen", "Kaynağı aç")) : null,
       );
 
-  if (!editable) return readOnlySummary;
+  // Lestekst mag ook in een gepubliceerde cursus verbeterd worden.
+  if (!editable && type !== "TEXT") return readOnlySummary;
 
   const fieldId = `lesson-${lessonId}-${isTextLesson(type) ? "text" : "url"}`;
   const errorId = `${fieldId}-error`;

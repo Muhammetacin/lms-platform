@@ -277,9 +277,8 @@ test("Course Builder request contracts run the production Course, Module, Lesson
     );
     assert.equal(lockedModule.status, 409);
     assert.deepEqual(await lockedModule.json(), { error: "published_course_structure_locked" });
-    const lockedContent = await saveContent(ownerLessons, course.id, moduleA.id, textLesson.id, { type: "TEXT", text: "Attempt after publish" });
-    assert.equal(lockedContent.status, 409);
-    assert.deepEqual(await lockedContent.json(), { error: "published_course_structure_locked" });
+    const correction = await saveContent(ownerLessons, course.id, moduleA.id, textLesson.id, { type: "TEXT", text: "Corrected after publish" });
+    assert.equal(correction.status, 200);
 
     const noModules = await createCourse(ownerCourses, "No modules");
     const noModulesPublish = await publish(ownerPublish, noModules.id);

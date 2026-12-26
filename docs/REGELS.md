@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.20, 26 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.21, 26 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -125,7 +125,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Publiceren kan alleen als: er minstens één module is, elke module minstens één les heeft, elke les inhoud heeft (tekst, of een geldige https-link/bestand) en elke quizles minstens één vraag heeft.
 - **Tekstles met opmaak** (sinds v2.0.18): de leraar maakt de tekst op met koppen, vet, cursief, drie kleuren, lijsten, centreren, een kader, https-links en afbeeldingen. Een afbeelding krijgt een beschrijving, of de leraar kiest "Alleen versiering". Kademe verkleint ze tot hoogstens 1600 pixels en haalt locatie en toestelgegevens weg; hoogstens 30 per les. Wie de les mag openen, mag ook de afbeeldingen zien. Een afbeelding die niet meer in de tekst staat, wordt bij het opslaan gewist. Oude tekstlessen blijven zoals ze zijn. De AI leest alleen de tekst en de beschrijvingen, niet de afbeeldingen zelf. Een opdracht heeft gewone tekst zonder opmaak.
 - Een cursus met **AI-inhoud** kan pas gepubliceerd worden als een schoolbeheerder of de directeur die inhoud heeft goedgekeurd. Nieuwe AI-inhoud zet de goedkeuring terug.
-- Bij een gepubliceerde cursus liggen modules en lessen vast; alleen titel en beschrijving kunnen nog wijzigen. Om de inhoud te wijzigen zet je de cursus terug naar concept.
+- Bij een gepubliceerde cursus ligt de opbouw vast. Een leraar kan wel **fouten verbeteren** (sinds v2.0.21): titel en beschrijving van de cursus en de modules, de titel van elke les, en de tekst en afbeeldingen van een tekstles. Leerlingen zien dat meteen; voortgang en punten veranderen niet. Een tekstles leegmaken kan niet. Lessen of modules toevoegen, verplaatsen of verwijderen, het soort les, bestanden, links, quizvragen en opdrachten wijzigen kan alleen als de cursus terug op concept staat.
 - Een gepubliceerde cursus kan niet verwijderd worden; eerst terug naar concept.
 - Een cursus verwijder je onderaan het tabblad **Instellingen** (blok "Cursus verwijderen"); er is geen apart tabblad meer.
 

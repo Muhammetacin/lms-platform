@@ -69,8 +69,14 @@ test("staff report a bug with a screenshot and the directeur reads it", async ({
   await page.getByRole("link", { name: title }).click();
   await expect(page.getByText("Welke browser gebruik je?")).toBeVisible();
   await expect(page.getByText("Geheime notitie")).toHaveCount(0);
-  await page.getByRole("textbox", { name: /reactie/i }).fill("Firefox op Windows");
-  await page.getByRole("button", { name: "Reageren", exact: true }).click();
+  const reply = page.getByRole("button", { name: "Reageren", exact: true });
+  // Text typed before React has taken over the page does not count yet; type again until the button wakes up.
+  await expect(async () => {
+    await page.getByRole("textbox", { name: /reactie/i }).fill("");
+    await page.getByRole("textbox", { name: /reactie/i }).fill("Firefox op Windows");
+    await expect(reply).toBeEnabled({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+  await reply.click();
   await expect(page.locator(".fb-bubble", { hasText: "Firefox op Windows" })).toBeVisible();
   expect((await page.request.get("/api/feedback?scope=school")).status()).toBe(403);
 

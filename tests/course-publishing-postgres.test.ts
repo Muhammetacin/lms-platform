@@ -303,7 +303,7 @@ test("PostgreSQL Course Publishing validates completeness, lifecycle, tenant iso
     assertNoStore(moduleWrite);
     const publishedTextLesson = await db.lesson.findFirstOrThrow({ where: { moduleId: fullModuleOne.id, type: "TEXT" } });
     const publishedModulePatch = await ownerModules.PATCH(
-      request("PATCH", JSON.stringify({ title: "No mutation" }), moduleUrl(fullyComplete.id, fullModuleOne.id)),
+      request("PATCH", JSON.stringify({ title: "Correction" }), moduleUrl(fullyComplete.id, fullModuleOne.id)),
       fullyComplete.id, fullModuleOne.id,
     );
     const publishedModuleMove = await ownerModules.MOVE(
@@ -322,7 +322,7 @@ test("PostgreSQL Course Publishing validates completeness, lifecycle, tenant iso
       fullyComplete.id, fullModuleOne.id,
     );
     const publishedLessonPatch = await ownerLessons.PATCH(
-      request("PATCH", JSON.stringify({ title: "No mutation" }), lessonUrl(fullyComplete.id, fullModuleOne.id, publishedTextLesson.id)),
+      request("PATCH", JSON.stringify({ title: "Correction" }), lessonUrl(fullyComplete.id, fullModuleOne.id, publishedTextLesson.id)),
       fullyComplete.id, fullModuleOne.id, publishedTextLesson.id,
     );
     const publishedLessonMove = await ownerLessons.MOVE(
@@ -333,7 +333,28 @@ test("PostgreSQL Course Publishing validates completeness, lifecycle, tenant iso
       request("DELETE", null, lessonUrl(fullyComplete.id, fullModuleOne.id, publishedTextLesson.id)),
       fullyComplete.id, fullModuleOne.id, publishedTextLesson.id,
     );
-    for (const response of [publishedModulePatch, publishedModuleMove, publishedModuleDelete, lessonWrite, publishedLessonCreate, publishedLessonPatch, publishedLessonMove, publishedLessonDelete]) {
+    // v2.0.21: titels en lestekst mogen verbeterd worden terwijl de cursus gepubliceerd blijft.
+    for (const response of [publishedModulePatch, lessonWrite, publishedLessonPatch]) {
+      assert.equal(response.status, 200, await response.clone().text());
+      assertNoStore(response);
+    }
+    const corrected = await db.lesson.findUniqueOrThrow({ where: { id: publishedTextLesson.id }, include: { module: { include: { course: true } } } });
+    assert.deepEqual([corrected.title, corrected.textContent, corrected.module.title, corrected.module.course.status], ["Correction", "Changed text", "Correction", "PUBLISHED"]);
+    const emptied = await ownerLessons.PUT_CONTENT(
+      request("PUT", JSON.stringify({ text: " " }), lessonUrl(fullyComplete.id, fullModuleOne.id, publishedTextLesson.id, "/content")),
+      fullyComplete.id, fullModuleOne.id, publishedTextLesson.id,
+    );
+    assert.equal(emptied.status, 400);
+    const publishedTypeChange = await ownerLessons.PATCH(
+      request("PATCH", JSON.stringify({ type: "LINK" }), lessonUrl(fullyComplete.id, fullModuleOne.id, publishedTextLesson.id)),
+      fullyComplete.id, fullModuleOne.id, publishedTextLesson.id,
+    );
+    const publishedLinkLesson = await db.lesson.findFirstOrThrow({ where: { module: { courseId: fullyComplete.id }, type: { in: ["VIDEO", "PDF", "IMAGE", "LINK"] } } });
+    const publishedLinkWrite = await ownerLessons.PUT_CONTENT(
+      request("PUT", JSON.stringify({ url: "https://example.test/other" }), lessonUrl(fullyComplete.id, publishedLinkLesson.moduleId, publishedLinkLesson.id, "/content")),
+      fullyComplete.id, publishedLinkLesson.moduleId, publishedLinkLesson.id,
+    );
+    for (const response of [publishedModuleMove, publishedModuleDelete, publishedLessonCreate, publishedTypeChange, publishedLinkWrite, publishedLessonMove, publishedLessonDelete]) {
       assert.equal(response.status, 409, await response.clone().text());
       assert.deepEqual(await response.json(), { error: "published_course_structure_locked" });
       assertNoStore(response);

@@ -201,11 +201,11 @@ test("a teacher formats a text lesson with an image and only learners of the cou
     await learner.goto(`/learn/courses/${courseId}/lessons/${lessonId}`);
     await expect(learner.getByRole("heading", { name: "De zee", level: 2 })).toBeVisible();
     await expect.poll(() => learner.getByRole("img", { name: "Golven op zee" }).evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1);
-    // Een gepubliceerde les ligt vast, ook voor afbeeldingen.
-    const refused = await page.request.post(`/api/courses/${courseId}/lesson-images/${lessonId}`, {
+    // Ook in een gepubliceerde tekstles kan de leraar nog een afbeelding verbeteren.
+    const added = await page.request.post(`/api/courses/${courseId}/lesson-images/${lessonId}`, {
       headers: { "Content-Type": "application/octet-stream", Origin: new URL(page.url()).origin }, data: tinyPng,
     });
-    expect(refused.status()).toBe(409);
+    expect(added.status()).toBe(201);
   } finally {
     await learnerContext.close();
   }

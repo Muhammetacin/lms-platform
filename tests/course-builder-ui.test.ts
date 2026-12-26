@@ -360,12 +360,12 @@ test("lesson delete confirmation, content status, and safe API errors render cle
   assert.match(missing, /Inhoud ontbreekt/);
   const unavailable = render(h(LessonContentEditorView, { lessonId: videoLessonId, type: "VIDEO", editable: false, configured: true, resourceUnavailable: true }));
   assert.match(unavailable, /Bron niet beschikbaar/);
-  assert.equal(builderApiErrorMessage(409, { error: "published_course_structure_locked", message: "raw sql" }, "lesson"), "De inhoud van deze gepubliceerde cursus staat vast.");
+  assert.equal(builderApiErrorMessage(409, { error: "published_course_structure_locked", message: "raw sql" }, "lesson"), "Deze cursus is gepubliceerd. Je kunt alleen titels en lestekst verbeteren.");
   assert.equal(builderApiErrorMessage(403, { error: "forbidden" }, "module"), "Je hebt geen toegang meer tot het beheer van deze cursus.");
   assert.doesNotMatch(builderApiErrorMessage(400, { error: "private_sql", message: "secret" }, "lesson"), /private_sql|secret/);
 });
 
-test("draft structure is editable; published structure is read-only while Preview remains", () => {
+test("draft structure is editable; a published course only offers corrections of titles and lesson text", () => {
   const draftMarkup = render(h(CourseBuilderView, { builder, children: h("div", null,
     h(CourseModuleView, { module: builder.modules[0]!, index: 0, moduleCount: 2, editable: true }),
     h(LessonEditorView, { lesson: builder.modules[0]!.lessons[0]!, index: 0, lessonCount: 2, editable: true }),
@@ -382,18 +382,27 @@ test("draft structure is editable; published structure is read-only while Previe
     h(CoursePublishControlView, { published: true }),
   ) }));
   assert.match(publishedMarkup, /Cursus gepubliceerd/);
-  assert.match(publishedMarkup, /De cursusinhoud is vergrendeld na publicatie\./);
+  assert.match(publishedMarkup, /Titels en lestekst kun je nog verbeteren/);
+  assert.match(publishedMarkup, />Module bewerken<\/button>/);
+  assert.match(publishedMarkup, />Titel wijzigen<\/button>/);
+  const correcting = render(h(LessonEditorView, { lesson: builder.modules[0]!.lessons[0]!, index: 0, lessonCount: 2, editable: false, editing: true }));
+  assert.match(correcting, /name="title"/);
+  assert.doesNotMatch(correcting, /-type-label/);
+  assert.match(render(h(LessonContentEditorView, { lessonId: textLessonId, type: "TEXT", editable: false, configured: true })), />Inhoud bewerken<\/button>/);
+  for (const type of ["TASK", "PDF"] as const) {
+    assert.doesNotMatch(render(h(LessonContentEditorView, { lessonId: textLessonId, type, editable: false, configured: true })), />Inhoud bewerken<\/button>/);
+  }
   assert.doesNotMatch(publishedMarkup, /Module toevoegen|Les toevoegen|Les bewerken|Les verwijderen|Module verwijderen|Move up|Move down|Cursus publiceren|<textarea|<select/);
   assert.doesNotMatch(publishedMarkup, new RegExp(`href="/courses/${courseId}/preview"`));
 });
 
 test("publish control asks for confirmation and maps safe local titles and truncated issues", () => {
   const prompt = render(h(CoursePublishControlView, { published: false }));
-  assert.match(prompt, /Publiceren vergrendelt de cursusinhoud/);
+  assert.match(prompt, /Na publicatie staat de opbouw vast/);
   assert.match(prompt, />Cursus publiceren<\/button>/);
   const confirmation = render(h(CoursePublishControlView, { published: false, confirming: true }));
   assert.match(confirmation, /Cursus publiceren\?/);
-  assert.match(confirmation, /Na publicatie staan de modules en lessen vast\./);
+  assert.match(confirmation, /Na publicatie kun je alleen titels en lestekst nog verbeteren\./);
   assert.deepEqual(JSON.parse(publishCourseRequest().body), {});
   assert.equal(publishCourseRequest().method, "POST");
   assert.equal(publishCourseRequest().credentials, "same-origin");
