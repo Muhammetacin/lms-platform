@@ -268,6 +268,8 @@ model Lesson {
   type           LessonType
   position       Int
   textContent    String?
+  /// Opmaak van een TEXT-les (zie lesson-rich-text.ts); textContent is dan de platte tekst die hieruit is afgeleid.
+  richContent    Json?
   contentUrl     String?
   /// LMS-131: beoordelingscriteria voor de leraar bij een TASK-les (nooit zichtbaar voor leerlingen).
   taskCriteria   String[]   @default([])
@@ -282,6 +284,7 @@ model Lesson {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   upload LessonUpload?
+  images LessonImage[]
 
   @@unique([id, organizationId])
   @@unique([moduleId, position])
@@ -295,6 +298,18 @@ model LessonUpload {
   altText String?
   bytes Bytes
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+/// Afbeelding in de opgemaakte tekst van een les.
+model LessonImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  lessonId  String   @db.Uuid
+  mediaType String
+  bytes     Bytes
+  createdAt DateTime @default(now())
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
 }
 
 enum TaskSubmissionStatus {

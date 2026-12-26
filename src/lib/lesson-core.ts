@@ -8,6 +8,7 @@ import {
 } from "./learner-history-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import { parseLessonRichText, richTextToPlain, type RichDoc } from "./lesson-rich-text.ts";
 
 export const lessonTypes = ["TEXT", "VIDEO", "PDF", "IMAGE", "LINK", "QUIZ", "TASK"] as const;
 export type LessonTypeValue = (typeof lessonTypes)[number];
@@ -18,20 +19,23 @@ export type LessonRecord = {
   type: LessonType;
   position: number;
   textContent: string | null;
+  richContent?: unknown;
   contentUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
 
-export type LessonSummary = Omit<LessonRecord, "textContent" | "contentUrl">;
+export type LessonSummary = Omit<LessonRecord, "textContent" | "richContent" | "contentUrl">;
 export type LessonDetail = Omit<LessonSummary, "type"> & {
   type: LessonType;
-  content: { text: string | null } | { url: string | null } | null;
+  content: LessonTextContent | { url: string | null } | null;
 };
+/** `rich` staat er alleen als de tekst opmaak heeft. */
+export type LessonTextContent = { text: string | null; rich?: RichDoc };
 
 export type LessonCreate = { title: string; type: LessonTypeValue };
 export type LessonUpdate = { title?: string; type?: LessonTypeValue };
-export type LessonContentInput = { textContent: string | null; contentUrl: string | null };
+export type LessonContentInput = { textContent: string | null; richContent: RichDoc | null; contentUrl: string | null };
 
 export type LessonMutation<T> =
   | { kind: "ok"; value: T }
@@ -179,21 +183,32 @@ export function parseLessonUrl(value: unknown): ParsedLessonUrl {
 export function parseLessonContent(type: LessonType, body: unknown): LessonContentInput | null {
   if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
   const input = body as Record<string, unknown>;
+  if (type === "TEXT" && Object.keys(input).length === 1 && Object.hasOwn(input, "richText")) {
+    const richContent = parseLessonRichText(input.richText);
+    if (!richContent) return null;
+    const textContent = richTextToPlain(richContent).trim() || null;
+    return { textContent, richContent: textContent ? richContent : null, contentUrl: null };
+  }
   if (isTextLesson(type)) {
     if (Object.keys(input).length !== 1 || !Object.hasOwn(input, "text")) return null;
     const parsed = parseLessonTextContent(input.text);
-    return parsed.valid ? { textContent: parsed.value, contentUrl: null } : null;
+    return parsed.valid ? { textContent: parsed.value, richContent: null, contentUrl: null } : null;
   }
   if (type === "QUIZ") return null;
   if (Object.keys(input).length !== 1 || !Object.hasOwn(input, "url")) return null;
   const parsed = parseLessonUrl(input.url);
-  return parsed.valid ? { textContent: null, contentUrl: parsed.value } : null;
+  return parsed.valid ? { textContent: null, richContent: null, contentUrl: parsed.value } : null;
+}
+
+export function toLessonText(text: string | null, richContent: unknown): LessonTextContent {
+  const rich = richContent ? parseLessonRichText(richContent) : null;
+  return rich ? { text, rich } : { text };
 }
 
 export function toLessonDetail(lesson: LessonRecord): LessonDetail {
-  const { textContent, contentUrl, ...summary } = lesson;
+  const { textContent, richContent, contentUrl, ...summary } = lesson;
   if (lesson.type === "QUIZ") return { ...summary, content: null };
-  if (isTextLesson(lesson.type)) return { ...summary, content: { text: textContent } };
+  if (isTextLesson(lesson.type)) return { ...summary, content: toLessonText(textContent, richContent) };
   return { ...summary, content: { url: contentUrl } };
 }
 

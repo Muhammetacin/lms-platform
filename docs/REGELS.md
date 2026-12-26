@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.17, 26 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.18, 26 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -123,6 +123,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 ### 5.1 Cursus en publiceren
 - Een cursus bestaat uit modules met lessen en is eerst een **concept**.
 - Publiceren kan alleen als: er minstens één module is, elke module minstens één les heeft, elke les inhoud heeft (tekst, of een geldige https-link/bestand) en elke quizles minstens één vraag heeft.
+- **Tekstles met opmaak** (sinds v2.0.18): de leraar maakt de tekst op met koppen, vet, cursief, drie kleuren, lijsten, centreren, een kader, https-links en afbeeldingen. Een afbeelding krijgt een beschrijving, of de leraar kiest "Alleen versiering". Kademe verkleint ze tot hoogstens 1600 pixels en haalt locatie en toestelgegevens weg; hoogstens 30 per les. Wie de les mag openen, mag ook de afbeeldingen zien. Een afbeelding die niet meer in de tekst staat, wordt bij het opslaan gewist. Oude tekstlessen blijven zoals ze zijn. De AI leest alleen de tekst en de beschrijvingen, niet de afbeeldingen zelf. Een opdracht heeft gewone tekst zonder opmaak.
 - Een cursus met **AI-inhoud** kan pas gepubliceerd worden als een schoolbeheerder of de directeur die inhoud heeft goedgekeurd. Nieuwe AI-inhoud zet de goedkeuring terug.
 - Bij een gepubliceerde cursus liggen modules en lessen vast; alleen titel en beschrijving kunnen nog wijzigen. Om de inhoud te wijzigen zet je de cursus terug naar concept.
 - Een gepubliceerde cursus kan niet verwijderd worden; eerst terug naar concept.
@@ -324,7 +325,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - **Recht op inzage** (#169): elk lid downloadt op zijn profiel (leerling: Mijn profiel) al zijn gegevens van de huidige school als JSON-bestand (`/api/learn/export`). De school doet dat voor een lid, bijvoorbeeld op vraag van een ouder, met de knop **Gegevens downloaden** op het profiel in het beheer: dezelfde rechten als dat lid beheren (een leraar alleen voor leerlingen). Elke download door de school komt in het auditlog ("Gegevens gedownload"). Wachtwoord-hashes en tokens staan nooit in de download.
 
 - **Alle gegevens van een school downloaden** (sinds v1.5.0, #259): de directeur en de platformbeheerder downloaden op het dashboard (`/admin`, **Schoolgegevens downloaden**) alles van de school als één zipbestand. Zo kan een school haar gegevens meenemen als het contract stopt.
-  - **Inhoud**: lijsten voor Excel (leden, klassen, cursussen, cursustoegang, afgeronde lessen, quizresultaten, opdrachten, certificaten en cursusbadges, klasbadges, klasboek, meldingen, auditlog) in de taal van wie downloadt, dezelfde gegevens als JSON met alle quizvragen en antwoorden, de lesbestanden en de profielfoto's. Ook gedeactiveerde leden en gearchiveerde klassen zitten erin.
+  - **Inhoud**: lijsten voor Excel (leden, klassen, cursussen, cursustoegang, afgeronde lessen, quizresultaten, opdrachten, certificaten en cursusbadges, klasbadges, klasboek, meldingen, auditlog) in de taal van wie downloadt, dezelfde gegevens als JSON met alle quizvragen en antwoorden, de lesbestanden (ook de afbeeldingen in tekstlessen) en de profielfoto's. Ook gedeactiveerde leden en gearchiveerde klassen zitten erin.
   - **Niet erin**: wachtwoorden, sessies, uitnodigings- en herstellinks, screenshots bij meldingen, en wat alleen voor de platformbeheerder is (interne notities, prioriteit en planning van meldingen, verbruik, model en budget van de AI).
   - Elke download komt in het auditlog ("Alle gegevens van de school gedownload"). Valt de verbinding weg, dan breekt de download af; een half bestand telt nooit als geslaagd.
   - Een inactieve school kan alleen de platformbeheerder nog downloaden, een gearchiveerde school niemand tot ze is teruggezet.

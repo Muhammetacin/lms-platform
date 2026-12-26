@@ -155,7 +155,7 @@ test("004 lesson types, content persistence, ordering, and delete confirmation",
   await page.reload();
   const textAfterReload = lessonCard(page, "Text lesson renamed");
   await textAfterReload.getByRole("button", { name: "Inhoud bewerken" }).click();
-  await expect(lessonContentInput(page)).toHaveValue("First line\nSecond line");
+  await expect(lessonContentInput(page)).toContainText(/First line\s*Second line/);
   await page.getByRole("button", { name: "Annuleren" }).click();
   await videoAfterReload.getByRole("button", { name: "Inhoud bewerken" }).click();
   await expect(lessonResourceInput(page)).toHaveValue("https://media.example.test/intro.mp4");
@@ -180,7 +180,7 @@ test("005 lesson type confirmation cancels safely and accepts exactly one metada
   await expect(typeLesson.getByRole("combobox", { name: "Type", exact: true })).toHaveText("Tekst");
   await page.getByRole("button", { name: "Annuleren", exact: true }).click();
   await typeLesson.getByRole("button", { name: "Inhoud bewerken" }).click();
-  await expect(lessonContentInput(page)).toHaveValue("Keep this text until acceptance.");
+  await expect(lessonContentInput(page)).toHaveText("Keep this text until acceptance.");
   await page.getByRole("button", { name: "Annuleren" }).click();
   expect(patches).toHaveLength(0);
 
@@ -345,9 +345,9 @@ test("006 preview preserves order and plain text while keeping resources as safe
   await expect(page.getByRole("heading", { name: "Preview module one" })).toBeVisible();
   await expect(page.locator(".preview-module h3").nth(0)).toContainText("Preview module one");
   await expect(page.locator(".preview-module h3").nth(1)).toContainText("Preview module two");
-  await expect(page.getByText(unsafeText, { exact: true })).toBeVisible();
+  for (const line of unsafeText.split("\n")) await expect(page.locator(".lesson-rich-text").first()).toContainText(line);
   expect(await page.evaluate(() => (window as Window & { __lms087Xss?: boolean }).__lms087Xss)).toBeUndefined();
-  await expect(page.locator(".preview-text script, .preview-text img")).toHaveCount(0);
+  await expect(page.locator(".lesson-rich-text script, .lesson-rich-text img")).toHaveCount(0);
   const external = page.getByRole("link", { name: "Open bron" });
   await expect(external).toHaveAttribute("href", "https://media.example.test/course.mp4");
   await expect(external).toHaveAttribute("target", "_blank");
@@ -649,15 +649,15 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
   await content.fill("This content must survive a failed save.");
   await page.keyboard.press("Escape");
   await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Verder bewerken" }).click();
-  await expect(content).toHaveValue("This content must survive a failed save.");
+  await expect(content).toHaveText("This content must survive a failed save.");
   await contentDialog.getByRole("button", { name: "Annuleren" }).click();
   await page.getByRole("dialog", { name: "Wijzigingen verwerpen?" }).getByRole("button", { name: "Verder bewerken" }).click();
-  await expect(content).toHaveValue("This content must survive a failed save.");
+  await expect(content).toHaveText("This content must survive a failed save.");
 
   await page.context().setOffline(true);
   await contentDialog.getByRole("button", { name: "Lesinhoud opslaan" }).click();
   await expect(contentDialog.getByRole("alert")).toBeVisible();
-  await expect(content).toHaveValue("This content must survive a failed save.");
+  await expect(content).toHaveText("This content must survive a failed save.");
   await expect(page.getByRole("status").filter({ hasText: "Lesinhoud opgeslagen" })).toHaveCount(0);
   await page.context().setOffline(false);
 

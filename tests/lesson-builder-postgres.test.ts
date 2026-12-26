@@ -238,6 +238,24 @@ test("PostgreSQL Lesson Builder covers scoped CRUD, content constraints, seriali
     assertNoStore(setText);
     const sameTypePatch = await ownerA.PATCH(request("PATCH", { type: "TEXT" }), courseIds.main, moduleIds.main, first.id);
     assert.deepEqual((await json<{ lesson: { content: unknown } }>(sameTypePatch)).lesson.content, { text: "  First line\nSecond line  " });
+
+    // Opgemaakte tekst: de platte tekst wordt afgeleid, een vreemde afbeelding geweigerd en een weggehaalde gewist.
+    const image = (lessonId: string) => db.lessonImage.create({ data: { lessonId, mediaType: "image/png", bytes: Buffer.from("x") } });
+    const [used, unused] = [await image(first.id), await image(first.id)];
+    const elsewhere = await createViaApi(ownerA, courseIds.main, moduleIds.main, "Andere les", "TEXT");
+    const foreignImage = await image(elsewhere.id);
+    const richText = (imageId: string) => ({ richText: { type: "doc", content: [
+      { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Kop" }] }, { type: "image", attrs: { imageId, alt: "Zee", width: "full" } },
+    ] } });
+    assert.equal((await ownerA.PUT_CONTENT(request("PUT", richText(foreignImage.id)), courseIds.main, moduleIds.main, first.id)).status, 400);
+    const rich = await ownerA.PUT_CONTENT(request("PUT", richText(used.id)), courseIds.main, moduleIds.main, first.id);
+    const richBody = (await json<{ lesson: { content: { text: string; rich: { content: unknown[] } } } }>(rich)).lesson.content;
+    assert.equal(richBody.text, "Kop\n\n🖼 Zee");
+    assert.equal(richBody.rich.content.length, 2);
+    assert.deepEqual((await db.lessonImage.findMany({ where: { id: { in: [used.id, unused.id, foreignImage.id] } }, select: { id: true } })).map(({ id }) => id).sort(), [used.id, foreignImage.id].sort());
+    await ownerA.DELETE(request("DELETE", {}), courseIds.main, moduleIds.main, elsewhere.id);
+    assert.equal(await db.lessonImage.count({ where: { id: foreignImage.id } }), 0);
+
     const clearedText = await ownerA.PUT_CONTENT(request("PUT", { text: " \n\t " }), courseIds.main, moduleIds.main, first.id);
     assert.deepEqual((await json<{ lesson: { content: unknown } }>(clearedText)).lesson.content, { text: null });
     const explicitNullText = await ownerA.PUT_CONTENT(request("PUT", { text: null }), courseIds.main, moduleIds.main, first.id);
@@ -251,9 +269,12 @@ test("PostgreSQL Lesson Builder covers scoped CRUD, content constraints, seriali
       assertNoStore(response);
     }
 
+    const again = await image(first.id);
+    await ownerA.PUT_CONTENT(request("PUT", richText(again.id)), courseIds.main, moduleIds.main, first.id);
     const typeChange = await ownerA.PATCH(request("PATCH", { type: "VIDEO" }), courseIds.main, moduleIds.main, first.id);
     assert.equal(typeChange.status, 200);
     assert.deepEqual((await json<{ lesson: { content: unknown } }>(typeChange)).lesson.content, { url: null });
+    assert.equal(await db.lessonImage.count({ where: { lessonId: first.id } }), 0, "another type drops the formatting and its images");
     const setVideo = await ownerA.PUT_CONTENT(request("PUT", { url: "  https://video.example.test/watch?v=1  " }), courseIds.main, moduleIds.main, first.id);
     assert.equal((await json<{ lesson: { content: { url: string } } }>(setVideo)).lesson.content.url, "https://video.example.test/watch?v=1");
     for (const [index, type] of ["PDF", "IMAGE", "LINK"].entries()) {

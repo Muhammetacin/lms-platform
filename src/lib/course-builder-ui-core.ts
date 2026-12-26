@@ -1,3 +1,4 @@
+import type { RichDoc } from "./lesson-rich-text.ts";
 import { interfaceText, type InterfaceLanguage } from "./interface-language.ts";
 import { isTextLesson, lessonTypes, type LessonTypeValue } from "./lesson-core.ts";
 import type { CourseBuilderData } from "./course-builder-core.ts";
@@ -184,9 +185,9 @@ export function deleteLessonRequest(confirmLearnerHistory = false): JsonRequestO
 }
 
 export function updateLessonContentRequest(
-  value: { type: "TEXT"; text: string | null } | { type: "VIDEO" | "PDF" | "IMAGE" | "LINK"; url: string | null },
+  value: { type: "TEXT"; text: string | null } | { type: "TEXT"; richText: RichDoc } | { type: "VIDEO" | "PDF" | "IMAGE" | "LINK"; url: string | null },
 ): JsonRequestOptions {
-  return jsonRequest("PUT", value.type === "TEXT" ? { text: value.text } : { url: value.url });
+  return jsonRequest("PUT", "richText" in value ? { richText: value.richText } : value.type === "TEXT" ? { text: value.text } : { url: value.url });
 }
 
 export function publishCourseRequest(): JsonRequestOptions {

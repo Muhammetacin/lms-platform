@@ -131,3 +131,59 @@ test("a course serves uploaded images, playable video and private document downl
     await otherContext.close();
   }
 });
+
+test("a teacher formats a text lesson with an image and only learners of the course see it", async ({ page, browser, baseURL, e2e }) => {
+  test.setTimeout(90_000);
+  await login(page, e2e.users.adminA);
+  const { courseId } = await createCourse(page, `Opmaak ${crypto.randomUUID().slice(0, 8)}`);
+  const courseApi = `/api/organizations/courses/${courseId}`;
+  await addModule(page, "Opmaak");
+  const lessonId = await addLesson(page, "Opmaak", "Opgemaakte les", "TEXT");
+  await lessonCard(page, "Opgemaakte les").getByRole("button", { name: "Inhoud bewerken" }).click();
+  const dialog = page.getByRole("dialog", { name: "Lesinhoud bewerken" });
+  const content = dialog.getByRole("textbox", { name: "Lesinhoud", exact: true });
+  await expect(content).toBeFocused();
+  await dialog.getByRole("button", { name: "Kop", exact: true }).click();
+  await page.keyboard.type("De zee");
+  await expect(content.getByRole("heading", { name: "De zee" })).toBeVisible();
+  await page.keyboard.press("Enter");
+
+  await dialog.getByRole("button", { name: "Afbeelding", exact: true }).click();
+  await dialog.getByLabel("Bestand", { exact: true }).setInputFiles({ name: "zee.png", mimeType: "image/png", buffer: tinyPng });
+  await dialog.getByRole("button", { name: "Invoegen" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Beschrijf de afbeelding");
+  await dialog.getByLabel("Wat is er te zien?").fill("Golven op zee");
+  await dialog.getByRole("button", { name: "Invoegen" }).click();
+  await expect(content.getByRole("img", { name: "Golven op zee" })).toBeVisible();
+
+  // Escape in de werkbalk gaat terug naar de tekst en sluit de lade niet.
+  await page.keyboard.press("Alt+F10");
+  await expect(dialog.getByRole("button", { name: "Kop", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(content).toBeFocused();
+  await dialog.getByRole("button", { name: "Lesinhoud opslaan" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
+
+  const learnerContext = await browser.newContext({ baseURL });
+  try {
+    const learner = await learnerContext.newPage();
+    await login(learner, e2e.users.memberA);
+    await page.goto(`/courses/${courseId}/preview`);
+    const source = (await page.getByRole("img", { name: "Golven op zee" }).getAttribute("src"))!;
+    expect((await learner.request.get(source)).status()).toBe(404);
+    const list = await apiRequest(page, "/api/organizations/employees", "GET");
+    const member = (list.body as { employees: { id: string; email: string }[] }).employees.find(({ email }) => email === e2e.users.memberA.email)!;
+    expect((await apiRequest(page, `${courseApi}/assignments`, "PUT", { type: "member", targetId: member.id })).status).toBe(200);
+    await learner.goto(`/learn/courses/${courseId}/lessons/${lessonId}`);
+    await expect(learner.getByRole("heading", { name: "De zee", level: 2 })).toBeVisible();
+    await expect.poll(() => learner.getByRole("img", { name: "Golven op zee" }).evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1);
+    // Een gepubliceerde les ligt vast, ook voor afbeeldingen.
+    const refused = await page.request.post(`/api/courses/${courseId}/lesson-images/${lessonId}`, {
+      headers: { "Content-Type": "application/octet-stream", Origin: new URL(page.url()).origin }, data: tinyPng,
+    });
+    expect(refused.status()).toBe(409);
+  } finally {
+    await learnerContext.close();
+  }
+});
