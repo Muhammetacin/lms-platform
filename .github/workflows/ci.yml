@@ -202,7 +202,8 @@ jobs:
             engines: chromium firefox
             projects: --project=chrome --project=edge --project=firefox --project=android
           - name: Safari, iPhone, iPad
-            os: macos-latest
+            # Intel-Mac: voor de arm64-Macs (macos-latest) had GitHub op 26-12-2026 urenlang geen plaats.
+            os: macos-15-intel
             engines: chromium webkit
             projects: --project=safari --project=iphone --project=ipad
     runs-on: ${{ matrix.os }}
