@@ -2,9 +2,13 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
-## v2.0.16 — 2026-12-26
+## v2.0.17 — 2026-12-26
 
 - Voor het bouwen zelf: Claude heeft twee vaste werkwijzen, "PR klaarmaken" en "Schermafbeeldingen bijwerken". CI controleert of het versienummer overal gelijk is en draait nu ook de rekentests van de rapporten. In de app verandert niets.
+
+## v2.0.16 — 2026-12-26
+
+- Een quizles waar leerlingen al pogingen voor deden, kan niet meer van soort veranderen. Vroeger verdwenen de quiz en alle pogingen dan zonder waarschuwing over het werk van leerlingen.
 
 ## v2.0.15 — 2026-12-26
 

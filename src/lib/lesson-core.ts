@@ -42,6 +42,7 @@ export type LessonMutation<T> =
   | { kind: "invalid_position" }
   | { kind: "invalid_content" }
   | { kind: "quiz_content_not_available" }
+  | { kind: "quiz_has_attempts" }
   | { kind: "learner_history"; impact: LearnerHistoryImpact };
 
 export type LessonRead<T> =
@@ -224,6 +225,7 @@ function mutationResponse<T>(result: LessonMutation<T>, wrap: (value: T) => unkn
     case "invalid_position": return invalidRequest();
     case "invalid_content": return invalidRequest();
     case "quiz_content_not_available": return quizContentUnavailable();
+    case "quiz_has_attempts": return json({ error: "quiz_has_attempts" }, 409);
     case "learner_history": return learnerHistoryResponse("learner_history_confirmation_required", result.impact);
   }
 }

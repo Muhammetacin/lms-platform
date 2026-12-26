@@ -210,6 +210,12 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
         });
         if (!existing) return result<LessonRecord>("lesson_not_found");
 
+        const leavesQuiz = existing.type === "QUIZ" && input.type !== undefined && input.type !== "QUIZ";
+        // Een ander type wist de quiz met alle pogingen; dat mag alleen via verwijderen, met de waarschuwing van #66.
+        if (leavesQuiz && await transaction.quizAttempt.count({ where: { organizationId, quiz: { lessonId } } }) > 0) {
+          return result<LessonRecord>("quiz_has_attempts");
+        }
+
         const data = { ...input } as { title?: string; type?: LessonType; textContent?: null; contentUrl?: null };
         if (input.type !== undefined && input.type !== existing.type) {
           data.textContent = null;
@@ -221,7 +227,7 @@ export function createPrismaLessonStore(db: PrismaClient): LessonStore {
           data,
         });
         if (updated.count !== 1) return result<LessonRecord>("lesson_not_found");
-        if (existing.type === "QUIZ" && input.type !== undefined && input.type !== "QUIZ") {
+        if (leavesQuiz) {
           await transaction.quiz.deleteMany({ where: { lessonId, organizationId } });
         }
         const lesson = await getRecord(transaction, organizationId, moduleId, lessonId);

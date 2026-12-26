@@ -71,10 +71,9 @@ export function LessonEditor({
       return;
     }
     const result = typeChange.result;
-    if (result?.ok) {
-      setEditing(false);
-      setProposedType(null);
-    }
+    if (result?.ok) setEditing(false);
+    // Ook na een fout: de melding staat in het venster onder de bevestiging.
+    if (result) setProposedType(null);
   }
 
   async function deleteLesson() {

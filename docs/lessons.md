@@ -24,7 +24,7 @@ PostgreSQL enforces `(moduleId, organizationId) → CourseModule(id, organizatio
 
 The stable `Lesson_type_content_consistency_check` constraint allows draft content to be null while preventing content fields that do not match `type`. `TEXT` forbids a URL, `VIDEO`/`PDF`/`IMAGE`/`LINK` forbid text, and `QUIZ` stores questions in the separate Quiz relation.
 
-`LessonType` contains `TEXT`, `VIDEO`, `PDF`, `IMAGE`, `LINK`, `QUIZ`, and `TASK` (a practical task that the teacher reviews, see [ADR-119](decisions/ADR-119-course-tasks.md)). Create requires an explicit exact enum value and accepts no initial content. A type change clears both content fields in the same Course-locked transaction. A same-type update preserves existing content.
+`LessonType` contains `TEXT`, `VIDEO`, `PDF`, `IMAGE`, `LINK`, `QUIZ`, and `TASK` (a practical task that the teacher reviews, see [ADR-119](decisions/ADR-119-course-tasks.md)). Create requires an explicit exact enum value and accepts no initial content. A type change clears both content fields in the same Course-locked transaction. A `QUIZ` lesson with learner attempts refuses a type change with `409 quiz_has_attempts`. A same-type update preserves existing content.
 
 `TEXT` is source text, not trusted HTML. The API preserves surrounding formatting whitespace, normalizes CRLF/CR to LF, turns blank text into `null`, allows ordinary tabs and newlines, rejects other controls and unpaired surrogates, and limits content to 100,000 Unicode code points. Future rendering must escape it safely; that rendering belongs to LMS-024.
 

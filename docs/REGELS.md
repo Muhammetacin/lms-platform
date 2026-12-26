@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.15, 26 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.16, 26 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -134,6 +134,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - **Leerhistoriek** = afgeronde lessen, ingeleverde opdrachten (met beoordeling), quizpogingen, inschrijvingen en uitgereikte badges of certificaten. XP wordt daaruit berekend.
 - Een les, module of cursus **zonder** leerhistoriek verwijdert een leraar gewoon.
 - **Met** leerhistoriek mogen alleen de directeur, de schoolbeheerder en de platformbeheerder verwijderen. Eerst verschijnt een waarschuwing met wat er verloren gaat (aantal leerlingen, afgeronde lessen, opdrachten, quizpogingen, inschrijvingen, bewijzen). Een leraar ziet alleen die uitleg.
+- Een **quizles waar leerlingen al pogingen voor deden**, kan niet meer van soort veranderen (sinds v2.0.16), want dan zouden de quiz en alle pogingen verdwijnen. Maak een nieuwe les, of verwijder de quizles met de waarschuwing hierboven.
 - Bij een **cursus** volgt een tweede bevestiging: de cursusnaam precies overtypen.
 - Na bevestigen verdwijnt alles echt, ook de XP die ermee verdiend is. Dit komt in het auditlog.
 - Een **nieuwe les** in een cursus die een leerling al had afgerond, maakt de cursus weer onvolledig; een behaald certificaat of badge blijft.
