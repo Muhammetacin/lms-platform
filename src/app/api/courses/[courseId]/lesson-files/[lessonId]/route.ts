@@ -37,10 +37,13 @@ export function GET(request: Request, context: Context) {
     const { db } = await import("@/lib/db");
     const file = await db.lessonUpload.findFirst({
       where: { lessonId, lesson: { organizationId, module: { course: { id: courseId, organizationId, AND: courseAccess } } } },
-      select: { name: true, mediaType: true, bytes: true },
+      select: { name: true, mediaType: true, downloadable: true, bytes: true },
     });
     if (!file) return empty(404);
     const download = new URL(request.url).searchParams.has("download") || file.mediaType.startsWith("application/") && file.mediaType !== "application/pdf";
+    // De leraar kan downloaden van een PDF uitzetten. Het venster in de les haalt hem dan nog op, een eigen tabblad niet.
+    if (tenant.role === "MEMBER" && file.mediaType === "application/pdf" && !file.downloadable
+      && (download || request.headers.get("sec-fetch-dest") === "document")) return empty(403);
     const headers = new Headers({
       ...privateHeaders,
       "Accept-Ranges": "bytes",
@@ -108,6 +111,23 @@ async function mutate(request: Request, context: Context, remove: boolean) {
       }
       return empty(204);
     });
+  });
+}
+
+/** Mogen leerlingen deze PDF downloaden? Mag ook bij een gepubliceerde cursus: de inhoud verandert niet. */
+export async function PATCH(request: Request, context: Context) {
+  if (!isTrustedAuthRequest(request)) return empty(403);
+  return withLesson(context, async ({ organizationId }, { courseId, lessonId }) => {
+    await requireOrganizationPermission(organizationId, "MANAGE_COURSES");
+    const body: unknown = await request.json().catch(() => null);
+    const downloadable = body && typeof body === "object" && "downloadable" in body ? body.downloadable : null;
+    if (typeof downloadable !== "boolean") return empty(400);
+    const { db } = await import("@/lib/db");
+    const { count } = await db.lessonUpload.updateMany({
+      where: { lessonId, mediaType: "application/pdf", lesson: { organizationId, module: { courseId } } },
+      data: { downloadable },
+    });
+    return empty(count ? 204 : 404);
   });
 }
 

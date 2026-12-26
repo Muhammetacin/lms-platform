@@ -3310,7 +3310,7 @@ h1 {
   margin: 12px 0;
 }
 
-.lesson-upload-view :is(img, video, object) {
+.lesson-upload-view :is(img, video) {
   display: block;
   max-width: 100%;
   border-radius: 12px;
@@ -3322,9 +3322,81 @@ h1 {
   object-fit: contain;
 }
 
-.lesson-upload-view object {
+.course-builder-dialog--document {
+  width: min(1100px, calc(100% - 32px));
+  height: calc(100dvh - 32px);
+  max-height: none;
+}
+
+.course-builder-dialog--document .course-builder-dialog__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+
+.pdf-viewer {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.pdf-viewer__tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--k-color-border);
+}
+
+.pdf-viewer__tools span {
+  min-width: 48px;
+  text-align: center;
+}
+
+.pdf-viewer__pages {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  background: var(--k-color-surface-2);
+}
+
+.pdf-viewer__pages > p {
+  padding: 24px;
+  text-align: center;
+}
+
+.pdf-viewer__page {
+  position: relative;
+  margin: 0;
+  padding: 12px;
+}
+
+.pdf-viewer__page canvas {
+  display: block;
   width: 100%;
-  height: clamp(260px, 65vh, 720px);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.pdf-viewer__page figcaption {
+  padding-top: 6px;
+  color: var(--k-color-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .course-builder-dialog--document {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
 }
 
 .lesson-upload-view figcaption {

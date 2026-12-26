@@ -107,8 +107,31 @@ test("a course serves uploaded images, playable video and private document downl
     expect(partial.status()).toBe(206);
     expect(await partial.body()).toEqual(uploads[1].bytes.subarray(0, 18));
     await learner.goto(lessonPath(2));
-    await expect(learner.locator("object[type='application/pdf']")).toBeVisible();
+    await learner.getByRole("button", { name: "Document bekijken" }).click();
+    const viewer = learner.getByRole("dialog", { name: "handout.pdf" });
+    await expect(viewer.getByText("Bladzijde 1 van 1")).toBeVisible();
+    // De tekst komt pas na het tekenen; er moet ook echt inkt op het blad staan.
+    await expect(viewer.locator(".pdf-viewer__page .visually-hidden")).not.toBeEmpty();
+    expect(await viewer.locator("canvas").evaluate((canvas: HTMLCanvasElement) =>
+      canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 0 && value < 128))).toBe(true);
+    await viewer.getByRole("button", { name: "Groter" }).click();
+    await expect(viewer.getByRole("status")).toHaveText("150%");
+    await learner.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
     await expect(learner.getByRole("link", { name: "Document downloaden" })).toHaveCount(1);
+    // De leraar zet downloaden uit terwijl de cursus gepubliceerd is.
+    await page.goto(`/admin/courses/${courseId}`);
+    const allowDownload = page.getByRole("switch", { name: "Leerlingen mogen downloaden" });
+    await expect(allowDownload).toHaveCount(1);
+    await allowDownload.click();
+    await expect(allowDownload).toHaveAttribute("aria-checked", "false");
+    await learner.reload();
+    await expect(learner.getByRole("button", { name: "Document bekijken" })).toBeVisible();
+    await expect(learner.getByRole("link", { name: "Document downloaden" })).toHaveCount(0);
+    expect((await learner.request.get(`${assets[2]}?download=1`)).status()).toBe(403);
+    expect((await learner.request.get(assets[2]!, { headers: { "Sec-Fetch-Dest": "document" } })).status()).toBe(403);
+    expect((await learner.request.get(assets[2]!)).status()).toBe(200);
+    expect((await page.request.get(`${assets[2]}?download=1`)).status()).toBe(200);
     await learner.goto(lessonPath(3));
     const downloads = learner.getByRole("link", { name: "Document downloaden" });
     await expect(downloads).toHaveCount(1);

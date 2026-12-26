@@ -8,6 +8,9 @@
 /out/
 /src/generated/prisma/
 
+# pdf.js, gekopieerd door scripts/copy-pdfjs.mjs
+/public/pdfjs/
+
 # Build output
 /build/
 /dist/

@@ -1,11 +1,12 @@
 {
   "name": "lms-platform",
-  "version": "2.0.18",
+  "version": "2.0.19",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
+    "predev": "node scripts/copy-pdfjs.mjs",
     "dev": "next dev",
-    "prebuild": "prisma generate",
+    "prebuild": "prisma generate && node scripts/copy-pdfjs.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -145,6 +146,7 @@
     "@tiptap/starter-kit": "3.35.3",
     "csv-parse": "7.0.3",
     "next": "16.5.1",
+    "pdfjs-dist": "6.5.438",
     "pg": "^8.23.1",
     "qrcode-generator": "2.0.4",
     "react": "19.3.1",

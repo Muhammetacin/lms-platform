@@ -296,6 +296,8 @@ model LessonUpload {
   name String
   mediaType String
   altText String?
+  /// Alleen voor een PDF: mag een leerling hem downloaden?
+  downloadable Boolean @default(true)
   bytes Bytes
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 }

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import type { Locator, Page } from "@playwright/test";
 import { readVisualEnvironment } from "../visual/support/environment.ts";
 import { visualRoles } from "../visual/support/pages.ts";
@@ -85,4 +86,30 @@ test.describe("schoolbeheerder", () => {
       await expect(picker).not.toHaveAttribute("open");
     });
   }
+
+  test("een PDF lezen in een venster boven de les", async ({ page, hasTouch, baseURL }) => {
+    const headers = { Origin: new URL(baseURL!).origin };
+    const create = async (path: string, data: object) => {
+      const response = await page.request.post(`/api/organizations/courses${path}`, { headers, data });
+      expect(response.status()).toBe(201);
+      return response.json();
+    };
+    const { course } = await create("", { title: `PDF lezen ${crypto.randomUUID().slice(0, 8)}`, description: null });
+    const { module } = await create(`/${course.id}/modules`, { title: "Slides", description: null });
+    const { lesson } = await create(`/${course.id}/modules/${module.id}/lessons`, { title: "Les 1", type: "PDF" });
+    const upload = await page.request.put(`/api/courses/${course.id}/lesson-files/${lesson.id}?name=slides.pdf`, {
+      headers: { ...headers, "Content-Type": "application/octet-stream" }, data: await readFile("tests/e2e/fixtures/lesson-media/handout.pdf"),
+    });
+    expect(upload.status()).toBe(204);
+
+    await page.goto(`/courses/${course.id}/preview`, { waitUntil: "networkidle" });
+    await press(page.getByRole("button", { name: "Document bekijken" }), hasTouch);
+    const viewer = page.getByRole("dialog", { name: "slides.pdf" });
+    await expect(viewer.getByText("Bladzijde 1 van 1")).toBeVisible();
+    await expect(viewer.locator(".pdf-viewer__page .visually-hidden")).toHaveText("LMS lesson");
+    expect(await viewer.locator("canvas").evaluate((canvas: HTMLCanvasElement) =>
+      canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 0 && value < 128))).toBe(true);
+    await press(viewer.getByRole("button", { name: "Sluit slides.pdf" }), hasTouch);
+    await expect(viewer).toHaveCount(0);
+  });
 });

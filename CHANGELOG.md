@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.19 — 2026-12-26
+
+- Een PDF in een les opent nu in een venster in Kademe, ook op een telefoon: alle bladzijden onder elkaar, met knoppen voor groter en kleiner. Vroeger bleef de PDF leeg. De leraar kiest per PDF met een schakelaar of leerlingen hem mogen downloaden.
+
 ## v2.0.18 — 2026-12-26
 
 - Een tekstles maak je nu op zoals in Word: koppen, vet, cursief, kleur, lijsten, centreren, een kader, links en afbeeldingen tussen de tekst. De leerling ziet de les zoals de leraar ze opmaakt. Bestaande tekstlessen blijven werken.
