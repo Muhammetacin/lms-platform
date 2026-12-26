@@ -8,7 +8,7 @@ const handlers = createLessonHandlers({
   requireTenantContext,
   requirePermission: requireOrganizationPermission,
   isTrustedRequest: isTrustedAuthRequest,
-  readBody: (request) => readJsonBody(request, 512 * 1024),
+  readBody: (request) => readJsonBody(request, 1024 * 1024),
   store: lessonStore,
 });
 

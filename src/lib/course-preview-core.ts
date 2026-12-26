@@ -1,5 +1,5 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
-import { isTextLesson } from "./lesson-core.ts";
+import { isTextLesson, toLessonText, type LessonTextContent } from "./lesson-core.ts";
 import type { CourseAwardKind, CourseStatus, LessonType } from "../generated/prisma/enums.ts";
 import { isCourseId } from "./course-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
@@ -12,6 +12,7 @@ export type CoursePreviewLessonRecord = {
   type: LessonType;
   position: number;
   textContent: string | null;
+  richContent?: unknown;
   contentUrl: string | null;
   upload?: LessonUploadInfo | null;
   quizConfigured?: boolean;
@@ -43,7 +44,7 @@ export type CoursePreviewLesson = {
   title: string;
   type: LessonType;
   position: number;
-  content: { text: string | null } | { url: string | null } | null;
+  content: LessonTextContent | { url: string | null } | null;
   upload?: LessonUploadInfo;
   quizConfigured?: boolean;
 };
@@ -89,7 +90,7 @@ export function toCoursePreview(record: CoursePreviewRecord): CoursePreview {
         ...(lesson.quizConfigured === undefined ? {} : { quizConfigured: lesson.quizConfigured }),
         ...(lesson.upload ? { upload: lesson.upload } : {}),
         content: isTextLesson(lesson.type)
-          ? { text: lesson.textContent }
+          ? toLessonText(lesson.textContent, lesson.richContent)
           : lesson.type === "QUIZ"
             ? null
             : { url: lesson.contentUrl },

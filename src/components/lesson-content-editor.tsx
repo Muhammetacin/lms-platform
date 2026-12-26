@@ -2,6 +2,7 @@
 
 import { interfaceText } from "@/lib/interface-language";
 import { useInterfaceLanguage } from "@/components/interface-language";
+import dynamic from "next/dynamic";
 import { useState, type FormEvent } from "react";
 import { isTextLesson } from "@/lib/lesson-core";
 import type { CoursePreviewLesson } from "@/lib/course-preview-core";
@@ -11,6 +12,13 @@ import { useCourseBuilderMutation } from "@/components/use-course-builder-mutati
 import { LessonUploadView } from "@/components/lesson-upload-view";
 import { acceptsLessonFile, isUploadLesson, lessonFilePath, lessonFileRules } from "@/lib/lesson-upload-core";
 import { FilePicker } from "@/components/file-picker";
+import { parseLessonRichText, plainToRichText, richTextToPlain } from "@/lib/lesson-rich-text";
+
+// De editor is groot; hij laadt pas als een leraar een tekstles bewerkt.
+const LessonRichTextEditor = dynamic(() => import("@/components/lesson-rich-text-editor").then((module) => module.LessonRichTextEditor), {
+  ssr: false,
+  loading: () => <div className="rich-editor rich-editor--loading" aria-busy="true" />,
+});
 
 function lessonText(lesson: CoursePreviewLesson): string {
   return lesson.content && "text" in lesson.content ? lesson.content.text ?? "" : "";
@@ -76,10 +84,12 @@ export function LessonContentEditor({
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [source, setSource] = useState<"link" | "file">("link");
   const [fileDirty, setFileDirty] = useState(false);
+  /** De gewijzigde opgemaakte tekst; null zolang de leraar niets aanpaste. */
+  const [richDraft, setRichDraft] = useState<unknown>(null);
   const rules = isUploadLesson(lesson.type) ? lessonFileRules[lesson.type] : null;
   const canUpload = isUploadLesson(lesson.type) && acceptsLessonFile(lesson.type);
   const filePath = lessonFilePath(courseId, lesson.id);
-  const dirty = text !== savedText || url !== savedUrl || fileDirty;
+  const dirty = text !== savedText || url !== savedUrl || fileDirty || richDraft !== null;
   const contentPath = `/api/organizations/courses/${encodeURIComponent(courseId)}/modules/${encodeURIComponent(moduleId)}/lessons/${encodeURIComponent(lesson.id)}/content`;
 
   async function saveFile(file?: File, altText = "") {
@@ -123,6 +133,25 @@ export function LessonContentEditor({
         return;
       }
       await saveFile(file, altText);
+      return;
+    }
+    if (lesson.type === "TEXT") {
+      if (richDraft === null) {
+        setEditing(false);
+        return;
+      }
+      const richText = parseLessonRichText(richDraft);
+      if (!richText) {
+        setFieldError(t("De lesinhoud is te lang (maximaal 100.000 tekens) of bevat iets dat niet kan. Maak de tekst korter of wis de opmaak.", "Ders içeriği çok uzun (en fazla 100.000 karakter) veya desteklenmeyen bir öğe içeriyor. Metni kısaltın veya biçimi temizleyin."));
+        return;
+      }
+      const result = await mutation.run(contentPath, updateLessonContentRequest({ type: "TEXT", richText }));
+      if (result?.ok) {
+        const savedValue = richTextToPlain(richText).trim();
+        setDraft((current) => ({ ...current, text: savedValue, savedText: savedValue, configured: Boolean(savedValue) }));
+        setRichDraft(null);
+        setEditing(false);
+      }
       return;
     }
     if (isTextLesson(lesson.type)) {
@@ -224,6 +253,15 @@ export function LessonContentEditor({
           {lesson.upload ? removeFileButton : null}
         </div>
       ) : null}
+      richTextField={lesson.type === "TEXT" ? (labelId, describedBy) => (
+        <LessonRichTextEditor courseId={courseId} lessonId={lesson.id} labelId={labelId} describedBy={describedBy} disabled={mutation.pending}
+          initial={lesson.content && "rich" in lesson.content && lesson.content.rich ? lesson.content.rich : plainToRichText(savedText)}
+          onChange={(doc) => {
+            setRichDraft(doc);
+            setFieldError(null);
+            mutation.setErrorMessage(null);
+          }} />
+      ) : undefined}
       filePreview={lesson.upload ? <LessonUploadView language={language} courseId={courseId} lessonId={lesson.id} upload={lesson.upload} /> : null}
       onEdit={() => {
         setDraft((current) => ({ ...current, text: current.savedText, url: current.savedUrl }));
@@ -231,6 +269,7 @@ export function LessonContentEditor({
         mutation.setErrorMessage(null);
         setSource(lesson.upload && canUpload ? "file" : "link");
         setFileDirty(false);
+        setRichDraft(null);
         setEditing(true);
       }}
       onClose={() => {
@@ -239,6 +278,7 @@ export function LessonContentEditor({
         setFieldError(null);
         mutation.setErrorMessage(null);
         setFileDirty(false);
+        setRichDraft(null);
       }}
       onSubmit={saveContent}
       onTextChange={(value) => {

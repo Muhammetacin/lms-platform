@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "2.0.17",
+  "version": "2.0.18",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -106,7 +106,7 @@
     "test:course:db": "node --conditions=react-server --experimental-strip-types --test tests/course-postgres.test.ts",
     "test:course-module": "node --experimental-strip-types --test tests/course-module.test.ts",
     "test:course-module:db": "node --conditions=react-server --experimental-strip-types --test tests/course-module-postgres.test.ts",
-    "test:lesson-builder": "node --experimental-strip-types --test tests/lesson-builder.test.ts",
+    "test:lesson-builder": "node --experimental-strip-types --test tests/lesson-builder.test.ts tests/lesson-rich-text.test.ts",
     "test:lesson-builder:db": "node --conditions=react-server --experimental-strip-types --test tests/lesson-builder-postgres.test.ts",
     "test:course-publishing": "node --experimental-strip-types --test tests/course-publishing.test.ts",
     "test:course-publishing:db": "node --conditions=react-server --experimental-strip-types --test tests/course-publishing-postgres.test.ts",
@@ -139,6 +139,10 @@
     "@anthropic-ai/sdk": "1.21.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/react": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
     "csv-parse": "7.0.3",
     "next": "16.5.1",
     "pg": "^8.23.1",

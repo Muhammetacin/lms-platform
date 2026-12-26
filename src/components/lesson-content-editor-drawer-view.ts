@@ -27,6 +27,7 @@ export function LessonContentEditorDrawerView({
   sourceChoice,
   sourceNote,
   fileFields,
+  richTextField,
   filePreview,
   onEdit,
   onClose,
@@ -54,6 +55,8 @@ export function LessonContentEditorDrawerView({
   sourceChoice?: ReactNode;
   sourceNote?: ReactNode;
   fileFields?: ReactNode;
+  /** Editor met opmaak voor een tekstles; zonder deze prop blijft het een gewoon tekstvak (opdracht). */
+  richTextField?: (labelId: string, describedBy: string | undefined) => ReactNode;
   filePreview?: ReactNode;
   onEdit?(): void;
   onClose?(): void;
@@ -103,7 +106,9 @@ export function LessonContentEditorDrawerView({
     h(CourseBuilderDialog, {
       open: editing,
       title: isTextLesson(type) ? t("Lesinhoud bewerken", "Ders içeriğini düzenle") : t(`Bron bewerken · ${lessonTypeLabels[type]}`, "Kaynağı düzenle"),
-      description: sourceChoice ? t("Kies een HTTPS-link of upload een bestand voor deze les.", "Bu ders için bir HTTPS bağlantısı seçin veya dosya yükleyin.") : t("Bewerk de tekst of de HTTPS-link van deze les.", "Dersin metnini veya HTTPS bağlantısını düzenleyin."),
+      description: sourceChoice ? t("Kies een HTTPS-link of upload een bestand voor deze les.", "Bu ders için bir HTTPS bağlantısı seçin veya dosya yükleyin.") : type === "TEXT"
+        ? t("Leerlingen zien de les zoals je ze hier opmaakt.", "Öğrenciler dersi burada biçimlendirdiğiniz gibi görür.")
+        : t("Bewerk de tekst of de HTTPS-link van deze les.", "Dersin metnini veya HTTPS bağlantısını düzenleyin."),
       size: "drawer",
       dirty,
       pending,
@@ -118,8 +123,8 @@ export function LessonContentEditorDrawerView({
         sourceNote,
         fileFields ?? (isTextLesson(type)
           ? h("div", { className: "form-field lesson-content-field" },
-              h("label", { htmlFor: fieldId }, type === "TASK" ? t("Taakinstructies", "Görev talimatları") : t("Lesinhoud", "Ders içeriği")),
-              h("textarea", {
+              h("label", richTextField ? { id: `${fieldId}-label` } : { htmlFor: fieldId }, type === "TASK" ? t("Taakinstructies", "Görev talimatları") : t("Lesinhoud", "Ders içeriği")),
+              richTextField ? richTextField(`${fieldId}-label`, errorMessage ? errorId : undefined) : h("textarea", {
                 id: fieldId,
                 name: "text",
                 rows: 12,
@@ -129,7 +134,9 @@ export function LessonContentEditorDrawerView({
                 "aria-describedby": errorMessage ? errorId : undefined,
                 "aria-invalid": errorMessage ? "true" : undefined,
               }),
-              h("p", { className: "form-hint" }, t("Platte tekst · maximaal 100.000 tekens", "Düz metin · en fazla 100.000 karakter")),
+              h("p", { className: "form-hint" }, richTextField
+                ? t("Maximaal 100.000 tekens. Van de tekst naar de werkbalk: Alt+F10.", "En fazla 100.000 karakter. Metinden araç çubuğuna: Alt+F10.")
+                : t("Platte tekst · maximaal 100.000 tekens", "Düz metin · en fazla 100.000 karakter")),
               errorMessage ? h("p", { className: "field-error", id: errorId }, errorMessage) : null,
             )
           : h("div", { className: "form-field" },
