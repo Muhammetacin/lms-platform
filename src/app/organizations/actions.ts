@@ -4,9 +4,11 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/auth-server";
+import { db } from "@/lib/db";
 import { changeOrganization, type OrganizationChange } from "@/lib/organization-directory";
 import { organizationMembershipStore } from "@/lib/organization-membership-store";
 import { isOrganizationId, organizationSelectionCookie } from "@/lib/organization-selection";
+import { wipeOrganization } from "@/lib/organization-wipe";
 import { parseOrganizationSettingsUpdate } from "@/lib/organization-settings-core";
 
 async function setSelection(id: string) {
@@ -18,13 +20,13 @@ async function setSelection(id: string) {
   });
 }
 
-function parseChange(operation: FormDataEntryValue | null, id: unknown, submittedName: unknown): OrganizationChange | null {
+function parseChange(operation: FormDataEntryValue | null, id: unknown, submittedName: unknown): OrganizationChange | { kind: "wipe"; id: string; confirmation: string } | null {
   const name = parseOrganizationSettingsUpdate({ name: submittedName })?.name;
   if (operation === "create" && name) return { kind: "create", name };
   if (!isOrganizationId(id)) return null;
   if (operation === "rename" && name) return { kind: "rename", id, name };
-  if (operation === "archive" && typeof submittedName === "string" && submittedName.length <= 240) {
-    return { kind: "archive", id, confirmation: submittedName };
+  if ((operation === "archive" || operation === "wipe") && typeof submittedName === "string" && submittedName.length <= 240) {
+    return { kind: operation, id, confirmation: submittedName };
   }
   if (operation === "deactivate" || operation === "reactivate") return { kind: operation, id };
   if (operation === "restore") return { kind: "restore", id };
@@ -51,7 +53,9 @@ export async function saveOrganization(form: FormData) {
 
   const change = parseChange(form.get("operation"), form.get("organizationId"), form.get("name"));
   if (!change) return "invalid";
-  const result = await changeOrganization(user.id, change).catch(() => {
+  const result = await (change.kind === "wipe"
+    ? wipeOrganization(db, user.id, change.id, change.confirmation)
+    : changeOrganization(user.id, change)).catch(() => {
     console.error("Organization management request could not be completed.");
     return "unavailable" as const;
   });
@@ -60,7 +64,7 @@ export async function saveOrganization(form: FormData) {
     revalidatePath("/organizations");
     return "created";
   }
-  if (result === "renamed" || result === "archived" || result === "restored" || result === "deactivated" || result === "reactivated"
+  if (result === "renamed" || result === "archived" || result === "restored" || result === "wiped" || result === "deactivated" || result === "reactivated"
     || result === "classbook_enabled" || result === "classbook_disabled") {
     revalidatePath("/organizations");
   }

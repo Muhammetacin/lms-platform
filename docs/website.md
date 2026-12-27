@@ -35,7 +35,7 @@ pnpm test:website
 | --- | --- |
 | `NEXT_PUBLIC_WEBSITE_URL` (bv. `https://voorbeeld.be`) | Zoekmachines wordt gevraagd de website over te slaan |
 | `NEXT_PUBLIC_WEBSITE_LOGIN_URL` (aanmeldpagina van de app) | Er staat geen link Inloggen |
-| `NEXT_PUBLIC_WEBSITE_FORM_URL` (ontvangt het demoformulier) | Het formulier zegt dat er nog niets verstuurd is |
+| `NEXT_PUBLIC_WEBSITE_FORM_URL` (ontvangt het demoformulier) | In plaats van het formulier staat het mailadres contact@kademe.online |
 
 Het formulier stuurt een POST met JSON: `name`, `school`, `email`, `phone`, `size` (`50`, `150`, `300`, `500` of `501` voor meer dan 500) en `language` (`tr` of `nl`). Een antwoord uit de 200-reeks telt als gelukt.
 

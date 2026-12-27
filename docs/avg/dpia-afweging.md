@@ -11,11 +11,11 @@
 | Grootschalige verwerking | Nee (nu) | Eén school in de pilot. |
 | Nieuwe technologie | Gedeeltelijk | AI-assistent, maar zonder leerlinggegevens. |
 | Systematische monitoring | Nee | Geen tracking, geen camerabeelden. |
-| Bijzondere gegevens | Nee, in principe | Godsdienstonderwijs als lesinhoud is geen persoonsgegeven; vermijd notities over geloofsovertuiging of gezondheid van een leerling. |
+| Bijzondere gegevens | **Ja, waarschijnlijk** | Lidmaatschap van een religieuze school of een badge voor een surah kan iets zeggen over iemands geloof (art. 9 AVG). Een jurist bepaalt welke uitzondering geldt. Vermijd notities over geloof of gezondheid. |
 
 ## Conclusie
 
-Twee criteria zijn van toepassing (kinderen en scoring). Volgens de richtsnoeren is een DPIA dan **waarschijnlijk nodig**. Advies: de school maakt een korte DPIA vóór de start, met deze maatregelen als basis:
+Minstens twee criteria zijn van toepassing (kinderen en scoring), en waarschijnlijk een derde (bijzondere gegevens). Volgens de richtsnoeren is een DPIA dan **waarschijnlijk nodig**. Advies: de school maakt een korte DPIA vóór de start, met deze maatregelen als basis:
 
 - Scorebord en profiel alleen binnen de eigen klas, beloningen tonen staat standaard uit; een leerling kan geen gegevens van andere scholen zien.
 - Geen leerlinggegevens naar de AI.

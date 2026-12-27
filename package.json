@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "2.0.26",
+  "version": "2.0.27",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -91,6 +91,7 @@
     "test:school-export:db": "node --conditions=react-server --experimental-strip-types --test tests/school-export-postgres.test.ts",
     "test:audit-log:db": "node --conditions=react-server --experimental-strip-types --test tests/audit-log-postgres.test.ts",
     "test:platform-admin": "node --experimental-strip-types --test tests/platform-admin.test.ts tests/platform-start.test.ts tests/two-factor.test.ts",
+    "test:organization-wipe:db": "node --experimental-strip-types --test tests/organization-wipe-postgres.test.ts",
     "test:platform-admin:db": "node --conditions=react-server --experimental-strip-types --test tests/platform-admin-postgres.test.ts tests/platform-admin-create-postgres.test.ts tests/two-factor-postgres.test.ts",
     "test:class-badge": "node --experimental-strip-types --test tests/class-badge.test.ts",
     "test:classbook": "node --experimental-strip-types --test tests/classbook.test.ts tests/classbook-api.test.ts",

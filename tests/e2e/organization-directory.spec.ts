@@ -207,6 +207,22 @@ test("only platform administrators can create, remove and restore organizations"
     ]);
 
     await page.goto("/organizations");
+    await openRowMenu(page, name);
+    await card.getByRole("button", { name: `School verwijderen: ${name}` }).click();
+    await confirm.fill(name);
+    await remove.getByRole("button", { name: "Verwijderen bevestigen" }).click();
+    await expect(archived.getByText(name, { exact: true })).toBeVisible();
+    await openRowMenu(page, name);
+    await archived.getByRole("button", { name: `School definitief wissen: ${name}` }).click();
+    const wipe = page.getByRole("dialog", { name: "School definitief wissen" });
+    await expect(wipe.getByRole("button", { name: "Definitief wissen", exact: true })).toBeDisabled();
+    await wipe.getByRole("textbox", { name: "Typ de schoolnaam ter bevestiging" }).fill(name);
+    await assertNoHorizontalOverflow(page);
+    await wipe.getByRole("button", { name: "Definitief wissen", exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("School definitief gewist.");
+    await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+    expect((await db.query('SELECT 1 FROM "Course" WHERE id = $1', [courseId])).rowCount).toBe(0);
+
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.locator(".user-menu summary").click();
     await page.locator(".user-menu").getByRole("button", { name: "Türkçe" }).click();
