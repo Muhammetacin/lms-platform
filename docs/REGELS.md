@@ -68,6 +68,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 ### 1.3 Wie komt waar terecht
 - Een **leerling** komt na het aanmelden in de leeromgeving (`/learn`).
 - Een **leraar, schoolbeheerder of directeur** komt in het beheer (`/admin`). Een leraar ziet het menu Rapportage niet.
+- Wie zonder aanmelding een link naar een pagina in de leeromgeving of het beheer opent, komt na het aanmelden op die pagina (sinds v2.0.26). De gewone rechten blijven gelden, en het werkt alleen voor pagina's binnen Kademe.
 - Alleen een actief lid met de rol leerling kan cursussen volgen, XP verdienen en op het scorebord staan. Personeel leert dus niet mee.
 
 ### 1.4 Rollen wijzigen

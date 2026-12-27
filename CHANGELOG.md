@@ -2,6 +2,12 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.26 — 2026-12-27
+
+- Vanaf de tweede vraag van een quiz staan de knoppen op een telefoon weer netjes onder elkaar.
+- Bij het activeren van een account en het kiezen van een nieuw wachtwoord staat nu ook de knop "Toon wat je typt". Een foutmelding verschijnt pas als je het veld verlaat, niet al na de eerste letter.
+- Wie een link naar een les of een andere pagina opent en nog niet aangemeld is, komt na het aanmelden op die pagina en niet meer op de startpagina.
+
 ## v2.0.25 — 2026-12-27
 
 - Een knop die je even niet kunt gebruiken, toont niet langer het laadsymbool van de muis. Dat symbool verscheen op alle pagina's, ook als er niets aan het laden was.

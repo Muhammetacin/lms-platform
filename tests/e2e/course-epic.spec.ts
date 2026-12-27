@@ -32,7 +32,7 @@ test("001 authentication, protected pages, and credential handling", async ({ pa
   await expect(page).not.toHaveURL(new RegExp(e2e.users.ownerA.password));
 
   await page.goto("/admin/courses");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Fadmin%2Fcourses$/);
   await login(page, e2e.users.ownerA);
   await expect(page.getByRole("heading", { name: "Welkom terug" })).toBeVisible();
   await expect(page.getByRole("banner").getByText(e2e.organizationA.name)).toBeVisible();
@@ -457,7 +457,7 @@ test("010 logout invalidates access to admin and previously visited course pages
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
   await page.goto(`/admin/courses/${course.courseId}`);
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(new RegExp(`/login\\?next=%2Fadmin%2Fcourses%2F${course.courseId}$`));
   await expect(page.getByText(e2e.organizationA.name)).toHaveCount(0);
 });
 

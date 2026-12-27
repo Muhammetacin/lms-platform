@@ -6,7 +6,7 @@ import { LanguagePicker, useInterfaceLanguage } from "@/components/interface-lan
 import { LoginFormView } from "@/components/login-form-view";
 import { createLoginRequest, loginErrorMessage } from "@/lib/login-form-core";
 
-export function LoginForm() {
+export function LoginForm({ destination }: { destination: string }) {
   const language = useInterfaceLanguage();
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -51,7 +51,7 @@ export function LoginForm() {
         return;
       }
 
-      router.replace("/");
+      router.replace(destination);
       router.refresh();
     } catch {
       setErrorCode("unknown");
