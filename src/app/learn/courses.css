@@ -1128,7 +1128,11 @@
 
 @media (max-width: 640px) {
   .quiz-step-actions {
-    flex-direction: column-reverse;
+    flex-flow: column-reverse nowrap;
+  }
+
+  .quiz-step-actions > * {
+    flex: none;
   }
 }
 

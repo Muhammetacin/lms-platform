@@ -10,6 +10,15 @@ test("guests visiting the root or learner portal are redirected to sign-in", asy
   }
 });
 
+test("a guest who opens a page inside Kademe continues there after signing in", async ({ page, e2e }) => {
+  await page.goto("/learn/profile");
+  await expect(page).toHaveURL(/\/login\?next=%2Flearn%2Fprofile$/);
+  await page.getByLabel("E-mailadres").fill(e2e.users.memberA.email);
+  await page.getByLabel("Wachtwoord", { exact: true }).fill(e2e.users.memberA.password);
+  await page.getByRole("button", { name: "Aanmelden" }).click();
+  await expect(page).toHaveURL(/\/learn\/profile$/);
+});
+
 test("active members reach their learner home without access to administration", async ({ page, e2e }) => {
   await login(page, e2e.users.memberA);
   await expect(page.getByRole("heading", { name: "Mijn cursussen", level: 2 })).toBeVisible();

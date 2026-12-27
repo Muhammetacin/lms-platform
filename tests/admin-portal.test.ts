@@ -11,6 +11,7 @@ import {
   AdminShellView,
   LogoutButtonView,
 } from "../src/components/admin-portal-view.ts";
+import { parseLoginDestination } from "../src/lib/login-destination.ts";
 import { LoginFormView } from "../src/components/login-form-view.ts";
 import {
   AuthorizationError,
@@ -89,9 +90,17 @@ test("login submits JSON to the existing endpoint and maps errors without accoun
   assert.equal(loginErrorMessage("unexpected"), "Aanmelden is mislukt. Probeer het opnieuw.");
 
   const source = await readFile(new URL("../src/app/login/login-form.tsx", import.meta.url), "utf8");
-  assert.match(source, /router\.replace\("\/"\)/);
+  assert.match(source, /router\.replace\(destination\)/);
   assert.match(source, /router\.refresh\(\)/);
   assert.doesNotMatch(source, /localStorage|sessionStorage|console\.(log|error)/);
+});
+
+test("after signing in only pages inside Kademe are accepted as destination", () => {
+  for (const page of ["/learn/profile", "/admin/klasboek?week=2027-03-15"]) assert.equal(parseLoginDestination(page), page);
+  for (const other of [undefined, ["/learn/profile"], "", "/", "/learn", "/login", "/api/learn/export", "//evil.example/learn/x", "/\\evil.example/learn/x",
+    "https://evil.example/learn/x", "/learn/..//evil.example", "/learn/../api/auth/logout", "javascript:alert(1)"]) {
+    assert.equal(parseLoginDestination(other), null);
+  }
 });
 
 test("logout calls the existing JSON endpoint and exposes a real sign-out control", () => {

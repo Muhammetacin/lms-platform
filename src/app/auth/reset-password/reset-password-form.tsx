@@ -5,6 +5,7 @@ import { interfaceText } from "@/lib/interface-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AuthAlert, AuthHeading, AuthLayout } from "@/components/auth-layout";
 import { KIllustration } from "@/components/kademe-ui";
+import { NewPasswordFields } from "@/components/new-password-fields";
 import { UiIcon } from "@/components/ui-icon";
 
 type ViewState = "loading" | "ready" | "invalid" | "expired" | "used" | "complete" | "error";
@@ -113,37 +114,9 @@ export default function ResetPasswordForm() {
 
         {state === "ready" && (
           <form className="auth-form k-auth-form activation-form" onSubmit={submit}>
-            <label htmlFor="reset-password">{t("Nieuw wachtwoord", "Yeni parola")}</label>
-            <input
-              id="reset-password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              minLength={12}
-              maxLength={1024}
-              required
-              value={password}
-              onChange={(event) => { setPassword(event.target.value); setFormError(""); }}
-            />
-            <label htmlFor="reset-confirm-password">{t("Bevestig je wachtwoord", "Parolanızı doğrulayın")}</label>
-            <input
-              id="reset-confirm-password"
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              minLength={12}
-              maxLength={1024}
-              required
-              value={confirmPassword}
-              onChange={(event) => { setConfirmPassword(event.target.value); setFormError(""); }}
-            />
-            <p className="activation-hint">{t("Gebruik minstens 12 tekens. Je wachtwoord wordt veilig opgeslagen.", "En az 12 karakter kullanın. Parolanız güvenli biçimde saklanır.")}</p>
-            {password !== confirmPassword && confirmPassword.length > 0 && (
-              <p className="activation-error" role="alert">{t("De wachtwoorden komen niet overeen.", "Parolalar eşleşmiyor.")}</p>
-            )}
-            {password.length > 0 && [...password].length < 12 && (
-              <p className="activation-error" role="alert">{t("Gebruik minstens 12 tekens.", "En az 12 karakter kullanın.")}</p>
-            )}
+            <NewPasswordFields idPrefix="reset" label={t("Nieuw wachtwoord", "Yeni parola")} password={password} confirmPassword={confirmPassword}
+              onPassword={(value) => { setPassword(value); setFormError(""); }}
+              onConfirmPassword={(value) => { setConfirmPassword(value); setFormError(""); }} />
             {formError && <p className="activation-error" role="alert">{formError}</p>}
             <button type="submit" disabled={submitting || password !== confirmPassword || [...password].length < 12}>
               {submitting ? t("Opslaan…", "Kaydediliyor…") : t("Wachtwoord opslaan", "Parolayı kaydet")}

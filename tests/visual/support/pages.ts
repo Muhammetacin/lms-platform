@@ -189,6 +189,16 @@ export const visualPages: VisualPage[] = [
       await page.locator(".quiz-option").first().click();
     },
   },
+  {
+    // Vanaf vraag 2 staan er twee knoppen.
+    name: "quiz-tweede-vraag", role: "leerling-halverwege", path: currentQuizHref,
+    prepare: async (page) => {
+      await page.locator(".quiz-start-button").click();
+      await page.locator(".quiz-option").first().click();
+      await page.getByRole("button", { name: "Volgende vraag" }).click();
+      await page.getByRole("button", { name: "Vorige vraag" }).waitFor();
+    },
+  },
   { name: "quiz-resultaat", role: "leerling-halverwege", path: doneQuizHref },
   // v1.4.15 (#212): profiel van een klasgenoot en de uitleg van een behaalde trofee.
   { name: "klasgenoot-profiel", role: "leerling", path: classmateHref },
