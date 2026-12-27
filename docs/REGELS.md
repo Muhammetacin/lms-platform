@@ -32,7 +32,7 @@ Schooltaal: in de code en de database heten de begrippen anders. De vertaling:
 - **Tweestapslogin** (sinds v1.6.3, #268): de platformbeheerder zet op `/platform/security` (vak op Platform › Start) een tweede stap aan. Aanmelden vraagt dan na het wachtwoord een code van 6 cijfers uit een app op de telefoon. Elke code werkt één keer. Er zijn 8 **reservecodes** (eenmalig getoond, elk één keer bruikbaar). Aanzetten meldt alle andere toestellen af; uitzetten vraagt het wachtwoord én een code. Meer dan 5 foute codes binnen 5 minuten geeft een wachttijd. Moet **aanstaan vóór de eerste echte leerling** in Kademe staat; zolang hij uit staat, blijft het vak bij Te doen. Telefoon én reservecodes kwijt: `pnpm db:reset-two-factor` op de server (zie `docs/authentication.md`). Andere rollen hebben geen tweede stap.
 - Alleen de platformbeheerder kan iemand tot **directeur** benoemen of een directeur een andere rol geven.
 - Al zijn acties komen in het auditlog van de betreffende school.
-- Een school definitief wissen kan niemand (nog niet gebouwd).
+- Alleen de platformbeheerder kan een school **definitief wissen** (sinds v2.0.27), en alleen als ze gearchiveerd is (zie hoofdstuk 2).
 
 ### 1.2 Rollen binnen een school
 Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een andere rol hebben. De rollen staan in een rangorde: directeur > schoolbeheerder > leraar > leerling. Een hogere rol mag alles wat een lagere rol mag (behalve leren als leerling, zie 1.3).
@@ -84,7 +84,8 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - Een school heeft een naam (2 tot 120 tekens). Alleen de directeur en de platformbeheerder kunnen de naam wijzigen (sinds v1.2.13; de schoolbeheerder niet meer). De directeur doet dat onder **Schoolgegevens** op het dashboard (`/admin`); de wijziging komt in het auditlog.
 - Een school is **actief**, **inactief** of **gearchiveerd**:
   - Inactief: leden kunnen de school niet meer openen; alleen de platformbeheerder nog wel. Weer activeren kan.
-  - Gearchiveerd: niemand kan de school openen, ook de platformbeheerder niet, tot hij haar terugzet. Archiveren vraagt de exacte schoolnaam als bevestiging.
+  - Gearchiveerd: niemand kan de school openen, ook de platformbeheerder niet, tot hij haar terugzet. Archiveren vraagt de exacte schoolnaam als bevestiging. In de app heet dit "School verwijderen".
+  - **Definitief gewist** (sinds v2.0.27): de platformbeheerder wist een gearchiveerde school na het overtypen van de exacte naam. Alles van de school verdwijnt, ook het auditlog. Accounts van leden die in geen andere school zitten, verdwijnen mee; wie nog in een andere school zit en de platformbeheerder houden hun account. Dit kan niet ongedaan gemaakt worden. In een back-up van de database, als die er is, blijven de gegevens staan tot die back-up vervalt.
 - Alle gegevens zijn strikt per school gescheiden. Een verzoek naar gegevens van een andere school krijgt hetzelfde antwoord als "bestaat niet".
 - Bron: `src/lib/organization-directory.ts`, `src/lib/platform-admin-access.ts`.
 

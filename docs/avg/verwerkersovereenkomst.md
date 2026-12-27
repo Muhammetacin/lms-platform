@@ -14,7 +14,7 @@ Kademe stelt het leerplatform Kademe ter beschikking van de school. Daarbij verw
 - **Betrokkenen**: leerlingen, leraren, schoolbeheerders en de directeur van de school.
 - **Gegevens**: naam, e-mailadres, rol, klas, optioneel telefoonnummer, functie, groep en leerlingnummer; profielfoto (optioneel); leervoortgang, quizantwoorden en -scores, ingediende opdrachten en feedback, aanwezigheid en opmerkingen in het klasboek (als de school dat gebruikt), XP, trofeeën, badges en certificaten; de keuze om beloningen aan de klas te tonen; de bevestiging van de privacyverklaring (versie en tijdstip); inloggegevens (wachtwoord alleen als versleutelde hash); auditlog van acties van beheerders; meldingen met eventuele screenshots.
 - **Doel**: het aanbieden van lessen, het opvolgen van leervoortgang, het toekennen van badges en certificaten, en het beheer van het platform. Niets anders.
-- **Geen bijzondere gegevens**: de school zet geen gegevens over gezondheid, godsdienst of andere bijzondere categorieën (art. 9 AVG) in vrije tekstvelden, tenzij nodig voor het onderwijs en vooraf afgesproken. Lesinhoud over godsdienst is geen persoonsgegeven.
+- **Bijzondere gegevens**: dat een leerling bij deze school hoort of een badge voor een surah kreeg, kan iets zeggen over geloof. De school bepaalt welke uitzondering van art. 9 AVG daarvoor geldt [jurist]. Verder zet de school geen gegevens over gezondheid, godsdienst of andere bijzondere categorieën (art. 9 AVG) in vrije tekstvelden, tenzij nodig voor het onderwijs en vooraf afgesproken. Lesinhoud over godsdienst is geen persoonsgegeven.
 
 ## 3. Verplichtingen van Kademe
 1. Verwerkt de gegevens alleen op schriftelijke instructie van de school (deze overeenkomst en het gebruik van het platform gelden als instructie).
@@ -55,5 +55,5 @@ Opgemaakt te [plaats] op [datum], in twee exemplaren.
 - Rechten per rol (leerling, leraar, schoolbeheerder, directeur); één platformbeheerder. Leerlingen zien van klasgenoten alleen naam, klas en level, tenzij de leerling zelf zijn beloningen toont.
 - Auditlog van beheeracties, 1 jaar bewaard.
 - Uploads gecontroleerd op type en inhoud, privé en niet in de cache.
-- Dagelijkse back-ups bij de hostingprovider; jaarlijkse herstelproef (#45).
+- Dagelijkse back-ups bij de hostingprovider; jaarlijkse herstelproef (#45). [Nog niet waar op 27 december 2026: aanzetten en testen vóór ondertekening.]
 - Afhankelijkheden worden opgevolgd op bekende lekken (beveiligingsaudit december 2026).

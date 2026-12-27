@@ -11,7 +11,7 @@ import { Section } from "./sections";
 
 type Size = "" | "50" | "150" | "300" | "500" | "501";
 type Field = "name" | "school" | "email" | "size";
-type Outcome = "open" | "sending" | "sent" | "failed" | "offline";
+type Outcome = "open" | "sending" | "sent" | "failed";
 
 const fieldOrder: Field[] = ["name", "school", "email", "size"];
 
@@ -24,13 +24,24 @@ export function DemoSection({ t }: { t: Translate }) {
           <h2 className="l-h2">{t("Bekijk Kademe samen met ons.", "Kademe'yi birlikte inceleyelim.")}</h2>
           <p className="l-lead l-mt">{t("In een online demo lopen we alles met u door, in het Nederlands of het Turks. Daarna helpen we uw school van dichtbij op weg.", "Çevrim içi demoda her şeyi Hollandaca veya Türkçe olarak birlikte gözden geçiririz. Ardından okulunuza başlangıçta yakından yardımcı oluruz.")}</p>
         </div>
-        <div className="k-card"><DemoForm t={t} /></div>
+        <div className="k-card">{demoFormUrl ? <DemoForm t={t} url={demoFormUrl} /> : <DemoContact t={t} />}</div>
       </div>
     </Section>
   );
 }
 
-function DemoForm({ t }: { t: Translate }) {
+/** Zolang het formulier uitstaat: rechtstreeks mailen, zodat niemand iets invult dat niet verstuurd wordt. */
+function DemoContact({ t }: { t: Translate }) {
+  return (
+    <div className="l-form">
+      <h3 className="l-h3">{t("Vraag een demo aan", "Demo isteyin")}</h3>
+      <p>{t("Stuur ons een e-mail met de naam van uw school en het aantal leerlingen. We antwoorden om een moment af te spreken.", "Okulunuzun adını ve öğrenci sayısını yazarak bize e-posta gönderin. Uygun bir zaman belirlemek için yanıt veririz.")}</p>
+      <a className="primary-action ui-action-with-icon" href={`mailto:${contactEmail}`}><UiIcon name="mail" />{contactEmail}</a>
+    </div>
+  );
+}
+
+function DemoForm({ t, url }: { t: Translate; url: string }) {
   const [errors, setErrors] = useState<ReadonlySet<Field>>(new Set());
   const [size, setSize] = useState<Size>("");
   const [demoLanguage, setDemoLanguage] = useState<string>(defaultLanguage);
@@ -60,13 +71,9 @@ function DemoForm({ t }: { t: Translate }) {
       document.getElementById(`demo-${missing[0]}`)?.focus();
       return;
     }
-    if (!demoFormUrl) {
-      setOutcome("offline");
-      return;
-    }
     setOutcome("sending");
     try {
-      const response = await fetch(demoFormUrl, {
+      const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: text("name"), school: text("school"), email: text("email"), phone: text("phone"), size, language: demoLanguage }),
@@ -132,9 +139,8 @@ function DemoForm({ t }: { t: Translate }) {
         <UiIcon name="mail" />{outcome === "sending" ? t("Bezig met versturen", "Gönderiliyor") : t("Vraag een demo aan", "Demo isteyin")}
       </button>
       {outcome === "failed" ? <p className="field-error" role="alert"><UiIcon name="alert" /><span>{t("Versturen is niet gelukt. Uw gegevens staan er nog; probeer het opnieuw.", "Gönderilemedi. Bilgileriniz duruyor; lütfen tekrar deneyin.")}</span></p> : null}
-      {outcome === "offline" ? <p className="k-note" data-tone="info" role="status"><UiIcon name="info" /><span>{t("Demo's aanvragen kan binnenkort. Er is nu nog niets verstuurd.", "Demo talebi yakında mümkün olacak. Şu anda hiçbir şey gönderilmedi.")}</span></p> : null}
       <p className="form-hint">{t("We gebruiken deze gegevens alleen om uw aanvraag te beantwoorden.", "Bu bilgileri yalnızca talebinizi yanıtlamak için kullanırız.")}</p>
-      {demoFormUrl ? <FormPrivacy t={t} /> : null}
+      <FormPrivacy t={t} />
     </form>
   </>;
 }

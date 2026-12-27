@@ -7,7 +7,6 @@ Dit is een lijst met ideeën die we in de toekomst misschien bouwen. Zolang een 
 | Datum | Idee | Waarom | Stand |
 | --- | --- | --- | --- |
 | 2026-12-12 | **Auditlog archiveren** voordat de regels na 1 jaar gewist worden, bijvoorbeeld als export. | Oudere wijzigingen later nog kunnen nakijken. | Voorlopig niet gewenst (Muhammet, 2026-12-12). |
-| 2026-12-12 | **Een hele school definitief wissen** | Nu kan een school alleen gearchiveerd worden. | Idee, apart ticket als het nodig is. |
 | 2026-12-21 | **Eén taal per titel**: aparte Nederlandse en Turkse velden voor cursus-, module- en lestitels, zodat een titel niet meer "Rekenen · Matematik" heet. | Kortere, rustigere titels op kaarten en in de les. | Beslist: eigen epic na v2.0.0 (Muhammet, 2026-12-21). Nog niet gebouwd. |
 | 2026-12-21 | **Duur per les**, **"laatst geopend"**, **cursusbeeld zelf kiezen**, **huiswerk afvinken**, **trendpijlen op het scorebord**, **"nieuw sinds je laatste bezoek"** | Kwamen op de designtafel van het nieuwe design (epic #205), maar hoorden niet bij die epic. | Idee. |
 | 2026-12-21 | **Pagina Handleiding in het menu**, met een eigen handleiding per rol (leerling, leraar, schoolbeheerder, directeur, platformbeheerder). | Uitleg altijd bereikbaar in de app zelf, niet alleen als los document voor de directeur. | Idee (Muhammet, 2026-12-21). |
@@ -20,6 +19,7 @@ Dit is een lijst met ideeën die we in de toekomst misschien bouwen. Zolang een 
 
 Deze ideeën stonden hier eerder en staan nu als regel in `docs/REGELS.md`:
 
+- **Een hele school definitief wissen**: gebouwd in v2.0.27, enkel voor de platformbeheerder.
 - **Wachtwoord vergeten/herstellen**: gebouwd in v1.2.6 (#162).
 - **Gegevens van een leerling bewaren**: beslist en gebouwd in v1.2.7 (#170). Alles blijft bewaard zolang de leerling actief is; 12 maanden na deactiveren wordt het automatisch verwijderd.
 - **AI-assistent als eigen werkplek** (mockup van 21-12-2026): gebouwd in v1.6.0 tot v1.6.5. Maken, eerder gemaakt en gebruik als percentage staan op de pagina AI-assistent; nakijken gebeurt in de gewone bouwer (REGELS hoofdstuk 10).

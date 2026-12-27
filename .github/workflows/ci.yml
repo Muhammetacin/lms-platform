@@ -667,6 +667,9 @@ jobs:
       - name: Platform administrator PostgreSQL tests
         run: pnpm test:platform-admin:db
 
+      - name: PostgreSQL school wipe test
+        run: pnpm test:organization-wipe:db
+
       - name: PostgreSQL Course Management UI integration tests
         run: pnpm test:course-management-ui:db
 

@@ -26,7 +26,7 @@ type Row = {
   canRename: boolean;
 };
 
-type DialogAction = { operation: "create" } | { operation: "rename" | "archive" | "restore" | "deactivate" | "reactivate" | "enable_classbook" | "disable_classbook"; row: Row };
+type DialogAction = { operation: "create" } | { operation: "rename" | "archive" | "restore" | "wipe" | "deactivate" | "reactivate" | "enable_classbook" | "disable_classbook"; row: Row };
 type Result = Awaited<ReturnType<typeof saveOrganization>>;
 
 /** Een actie in het meer-menu: icoon + zichtbare tekst; de toegankelijke naam noemt ook de school. */
@@ -103,6 +103,7 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     deactivated: t("School inactief gezet.", "Okul devre dışı bırakıldı."),
     reactivated: t("School opnieuw actief.", "Okul yeniden etkinleştirildi."),
     restored: t("School hersteld.", "Okul geri yüklendi."),
+    wiped: t("School definitief gewist.", "Okul kalıcı olarak silindi."),
     classbook_enabled: t("Klasboek aangezet.", "Sınıf defteri açıldı."),
     classbook_disabled: t("Klasboek uitgezet.", "Sınıf defteri kapatıldı."),
     invalid: t("Gebruik een naam van 2 tot 120 tekens.", "2 ile 120 karakter arasında bir ad kullanın."),
@@ -118,9 +119,11 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     deactivate: [t("School inactief zetten", "Okulu devre dışı bırak"), t("Inactief zetten", "Devre dışı bırak")],
     reactivate: [t("School heractiveren", "Okulu yeniden etkinleştir"), t("Heractiveren", "Yeniden etkinleştir")],
     restore: [t("School herstellen", "Okulu geri yükle"), t("Herstellen", "Geri yükle")],
+    wipe: [t("School definitief wissen", "Okulu kalıcı olarak sil"), t("Definitief wissen", "Kalıcı olarak sil")],
     enable_classbook: [t("Klasboek aanzetten", "Sınıf defterini aç"), t("Aanzetten", "Aç")],
     disable_classbook: [t("Klasboek uitzetten", "Sınıf defterini kapat"), t("Uitzetten", "Kapat")],
   };
+  const confirmRow = dialog?.operation === "archive" || dialog?.operation === "wipe" ? dialog.row : null;
   const initialName = dialog?.operation === "rename" ? dialog.row.name : "";
 
   function openDialog(action: DialogAction) {
@@ -177,7 +180,7 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     setFormError(null);
     try {
       const result = await saveOrganization(form);
-      if (result === "created" || result === "renamed" || result === "archived" || result === "restored" ||
+      if (result === "created" || result === "renamed" || result === "archived" || result === "restored" || result === "wiped" ||
           result === "deactivated" || result === "reactivated" || result === "classbook_enabled" || result === "classbook_disabled") {
         setDialog(null);
         setNotice(result);
@@ -246,8 +249,14 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
         <section className="organization-section" aria-labelledby="archived-organizations">
           <h2 id="archived-organizations">{t("Verwijderde scholen", "Kaldırılan okullar")}</h2>
           <OrganizationRows rows={shownArchived} caption={t("Verwijderde scholen", "Kaldırılan okullar")} renderActions={(row) => (
-            <button className="secondary-action ui-action-with-icon" type="button" aria-label={`${operations.restore[0]}: ${row.name}`}
-              onClick={() => openDialog({ operation: "restore", row })}><UiIcon name="refresh" />{t("Herstellen", "Geri yükle")}</button>
+            <>
+              <button className="secondary-action ui-action-with-icon" type="button" aria-label={`${operations.restore[0]}: ${row.name}`}
+                onClick={() => openDialog({ operation: "restore", row })}><UiIcon name="refresh" />{t("Herstellen", "Geri yükle")}</button>
+              <KMoreMenu label={t(`Meer acties voor ${row.name}`, `Diğer işlemler: ${row.name}`)} danger={
+                <MenuAction icon="trash" text={operations.wipe[1]} label={`${operations.wipe[0]}: ${row.name}`}
+                  onClick={() => openDialog({ operation: "wipe", row })} />
+              } />
+            </>
           )} />
         </section>
       )}
@@ -270,23 +279,31 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
                   )}
                 </>
               )}
+              {dialog.operation === "wipe" && (
+                <>
+                  <p>{t("Alles van deze school verdwijnt: klassen, cursussen, resultaten, klasboek, foto's en auditlog. Ook de accounts van leerlingen en personeel die in geen andere school zitten, worden gewist.",
+                    "Bu okula ait her şey silinir: sınıflar, kurslar, sonuçlar, sınıf defteri, fotoğraflar ve denetim kaydı. Başka bir okulda olmayan öğrenci ve personel hesapları da silinir.")}</p>
+                  <p className="k-note" data-tone="warning"><UiIcon name="alert" /><span>{t("Je kunt dit niet ongedaan maken. Wil de school haar gegevens nog, herstel haar dan eerst en laat de directeur alles downloaden.",
+                    "Bu işlem geri alınamaz. Okul verilerini hâlâ istiyorsa önce okulu geri yükleyin ve müdürün verileri indirmesini sağlayın.")}</span></p>
+                </>
+              )}
               {dialog.operation === "enable_classbook" && <p>{t("Leraren, schoolbeheerders en de directeur krijgen het menu Klasboek; leerlingen en ouders zien het weekoverzicht. Het klasboek is een aparte, betaalde module.", "Öğretmenler, okul yöneticileri ve müdür Sınıf defteri menüsünü görür; öğrenciler ve veliler haftalık özeti görür. Sınıf defteri ayrı, ücretli bir modüldür.")}</p>}
               {dialog.operation === "disable_classbook" && <p>{t("Het menu en het weekoverzicht verdwijnen. Lessen en aanwezigheid blijven bewaard en komen terug als je het klasboek weer aanzet.", "Menü ve haftalık özet kaybolur. Dersler ve yoklamalar saklanır; sınıf defterini yeniden açtığınızda geri gelir.")}</p>}
               {dialog.operation === "deactivate" && <p>{t("Leden verliezen tijdelijk toegang. Cursussen, leden en voortgang blijven bewaard.", "Üyeler geçici olarak erişimi kaybeder. Kurslar, üyeler ve ilerleme korunur.")}</p>}
-              {(dialog.operation === "create" || dialog.operation === "rename" || dialog.operation === "archive") && (
+              {(dialog.operation === "create" || dialog.operation === "rename" || dialog.operation === "archive" || dialog.operation === "wipe") && (
                 <label className="form-field">
-                  {dialog.operation === "archive"
+                  {confirmRow
                     ? t("Typ de schoolnaam ter bevestiging", "Onaylamak için okulun adını yazın")
                     : t("Schoolnaam", "Okul adı")}
                   <input name="name" value={name} onChange={(event) => setName(event.currentTarget.value)}
-                    required minLength={dialog.operation === "archive" ? undefined : 2}
+                    required minLength={confirmRow ? undefined : 2}
                     maxLength={240} autoComplete="off" disabled={pending}
-                    aria-describedby={dialog.operation === "archive" ? "organization-confirm-hint" : undefined} />
-                  {dialog.operation === "archive" && (
+                    aria-describedby={confirmRow ? "organization-confirm-hint" : undefined} />
+                  {confirmRow && (
                     <span id="organization-confirm-hint" className="organization-confirm-hint">
-                      {name === dialog.row.name
+                      {name === confirmRow.name
                         ? <KStatusText status="done">{t("Naam klopt", "Ad doğru")}</KStatusText>
-                        : t(`Typ "${dialog.row.name}" precies over, met hoofdletters.`, `"${dialog.row.name}" adını büyük harflerle aynen yazın.`)}
+                        : t(`Typ "${confirmRow.name}" precies over, met hoofdletters.`, `"${confirmRow.name}" adını büyük harflerle aynen yazın.`)}
                     </span>
                   )}
                 </label>
@@ -294,9 +311,9 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
               {formError && <p role="alert" className="field-error">{notices[formError]}</p>}
               <div className="form-actions">
                 <button className="secondary-action" type="button" onClick={close} disabled={pending}>{t("Annuleren", "İptal")}</button>
-                <button className={dialog.operation === "archive" ? "destructive-action ui-action-with-icon" : "primary-action ui-action-with-icon"} type="submit"
-                  disabled={pending || (dialog.operation === "archive" && name !== dialog.row.name)}>
-                  {dialog.operation === "archive" && <UiIcon name="trash" />}
+                <button className={confirmRow ? "destructive-action ui-action-with-icon" : "primary-action ui-action-with-icon"} type="submit"
+                  disabled={pending || (confirmRow !== null && name !== confirmRow.name)}>
+                  {confirmRow && <UiIcon name="trash" />}
                   {dialog.operation === "create" && <UiIcon name="plus" />}
                   {dialog.operation === "rename" && <UiIcon name="pencil" />}
                   {operations[dialog.operation][1]}
