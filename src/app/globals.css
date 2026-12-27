@@ -581,7 +581,7 @@ h1 {
 
 .auth-form button:disabled,
 .admin-logout button:disabled {
-  cursor: wait;
+  cursor: default;
   opacity: 0.65;
 }
 
@@ -1190,8 +1190,8 @@ h1 {
   background: var(--k-color-surface-2);
   box-shadow: none;
   color: var(--k-color-muted);
-  /* Uitgeschakelde knoppen zijn meestal een lopend verzoek: wachtcursor. */
-  cursor: wait;
+  /* Uitgeschakeld is niet hetzelfde als bezig: geen laadcursor. */
+  cursor: default;
   opacity: 1;
 }
 
@@ -1328,7 +1328,7 @@ h1 {
 }
 
 .lesson-type-trigger:disabled {
-  cursor: wait;
+  cursor: default;
   opacity: 0.65;
 }
 
@@ -1472,8 +1472,8 @@ h1 {
   margin-top: 16px;
 }
 
-.course-award-form[aria-busy="false"] .primary-action:disabled {
-  cursor: default;
+.course-award-form[aria-busy="true"] .primary-action:disabled {
+  cursor: wait;
 }
 
 .course-description-text,

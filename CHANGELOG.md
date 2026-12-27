@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.25 — 2026-12-27
+
+- Een knop die je even niet kunt gebruiken, toont niet langer het laadsymbool van de muis. Dat symbool verscheen op alle pagina's, ook als er niets aan het laden was.
+
 ## v2.0.24 — 2026-12-26
 
 - De knoppen met snelle feedback bij Nakijken staan alleen nog in de taal die de leraar koos, en vullen de feedback ook in die taal in. De knoppen Goedkeuren en Terugsturen plakken niet meer tegen het tekstvak en tegen elkaar.
