@@ -6,6 +6,7 @@ import { interfaceLanguageCookie, interfaceText, type InterfaceLanguage } from "
 
 import { InterfaceAppearanceContext, InterfaceLanguageContext, useInterfaceLanguage } from "./interface-language-context";
 import { useCloseOutside } from "./use-close-outside";
+import { useMenuOnTop } from "./use-menu-on-top";
 import type { InterfaceAppearance } from "@/lib/interface-theme";
 
 export { useInterfaceLanguage };
@@ -37,6 +38,7 @@ export function LanguagePicker() {
   const picker = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
   useCloseOutside(picker);
+  useMenuOnTop(picker, "start");
 
   return (
     <details className="language-picker" ref={picker}
@@ -49,7 +51,7 @@ export function LanguagePicker() {
       <summary ref={trigger} aria-label={t("Taal", "Dil") + ": " + names[language]}>
         <LanguageFlag language={language} />{names[language]}<span className="picker-chevron" aria-hidden="true" />
       </summary>
-      <div className="language-picker-options" role="group" aria-label={t("Talen", "Diller")}>
+      <div className="language-picker-options" popover="manual" role="group" aria-label={t("Talen", "Diller")}>
         {(["nl", "tr"] as const).map((value) => (
           <button type="button" lang={value} key={value} aria-pressed={language === value} disabled={pending}
             onClick={() => {

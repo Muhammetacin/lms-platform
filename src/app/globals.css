@@ -3542,6 +3542,26 @@ details[open] > summary .picker-chevron {
   box-shadow: 0 5px 16px #16332224;
 }
 
+/* v2.0.31: uitklapmenu's liggen boven alles, ook boven een tabel die afsnijdt; use-menu-on-top.ts zet top en left. */
+details > [popover]:popover-open {
+  position: fixed;
+  inset: auto;
+  min-width: var(--menu-button-width);
+  max-height: calc(100dvh - 16px);
+  margin: 0;
+  overflow-y: auto;
+  color: inherit;
+}
+
+details > [popover]:not(:popover-open) {
+  display: none;
+}
+
+details > .filter-picker-options:popover-open {
+  width: var(--menu-button-width);
+  max-height: min(235px, calc(100dvh - 16px));
+}
+
 .admin-sidebar-footer .language-picker-options {
   top: auto;
   bottom: calc(100% + 4px);

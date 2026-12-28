@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { UiIcon } from "./ui-icon";
+import { useMenuOnTop } from "./use-menu-on-top";
 
 /**
  * Kademe 2.0 (v1.4.9): meer-menu voor minder gebruikte en gevaarlijke acties. Verwijderen staat altijd
@@ -10,6 +11,7 @@ import { UiIcon } from "./ui-icon";
  */
 export function KMoreMenu({ label, children, danger }: { label: string; children?: ReactNode; danger?: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  useMenuOnTop(ref, "end");
 
   useEffect(() => {
     const element = ref.current;
@@ -41,7 +43,7 @@ export function KMoreMenu({ label, children, danger }: { label: string; children
       }}
     >
       <summary className="k-more-menu-trigger" aria-label={label} title={label}><UiIcon name="dots" /></summary>
-      <div className="k-more-menu-items" role="group" aria-label={label}>
+      <div className="k-more-menu-items" popover="manual" role="group" aria-label={label}>
         {children}
         {danger ? <div className="k-more-menu-danger">{danger}</div> : null}
       </div>

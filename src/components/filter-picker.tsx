@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useInterfaceLanguage } from "./interface-language-context";
 import { useCloseOutside } from "./use-close-outside";
+import { useMenuOnTop } from "./use-menu-on-top";
 import { interfaceLocale, interfaceText } from "@/lib/interface-language";
 
 export function FilterPicker<Value extends string>({ label, allLabel, options, selected, onChange }: {
@@ -19,6 +20,7 @@ export function FilterPicker<Value extends string>({ label, allLabel, options, s
   const summary = useRef<HTMLElement>(null);
   const search = useRef<HTMLInputElement>(null);
   useCloseOutside(picker);
+  useMenuOnTop(picker, "start");
   const normalize = (text: string) => text.toLocaleLowerCase(interfaceLocale(language)).normalize("NFD").replace(/\p{M}/gu, "");
   const visible = options.filter((option) => normalize(option.label).includes(normalize(query.trim())));
   const selectedLabel = selected.length === 0 ? allLabel : options.filter(({ value }) => selected.includes(value)).map((option) => option.label).join(", ");
@@ -39,7 +41,7 @@ export function FilterPicker<Value extends string>({ label, allLabel, options, s
         <span className="filter-picker-label">{label}</span>
         <span className="filter-picker-value">{selectedLabel}<span className="picker-chevron" aria-hidden="true" /></span>
       </summary>
-      <div className="filter-picker-options" role="group" aria-label={label}>
+      <div className="filter-picker-options" popover="manual" role="group" aria-label={label}>
         <input ref={search} type="search" aria-label={t("Zoek opties", "Seçenekleri ara")}
           placeholder={t("Zoek opties", "Seçenekleri ara")} value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
         {visible.length ? visible.map((option) => (
