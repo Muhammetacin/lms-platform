@@ -116,6 +116,7 @@ test("PostgreSQL Admin Portal reads are permission-gated and tenant-scoped", {
           email: users.ownerA.email,
           name: null,
           organizationName: "Northwind Safety A",
+          classbookEnabled: true,
         });
       }
 
