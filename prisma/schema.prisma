@@ -107,8 +107,8 @@ model Organization {
   classBadges ClassBadge[]
   classBadgeAwards ClassBadgeAward[]
   feedbackTickets FeedbackTicket[]
-  /// LMS-162 (#194): module Klasboek, apart verkocht; alleen de platformbeheerder zet hem aan of uit.
-  classbookEnabled Boolean @default(false)
+  /// LMS-162 (#194): Klasboek, sinds v2.0.32 standaard aan; alleen de platformbeheerder zet het aan of uit.
+  classbookEnabled Boolean @default(true)
   /// Kademe 2.0 (v1.4.10): de school zet het scorebord (per klas) aan of uit; standaard aan.
   leaderboardEnabled Boolean @default(true)
   classSessions ClassSession[]

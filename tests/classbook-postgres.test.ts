@@ -23,7 +23,7 @@ test("PostgreSQL stores classbook lessons and attendance with guards and cascade
   try {
     const school = await db.organization.create({ data: { id: orgId, slug: orgId, name: "Weekendschool" } });
     await db.organization.create({ data: { id: otherOrgId, slug: otherOrgId, name: "Andere school" } });
-    assert.equal(school.classbookEnabled, false, "the module is off until the platform administrator turns it on");
+    assert.equal(school.classbookEnabled, true, "a new school has the classbook on from the start");
 
     const makeMember = async (organizationId: string, role: "COACH" | "MEMBER") => {
       const user = await db.user.create({ data: { email: `${crypto.randomUUID()}@example.test` } });
@@ -76,8 +76,8 @@ test("PostgreSQL stores classbook lessons and attendance with guards and cascade
     assert.equal(await db.classSession.count({ where: { organizationId: orgId } }), 0);
     assert.equal(await db.classAttendance.count({ where: { organizationId: orgId } }), 0);
 
-    await db.organization.update({ where: { id: orgId }, data: { classbookEnabled: true } });
-    assert.equal((await db.organization.findUniqueOrThrow({ where: { id: orgId } })).classbookEnabled, true);
+    await db.organization.update({ where: { id: orgId }, data: { classbookEnabled: false } });
+    assert.equal((await db.organization.findUniqueOrThrow({ where: { id: orgId } })).classbookEnabled, false);
   } finally {
     await db.organization.deleteMany({ where: { id: { in: [orgId, otherOrgId] } } });
     await db.user.deleteMany({ where: { id: { in: userIds } } });

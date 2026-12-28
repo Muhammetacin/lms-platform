@@ -20,8 +20,8 @@ test("PostgreSQL classbook store: lessons, attendance, learner week and audit", 
   const userIds: string[] = [];
 
   try {
-    await db.organization.create({ data: { id: orgId, slug: orgId, name: "Weekendschool" } });
-    await db.organization.create({ data: { id: otherOrgId, slug: otherOrgId, name: "Andere school", classbookEnabled: true } });
+    await db.organization.create({ data: { id: orgId, slug: orgId, name: "Weekendschool", classbookEnabled: false } });
+    await db.organization.create({ data: { id: otherOrgId, slug: otherOrgId, name: "Andere school" } });
     const member = async (organizationId: string, role: "COACH" | "MEMBER", name: string) => {
       const user = await db.user.create({ data: { email: `${crypto.randomUUID()}@example.test`, name } });
       userIds.push(user.id);

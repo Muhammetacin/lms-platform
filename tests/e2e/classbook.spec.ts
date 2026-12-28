@@ -51,7 +51,7 @@ test("the platform administrator switches the Klasboek on and off per school", a
     expect(audit.rows.map((r) => r.action).slice(-2)).toEqual(["CLASSBOOK_ENABLED", "CLASSBOOK_DISABLED"]);
   } finally {
     await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [e2e.users.ownerA.email]);
-    await db.query('UPDATE "Organization" SET "classbookEnabled" = false WHERE id = $1', [e2e.organizationA.id]);
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = true WHERE id = $1', [e2e.organizationA.id]);
     await db.end();
   }
 });
@@ -118,7 +118,7 @@ test("staff add a lesson with a note and homework and take attendance", async ({
     await expect(page.getByRole("heading", { name: "Geen lessen deze week" })).toBeVisible();
   } finally {
     await db.query('DELETE FROM "Team" WHERE "organizationId" = $1 AND name = $2', [e2e.organizationA.id, teamName]);
-    await db.query('UPDATE "Organization" SET "classbookEnabled" = false WHERE id = $1', [e2e.organizationA.id]);
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = true WHERE id = $1', [e2e.organizationA.id]);
     await db.end();
   }
 });
@@ -239,7 +239,7 @@ test("the learner sees the week of the classbook with homework and only their ow
     await db.query('DELETE FROM "Course" WHERE "organizationId" = $1 AND title = $2', [e2e.organizationA.id, teamName]);
     await db.query('DELETE FROM "Team" WHERE "organizationId" = $1 AND name = $2', [e2e.organizationA.id, teamName]);
     await db.query('DELETE FROM "User" WHERE email = $1', [classmateEmail]);
-    await db.query('UPDATE "Organization" SET "classbookEnabled" = false WHERE id = $1', [e2e.organizationA.id]);
+    await db.query('UPDATE "Organization" SET "classbookEnabled" = true WHERE id = $1', [e2e.organizationA.id]);
     await db.end();
   }
 });
