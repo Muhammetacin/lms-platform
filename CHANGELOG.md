@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.28 — 2026-12-28
+
+- Menu's (drie puntjes, filters, taal, gebruiker) openen nu altijd volledig in beeld, boven de rest van de pagina. Een tabel snijdt ze niet meer af en is er onder de knop geen plaats, dan klapt het menu naar boven open.
+
 ## v2.0.27 — 2026-12-27
 
 - De platformbeheerder kan een verwijderde (gearchiveerde) school nu ook definitief wissen, met alle gegevens en accounts. Dat kan niet ongedaan gemaakt worden en vraagt de exacte schoolnaam.

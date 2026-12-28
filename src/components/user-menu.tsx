@@ -6,6 +6,7 @@ import { ModeOptions, ThemeOptions } from "@/components/interface-theme";
 import { useInterfaceLanguage } from "@/components/interface-language-context";
 import { LogoutButton } from "@/components/logout-button";
 import { useCloseOutside } from "@/components/use-close-outside";
+import { useMenuOnTop } from "@/components/use-menu-on-top";
 import { interfaceText } from "@/lib/interface-language";
 
 /**
@@ -24,6 +25,7 @@ export function UserMenu({ name, detail }: { name?: string | null; detail?: Reac
   const label = name?.trim() || t("Mijn account", "Hesabım");
 
   useCloseOutside(menu);
+  useMenuOnTop(menu, "end");
 
   return (
     <details className="user-menu" ref={menu}
@@ -41,7 +43,7 @@ export function UserMenu({ name, detail }: { name?: string | null; detail?: Reac
         </span>
         <span className="user-menu-caret" aria-hidden="true" />
       </summary>
-      <div className="user-menu-panel">
+      <div className="user-menu-panel" popover="manual">
         <UserMenuSettings />
       </div>
     </details>
