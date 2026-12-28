@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.28 — 2026-12-28
+
+- Het klasboek staat nu vanzelf aan bij elke school, ook bij scholen die er al waren. De platformbeheerder kan het per school nog uitzetten.
+
 ## v2.0.27 — 2026-12-27
 
 - De platformbeheerder kan een verwijderde (gearchiveerde) school nu ook definitief wissen, met alle gegevens en accounts. Dat kan niet ongedaan gemaakt worden en vraagt de exacte schoolnaam.

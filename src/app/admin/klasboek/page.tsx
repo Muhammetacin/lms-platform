@@ -62,7 +62,7 @@ export default async function ClassbookPage({ searchParams }: Props) {
         <>
           {header}
           <KStateCard illustration="off" title={t("Het klasboek staat niet aan", "Sınıf defteri açık değil")}
-            text={t("Het klasboek is een aparte module. Neem contact op met Kademe om het voor je school aan te zetten.", "Sınıf defteri ayrı bir modüldür. Okulunuz için açtırmak üzere Kademe ile iletişime geçin.")} />
+            text={t("Het klasboek is voor je school uitgezet. Neem contact op met Kademe om het weer aan te zetten.", "Sınıf defteri okulunuz için kapatıldı. Yeniden açtırmak için Kademe ile iletişime geçin.")} />
         </>
       ) : !data ? (
         <>

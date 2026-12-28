@@ -28,7 +28,7 @@ test("LMS-166: Klasboek attendance gives XP and classbook trophies, per school a
     seeded = true;
     await db.organization.createMany({ data: [
       { id: orgA, slug: orgA, name: "Klasboek XP", classbookEnabled: true },
-      { id: orgB, slug: orgB, name: "Zonder klasboek" },
+      { id: orgB, slug: orgB, name: "Zonder klasboek", classbookEnabled: false },
     ] });
     await db.user.createMany({ data: userIds.map((id, index) => ({ id, email: `${id}@example.test`, name: `Klasboek ${index}` })) });
     const learner = await db.organizationMembership.create({ data: { organizationId: orgA, userId: learnerUser } });

@@ -154,7 +154,7 @@ test("an enrolled learner earns a certificate that appears automatically within 
     await expect(trophies.getByRole("article", { name: "Gediplomeerd" })).toHaveAttribute("data-earned", "true");
     await expect(trophies.getByRole("article", { name: "Herkansing" })).toHaveAttribute("data-earned", "true");
     await expect(trophies.getByRole("article", { name: "Boekenwurm" })).not.toHaveAttribute("data-earned");
-    await expect(trophies.getByText("6 van 18 behaald (33%)")).toBeVisible();
+    await expect(trophies.getByText("6 van 22 behaald (27%)")).toBeVisible();
     await expect(learner.getByRole("heading", { name: /Gedeelde prestaties van collega/ })).toHaveCount(0);
     await expect(learner.getByLabel("Naam", { exact: true })).toBeDisabled();
     await expect(learner.getByLabel("E-mailadres")).toHaveText(learnerAccount.email);
