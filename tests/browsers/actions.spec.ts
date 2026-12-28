@@ -113,3 +113,52 @@ test.describe("schoolbeheerder", () => {
     await expect(viewer).toHaveCount(0);
   });
 });
+
+/** Opent een menu met de knop onderaan en bovenaan het scherm: de hele lijst moet in beeld en aanklikbaar zijn. */
+async function expectMenuFullyVisible(page: Page, menu: Locator, hasTouch: boolean | undefined) {
+  const list = menu.locator("> [popover]");
+  for (const block of ["end", "start"] as const) {
+    await menu.evaluate((element, position) => element.scrollIntoView({ block: position }), block);
+    await press(menu.locator("summary"), hasTouch);
+    await expect(list).toBeInViewport({ ratio: 1 });
+    const covered = await list.locator("a, button, label").evaluateAll((items) => items.filter((item) => {
+      const box = item.getBoundingClientRect();
+      // Een lange filterlijst scrolt in zichzelf; wat daar onder de rand valt, telt niet mee.
+      if (box.bottom > item.closest("[popover]")!.getBoundingClientRect().bottom) return false;
+      return !item.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+    }).length);
+    expect(covered).toBe(0);
+    await press(menu.locator("summary"), hasTouch);
+    await expect(list).toBeHidden();
+  }
+}
+
+for (const { name, role, path, menu } of [
+  { name: "het meer-menu in de scholentabel", role: "platformbeheerder", path: "/organizations", menu: ".k-data-list .k-more-menu" },
+  { name: "het meer-menu bij het personeel", role: "schoolbeheerder", path: "/admin/employees", menu: ".k-data-list .k-more-menu" },
+  { name: "een filter", role: "schoolbeheerder", path: "/admin/employees", menu: ".filter-picker" },
+] as const) {
+  test.describe(name, () => {
+    test.use({ storageState: signedInAs(role) });
+
+    test("staat na een klik volledig in beeld", async ({ page, hasTouch }) => {
+      await page.goto(path, { waitUntil: "networkidle" });
+      await expectMenuFullyVisible(page, page.locator(menu).last(), hasTouch);
+    });
+  });
+}
+
+test.describe("het menu van een module in de cursusbouwer", () => {
+  test.use({ storageState: signedInAs("schoolbeheerder") });
+
+  test("staat na een klik volledig in beeld", async ({ page, hasTouch, baseURL }) => {
+    const headers = { Origin: new URL(baseURL!).origin };
+    const created = await page.request.post("/api/organizations/courses", { headers, data: { title: `Menu ${crypto.randomUUID().slice(0, 8)}`, description: null } });
+    expect(created.status()).toBe(201);
+    const { course } = await created.json();
+    const added = await page.request.post(`/api/organizations/courses/${course.id}/modules`, { headers, data: { title: "Module 1", description: null } });
+    expect(added.status()).toBe(201);
+    await page.goto(`/admin/courses/${course.id}`, { waitUntil: "networkidle" });
+    await expectMenuFullyVisible(page, page.locator(".course-builder-actions-menu").last(), hasTouch);
+  });
+});

@@ -158,6 +158,7 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 
 - Nieuwe gedeelde onderdelen in `src/components/kademe-ui.ts`: `KAvatar` (initialen op een vaste kleur uit het cursusbeeldpalet, rond voor een persoon en als tegel voor een klas), `KCrumbs` (kruimelpad boven een detailpagina), `KFilterBar` (filterknoppen met `aria-pressed` en een teller) en `KStatusText` met een eigen icoon (bv. ster bij Feest, maan bij Rustig, beker bij het scorebord).
 - Een beheerpagina gebruikt `k-admin-page`: kop, werkbalk (filter links, zoeken rechts) en de lijst onder elkaar met 24px tussenruimte. Een brede lijst schuift op een tablet binnen haar eigen kader, nooit de hele pagina.
+- Een uitklapmenu (`<details>`) gebruikt altijd `useMenuOnTop` met `popover="manual"` op de lijst: zo opent het volledig in beeld, boven de tabel, zonder scrollen (sinds v2.0.31).
 - In een rij staan hoogstens één knop (Bekijken) en het meer-menu. Bewerken, Archiveren, Herstellink en Gegevens downloaden staan in het meer-menu; Verwijderen en Deactiveren onderaan in rood.
 - Het klasdetail toont de instellingen van de klas als schakelaars met uitleg eronder. Een leraar ziet ze, maar alleen de directeur of schoolbeheerder kan ze wijzigen.
 - De pagina van een persoon begint met een kopkaart (avatar 72px, rol, naam, e-mail en klassen, level en lid sinds als feitjes met icoon); daaronder Gegevens en Cursussen naast elkaar (onder elkaar vanaf 960px).
