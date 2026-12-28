@@ -1906,46 +1906,6 @@ a.k-person-cell-name:hover {
   gap: var(--k-space-3) var(--k-space-5);
 }
 
-.organization-search {
-  display: flex;
-  box-sizing: border-box;
-  flex: 0 1 360px;
-  max-width: 100%;
-  align-items: center;
-  gap: var(--k-space-2);
-  min-height: 48px;
-  padding: 0 var(--k-space-3);
-  border: 2px solid var(--k-color-border);
-  border-radius: var(--k-radius-md);
-  background: var(--k-color-surface);
-}
-
-.organization-search:focus-within {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.organization-search .ui-icon {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--k-color-muted);
-}
-
-.organization-search input {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: var(--k-color-ink);
-  font: inherit;
-}
-
-.organization-search input:focus {
-  outline: none;
-}
-
 .organization-counts,
 .organization-empty {
   margin: 0;
@@ -2011,10 +1971,6 @@ a.k-person-cell-name:hover {
 }
 
 @media (max-width: 720px) {
-  .organization-search {
-    flex-basis: 100%;
-  }
-
   .organization-directory .organization-actions {
     justify-content: flex-start;
   }
