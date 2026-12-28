@@ -6,6 +6,10 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 - Het klasboek staat nu vanzelf aan bij elke school, ook bij scholen die er al waren. De platformbeheerder kan het per school nog uitzetten.
 
+## v2.0.29 — 2026-12-28
+
+- Bij Schoolgegevens op het dashboard staat er weer ruimte tussen het tekstvak en de knop Naam opslaan. Het zoekveld bij Scholen toont nog maar één gele rand als je erin typt.
+
 ## v2.0.27 — 2026-12-27
 
 - De platformbeheerder kan een verwijderde (gearchiveerde) school nu ook definitief wissen, met alle gegevens en accounts. Dat kan niet ongedaan gemaakt worden en vraagt de exacte schoolnaam.
