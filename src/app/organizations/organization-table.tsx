@@ -220,7 +220,7 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
       {notice ? <p role="status" className="k-inline-success"><UiIcon name="check" />{notices[notice]}</p> : selectionForbidden && <p role="alert" className="field-error">{notices.forbidden}</p>}
       {organizations.length > 1 && (
         <div className="organization-toolbar">
-          <label className="organization-search">
+          <label className="k-search-field">
             <span className="k-visually-hidden">{t("Zoek een school", "Okul ara")}</span>
             <UiIcon name="search" />
             <input type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)}
