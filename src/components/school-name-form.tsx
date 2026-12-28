@@ -45,13 +45,11 @@ export function SchoolNameForm({ organizationId, name }: { organizationId: strin
   return (
     <section className="school-name-settings" aria-labelledby="school-name-heading">
       <h2 id="school-name-heading">{t("Schoolgegevens", "Okul bilgileri")}</h2>
-      <form className="ai-settings-form" onSubmit={submit}>
+      <form className="course-form" onSubmit={submit}>
         <div className="form-field">
-          <label>
-            {t("Schoolnaam", "Okul adı")}
-            <input type="text" value={value} minLength={2} maxLength={120} required disabled={pending}
-              onChange={(event) => { setValue(event.currentTarget.value); setNotice(null); }} />
-          </label>
+          <label htmlFor="school-name">{t("Schoolnaam", "Okul adı")}</label>
+          <input id="school-name" type="text" value={value} minLength={2} maxLength={120} required disabled={pending}
+            onChange={(event) => { setValue(event.currentTarget.value); setNotice(null); }} />
         </div>
         {notice ? <p className={notice.ok ? undefined : "error-message"} role={notice.ok ? "status" : "alert"}>{notice.text}</p> : null}
         <div>
