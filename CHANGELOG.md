@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.47 — 2026-12-29
+
+- Bij het toevoegen of bewerken van een les in het klasboek heeft de keuzelijst "Module bij het huiswerk" nu de stijl van Kademe, met de modules onder de naam van hun cursus.
+
 ## v2.0.45 — 2026-12-29
 
 - Gaat er op de server iets mis, dan staat in het logboek nu wat voor fout het is en waar, zonder namen of adressen. Een vastgelopen databasevraag stopt vanzelf, zodat ze andere scholen niet ophoudt.

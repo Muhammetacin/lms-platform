@@ -163,9 +163,9 @@
   gap: 0 var(--k-space-4);
 }
 
-.classbook-form select {
-  width: 100%;
-  font: inherit;
+.classbook-form .lesson-type-trigger {
+  border: 2px solid var(--k-color-control);
+  border-radius: var(--k-radius-md);
 }
 
 .classbook-form textarea {

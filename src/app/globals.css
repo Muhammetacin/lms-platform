@@ -1370,6 +1370,18 @@ h1 {
   user-select: none;
 }
 
+.lesson-type-group {
+  padding: 12px 12px 4px;
+  color: var(--k-color-muted);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+[role="group"] > .lesson-type-option {
+  padding-left: 24px;
+}
+
 .lesson-type-option > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;

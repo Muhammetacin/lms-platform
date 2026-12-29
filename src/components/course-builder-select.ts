@@ -6,12 +6,14 @@ import { createPortal } from "react-dom";
 type SelectOption<Value> = {
   value: Value;
   label: string;
+  /** Kopje boven de optie; opties met hetzelfde kopje staan achter elkaar. */
+  group?: string;
 };
 
-function calculatePopupStyle(rect: DOMRect, optionCount: number): CSSProperties {
+function calculatePopupStyle(rect: DOMRect, rowCount: number): CSSProperties {
   const viewportPadding = 8;
   const width = Math.min(Math.max(rect.width, 180), window.innerWidth - viewportPadding * 2);
-  const desiredHeight = Math.min(optionCount * 44 + 12, window.innerHeight - viewportPadding * 2);
+  const desiredHeight = Math.min(rowCount * 44 + 12, window.innerHeight - viewportPadding * 2);
   const spaceBelow = window.innerHeight - rect.bottom - viewportPadding * 2;
   const spaceAbove = rect.top - viewportPadding * 2;
   const opensAbove = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
@@ -51,11 +53,13 @@ export function CourseBuilderSelect<Value extends string>({
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState(value);
   const [popupStyle, setPopupStyle] = useState<CSSProperties>();
+  const groups = [...new Set(options.map(({ group }) => group))];
+  const rowCount = options.length + groups.filter(Boolean).length;
   const selectedOption = options.find((option) => option.value === value) ?? options[0];
 
   function positionPopup() {
     const trigger = document.getElementById(id);
-    if (trigger instanceof HTMLButtonElement) setPopupStyle(calculatePopupStyle(trigger.getBoundingClientRect(), options.length));
+    if (trigger instanceof HTMLButtonElement) setPopupStyle(calculatePopupStyle(trigger.getBoundingClientRect(), rowCount));
   }
 
   function openListbox() {
@@ -139,7 +143,7 @@ export function CourseBuilderSelect<Value extends string>({
     };
     const reposition = () => {
       const trigger = document.getElementById(id);
-      if (trigger instanceof HTMLButtonElement) setPopupStyle(calculatePopupStyle(trigger.getBoundingClientRect(), options.length));
+      if (trigger instanceof HTMLButtonElement) setPopupStyle(calculatePopupStyle(trigger.getBoundingClientRect(), rowCount));
     };
 
     document.addEventListener("pointerdown", closeOutside);
@@ -150,7 +154,7 @@ export function CourseBuilderSelect<Value extends string>({
       window.removeEventListener("resize", reposition);
       window.removeEventListener("scroll", reposition, true);
     };
-  }, [id, listboxId, open, options.length, value]);
+  }, [id, listboxId, open, rowCount, value]);
 
   useEffect(() => {
     if (!open) return;
@@ -164,6 +168,19 @@ export function CourseBuilderSelect<Value extends string>({
   }, [activeValue, listboxId, open]);
 
   const activeDescendant = options.find((option) => option.value === activeValue);
+  const renderOption = (option: SelectOption<Value>) => h("div", {
+    key: option.value,
+    id: `${listboxId}-${option.value}`,
+    className: "lesson-type-option",
+    role: "option",
+    "aria-selected": option.value === value,
+    "data-active": option.value === activeValue ? "true" : undefined,
+    onMouseEnter: () => setActiveValue(option.value),
+    onClick: () => selectOption(option.value),
+  },
+    h("span", null, option.label),
+    option.value === value ? h("span", { className: "lesson-type-check", "aria-hidden": "true" }, "✓") : null,
+  );
   const popup = open && typeof document !== "undefined" && popupStyle
     ? createPortal(
         h("div", {
@@ -172,19 +189,13 @@ export function CourseBuilderSelect<Value extends string>({
           role: "listbox",
           "aria-labelledby": labelId,
           style: popupStyle,
-        }, options.map((option) => h("div", {
-          key: option.value,
-          id: `${listboxId}-${option.value}`,
-          className: "lesson-type-option",
-          role: "option",
-          "aria-selected": option.value === value,
-          "data-active": option.value === activeValue ? "true" : undefined,
-          onMouseEnter: () => setActiveValue(option.value),
-          onClick: () => selectOption(option.value),
-        },
-          h("span", null, option.label),
-          option.value === value ? h("span", { className: "lesson-type-check", "aria-hidden": "true" }, "✓") : null,
-        ))),
+        }, groups.map((group) => {
+          const items = options.filter((option) => option.group === group).map(renderOption);
+          return group
+            ? h("div", { key: group, role: "group", "aria-label": group },
+                h("div", { className: "lesson-type-group", "aria-hidden": "true" }, group), items)
+            : items;
+        })),
         document.getElementById(id)?.closest("dialog") ?? document.body,
       )
     : null;

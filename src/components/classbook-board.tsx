@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { CourseBuilderDialog } from "@/components/course-builder-dialog";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { CourseBuilderToastRegion, announceCourseBuilderToast } from "@/components/course-builder-toast-region";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import {
@@ -284,7 +285,6 @@ function SessionDialog({ teamId, modules, session, initial, onClose, onSaved }: 
   const linked = session?.homeworkModule;
   // The chosen module stays in the list when its course is no longer assigned to the klas.
   const options = linked && !modules.some(({ id }) => id === linked.id) ? [{ ...linked, published: true }, ...modules] : modules;
-  const courseTitles = [...new Set(options.map(({ courseTitle }) => courseTitle))];
   const set = (key: keyof SessionForm, value: string) => setValues((current) => ({ ...current, [key]: value }));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -362,20 +362,17 @@ function SessionDialog({ teamId, modules, session, initial, onClose, onSaved }: 
           </div>
           {options.length > 0 && (
             <div className="form-field">
-              <label>{t("Module bij het huiswerk (optioneel)", "Ödevin modülü (isteğe bağlı)")}
-                <select value={values.homeworkModuleId} disabled={pending} onChange={(event) => set("homeworkModuleId", event.currentTarget.value)}>
-                  <option value="">{t("Geen module", "Modül yok")}</option>
-                  {courseTitles.map((courseTitle) => (
-                    <optgroup key={courseTitle} label={courseTitle}>
-                      {options.filter((module) => module.courseTitle === courseTitle).map((module) => (
-                        <option key={module.id} value={module.id}>
-                          {module.title}{module.published ? "" : t(" (cursus nog niet gepubliceerd)", " (kurs henüz yayımlanmadı)")}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
+              <label id="classbook-module-label" htmlFor="classbook-module">{t("Module bij het huiswerk (optioneel)", "Ödevin modülü (isteğe bağlı)")}</label>
+              <CourseBuilderSelect id="classbook-module" labelId="classbook-module-label" name="homeworkModuleId"
+                value={values.homeworkModuleId} disabled={pending} onValueChange={(value) => set("homeworkModuleId", value)}
+                options={[
+                  { value: "", label: t("Geen module", "Modül yok") },
+                  ...options.map((module) => ({
+                    value: module.id,
+                    label: `${module.title}${module.published ? "" : t(" (cursus nog niet gepubliceerd)", " (kurs henüz yayımlanmadı)")}`,
+                    group: module.courseTitle,
+                  })),
+                ]} />
               <p className="classbook-muted">{t("Leerlingen krijgen een knop die deze module opent.", "Öğrenciler bu modülü açan bir düğme görür.")}</p>
             </div>
           )}
