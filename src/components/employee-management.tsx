@@ -365,7 +365,6 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
           <KDataList caption={t("Leden", "Üyeler")}
             columns={[
               { key: "name", label: t("Naam", "Ad"), hideLabelOnPhone: true },
-              { key: "number", label: t("Lidnummer", "Üye numarası") },
               { key: "role", label: t("Rol", "Rol") },
               { key: "classes", label: t("Klassen", "Sınıflar") },
               { key: "status", label: t("Status", "Durum") },
@@ -386,8 +385,10 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
                       <span className="k-person-cell-meta">{employee.email}</span>
                     </span>
                   </span>,
-                  number: employee.employeeNumber || <span className="k-muted">—</span>,
-                  role: organizationRoleLabel(employee.role, language),
+                  role: <span className="k-person-cell-text">
+                    <span>{organizationRoleLabel(employee.role, language)}</span>
+                    {employee.employeeNumber ? <span className="k-person-cell-meta">{t(`Lidnummer ${employee.employeeNumber}`, `Üye no. ${employee.employeeNumber}`)}</span> : null}
+                  </span>,
                   classes: classNames.length > 0 ? <span className="employee-classes">{classNames.join(", ")}</span> : <span className="k-muted">—</span>,
                   status: <span className="employee-status-cell">
                     <KStatusText status={employee.active ? "done" : "info"} icon={employee.active ? undefined : "pause"}>{employee.active ? t("Actief", "Etkin") : t("Inactief", "Etkin değil")}</KStatusText>
