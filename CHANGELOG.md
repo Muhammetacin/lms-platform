@@ -8,6 +8,10 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 - Een leraar kiest voor zijn eigen klas de viering en het scorebord, en wijzigt zijn eigen profiel.
 - De gegevens van een ander lid downloaden kan alleen nog de directeur. Een leerling wijzigt zijn naam, functie, groep en telefoon niet zelf.
 
+## v2.0.47 — 2026-12-29
+
+- Alle keuzelijsten hebben nu de stijl van Kademe, bijvoorbeeld bij een les in het klasboek (modules onder de naam van hun cursus), de quizbewerker, de AI-assistent, de klasbadges en het auditlog. Typ de eerste letters om naar een keuze te springen.
+
 ## v2.0.46 — 2026-12-29
 
 - De pagina Nakijken toont eerst de 50 inzendingen die het langst wachten, met een knop voor meer. Zo opent ze ook snel als er honderden klaarstaan.

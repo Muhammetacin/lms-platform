@@ -73,6 +73,15 @@ test("staff add a lesson with a note and homework and take attendance", async ({
        WHERE m."organizationId" = $1 AND u.email = $3`,
       [e2e.organizationA.id, teamId, e2e.users.memberA.email],
     );
+    for (const title of [teamName, `${teamName} B`]) {
+      await db.query(
+        `WITH c AS (INSERT INTO "Course" (id, "organizationId", title, status, "publishedAt", "createdAt", "updatedAt") VALUES (gen_random_uuid(), $1, $2, 'PUBLISHED', now(), now(), now()) RETURNING id),
+           a AS (INSERT INTO "CourseTeamAssignment" ("organizationId", "courseId", "teamId") SELECT $1, id, $3 FROM c)
+         INSERT INTO "CourseModule" (id, "organizationId", "courseId", title, position, "createdAt", "updatedAt")
+         SELECT gen_random_uuid(), $1, c.id, 'Week ' || n, n, now(), now() FROM c, generate_series(1, 2) n`,
+        [e2e.organizationA.id, title, teamId],
+      );
+    }
 
     await login(page, e2e.users.adminA);
     await expect(page.getByRole("link", { name: "Klasboek" })).toBeVisible();
@@ -85,12 +94,22 @@ test("staff add a lesson with a note and homework and take attendance", async ({
     await dialog.getByLabel("Beginuur (optioneel)").fill("10:00");
     await dialog.getByLabel("Onderwerp").fill(topic);
     await dialog.getByLabel("Wat hebben jullie gedaan? (optioneel)").fill("Samen gereciteerd en de betekenis besproken.");
-    await dialog.getByLabel("Huiswerk (optioneel)").fill("Vers 1 tot 3 herhalen.");
+    await dialog.getByLabel("Huiswerk (optioneel)", { exact: true }).fill("Vers 1 tot 3 herhalen.");
+    // The own dropdown shows the modules under the title of their course.
+    const modulePicker = dialog.getByRole("combobox", { name: "Module bij het huiswerk (optioneel)" });
+    await modulePicker.click();
+    await dialog.getByRole("group", { name: `${teamName} B`, exact: true }).getByRole("option", { name: "Week 2" }).click();
+    await expect(modulePicker).toHaveText("Week 2");
     await dialog.getByRole("button", { name: "Opslaan", exact: true }).click();
     const lesson = page.getByRole("article", { name: topic });
     await expect(lesson).toBeVisible();
     await expect(lesson.getByText("Vers 1 tot 3 herhalen.")).toBeVisible();
     await expect(lesson.getByText("Vandaag · Aanwezigheid nog niet opgenomen")).toBeVisible();
+    const linked = await db.query(
+      `SELECT m.title, c.title AS course FROM "ClassSession" s JOIN "CourseModule" m ON m.id = s."homeworkModuleId" JOIN "Course" c ON c.id = m."courseId" WHERE s."teamId" = $1`,
+      [teamId],
+    );
+    expect(linked.rows).toEqual([{ title: "Week 2", course: `${teamName} B` }]);
     // The lesson of today also gets the "Vandaag" card with one main button.
     await expect(page.getByRole("region", { name: topic }).getByRole("button", { name: "Aanwezigheid opnemen" })).toBeVisible();
 
@@ -118,6 +137,7 @@ test("staff add a lesson with a note and homework and take attendance", async ({
     await expect(page.getByRole("heading", { name: "Geen lessen deze week" })).toBeVisible();
   } finally {
     await db.query('DELETE FROM "Team" WHERE "organizationId" = $1 AND name = $2', [e2e.organizationA.id, teamName]);
+    await db.query('DELETE FROM "Course" WHERE "organizationId" = $1 AND title = ANY($2)', [e2e.organizationA.id, [teamName, `${teamName} B`]]);
     await db.query('UPDATE "Organization" SET "classbookEnabled" = true WHERE id = $1', [e2e.organizationA.id]);
     await db.end();
   }

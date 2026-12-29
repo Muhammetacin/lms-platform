@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import { KAvatar, KMedal, KStatusText, type MedalGrade } from "@/components/kademe-ui";
@@ -521,10 +522,8 @@ export function ClassBadgeDetail({ badge, holders, learners, teams, now }: Class
         <div className="class-badge-form-row">
           <div className="form-field">
             <label htmlFor="class-badge-team">{t("Klas", "Sınıf")}</label>
-            <select id="class-badge-team" value={teamId} onChange={(event) => setTeamId(event.currentTarget.value)}>
-              <option value="">{t("Alle leerlingen", "Tüm öğrenciler")}</option>
-              {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-            </select>
+            <CourseBuilderSelect id="class-badge-team" value={teamId} onValueChange={setTeamId}
+              options={[{ value: "", label: t("Alle leerlingen", "Tüm öğrenciler") }, ...teams.map((team) => ({ value: team.id, label: team.name }))]} />
           </div>
           <div className="form-field">
             <label htmlFor="class-badge-search">{t("Zoeken", "Ara")}</label>

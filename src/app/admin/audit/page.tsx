@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { KIconTile, KPageHeader, KStateCard } from "@/components/kademe-ui";
 import { UiIcon } from "@/components/ui-icon";
@@ -74,10 +75,11 @@ export default async function AuditLogPage({
       <Form action={path} className="report-filters" key={auditHref(path, filters)} aria-label={t("Auditfilters", "Denetim filtreleri")}>
         <label className="form-field">
           {t("Actie", "İşlem")}
-          <select name="action" defaultValue={filters.action}>
-            <option value="">{t("Alle acties", "Tüm işlemler")}</option>
-            {auditActions.map((action) => <option key={action} value={action}>{auditActionLabel(action, language)}</option>)}
-          </select>
+          <CourseBuilderSelect name="action" defaultValue={filters.action ?? ""} label={t("Actie", "İşlem")}
+            options={[
+              { value: "", label: t("Alle acties", "Tüm işlemler") },
+              ...auditActions.map((action) => ({ value: action, label: auditActionLabel(action, language) })),
+            ]} />
         </label>
         <div className="report-filter-actions">
           <button className="primary-action" type="submit"><UiIcon name="filter" />{t("Filter toepassen", "Filtreyi uygula")}</button>

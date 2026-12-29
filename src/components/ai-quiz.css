@@ -68,18 +68,6 @@
   gap: 12px;
 }
 
-.ai-quiz-options select,
-.ai-quiz-form > .form-field select {
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--control-radius);
-  background: var(--k-color-surface);
-  color: var(--ink);
-  font: inherit;
-}
-
 .ai-quiz-help,
 .ai-quiz-status {
   margin: 0;

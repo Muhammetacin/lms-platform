@@ -1,5 +1,5 @@
 import { expect, test } from "./support/fixtures.ts";
-import { addLesson, addModule, apiRequest, assertNoHorizontalOverflow, createCourse, login } from "./support/flows.ts";
+import { addLesson, addModule, apiRequest, assertNoHorizontalOverflow, chooseOption, createCourse, login } from "./support/flows.ts";
 
 test("the course award selector stops showing a pending save when the request completes", async ({ page, e2e }) => {
   await login(page, e2e.users.adminA);
@@ -201,7 +201,7 @@ test("a teacher builds a quiz with every question type and checks the open answe
   await expect(page.getByRole("alert").filter({ hasText: "Vul elke vraag" })).toBeVisible();
 
   const first = page.getByRole("group", { name: "Vraag 1" });
-  await first.getByLabel("Vraagtype").selectOption("MULTIPLE");
+  await chooseOption(first.getByLabel("Vraagtype"), "Meerdere juiste antwoorden");
   await first.getByLabel("Vraagtekst").fill("Welke getallen zijn even?");
   await first.getByLabel("Optie 1").fill("2");
   await first.getByLabel("Optie 2").fill("3");
@@ -211,13 +211,13 @@ test("a teacher builds a quiz with every question type and checks the open answe
   await first.getByRole("checkbox", { name: "Juist antwoord 3" }).check();
   await page.getByRole("button", { name: "Vraag toevoegen" }).click();
   const second = page.getByRole("group", { name: "Vraag 2" });
-  await second.getByLabel("Vraagtype").selectOption("TRUE_FALSE");
+  await chooseOption(second.getByLabel("Vraagtype"), "Waar of onwaar");
   await second.getByLabel("Vraagtekst").fill("De zon is een ster.");
   await expect(second.getByLabel("Optie 1")).toHaveValue("Waar");
   await second.getByRole("radio", { name: "Juist antwoord 1" }).check();
   await page.getByRole("button", { name: "Vraag toevoegen" }).click();
   const third = page.getByRole("group", { name: "Vraag 3" });
-  await third.getByLabel("Vraagtype").selectOption("OPEN");
+  await chooseOption(third.getByLabel("Vraagtype"), "Open vraag (nakijken door leraar)");
   await third.getByLabel("Vraagtekst").fill("Waarom hebben planten licht nodig?");
   await third.getByLabel("Voorbeeldantwoord voor de leraar (optioneel)").fill("Voor fotosynthese.");
   await page.getByRole("button", { name: "Quiz opslaan" }).click();
@@ -283,7 +283,7 @@ test("a teacher makes a toets with a pass mark and one attempt", async ({ page, 
   await save.click();
   await expect(page.getByRole("alert").filter({ hasText: "Vul elke vraag" })).toBeVisible();
 
-  await page.getByLabel("Soort").selectOption("TEST");
+  await chooseOption(page.getByLabel("Soort"), "Toets");
   await page.getByLabel("Aantal pogingen").fill("1");
   const first = page.getByRole("group", { name: "Vraag 1" });
   await first.getByLabel("Vraagtekst").fill("Hoeveel is drie keer drie?");
@@ -296,7 +296,7 @@ test("a teacher makes a toets with a pass mark and one attempt", async ({ page, 
   await save.click();
   await expect(page.getByRole("status").filter({ hasText: "Quiz opgeslagen." })).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Soort")).toHaveValue("TEST");
+  await expect(page.getByLabel("Soort")).toHaveText("Toets");
   await expect(page.getByLabel("Aantal pogingen")).toHaveValue("1");
   expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
   await page.reload();
@@ -351,7 +351,7 @@ test("a teacher makes a crossword from words and clues and a learner solves it",
   await save.click();
   await expect(page.getByRole("alert").filter({ hasText: "Vul elke vraag" })).toBeVisible();
 
-  await page.getByLabel("Soort").selectOption("CROSSWORD");
+  await chooseOption(page.getByLabel("Soort"), "Kruiswoordraadsel");
   const words = [["zon", "Geeft licht overdag"], ["blad", "Groen deel van een plant"], ["zuurstof", "Gas dat planten maken"]];
   for (const [index, [word, clue]] of words.entries()) {
     const group = page.getByRole("group", { name: `Woord ${index + 1}` });
@@ -364,7 +364,7 @@ test("a teacher makes a crossword from words and clues and a learner solves it",
   await save.click();
   await expect(page.getByRole("status").filter({ hasText: "Quiz opgeslagen." })).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Soort")).toHaveValue("CROSSWORD");
+  await expect(page.getByLabel("Soort")).toHaveText("Kruiswoordraadsel");
   await expect(page.getByRole("group", { name: "Woord 3" }).getByLabel("Woord (alleen letters)")).toHaveValue("zuurstof");
   expect((await apiRequest(page, `${courseApi}/publish`, "POST", {})).status).toBe(200);
 

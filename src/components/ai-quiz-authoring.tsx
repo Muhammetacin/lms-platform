@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { QuizEditor } from "@/components/quiz-editor";
 import {
@@ -158,20 +159,19 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
     <form className="ai-quiz-form" onSubmit={generate} noValidate>
       <div className="form-field">
         <label htmlFor="ai-quiz-kind">{t("Wat wil je maken?", "Ne oluşturmak istiyorsun?")}</label>
-        <select id="ai-quiz-kind" value={kind} disabled={pending} onChange={(event) => {
-          const next = event.currentTarget.value as QuizKind;
-          setKind(next);
-          setError("");
-          if ((next === "TEST" || next === "EXAM") && kind !== "TEST" && kind !== "EXAM") {
-            // A toets or examen usually covers more lessons: select every usable lesson up to the limit.
-            setSelected(usable.slice(0, aiQuizSourceLimit(next)).map(({ id }) => id));
-          } else {
-            setSelected((current) => current.slice(0, aiQuizSourceLimit(next)));
-          }
-          setQuestionCount((current) => String(Math.min(Number(current) || 10, quizQuestionLimit(next))));
-        }}>
-          {quizKinds.map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
-        </select>
+        <CourseBuilderSelect id="ai-quiz-kind" value={kind} disabled={pending}
+          options={quizKinds.map((value) => ({ value, label: quizKindLabel(value, t) }))}
+          onValueChange={(next) => {
+            setKind(next);
+            setError("");
+            if ((next === "TEST" || next === "EXAM") && kind !== "TEST" && kind !== "EXAM") {
+              // A toets or examen usually covers more lessons: select every usable lesson up to the limit.
+              setSelected(usable.slice(0, aiQuizSourceLimit(next)).map(({ id }) => id));
+            } else {
+              setSelected((current) => current.slice(0, aiQuizSourceLimit(next)));
+            }
+            setQuestionCount((current) => String(Math.min(Number(current) || 10, quizQuestionLimit(next))));
+          }} />
       </div>
       <fieldset disabled={pending}>
         <legend>{t("Lessen als bron", "Kaynak dersler")}</legend>
@@ -217,20 +217,17 @@ function AiQuizPanel({ panel, address, onDraft, interfaceLanguage, initialKind }
         </div>
         <div className="form-field">
           <label htmlFor="ai-quiz-difficulty">{t("Moeilijkheid", "Zorluk")}</label>
-          <select id="ai-quiz-difficulty" value={difficulty} disabled={pending}
-            onChange={(event) => setDifficulty(event.currentTarget.value as AiQuizDifficulty)}>
-            <option value="easy">{t("Eenvoudig", "Kolay")}</option>
-            <option value="medium">{t("Gemiddeld", "Orta")}</option>
-            <option value="hard">{t("Moeilijk", "Zor")}</option>
-          </select>
+          <CourseBuilderSelect id="ai-quiz-difficulty" value={difficulty} disabled={pending} onValueChange={setDifficulty}
+            options={[
+              { value: "easy", label: t("Eenvoudig", "Kolay") },
+              { value: "medium", label: t("Gemiddeld", "Orta") },
+              { value: "hard", label: t("Moeilijk", "Zor") },
+            ]} />
         </div>
         <div className="form-field">
           <label htmlFor="ai-quiz-language">{t("Taal van de quiz", "Testin dili")}</label>
-          <select id="ai-quiz-language" value={language} disabled={pending}
-            onChange={(event) => setLanguage(event.currentTarget.value as AiQuizLanguage)}>
-            <option value="nl">Nederlands</option>
-            <option value="tr">Türkçe</option>
-          </select>
+          <CourseBuilderSelect id="ai-quiz-language" value={language} disabled={pending} onValueChange={setLanguage}
+            options={[{ value: "nl", label: "Nederlands" }, { value: "tr", label: "Türkçe" }]} />
         </div>
       </div>
       <p className="ai-quiz-help">

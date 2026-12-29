@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { aiErrorText, type AiQuizPanelProps } from "@/components/ai-quiz-authoring";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { UiIcon } from "./ui-icon.ts";
@@ -124,20 +125,17 @@ function AiTaskPanel({ panel, address, onDraft, interfaceLanguage }: {
       <div className="ai-quiz-options">
         <div className="form-field">
           <label htmlFor="ai-task-difficulty">{t("Moeilijkheid", "Zorluk")}</label>
-          <select id="ai-task-difficulty" value={difficulty} disabled={pending}
-            onChange={(event) => setDifficulty(event.currentTarget.value as AiQuizDifficulty)}>
-            <option value="easy">{t("Eenvoudig", "Kolay")}</option>
-            <option value="medium">{t("Gemiddeld", "Orta")}</option>
-            <option value="hard">{t("Moeilijk", "Zor")}</option>
-          </select>
+          <CourseBuilderSelect id="ai-task-difficulty" value={difficulty} disabled={pending} onValueChange={setDifficulty}
+            options={[
+              { value: "easy", label: t("Eenvoudig", "Kolay") },
+              { value: "medium", label: t("Gemiddeld", "Orta") },
+              { value: "hard", label: t("Moeilijk", "Zor") },
+            ]} />
         </div>
         <div className="form-field">
           <label htmlFor="ai-task-language">{t("Taal van de taak", "Görevin dili")}</label>
-          <select id="ai-task-language" value={language} disabled={pending}
-            onChange={(event) => setLanguage(event.currentTarget.value as AiQuizLanguage)}>
-            <option value="nl">Nederlands</option>
-            <option value="tr">Türkçe</option>
-          </select>
+          <CourseBuilderSelect id="ai-task-language" value={language} disabled={pending} onValueChange={setLanguage}
+            options={[{ value: "nl", label: "Nederlands" }, { value: "tr", label: "Türkçe" }]} />
         </div>
       </div>
       <div className="form-field">
