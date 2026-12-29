@@ -15,7 +15,7 @@ export function createPrismaPasswordResetStore(db: PrismaClient): PasswordResetS
     async findTargetByEmail(email) {
       const user = await db.user.findFirst({
         where: {
-          email: { equals: email, mode: "insensitive" },
+          email,
           passwordCredential: { isNot: null },
           OR: [{ platformAdmin: true }, { memberships: { some: activeSchool } }],
         },

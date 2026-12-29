@@ -61,7 +61,7 @@ export function parseLoginCredentials(value: unknown): LoginCredentials | null {
     return null;
   }
 
-  const email = input.email.trim();
+  const email = input.email.trim().toLowerCase();
   if (
     email.length === 0 ||
     Buffer.byteLength(email, "utf8") > 254 ||

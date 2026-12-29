@@ -101,7 +101,7 @@ export function normalizeEmployeeName(value: unknown): string | null {
 
 export function normalizeEmployeeEmail(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const email = value.trim();
+  const email = value.trim().toLowerCase();
   return Buffer.byteLength(email, "utf8") <= 254 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
     ? email
