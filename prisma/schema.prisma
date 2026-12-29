@@ -147,7 +147,7 @@ model OrganizationMembership {
   jobTitle       String?
   department     String?
   phone          String?
-  /// Lidnummer; blijft het leeg, dan vult de trigger assign_member_number het in (migratie 20261229200000).
+  /// Lidnummer; blijft het leeg, dan vult de trigger assign_member_number het in (migratie 20261229210000).
   employeeNumber String?
   active         Boolean          @default(true)
   /// LMS-160 (#170): set on deactivation, cleared on reactivation; the membership is deleted 12 months later.
