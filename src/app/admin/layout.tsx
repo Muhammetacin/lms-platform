@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   if (access.kind === "unavailable") return <AdminDataUnavailableView language={language} />;
 
   // v1.4.13 (#215a): alle personeelsrollen kijken na (MANAGE_COURSES = leraar en hoger).
-  const reviewCount = await readReviewCount(access.tenant.organizationId);
+  const reviewCount = await readReviewCount(access.tenant);
   return (
     <AdminWorkspace profile={access.profile} role={access.tenant.role} language={language} reviewCount={reviewCount}>
       {children}

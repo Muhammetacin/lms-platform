@@ -33,7 +33,7 @@ export default async function AdminDashboardPage() {
   const now = new Date();
   const today = brusselsToday(now);
   try {
-    const store = await getTeacherWorkStore();
+    const store = await getTeacherWorkStore(access.tenant);
     const { organizationId } = access.tenant;
     const [courseCounts, toDo, sessions] = await Promise.all([
       getAdminDashboardCounts(organizationId), store.toDo(organizationId, now), store.today(organizationId, today),

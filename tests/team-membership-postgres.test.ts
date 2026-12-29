@@ -234,7 +234,7 @@ test("PostgreSQL enforces TeamMembership tenant integrity, lifecycle, uniqueness
 
     // OWNER, ADMIN and MEMBER can read; only OWNER/ADMIN can mutate.
     assert.equal((await adminA.POST(request("POST", { employeeId: employeeToDelete.id }), teamA.id)).status, 201);
-    assert.equal((await memberA.GET(teamA.id)).status, 200);
+    assert.equal((await memberA.GET(teamA.id)).status, 404, "a leerling opens only their own classes");
     const listA = await ownerA.GET(teamA.id);
     assert.equal(listA.status, 200);
     const membersA = (await listA.json() as { members: Array<Record<string, unknown>> }).members;

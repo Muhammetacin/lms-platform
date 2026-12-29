@@ -4,6 +4,7 @@ import {
   classBadgeExpiry, classBadgeReviewHorizon,
   type ClassBadge, type ClassBadgeInput, type ClassBadgeStore, type LearnerClassBadge,
 } from "./class-badge-core.ts";
+import { ownClassMemberWhere, ownTeamWhere } from "./team-scope.ts";
 
 const badgeSelect = {
   id: true, titleNl: true, titleTr: true, descriptionNl: true, descriptionTr: true, icon: true, grade: true, validityMonths: true,
@@ -39,7 +40,12 @@ async function lockBadge(transaction: Prisma.TransactionClient, organizationId: 
   return rows[0] ?? null;
 }
 
-export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
+/**
+ * De badges zelf zijn van de hele school; met `ownUserId` ziet en beoordeelt die gebruiker alleen uitreikingen
+ * aan leerlingen uit zijn eigen klassen (team-scope.ts).
+ */
+export function createPrismaClassBadgeStore(db: PrismaClient, ownUserId?: string): ClassBadgeStore {
+  const ownMember = ownClassMemberWhere(ownUserId);
   async function save(organizationId: string, userId: string, badgeId: string | null, input: ClassBadgeInput) {
     try {
       return await db.$transaction(async (transaction) => {
@@ -68,7 +74,7 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
         if (!row) return null;
         const [awards, members, teams] = await Promise.all([
           transaction.classBadgeAward.findMany({
-            where: { organizationId, badgeId, revokedAt: null },
+            where: { organizationId, badgeId, revokedAt: null, membership: ownMember },
             select: {
               id: true, membershipId: true, note: true, awardedAt: true, awardedById: true,
               approvedAt: true, expiresAt: true, renewalDeclinedAt: true,
@@ -78,13 +84,13 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
             orderBy: [{ awardedAt: "desc" }, { membership: { user: { email: "asc" } } }, { id: "asc" }],
           }),
           transaction.organizationMembership.findMany({
-            where: { organizationId, active: true, role: "MEMBER" },
+            where: { organizationId, active: true, role: "MEMBER", ...ownMember },
             select: {
               id: true, employeeName: true, user: { select: { name: true, email: true } },
-              teamMemberships: { where: { organizationId }, select: { teamId: true } },
+              teamMemberships: { where: { organizationId, team: ownTeamWhere(ownUserId) }, select: { teamId: true } },
             },
           }),
-          transaction.team.findMany({ where: { organizationId, archivedAt: null }, select: { id: true, name: true }, orderBy: [{ name: "asc" }, { id: "asc" }] }),
+          transaction.team.findMany({ where: { organizationId, archivedAt: null, ...ownTeamWhere(ownUserId) }, select: { id: true, name: true }, orderBy: [{ name: "asc" }, { id: "asc" }] }),
         ]);
         const names = await userNames(transaction, awards.map(({ awardedById }) => awardedById));
         const learners = members
@@ -127,7 +133,7 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
         const badge = await lockBadge(transaction, organizationId, badgeId);
         if (!badge) return { kind: "not_found" };
         const learners = await transaction.organizationMembership.count({
-          where: { organizationId, active: true, role: "MEMBER", id: { in: membershipIds } },
+          where: { organizationId, active: true, role: "MEMBER", id: { in: membershipIds }, ...ownMember },
         });
         if (learners !== membershipIds.length) return { kind: "invalid_learners" };
         const held = await transaction.classBadgeAward.findMany({
@@ -161,7 +167,7 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
     async revoke(organizationId, userId, badgeId, awardId) {
       return db.$transaction(async (transaction) => {
         const updated = await transaction.classBadgeAward.updateMany({
-          where: { id: awardId, badgeId, organizationId, revokedAt: null },
+          where: { id: awardId, badgeId, organizationId, revokedAt: null, membership: ownMember },
           data: { revokedAt: new Date(), revokedById: userId },
         });
         if (updated.count !== 1) return "not_found";
@@ -176,7 +182,7 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
         if (!badge) return "not_found";
         const now = new Date();
         const updated = await transaction.classBadgeAward.updateMany({
-          where: { id: awardId, badgeId, organizationId, revokedAt: null },
+          where: { id: awardId, badgeId, organizationId, revokedAt: null, membership: ownMember },
           data: { approvedAt: now, expiresAt: classBadgeExpiry(now, badge.validityMonths), renewalDeclinedAt: null },
         });
         if (updated.count !== 1) return "not_found";
@@ -188,7 +194,7 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
     async decline(organizationId, userId, badgeId, awardId) {
       return db.$transaction(async (transaction) => {
         const award = await transaction.classBadgeAward.findFirst({
-          where: { id: awardId, badgeId, organizationId, revokedAt: null },
+          where: { id: awardId, badgeId, organizationId, revokedAt: null, membership: ownMember },
           select: { expiresAt: true },
         });
         if (!award) return "not_found";
@@ -204,7 +210,7 @@ export function createPrismaClassBadgeStore(db: PrismaClient): ClassBadgeStore {
         where: {
           organizationId, revokedAt: null, renewalDeclinedAt: null,
           expiresAt: { not: null, lte: classBadgeReviewHorizon(now) },
-          membership: { active: true, role: "MEMBER" },
+          membership: { active: true, role: "MEMBER", ...ownMember },
         },
         select: {
           id: true, badgeId: true, membershipId: true, approvedAt: true, expiresAt: true,

@@ -3,6 +3,7 @@ import { isEmployeeId, normalizeEmployeeName } from "./employee-management-core.
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 import { logFailure } from "./log-failure.ts";
+import { ownClassesUserId } from "./team-scope.ts";
 
 export type EmployeeProfile = {
   id: string;
@@ -29,7 +30,8 @@ export type EmployeeProfileUpdate = {
 };
 
 export interface EmployeeProfileStore {
-  getProfile(organizationId: string, employeeId: string): Promise<EmployeeProfileRecord | null>;
+  /** Met `ownUserId` alleen die gebruiker zelf en de leden van zijn klassen (team-scope.ts). */
+  getProfile(organizationId: string, employeeId: string, ownUserId?: string): Promise<EmployeeProfileRecord | null>;
   updateProfile(
     organizationId: string,
     employeeId: string,
@@ -166,7 +168,7 @@ export function createEmployeeProfileHandlers(dependencies: EmployeeProfileDepen
         if (!isMember) await dependencies.requirePermission(tenant.organizationId, "VIEW_EMPLOYEE_PROFILES");
         if (!isEmployeeId(employeeId)) return invalidEmployeeResponse();
 
-        const record = await dependencies.store.getProfile(tenant.organizationId, employeeId);
+        const record = await dependencies.store.getProfile(tenant.organizationId, employeeId, ownClassesUserId(tenant));
         if (!record || (isMember && record.userId !== tenant.userId) || (membership.role === "COACH" && record.role !== "MEMBER" && record.userId !== tenant.userId)) {
           return invalidEmployeeResponse();
         }
@@ -184,21 +186,19 @@ export function createEmployeeProfileHandlers(dependencies: EmployeeProfileDepen
           tenant.organizationId,
           "VIEW_OWN_MEMBERSHIP",
         );
-        const isMember = membership.role === "MEMBER";
+        const onlySelf = membership.role === "MEMBER" || membership.role === "COACH";
         await dependencies.requirePermission(
           tenant.organizationId,
-          isMember ? "MANAGE_OWN_PROFILE" : "MANAGE_MEMBERS",
+          onlySelf ? "MANAGE_OWN_PROFILE" : "MANAGE_MEMBERS",
         );
         if (!isEmployeeId(employeeId)) return invalidEmployeeResponse();
 
         const existing = await dependencies.store.getProfile(tenant.organizationId, employeeId);
-        if (!existing || (isMember && existing.userId !== tenant.userId)) {
+        if (!existing || (onlySelf && existing.userId !== tenant.userId)) {
           return invalidEmployeeResponse();
         }
 
-        if (membership.role === "COACH" && existing.role !== "MEMBER") throw new AuthorizationError("forbidden");
-
-        const update = parseEmployeeProfileUpdate(await dependencies.readBody(request), !isMember);
+        const update = parseEmployeeProfileUpdate(await dependencies.readBody(request), !onlySelf);
         if (!update) return invalidRequestResponse();
 
         const updated = await dependencies.store.updateProfile(

@@ -2,6 +2,7 @@ import { Prisma, type LessonType, type PrismaClient } from "../generated/prisma/
 import { isCourseId } from "./course-core.ts";
 
 import { qualifyingQuizAttempt } from "./quiz-passing-sql.ts";
+import { ownClassMemberWhere } from "./team-scope.ts";
 import { courseAwardTier, type CourseAwardTier } from "./learner-trophy-core.ts";
 
 type CourseActivity = {
@@ -113,7 +114,8 @@ async function readBadgeTiers(transaction: Prisma.TransactionClient, organizatio
   return tiers;
 }
 
-export function readAssignedCourseProgress(db: PrismaClient, organizationId: string, courseId: string, requestedPage: number) {
+/** Met `ownUserId` alleen de leerlingen uit de klassen van die gebruiker (team-scope.ts). */
+export function readAssignedCourseProgress(db: PrismaClient, organizationId: string, courseId: string, requestedPage: number, ownUserId?: string) {
   if (!isCourseId(courseId)) return Promise.resolve(null);
 
   return db.$transaction(async (transaction) => {
@@ -128,6 +130,7 @@ export function readAssignedCourseProgress(db: PrismaClient, organizationId: str
       organizationId,
       active: true,
       role: "MEMBER",
+      ...ownClassMemberWhere(ownUserId),
       OR: [
         { courseAssignments: { some: assignment } },
         { teamMemberships: { some: { team: { courseAssignments: { some: assignment } } } } },

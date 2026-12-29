@@ -3,11 +3,13 @@ import { isTrustedAuthRequest, readJsonBody } from "@/lib/auth-core";
 import { requireOrganizationPermission } from "@/lib/authorization";
 import { classBadgePermission, createClassBadgeHandlers } from "@/lib/class-badge-core";
 import { createPrismaClassBadgeStore } from "@/lib/class-badge-prisma-store";
+import { ownClassesUserId } from "@/lib/team-scope";
+import type { TenantContext } from "@/lib/tenant-context-core";
 import { requireTenantContext } from "@/lib/tenant-context";
 
-export async function getClassBadgeStore() {
+export async function getClassBadgeStore(tenant: TenantContext) {
   const { db } = await import("@/lib/db");
-  return createPrismaClassBadgeStore(db);
+  return createPrismaClassBadgeStore(db, ownClassesUserId(tenant));
 }
 
 export const classBadgeHandlers = createClassBadgeHandlers({

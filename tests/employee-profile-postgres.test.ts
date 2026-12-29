@@ -193,6 +193,9 @@ test("PostgreSQL enforces employee profile tenant scope, membership ownership, a
     const selfRead = await memberHandlersA.GET(memberA.id);
     assert.equal(selfRead.status, 200);
     const memberBefore = await db.organizationMembership.findUniqueOrThrow({ where: { id: memberA.id } });
+    assert.equal((await memberHandlersA.PATCH(request({ phone: "0470" }), memberA.id)).status, 403, "a leerling edits nothing");
+    // The same person as leraar edits only their own profile, without the lidnummer.
+    await db.organizationMembership.update({ where: { id: memberA.id }, data: { role: "COACH" } });
     assert.equal((await memberHandlersA.PATCH(request({
       employeeName: "Member A Updated",
       department: "Learning",
@@ -225,7 +228,7 @@ test("PostgreSQL enforces employee profile tenant scope, membership ownership, a
       assert.equal((await memberHandlersA.PATCH(request(forbidden), memberA.id)).status, 400);
     }
     const unchangedAfterTampering = await db.organizationMembership.findUniqueOrThrow({ where: { id: memberA.id } });
-    assert.equal(unchangedAfterTampering.role, "MEMBER");
+    assert.equal(unchangedAfterTampering.role, "COACH");
     assert.equal(unchangedAfterTampering.active, true);
     assert.equal(unchangedAfterTampering.employeeNumber, "EMP-001");
 

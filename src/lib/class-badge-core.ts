@@ -222,7 +222,7 @@ export function classBadgeIconLabel(icon: ClassBadgeIcon, language: InterfaceLan
 type Dependencies = {
   requireTenantContext(): Promise<TenantContext>;
   requirePermission(organizationId: string, permission: OrganizationPermission): Promise<unknown>;
-  getStore(): Promise<ClassBadgeStore>;
+  getStore(tenant: TenantContext): Promise<ClassBadgeStore>;
   isTrustedRequest(request: Request): boolean;
   readBody(request: Request): Promise<unknown>;
 };
@@ -238,7 +238,7 @@ export function createClassBadgeHandlers(dependencies: Dependencies) {
     try {
       const tenant = await dependencies.requireTenantContext();
       await dependencies.requirePermission(tenant.organizationId, classBadgePermission);
-      return await handler(tenant, await dependencies.getStore());
+      return await handler(tenant, await dependencies.getStore(tenant));
     } catch (error) {
       if (error instanceof AuthorizationError || error instanceof TenantContextError) {
         return json({ error: error.code }, error.status);

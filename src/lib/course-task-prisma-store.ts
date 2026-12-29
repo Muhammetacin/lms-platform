@@ -3,6 +3,7 @@ import { accessibleCourseWhere, activeLearnerMembership, type LearnerIdentity } 
 import { validTaskAddress, type TaskAddress, type TaskReview } from "./course-task-core.ts";
 import { issueCourseAward, lockAwardProgress } from "./course-award-prisma-store.ts";
 import { isCourseId } from "./course-core.ts";
+import { ownClassMemberWhere } from "./team-scope.ts";
 
 function publishedTask(organizationId: string, { courseId, lessonId }: TaskAddress): Prisma.LessonWhereInput {
   return { id: lessonId, organizationId, type: "TASK", module: { course: { id: courseId, organizationId, status: "PUBLISHED" } } };
@@ -10,7 +11,8 @@ function publishedTask(organizationId: string, { courseId, lessonId }: TaskAddre
 
 const attemptFields = { id: true, text: true, status: true, feedback: true, createdAt: true } as const;
 
-export function createCourseTaskStore(db: PrismaClient) {
+/** Met `ownUserId` worden alleen inzendingen uit de klassen van die gebruiker nagekeken (team-scope.ts). */
+export function createCourseTaskStore(db: PrismaClient, ownUserId?: string) {
   return {
     async getForLearner(identity: LearnerIdentity, address: TaskAddress) {
       if (!validTaskAddress(address)) return null;
@@ -76,7 +78,7 @@ export function createCourseTaskStore(db: PrismaClient) {
           textContent: true,
           taskCriteria: true,
           taskSubmissions: {
-            where: { organizationId },
+            where: { organizationId, membership: ownClassMemberWhere(ownUserId) },
             orderBy: [{ status: "asc" }, { createdAt: "desc" }, { id: "desc" }],
             select: {
               ...attemptFields,
@@ -90,7 +92,7 @@ export function createCourseTaskStore(db: PrismaClient) {
     async review(organizationId: string, reviewerId: string, address: TaskAddress, submissionId: string, review: TaskReview) {
       if (!validTaskAddress(address) || !isCourseId(submissionId)) return "missing";
       return db.$transaction(async (transaction) => {
-        const scope = { id: submissionId, organizationId, lesson: publishedTask(organizationId, address) };
+        const scope = { id: submissionId, organizationId, lesson: publishedTask(organizationId, address), membership: ownClassMemberWhere(ownUserId) };
         const submission = await transaction.taskSubmission.findFirst({
           where: scope,
           select: { membershipId: true },

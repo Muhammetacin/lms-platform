@@ -15,6 +15,12 @@ export async function generateMetadata() {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+/** Klassen maken, wijzigen, archiveren en verwijderen: schoolbeheerder en hoger; de server controleert dat ook. */
+async function canManageTeams() {
+  const tenant = await getTenantContext().catch(() => null);
+  return tenant ? await can(tenant.organizationId, "MANAGE_TEAMS").catch(() => false) : false;
+}
+
 /** v1.4.10: directeur en schoolbeheerder kiezen hier ook het scorebord en de viering per klas. */
 async function schoolSettings() {
   try {
@@ -28,6 +34,6 @@ async function schoolSettings() {
 }
 
 export default async function AdminTeamsPage() {
-  const settings = await schoolSettings();
-  return <TeamOverview settings={settings ? <SchoolLearningSettings {...settings} /> : undefined} />;
+  const [settings, canManage] = await Promise.all([schoolSettings(), canManageTeams()]);
+  return <TeamOverview canManage={canManage} settings={settings ? <SchoolLearningSettings {...settings} /> : undefined} />;
 }

@@ -24,7 +24,7 @@ export default async function ClassBadgeDetailPage({ params }: { params: Promise
   let detail: Detail | null;
   try {
     const tenant = await requireClassBadgeManager();
-    detail = isCourseId(badgeId) ? await (await getClassBadgeStore()).detail(tenant.organizationId, badgeId) : null;
+    detail = isCourseId(badgeId) ? await (await getClassBadgeStore(tenant)).detail(tenant.organizationId, badgeId) : null;
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");

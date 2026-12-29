@@ -94,7 +94,7 @@ function readName(name: string | null, email: string): string {
   return name?.trim() || email;
 }
 
-export function TeamOverview({ settings }: { settings?: ReactNode } = {}) {
+export function TeamOverview({ canManage, settings }: { canManage: boolean; settings?: ReactNode }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const [view, setView] = useState<"active" | "archived">("active");
@@ -299,13 +299,13 @@ export function TeamOverview({ settings }: { settings?: ReactNode } = {}) {
           : <KStatusText status="done" icon="trophy">{t("Aan", "Açık")}</KStatusText>,
         actions: <span className="k-row-actions">
           <Link className="secondary-action" href={"/admin/teams/" + encodeURIComponent(team.id)} aria-label={t(`${team.name} bekijken`, `${team.name} görüntüle`)}>{t("Bekijken", "Görüntüle")}</Link>
-          <KMoreMenu label={menuLabel}
+          {canManage ? <KMoreMenu label={menuLabel}
             danger={<button type="button" onClick={() => { setDeleteError(null); setDeleteTarget(team); }}><UiIcon name="trash" />{t("Verwijderen…", "Sil…")}</button>}>
             <button type="button" onClick={() => openEdit(team)}><UiIcon name="pencil" />{t("Bewerken", "Düzenle")}</button>
             {archivedView
               ? <button type="button" onClick={() => void changeArchived(team, false)}><UiIcon name="refresh" />{t("Terugzetten", "Geri al")}</button>
               : <button type="button" onClick={() => { setArchiveError(null); setArchiveTarget(team); }}><UiIcon name="archive" />{t("Archiveren…", "Arşivle…")}</button>}
-          </KMoreMenu>
+          </KMoreMenu> : null}
         </span>,
       },
     };
@@ -317,11 +317,11 @@ export function TeamOverview({ settings }: { settings?: ReactNode } = {}) {
         description={loading || loadError ? t("Groepeer leerlingen in klassen. Een leerling kan in meer klassen zitten.", "Öğrencileri sınıflarda gruplayın. Bir öğrenci birden fazla sınıfta olabilir.")
           : archivedView ? t(`${interfaceNumber(language).format(teams.length)} gearchiveerde klassen. Lessen, aanwezigheid en XP blijven bewaard.`, `${interfaceNumber(language).format(teams.length)} arşivlenmiş sınıf. Dersler, yoklama ve XP korunur.`)
             : t(`${interfaceNumber(language).format(teams.length)} ${teams.length === 1 ? "klas" : "klassen"}. Een leerling kan in meer klassen zitten.`, `${interfaceNumber(language).format(teams.length)} sınıf. Bir öğrenci birden fazla sınıfta olabilir.`)}
-        actions={<button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}><UiIcon name="plus" />{t("Nieuwe klas", "Yeni sınıf")}</button>} />
+        actions={canManage ? <button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}><UiIcon name="plus" />{t("Nieuwe klas", "Yeni sınıf")}</button> : undefined} />
 
       <div className="k-list-toolbar">
-        <KFilterBar label={t("Toon klassen", "Sınıfları göster")} value={view} onChange={(value) => changeView(value === "archived" ? "archived" : "active")}
-          options={[{ value: "active", label: t("Actief", "Etkin") }, { value: "archived", label: t("Gearchiveerd", "Arşivlenmiş") }]} />
+        {canManage ? <KFilterBar label={t("Toon klassen", "Sınıfları göster")} value={view} onChange={(value) => changeView(value === "archived" ? "archived" : "active")}
+          options={[{ value: "active", label: t("Actief", "Etkin") }, { value: "archived", label: t("Gearchiveerd", "Arşivlenmiş") }]} /> : null}
         {!loading && !loadError && teams.length > 0 ? (
           <div className="k-search-field">
             <label htmlFor="team-search" className="k-visually-hidden">{t("Zoek in geladen klassen", "Yüklenen sınıflarda ara")}</label>
@@ -340,6 +340,8 @@ export function TeamOverview({ settings }: { settings?: ReactNode } = {}) {
       {!loading && !loadError && teams.length === 0 ? (archivedView
         ? <KStateCard illustration="empty" title={t("Geen gearchiveerde klassen", "Arşivlenmiş sınıf yok")}
           text={t("Archiveer een klas aan het eind van het schooljaar. Ze verdwijnt dan uit de lijsten, maar lessen, aanwezigheid en XP blijven bewaard.", "Okul yılı sonunda bir sınıfı arşivleyin. Listelerden kalkar ama dersler, yoklama ve XP korunur.")} />
+        : !canManage ? <KStateCard illustration="empty" title={t("Je zit nog in geen klas", "Henüz bir sınıfta değilsiniz")}
+          text={t("Vraag de directeur of schoolbeheerder om je aan je klas toe te voegen. Daarna zie je hier je klas en je leerlingen.", "Müdürden veya okul yöneticisinden sizi sınıfınıza eklemesini isteyin. Sonra sınıfınızı ve öğrencilerinizi burada görürsünüz.")} />
         : <KStateCard illustration="empty" title={t("Er zijn nog geen klassen", "Henüz sınıf yok")}
           text={t("Maak een klas aan om leerlingen te groeperen. Daarna kies je de leraar, de viering en het scorebord van de klas.", "Öğrencileri gruplamak için bir sınıf oluşturun. Sonra sınıfın öğretmenini, kutlamasını ve liderlik tablosunu seçersiniz.")}
           action={<button className="primary-action ui-action-with-icon" type="button" onClick={openCreate}><UiIcon name="plus" />{t("Maak je eerste klas aan", "İlk sınıfınızı oluşturun")}</button>} />
@@ -445,7 +447,7 @@ function TeamSwitch({ id, label, hint, checked, disabled, onToggle }: { id: stri
   );
 }
 
-export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: string; canManageSchool?: boolean }) {
+export function TeamDetailPage({ teamId, canManage = false }: { teamId: string; canManage?: boolean }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const [memberTab, setMemberTab] = useState<"learners" | "staff">("learners");
@@ -683,7 +685,7 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
         description={membersLoading || membersError ? team.description : [team.description, subtitle].filter(Boolean).join(" · ")}
         actions={<>
           <button className="secondary-action ui-action-with-icon" type="button" onClick={() => setInviteOpen(true)} disabled={team.archived === true || membersLoading || learners.length === 0}><UiIcon name="mail" />{t("Klas uitnodigen", "Sınıfı davet et")}</button>
-          <button className="secondary-action ui-action-with-icon" type="button" onClick={openAdd} disabled={addDisabled}><UiIcon name="plus" />{t("Lid toevoegen", "Üye ekle")}</button>
+          {canManage ? <button className="secondary-action ui-action-with-icon" type="button" onClick={openAdd} disabled={addDisabled}><UiIcon name="plus" />{t("Lid toevoegen", "Üye ekle")}</button> : null}
         </>} />
 
       {team.archived ? (
@@ -722,21 +724,23 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
                   <li key={member.id} className="team-member-card">
                     <KAvatar name={name} />
                     <span className="k-person-cell-text">
-                      <Link className="k-person-cell-name" href={"/admin/employees/" + encodeURIComponent(member.id)}>{name}</Link>
+                      {canManage || (member.role ?? "MEMBER") === "MEMBER"
+                        ? <Link className="k-person-cell-name" href={"/admin/employees/" + encodeURIComponent(member.id)}>{name}</Link>
+                        : <span className="k-person-cell-name">{name}</span>}
                       <span className="k-person-cell-meta">{member.role && member.role !== "MEMBER" ? `${organizationRoleLabel(member.role, language)} · ${member.email}` : member.email}</span>
                     </span>
                     <KStatusText status="done">{t("Actief", "Etkin")}</KStatusText>
-                    <KMoreMenu label={t(`Meer acties voor ${name}`, `${name} için daha fazla işlem`)}
+                    {canManage ? <KMoreMenu label={t(`Meer acties voor ${name}`, `${name} için daha fazla işlem`)}
                       danger={<button type="button" onClick={() => { setRemoveError(null); setRemoveTarget(member); }}><UiIcon name="close" />{t("Uit klas halen…", "Sınıftan çıkar…")}</button>}>
                       <Link href={"/admin/employees/" + encodeURIComponent(member.id)}><UiIcon name="person" />{t("Profiel bekijken", "Profili görüntüle")}</Link>
-                    </KMoreMenu>
+                    </KMoreMenu> : null}
                   </li>
                 );
               })}
             </ul>
           ) : null}
           {members.length >= TEAM_MEMBER_LIST_LIMIT ? <p className="k-list-note">{t(`Er worden maximaal ${TEAM_MEMBER_LIST_LIMIT} leerlingen en leraren getoond.`, `En fazla ${TEAM_MEMBER_LIST_LIMIT} öğrenci ve öğretmen gösterilir.`)}</p> : null}
-          {employeesError ? (
+          {canManage && employeesError ? (
             <div className="team-inline-warning" role="status">
               <span>{employeesError}</span>
               <button className="secondary-action" type="button" onClick={retryLoad}>{t("Ledenlijst opnieuw laden", "Üye listesini yeniden yükle")}</button>
@@ -746,15 +750,14 @@ export function TeamDetailPage({ teamId, canManageSchool = false }: { teamId: st
 
         <section className="k-card team-settings-card" aria-labelledby="team-settings-heading">
           <h2 id="team-settings-heading">{t("Instellingen van de klas", "Sınıf ayarları")}</h2>
-          <TeamSwitch id="team-festive" label={t("Feest bij een beloning", "Ödülde şenlik")} checked={festive} disabled={!canManageSchool || settingPending || team.archived === true}
+          <TeamSwitch id="team-festive" label={t("Feest bij een beloning", "Ödülde şenlik")} checked={festive} disabled={settingPending || team.archived === true}
             hint={t("Standaard voor de klas. Een leerling kan zelf kiezen voor rustig.", "Sınıfın varsayılanı. Öğrenci kendisi sakin seçebilir.")}
             onToggle={() => void saveSetting({ playfulness: festive ? "CALM" : "FESTIVE" })} />
-          <TeamSwitch id="team-leaderboard" label={t("Scorebord voor deze klas", "Bu sınıf için liderlik tablosu")} checked={leaderboardOn} disabled={!canManageSchool || settingPending || team.archived === true}
+          <TeamSwitch id="team-leaderboard" label={t("Scorebord voor deze klas", "Bu sınıf için liderlik tablosu")} checked={leaderboardOn} disabled={settingPending || team.archived === true}
             hint={t("Leerlingen zien alleen hun eigen klas. De school kan het scorebord ook overal uitzetten.", "Öğrenciler yalnızca kendi sınıflarını görür. Okul liderlik tablosunu her yerde de kapatabilir.")}
             onToggle={() => void saveSetting({ leaderboardEnabled: !leaderboardOn })} />
-          {!canManageSchool ? <p className="k-muted team-settings-note">{t("Alleen de directeur of schoolbeheerder kan de viering en het scorebord wijzigen.", "Kutlamayı ve liderlik tablosunu yalnızca müdür veya okul yöneticisi değiştirebilir.")}</p> : null}
           {settingNotice ? <p className={settingNotice.ok ? "learning-settings-notice" : "error-message"} role={settingNotice.ok ? "status" : "alert"}>{settingNotice.text}</p> : null}
-          {!team.archived ? (
+          {canManage && !team.archived ? (
             <div className="team-settings-danger">
               <button className="destructive-action ui-action-with-icon" type="button" onClick={() => setArchiveOpen(true)}><UiIcon name="archive" />{t("Klas archiveren…", "Sınıfı arşivle…")}</button>
               <p className="k-muted">{t("Archiveren haalt de klas uit de lijsten. Lessen, aanwezigheid en XP blijven bewaard.", "Arşivlemek sınıfı listelerden kaldırır. Dersler, yoklama ve XP korunur.")}</p>

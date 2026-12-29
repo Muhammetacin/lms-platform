@@ -35,9 +35,11 @@ A higher role satisfies every lower-level check. The one platform administrator 
 
 | Capability | OWNER | ADMIN | COACH | MEMBER |
 | --- | ---: | ---: | ---: | ---: |
-| `VIEW_ORGANIZATION`, `VIEW_OWN_MEMBERSHIP`, `MANAGE_OWN_PROFILE` | ✅ | ✅ | ✅ | ✅ |
-| `VIEW_EMPLOYEE_PROFILES`, `MANAGE_MEMBERS` | ✅ | ✅ | ✅ | ❌ |
-| `MANAGE_TEAMS`, `MANAGE_COURSES`, `ASSIGN_TRAINING`, `MANAGE_CLASSBOOK` | ✅ | ✅ | ✅ | ❌ |
+| `VIEW_ORGANIZATION`, `VIEW_OWN_MEMBERSHIP` | ✅ | ✅ | ✅ | ✅ |
+| `MANAGE_OWN_PROFILE`, `MANAGE_COURSES` | ✅ | ✅ | ✅ | ❌ |
+| `VIEW_EMPLOYEE_PROFILES`, `INVITE_LEARNERS`, `MANAGE_CLASS_SETTINGS`, `ASSIGN_TRAINING`, `MANAGE_CLASSBOOK` | ✅ | ✅ | own classes | ❌ |
+| `MANAGE_MEMBERS`, `MANAGE_TEAMS` | ✅ | ✅ | ❌ | ❌ |
+| `EXPORT_MEMBER_DATA` | ✅ | ❌ | ❌ | ❌ |
 | `SUBMIT_FEEDBACK` | ✅ | ✅ | ✅ | ❌ |
 | `MANAGE_ORGANIZATION_SETTINGS` (class and leaderboard settings) | ✅ | ✅ | ❌ | ❌ |
 | `VIEW_ORGANIZATION_REPORTS`, `SEND_PASSWORD_RESET` | ✅ | ✅ | ❌ | ❌ |
@@ -45,9 +47,11 @@ A higher role satisfies every lower-level check. The one platform administrator 
 | `RENAME_ORGANIZATION`, `EXPORT_ORGANIZATION` | ✅ | ❌ | ❌ | ❌ |
 | `VIEW_AUDIT_LOG`, `VIEW_SCHOOL_FEEDBACK`, `MANAGE_ORGANIZATION_OWNERSHIP` | ✅ | ❌ | ❌ | ❌ |
 
-`MANAGE_MEMBERS` is limited further by the role of the target: a teacher manages learners only, a school administrator learners and teachers.
+`MANAGE_MEMBERS` is limited further by the role of the target: a school administrator manages learners and teachers only.
 
-"View own membership" applies only to the authenticated user's membership. This capability does not authorize viewing other people's membership records. LMS-013 uses `VIEW_EMPLOYEE_PROFILES` for staff access to profiles throughout their organization and `MANAGE_OWN_PROFILE` for MEMBER self-service writes; the profile handler also verifies that a MEMBER's target membership belongs to the authenticated user. Staff profile writes use `MANAGE_MEMBERS`.
+"Own classes" are the active Teams the teacher has a `TeamMembership` in. The role check alone does not enforce this: `src/lib/team-scope.ts` supplies the filter and every store that reads or writes class or learner data applies it. A row outside the scope gives the same not-found answer as a missing row. Any new store or route with learner data must use it too.
+
+"View own membership" applies only to the authenticated user's membership. This capability does not authorize viewing other people's membership records. LMS-013 uses `VIEW_EMPLOYEE_PROFILES` for staff access to profiles and `MANAGE_OWN_PROFILE` for a teacher's writes to their own profile; the handler verifies that the target membership belongs to the authenticated user. A MEMBER cannot write profile fields. Staff profile writes use `MANAGE_MEMBERS`.
 
 ## Failures and enforcement
 
@@ -55,7 +59,7 @@ Authorization fails closed. Missing identity produces `AuthorizationError` code 
 
 Route Handlers should map the error's stable `status` and `code` to a generic response. Server Actions and business operations should let the `require*` check stop the operation. Place mandatory authorization close to the protected data read or mutation. UI state, hidden or disabled controls, a role supplied by the browser, and a previous `can()` result are not security enforcement.
 
-Employee operations and the LMS-015 Team API call the centralized server-side checks for their protected operations. Team reads use `VIEW_ORGANIZATION`; Team create, update, and delete use the existing `MANAGE_TEAMS` capability, which requires COACH or higher. Authentication-only routes such as login and logout do not access organization data. Future protected operations must call the centralized server-side checks themselves.
+Employee operations and the LMS-015 Team API call the centralized server-side checks for their protected operations. Team reads use `VIEW_ORGANIZATION`; Team create, update, and delete use the existing `MANAGE_TEAMS` capability, which requires ADMIN or higher. Authentication-only routes such as login and logout do not access organization data. Future protected operations must call the centralized server-side checks themselves.
 
 ## Responsibility boundaries
 

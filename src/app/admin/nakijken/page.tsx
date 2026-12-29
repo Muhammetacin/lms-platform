@@ -42,7 +42,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   let pendingCount: number;
   try {
     const tenant = await requireTaskReviewer();
-    const store = await getTeacherWorkStore();
+    const store = await getTeacherWorkStore(tenant);
     [items, pendingCount] = await Promise.all([store.reviewList(tenant.organizationId, tab, limit), store.reviewCount(tenant.organizationId)]);
   } catch (error) {
     const access = builderPageAccessMessage(error);

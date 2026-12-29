@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { readLessonActivity } from "./learning-progress-prisma-store.ts";
 import { levelForXp } from "./learner-xp-core.ts";
+import { ownClassMemberWhere, ownTeamWhere } from "./team-scope.ts";
 import { readMemberXp } from "./learner-xp-prisma-store.ts";
 
 export type MemberSummary = {
@@ -16,15 +17,16 @@ export type MemberSummary = {
 /**
  * Kademe 2.0 (v1.4.20, #215): samenvatting voor de pagina van één persoon in het beheer (klassen, lid sinds,
  * level en cursusvoortgang). Alleen voor personeel met het recht leerlingen te bekijken; de pagina controleert dat.
+ * Met `ownUserId` alleen die gebruiker zelf en de leden van zijn klassen (team-scope.ts).
  */
-export function readMemberSummary(db: PrismaClient, organizationId: string, membershipId: string): Promise<MemberSummary | null> {
+export function readMemberSummary(db: PrismaClient, organizationId: string, membershipId: string, ownUserId?: string): Promise<MemberSummary | null> {
   return db.$transaction(async (transaction) => {
     const member = await transaction.organizationMembership.findFirst({
-      where: { id: membershipId, organizationId },
+      where: { id: membershipId, organizationId, ...(ownUserId ? { OR: [{ userId: ownUserId }, ownClassMemberWhere(ownUserId)] } : {}) },
       select: {
         id: true, role: true, createdAt: true,
         teamMemberships: {
-          where: { organizationId, team: { archivedAt: null } },
+          where: { organizationId, team: { archivedAt: null, ...ownTeamWhere(ownUserId) } },
           select: { team: { select: { id: true, name: true } } },
         },
       },

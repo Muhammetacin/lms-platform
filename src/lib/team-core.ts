@@ -2,6 +2,7 @@ import { AuthorizationError, type OrganizationPermission } from "./authorization
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 import { logFailure } from "./log-failure.ts";
+import { ownClassesUserId } from "./team-scope.ts";
 
 export type TeamPlayfulness = "CALM" | "FESTIVE";
 
@@ -25,7 +26,7 @@ export type TeamCreate = { name: string; description: string | null };
 export type TeamUpdate = {
   name?: string;
   description?: string | null;
-  /** v1.4.20: alleen directeur, schoolbeheerder of platformbeheerder (recht MANAGE_ORGANIZATION_SETTINGS). */
+  /** Viering en scorebord: ook een leraar, bij zijn eigen klassen (recht MANAGE_CLASS_SETTINGS). */
   playfulness?: TeamPlayfulness;
   leaderboardEnabled?: boolean;
   /** v1.4.20: true = archiveren, false = terugzetten. */
@@ -33,12 +34,13 @@ export type TeamUpdate = {
 };
 export type TeamListFilter = { archived: boolean };
 
+/** Met `ownUserId` alleen de klassen van die gebruiker (team-scope.ts). */
 export interface TeamStore {
   /** Actieve klassen, of met `{ archived: true }` alleen de gearchiveerde. */
-  list(organizationId: string, filter?: TeamListFilter): Promise<Team[]>;
-  get(organizationId: string, teamId: string): Promise<Team | null>;
+  list(organizationId: string, filter?: TeamListFilter, ownUserId?: string): Promise<Team[]>;
+  get(organizationId: string, teamId: string, ownUserId?: string): Promise<Team | null>;
   create(organizationId: string, input: TeamCreate, actorUserId?: string): Promise<Team>;
-  update(organizationId: string, teamId: string, input: TeamUpdate, actorUserId?: string): Promise<Team | null>;
+  update(organizationId: string, teamId: string, input: TeamUpdate, actorUserId?: string, ownUserId?: string): Promise<Team | null>;
   /**
    * LMS-163 (#194): a klas whose klasboek already has attendance is only deleted with `allowRecordedAttendance`
    * (school administrator or director); otherwise the store answers "recorded_attendance".
@@ -138,9 +140,9 @@ export function parseTeamUpdate(value: unknown): TeamUpdate | null {
   return update;
 }
 
-/** Speelsheid en scorebord van een klas kiest de school zelf (keuzes 3 en 4), niet de leraar. */
-export function teamUpdateNeedsSchoolSettings(update: TeamUpdate) {
-  return update.playfulness !== undefined || update.leaderboardEnabled !== undefined;
+/** Een leraar kiest alleen de viering en het scorebord van zijn klas; naam, beschrijving en archief zijn van de school. */
+export function teamUpdateNeedsManagement(update: TeamUpdate) {
+  return update.name !== undefined || update.description !== undefined || update.archived !== undefined;
 }
 
 function errorResponse(
@@ -166,7 +168,7 @@ export function createTeamHandlers(dependencies: TeamDependencies) {
         const status = request ? new URL(request.url).searchParams.get("status") : null;
         if (status !== null && status !== "active" && status !== "archived") return invalidRequest();
         if (status === "archived") await dependencies.requirePermission(tenant.organizationId, "MANAGE_TEAMS");
-        return json({ teams: await dependencies.store.list(tenant.organizationId, { archived: status === "archived" }) });
+        return json({ teams: await dependencies.store.list(tenant.organizationId, { archived: status === "archived" }, ownClassesUserId(tenant)) });
       } catch (error) {
         return errorResponse(error, "list", dependencies.logError);
       }
@@ -190,7 +192,7 @@ export function createTeamHandlers(dependencies: TeamDependencies) {
         const tenant = await dependencies.requireTenantContext();
         await dependencies.requirePermission(tenant.organizationId, "VIEW_ORGANIZATION");
         if (!isTeamId(teamId)) return teamNotFound();
-        const team = await dependencies.store.get(tenant.organizationId, teamId);
+        const team = await dependencies.store.get(tenant.organizationId, teamId, ownClassesUserId(tenant));
         if (!team) return teamNotFound();
         return json({ team });
       } catch (error) {
@@ -202,12 +204,12 @@ export function createTeamHandlers(dependencies: TeamDependencies) {
       if (!dependencies.isTrustedRequest(request)) return json({ error: "invalid_request" }, 403);
       try {
         const tenant = await dependencies.requireTenantContext();
-        await dependencies.requirePermission(tenant.organizationId, "MANAGE_TEAMS");
+        await dependencies.requirePermission(tenant.organizationId, "MANAGE_CLASS_SETTINGS");
         if (!isTeamId(teamId)) return teamNotFound();
         const input = parseTeamUpdate(await dependencies.readBody(request));
         if (!input) return invalidRequest();
-        if (teamUpdateNeedsSchoolSettings(input)) await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_SETTINGS");
-        const team = await dependencies.store.update(tenant.organizationId, teamId, input, tenant.userId);
+        if (teamUpdateNeedsManagement(input)) await dependencies.requirePermission(tenant.organizationId, "MANAGE_TEAMS");
+        const team = await dependencies.store.update(tenant.organizationId, teamId, input, tenant.userId, ownClassesUserId(tenant));
         if (!team) return teamNotFound();
         return json({ team });
       } catch (error) {

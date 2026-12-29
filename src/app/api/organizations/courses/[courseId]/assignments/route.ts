@@ -2,6 +2,7 @@ import { isTrustedAuthRequest, readJsonBody } from "@/lib/auth-core";
 import { requireOrganizationPermission } from "@/lib/authorization";
 import { createCourseAssignmentHandlers } from "@/lib/course-assignment-core";
 import { createPrismaCourseAssignmentStore } from "@/lib/course-assignment-prisma-store";
+import { ownClassesUserId } from "@/lib/team-scope";
 import { requireTenantContext } from "@/lib/tenant-context";
 
 const handlers = createCourseAssignmentHandlers({
@@ -9,9 +10,9 @@ const handlers = createCourseAssignmentHandlers({
   requirePermission: requireOrganizationPermission,
   isTrustedRequest: isTrustedAuthRequest,
   readBody: (request) => readJsonBody(request, 1024),
-  async getStore() {
+  async getStore(tenant) {
     const { db } = await import("@/lib/db");
-    return createPrismaCourseAssignmentStore(db);
+    return createPrismaCourseAssignmentStore(db, ownClassesUserId(tenant));
   },
 });
 

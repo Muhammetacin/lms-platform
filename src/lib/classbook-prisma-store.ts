@@ -10,8 +10,9 @@ import {
 } from "./classbook-core.ts";
 import type { ClassbookStore } from "./classbook-handlers.ts";
 import { accessibleCourseWhere } from "./learner-course-prisma-store.ts";
+import { ownTeamWhere } from "./team-scope.ts";
 
-/** LMS-163 (#194): klasboek in PostgreSQL. Elke query is afgeschermd per school. */
+/** LMS-163 (#194): klasboek in PostgreSQL. Elke query is afgeschermd per school; met `ownUserId` ook per klas van die gebruiker (team-scope.ts). */
 
 const memberSelect = { id: true, employeeName: true, user: { select: { name: true, email: true } } } as const;
 
@@ -49,7 +50,9 @@ function toView(row: SessionRow): ClassSessionView {
 const sessionOrder = [{ date: "asc" }, { startTime: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }] as const satisfies Prisma.ClassSessionOrderByWithRelationInput[];
 
 /** Locks a lesson of the organization so that saves of one lesson run one after another. */
-async function lockSession(transaction: Prisma.TransactionClient, organizationId: string, sessionId: string) {
+async function lockSession(transaction: Prisma.TransactionClient, organizationId: string, sessionId: string, ownUserId?: string) {
+  const own = await transaction.classSession.findFirst({ where: { id: sessionId, organizationId, team: ownTeamWhere(ownUserId) }, select: { id: true } });
+  if (!own) return null;
   const rows = await transaction.$queryRaw<Array<{ teamId: string; date: Date; attendanceTakenAt: Date | null; homeworkModuleId: string | null }>>`
     SELECT "teamId", "date", "attendanceTakenAt", "homeworkModuleId" FROM "ClassSession"
     WHERE "id" = ${sessionId}::uuid AND "organizationId" = ${organizationId}::uuid FOR UPDATE`;
@@ -65,7 +68,7 @@ async function isTeamModule(transaction: Prisma.TransactionClient, organizationI
   return await transaction.courseModule.findFirst({ where: { ...teamModuleWhere(organizationId, teamId), id }, select: { id: true } }) !== null;
 }
 
-export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
+export function createPrismaClassbookStore(db: PrismaClient, ownUserId?: string): ClassbookStore {
   return {
     async isEnabled(organizationId) {
       const organization = await db.organization.findUnique({ where: { id: organizationId }, select: { classbookEnabled: true } });
@@ -73,11 +76,11 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
     },
 
     async listTeams(organizationId) {
-      return db.team.findMany({ where: { organizationId, archivedAt: null }, orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true } });
+      return db.team.findMany({ where: { organizationId, archivedAt: null, ...ownTeamWhere(ownUserId) }, orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true } });
     },
 
     async teamWeek(organizationId, teamId, weekStart, weekEnd) {
-      const team = await db.team.findFirst({ where: { id: teamId, organizationId }, select: { id: true, name: true } });
+      const team = await db.team.findFirst({ where: { id: teamId, organizationId, ...ownTeamWhere(ownUserId) }, select: { id: true, name: true } });
       if (!team) return null;
       const [members, sessions, modules] = await Promise.all([
         db.teamMembership.findMany({
@@ -109,7 +112,7 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
     async createSession(organizationId, userId, teamId, input) {
       return db.$transaction(async (transaction) => {
         // v1.4.20: in een gearchiveerde klas komen geen nieuwe lessen meer.
-        const team = await transaction.team.findFirst({ where: { id: teamId, organizationId, archivedAt: null }, select: { id: true } });
+        const team = await transaction.team.findFirst({ where: { id: teamId, organizationId, archivedAt: null, ...ownTeamWhere(ownUserId) }, select: { id: true } });
         if (!team) return { kind: "not_found" as const };
         if (input.homeworkModuleId && !await isTeamModule(transaction, organizationId, teamId, input.homeworkModuleId)) return { kind: "invalid_module" as const };
         const row = await transaction.classSession.create({
@@ -123,7 +126,7 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
 
     async updateSession(organizationId, userId, sessionId, input, today) {
       return db.$transaction(async (transaction) => {
-        const current = await lockSession(transaction, organizationId, sessionId);
+        const current = await lockSession(transaction, organizationId, sessionId, ownUserId);
         if (!current) return { kind: "not_found" as const };
         // A lesson with attendance cannot move to a day that has not come yet.
         if (current.attendanceTakenAt && input.date > today) return { kind: "future_attendance" as const };
@@ -141,13 +144,13 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
     },
 
     async findSession(organizationId, sessionId) {
-      const row = await db.classSession.findFirst({ where: { id: sessionId, organizationId }, select: { attendanceTakenAt: true } });
+      const row = await db.classSession.findFirst({ where: { id: sessionId, organizationId, team: ownTeamWhere(ownUserId) }, select: { attendanceTakenAt: true } });
       return row ? { recorded: row.attendanceTakenAt !== null } : null;
     },
 
     async deleteSession(organizationId, userId, sessionId, options) {
       return db.$transaction(async (transaction) => {
-        const current = await lockSession(transaction, organizationId, sessionId);
+        const current = await lockSession(transaction, organizationId, sessionId, ownUserId);
         if (!current) return "not_found" as const;
         if (current.attendanceTakenAt && !options.allowRecorded) return "recorded" as const;
         await transaction.classSession.delete({ where: { id: sessionId } });
@@ -162,7 +165,7 @@ export function createPrismaClassbookStore(db: PrismaClient): ClassbookStore {
         const target = await transaction.classSession.findFirst({ where: { id: sessionId, organizationId }, select: { teamId: true } });
         if (!target) return { kind: "not_found" as const };
         await transaction.$queryRaw`SELECT "id" FROM "Team" WHERE "id" = ${target.teamId}::uuid AND "organizationId" = ${organizationId}::uuid FOR SHARE`;
-        const current = await lockSession(transaction, organizationId, sessionId);
+        const current = await lockSession(transaction, organizationId, sessionId, ownUserId);
         if (!current || current.teamId !== target.teamId) return { kind: "not_found" as const };
         if (!canRecordAttendance(isoDateOf(current.date), new Date(`${today}T12:00:00Z`))) return { kind: "future_session" as const };
         const ids = entries.map((entry) => entry.membershipId);

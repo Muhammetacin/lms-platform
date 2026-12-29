@@ -159,6 +159,11 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
     return () => { current = false; };
   }, [reloadVersion, router, t]);
 
+  // Leden beheren doet de schoolbeheerder of directeur; een leraar ziet alleen zichzelf en de leden van zijn klassen.
+  const canManage = actorRole !== "COACH";
+  const listIntro = canManage
+    ? t("Iedereen in je school: leerlingen en personeel.", "Okulunuzdaki herkes: öğrenciler ve personel.")
+    : t("Jij en iedereen in je klassen.", "Siz ve sınıflarınızdaki herkes.");
   const normalizedSearch = search.trim().toLocaleLowerCase();
   const learnerCount = employees.filter((employee) => employee.role === "MEMBER").length;
   const filteredEmployees = employees.filter((employee) => {
@@ -303,12 +308,12 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
     <>
     <div className="admin-page employee-page k-admin-page">
       <KPageHeader title={t("Leden", "Üyeler")} eyebrow={t("Mijn school", "Okulum")} titleId="employee-list-heading"
-        description={loading || loadError ? t("Iedereen in je school: leerlingen en personeel.", "Okulunuzdaki herkes: öğrenciler ve personel.")
+        description={loading || loadError ? listIntro
           : t(`${interfaceNumber(language).format(employees.length)} ${employees.length === 1 ? "lid" : "leden"}: ${interfaceNumber(language).format(learnerCount)} ${learnerCount === 1 ? "leerling" : "leerlingen"} en ${interfaceNumber(language).format(employees.length - learnerCount)} personeel.`, `${interfaceNumber(language).format(employees.length)} üye: ${interfaceNumber(language).format(learnerCount)} öğrenci ve ${interfaceNumber(language).format(employees.length - learnerCount)} personel.`)}
-        actions={<>
+        actions={canManage ? <>
           <button className="secondary-action ui-action-with-icon" type="button" onClick={() => { setImportFile(null); setImportErrors([]); if (importFileInputRef.current) importFileInputRef.current.value = ""; setImportOpen(true); }}><UiIcon name="upload" />{t("CSV importeren", "CSV içe aktar")}</button>
           <button className="primary-action ui-action-with-icon" type="button" onClick={() => { setCreateError(null); setCreateOpen(true); }}><UiIcon name="plus" />{t("Lid toevoegen", "Üye ekle")}</button>
-        </>} />
+        </> : undefined} />
 
       <InvitationDeliveryNotice />
 
@@ -330,16 +335,14 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             }))} />
         </div>
 
-        {!loading && !loadError && deletionSoon.length > 0 ? (
+        {canManage && !loading && !loadError && deletionSoon.length > 0 ? (
           <section className="employee-retention-notice" aria-labelledby="employee-retention-heading">
             <h3 id="employee-retention-heading">{t("Binnenkort automatisch verwijderd", "Yakında otomatik olarak silinecek")}</h3>
             <p>{t(`Wie ${INACTIVE_MEMBER_RETENTION_MONTHS} maanden inactief is, wordt met alle gegevens verwijderd. Heractiveer een lid dat moet blijven, of laat het lid eerst de eigen gegevens downloaden.`, `${INACTIVE_MEMBER_RETENTION_MONTHS} ay etkin olmayan kişi tüm verileriyle silinir. Kalması gereken üyeyi yeniden etkinleştirin veya önce kendi verilerini indirmesini sağlayın.`)}</p>
             <ul>
               {deletionSoon.map((employee) => (
                 <li key={employee.id}>
-                  {(actorRole !== "COACH" || employee.role === "MEMBER")
-                    ? <Link href={`/admin/employees/${encodeURIComponent(employee.id)}`}>{employeeDisplayName(employee)}</Link>
-                    : <span>{employeeDisplayName(employee)}</span>}
+                  <Link href={`/admin/employees/${encodeURIComponent(employee.id)}`}>{employeeDisplayName(employee)}</Link>
                   {" "}<span>{t(`op ${deletionDateLabel(employee.scheduledDeletionAt, language)}`, `${deletionDateLabel(employee.scheduledDeletionAt, language)} tarihinde`)}</span>
                 </li>
               ))}
@@ -372,7 +375,8 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
             ]}
             rows={shownEmployees.map((employee) => {
               const name = employeeDisplayName(employee);
-              const canOpen = actorRole !== "COACH" || employee.role === "MEMBER";
+              // Een leraar krijgt de profielvelden alleen van zichzelf en zijn leerlingen; van een collega alleen de naam.
+              const canOpen = canManage || employee.jobTitle !== undefined;
               const profileHref = `/admin/employees/${encodeURIComponent(employee.id)}`;
               const classNames = Array.isArray(employee.classNames) ? employee.classNames : [];
               return {
@@ -396,7 +400,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
                   </span>,
                   actions: canOpen ? <span className="k-row-actions">
                     <Link className="secondary-action" href={profileHref} aria-label={t(`Profiel bekijken: ${name}`, `Profili aç: ${name}`)}>{t("Bekijken", "Görüntüle")}</Link>
-                    {employee.active ? (
+                    {canManage && employee.active ? (
                       <KMoreMenu label={t(`Meer acties voor ${name}`, `${name} için daha fazla işlem`)}
                         danger={<button type="button" onClick={() => { setDeactivateError(null); setDeactivateTarget(employee); }}><UiIcon name="pause" />{t("Deactiveren…", "Devre dışı bırak…")}</button>}>
                         <Link href={profileHref}><UiIcon name="pencil" />{t("Gegevens bewerken", "Bilgileri düzenle")}</Link>
@@ -409,7 +413,7 @@ export function EmployeeOverview({ actorRole }: { actorRole: EmployeeProfile["ro
         ) : null}
         {!loading && !loadError && filteredEmployees.length > listPageSize ? (
           <div className="k-list-more">
-            <p className="k-list-note" role="status">{t(`${shownEmployees.length} van ${interfaceNumber(language).format(filteredEmployees.length)} getoond. Zoeken gebeurt in de hele school.`, `${interfaceNumber(language).format(filteredEmployees.length)} kişiden ${shownEmployees.length} gösteriliyor. Arama tüm okulda yapılır.`)}</p>
+            <p className="k-list-note" role="status">{t(`${shownEmployees.length} van ${interfaceNumber(language).format(filteredEmployees.length)} getoond. Zoeken gebeurt in de hele lijst.`, `${interfaceNumber(language).format(filteredEmployees.length)} kişiden ${shownEmployees.length} gösteriliyor. Arama tüm listede yapılır.`)}</p>
             {shownEmployees.length < filteredEmployees.length ? <button className="secondary-action" type="button" onClick={() => setVisibleCount((count) => count + listPageSize)}>{t("Meer tonen", "Daha fazla göster")}</button> : null}
           </div>
         ) : null}
@@ -508,8 +512,8 @@ export type EmployeeProfileSummary = {
   courses: Array<{ id: string; title: string; completed: number; total: number }>;
 };
 
-export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = false, twoFactorOn = false, summary = null }: {
-  employeeId: string; actorRole: EmployeeProfile["role"]; platformAdmin?: boolean; twoFactorOn?: boolean; summary?: EmployeeProfileSummary | null;
+export function EmployeeProfilePage({ employeeId, actorRole, own = false, platformAdmin = false, twoFactorOn = false, summary = null }: {
+  employeeId: string; actorRole: EmployeeProfile["role"]; own?: boolean; platformAdmin?: boolean; twoFactorOn?: boolean; summary?: EmployeeProfileSummary | null;
 }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
@@ -572,6 +576,8 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
     return () => { current = false; };
   }, [employeeId, reloadVersion, router]);
 
+  // Een leraar wijzigt alleen zijn eigen profiel, zonder het lidnummer; de server controleert dat ook.
+  const canManage = actorRole !== "COACH";
   const cleanDraft = profile ? profileDraftFrom(profile) : null;
   const dirty = Boolean(draft && cleanDraft && JSON.stringify(draft) !== JSON.stringify(cleanDraft));
 
@@ -688,7 +694,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
         method: "PATCH",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(profilePatchFrom(draft)),
+        body: JSON.stringify(canManage ? profilePatchFrom(draft) : { ...profilePatchFrom(draft), employeeNumber: undefined }),
       });
       const body = await readResponseBody(response);
       if (response.status === 401) {
@@ -780,6 +786,11 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
   );
 
   const displayName = profile.employeeName?.trim() || profile.email;
+  const canDeactivate = canManage && profile.active;
+  const canSendReset = profile.active && (actorRole === "OWNER" ? profile.role !== "OWNER" : actorRole === "ADMIN" && (profile.role === "MEMBER" || profile.role === "COACH"));
+  // Eigen gegevens mag iedereen downloaden, die van een ander alleen de directeur.
+  const exportHref = own ? "/api/learn/export" : actorRole === "OWNER" ? `/api/organizations/employees/${profile.id}/export` : null;
+  const hasMoreActions = canDeactivate || canSendReset || twoFactorOn || exportHref !== null;
   const confirmingDelete = confirmingAccess === "delete";
   const openAccessConfirmation = (action: "deactivate" | "delete") => {
     setAccessError(null);
@@ -810,14 +821,14 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
         </div>
         <div className="person-hero-actions">
           {profile.active && profile.role === "MEMBER" ? <button className="secondary-action ui-action-with-icon" type="button" onClick={() => void sendInvitation()} disabled={invitationPending}><UiIcon name="mail" />{invitationPending ? t("Uitnodiging versturen…", "Davet gönderiliyor…") : t("Activatie-uitnodiging versturen", "Etkinleştirme daveti gönder")}</button> : null}
-          {(actorRole !== "COACH" || profile.role === "MEMBER") && <button className="secondary-action ui-action-with-icon" type="button" onClick={() => { setDraft(profileDraftFrom(profile)); setFieldErrors({}); setSaveError(null); setEditing(true); }}><UiIcon name="pencil" />{t("Profiel bewerken", "Profili düzenle")}</button>}
-          {(actorRole !== "COACH" || profile.role === "MEMBER") ? (
+          {(canManage || own) && <button className="secondary-action ui-action-with-icon" type="button" onClick={() => { setDraft(profileDraftFrom(profile)); setFieldErrors({}); setSaveError(null); setEditing(true); }}><UiIcon name="pencil" />{t("Profiel bewerken", "Profili düzenle")}</button>}
+          {hasMoreActions ? (
             <KMoreMenu label={t(`Meer acties voor ${displayName}`, `${displayName} için daha fazla işlem`)}
-              danger={profile.active ? <button type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("deactivate")}><UiIcon name="pause" />{t("Deactiveren…", "Devre dışı bırak…")}</button> : undefined}>
-              {profile.active && (actorRole === "OWNER" ? profile.role !== "OWNER" : actorRole === "ADMIN" && (profile.role === "MEMBER" || profile.role === "COACH"))
+              danger={canDeactivate ? <button type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("deactivate")}><UiIcon name="pause" />{t("Deactiveren…", "Devre dışı bırak…")}</button> : undefined}>
+              {canSendReset
                 ? <button type="button" onClick={() => void sendPasswordReset()} disabled={resetPending}><UiIcon name="link" />{resetPending ? t("Versturen…", "Gönderiliyor…") : t("Herstellink sturen", "Sıfırlama bağlantısı gönder")}</button> : null}
               {twoFactorOn ? <button type="button" onClick={() => { setTwoFactorError(null); setConfirmingTwoFactor(true); }}><UiIcon name="lock" />{t("Tweestapslogin terugzetten…", "İki adımlı girişi sıfırla…")}</button> : null}
-              <a href={`/api/organizations/employees/${profile.id}/export`} download><UiIcon name="download" />{t("Gegevens downloaden", "Verileri indir")}</a>
+              {exportHref ? <a href={exportHref} download><UiIcon name="download" />{t("Gegevens downloaden", "Verileri indir")}</a> : null}
             </KMoreMenu>
           ) : null}
         </div>
@@ -826,7 +837,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
       <InvitationDeliveryNotice />
       {invitationError ? <p className="error-message" role="alert">{invitationError}</p> : null}
 
-      {!profile.active && (actorRole !== "COACH" || profile.role === "MEMBER") ? (
+      {!profile.active && canManage ? (
         <section className="k-notice employee-access-notice" aria-labelledby="employee-access-heading">
           <UiIcon name="pause" />
           <div>
@@ -905,7 +916,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
               <input id="profile-employee-name" value={draft.employeeName} maxLength={120} aria-invalid={fieldErrors.employeeName ? "true" : undefined} aria-describedby={fieldErrors.employeeName ? "profile-employee-name-error" : undefined} onChange={(event) => setDraft({ ...draft, employeeName: event.currentTarget.value })} required={profile.employeeName !== null} />
               {fieldErrors.employeeName ? <p className="field-error" id="profile-employee-name-error" role="alert">{fieldErrors.employeeName}</p> : null}
             </div>
-            {(["jobTitle", "department", "phone", "employeeNumber"] as const).map((field) => {
+            {(["jobTitle", "department", "phone", ...(canManage ? ["employeeNumber"] as const : [])] as const).map((field) => {
               const label = field === "jobTitle" ? t("Functie", "Görev") : field === "employeeNumber" ? t("Lidnummer", "Üye numarası") : field === "phone" ? t("Telefoon", "Telefon") : t("Groep", "Grup");
               const errorId = `profile-${field}-error`;
               return (

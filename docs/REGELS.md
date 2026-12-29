@@ -1,6 +1,6 @@
 # Regels van het platform (Kademe)
 
-Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.32, 28 december 2026).
+Dit document legt alle bedrijfsregels van het leerplatform vast in gewone taal, zodat je een vraag kunt beantwoorden zonder de code te lezen. Het beschrijft wat het platform **nu** doet (stand: v2.0.49, 29 december 2026).
 
 > **Onderhoud:** elke PR die een regel toevoegt, wijzigt of weghaalt, werkt dit document in dezelfde PR bij. Zie `CLAUDE.md`. Klopt iets hier niet met de code, dan wint de code en moet dit document worden rechtgezet.
 
@@ -43,16 +43,24 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 
 | Wat | Directeur | Schoolbeheerder | Leraar | Leerling |
 | --- | :-: | :-: | :-: | :-: |
-| School bekijken, eigen profiel beheren | ✅ | ✅ | ✅ | ✅ |
+| Eigen profiel wijzigen (naam, functie, groep, telefoon) | ✅ | ✅ | ✅ | ❌ |
 | Schoolnaam wijzigen (op het dashboard) | ✅ | ❌ | ❌ | ❌ |
 | Alle gegevens van de school downloaden | ✅ | ❌ | ❌ | ❌ |
-| Leerlingen toevoegen, uitnodigen, (de)activeren, verwijderen | ✅ | ✅ | ✅ | ❌ |
+| Leden en hun profiel bekijken | ✅ | ✅ | eigen klassen | alleen zichzelf |
+| Leerlingen uitnodigen (één leerling of de hele klas) | ✅ | ✅ | eigen klassen | ❌ |
+| Leerlingen toevoegen, importeren, wijzigen, (de)activeren, verwijderen | ✅ | ✅ | ❌ | ❌ |
+| Gegevens van een lid downloaden | ✅ | ❌ | ❌ | ❌ |
 | Leraren en schoolbeheerders beheren | ✅ | alleen leraren | ❌ | ❌ |
-| Klassen maken en indelen | ✅ | ✅ | ✅ | ❌ |
-| Cursussen maken, publiceren, quizzen/opdrachten nakijken | ✅ | ✅ | ✅ | ❌ |
+| Klassen bekijken | ✅ | ✅ | eigen klassen | eigen klassen |
+| Klassen maken, wijzigen, indelen, archiveren, verwijderen | ✅ | ✅ | ❌ | ❌ |
+| Viering en scorebord per klas kiezen | ✅ | ✅ | eigen klassen | ❌ |
+| Klasboek bijhouden | ✅ | ✅ | eigen klassen | ❌ |
+| Cursussen maken, wijzigen en publiceren | ✅ | ✅ | ✅ | ❌ |
+| Quizzen/opdrachten nakijken, voortgang bekijken | ✅ | ✅ | eigen klassen | ❌ |
 | Les, module of cursus verwijderen waar leerlingen al aan werkten | ✅ | ✅ | ❌ | ❌ |
-| Cursussen toewijzen aan leerling of klas | ✅ | ✅ | ✅ | ❌ |
-| Klasbadges maken en uitreiken | ✅ | ✅ | ✅ | ❌ |
+| Cursussen toewijzen aan leerling of klas | ✅ | ✅ | eigen klassen | ❌ |
+| Klasbadges maken, wijzigen, verwijderen | ✅ | ✅ | ✅ | ❌ |
+| Klasbadges uitreiken, intrekken, verlengen | ✅ | ✅ | eigen klassen | ❌ |
 | AI-assistent gebruiken (als die aanstaat) | ✅ | ✅ | ✅ | ❌ |
 | AI-inhoud goedkeuren | ✅ | ✅ | ❌ | ❌ |
 | AI aan- of uitzetten, budget en AI-model zien of instellen | alleen platformbeheerder | | | |
@@ -64,9 +72,11 @@ Iemand heeft per school één rol. Dezelfde persoon kan in een andere school een
 
 Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de server het verzoek.
 
-**Privacy tussen leerlingen** (sinds v1.2.2, #166): een leerling ziet in de ledenlijst van de school alleen zichzelf en kan het profiel van een ander lid niet openen. In de lijst van een klas ziet een leerling van klasgenoten alleen de naam, nooit het e-mailadres. Een vaste rolproef (`tests/e2e/role-matrix.spec.ts`) controleert de tabel hierboven per rol. Daarnaast probeert `tests/e2e/pentest-matrix.spec.ts` elke API-route met elke rol, zonder sessie, vanuit een andere school en vanaf een vreemde site (sinds v1.2.11).
+**Eigen klassen** (sinds v2.0.49, besluit Muhammet 29 december 2026): een leraar werkt alleen met de klassen waar hij zelf in zit en met de leerlingen daarvan. De directeur of schoolbeheerder koppelt hem door hem als lid aan de klas toe te voegen (**Lid toevoegen** op de klas); zit hij in geen klas, dan ziet hij geen klassen en geen leerlingen. Een invaller voegt de school tijdelijk toe. Een gearchiveerde klas telt niet mee. Alles van een andere klas krijgt hetzelfde antwoord als "bestaat niet". Cursussen en klasbadges zelf blijven van de hele school: elke leraar kan ze maken en wijzigen, ook die van een collega. Bron: `src/lib/team-scope.ts`; test: `tests/teacher-scope-postgres.test.ts`.
 
-**Schoolbeheerder en ander personeel** (sinds v1.2.11): een schoolbeheerder wijzigt, (de)activeert, verwijdert of exporteert alleen leerlingen en leraren, en daarnaast alleen het eigen profiel. De directeur en andere schoolbeheerders blijven buiten bereik.
+**Privacy tussen leerlingen** (sinds v1.2.2, #166): een leerling ziet in de ledenlijst van de school alleen zichzelf en kan het profiel van een ander lid niet openen. Een leerling ziet alleen de klassen waar hij zelf in zit. In de lijst van een klas ziet een leerling van klasgenoten alleen de naam, nooit het e-mailadres. Een vaste rolproef (`tests/e2e/role-matrix.spec.ts`) controleert de tabel hierboven per rol. Daarnaast probeert `tests/e2e/pentest-matrix.spec.ts` elke API-route met elke rol, zonder sessie, vanuit een andere school en vanaf een vreemde site (sinds v1.2.11).
+
+**Schoolbeheerder en ander personeel** (sinds v1.2.11): een schoolbeheerder wijzigt, (de)activeert of verwijdert alleen leerlingen en leraren, en daarnaast alleen het eigen profiel. De directeur en andere schoolbeheerders blijven buiten bereik.
 
 **Rapportage** (sinds v1.4.26, #215): bovenaan staan vier cijfers voor deze maand of dit schooljaar (vanaf 1 september): actieve leerlingen (iets afgevinkt, een quiz gemaakt of een taak ingediend), afgeronde lessen (gewone les afgevinkt, taak goedgekeurd of quiz voor het eerst gehaald), de gemiddelde quizscore van alle pogingen en het aantal beloningen (cursusbadges, certificaten en klasbadges). Daaronder de afgeronde lessen per week van de laatste vijf weken. Per cursus tonen we de gemiddelde voortgang en de gemiddelde beste quizscore per leerling en quiz. Alleen actieve leerlingen tellen mee. Downloaden als CSV geeft de cijfers per cursus met dezelfde filters, zonder namen van leerlingen.
 
@@ -79,7 +89,7 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 ### 1.4 Rollen wijzigen
 - De **directeur** kan een leerling, leraar of schoolbeheerder elke rol geven behalve directeur.
 - De **schoolbeheerder** kan alleen leerlingen en leraren wijzigen, en alleen naar leerling of leraar.
-- De **leraar** kan geen rollen wijzigen en beheert alleen leerlingen, niet ander personeel.
+- De **leraar** kan geen rollen wijzigen en beheert geen leden.
 - Niemand wijzigt zijn eigen rol.
 - Een rol hoger dan leerling kan alleen iemand krijgen die zijn account al heeft geactiveerd (een wachtwoord heeft) en actief is.
 - Een school houdt altijd minstens één actieve directeur: de laatste directeur kan niet gedeactiveerd of van rol veranderd worden.
@@ -98,14 +108,14 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 
 - **Er is geen vrije registratie.** Een account ontstaat alleen doordat iemand van de school het aanmaakt (of via een CSV-import) en daarna een uitnodiging stuurt.
 - **Lid en rol** (sinds v2.0.44): iedereen in een school is een **lid** en heeft een rol: leerling, leraar, schoolbeheerder of directeur. Het ledenbeheer heet **Leden**. Waar het over leren gaat (klas, cursus, voortgang), heet het lid met die rol gewoon leerling.
-- **Lidnummer** (sinds v2.0.44): elk lid krijgt bij het aanmaken vanzelf een lidnummer, uniek binnen de school en oplopend vanaf 1001. Een nummer van een verwijderd lid wordt niet vanzelf opnieuw uitgedeeld. Een school mag een eigen nummer geven, in het CSV-bestand (kolom `employeeNumber`) of op het profiel; maakt ze het veld leeg, dan komt er een nieuw automatisch nummer. Nummers van vóór v2.0.41 zijn gebleven. In de ledenlijst ziet een leraar het nummer van leerlingen en van zichzelf, niet dat van collega's.
+- **Lidnummer** (sinds v2.0.44): elk lid krijgt bij het aanmaken vanzelf een lidnummer, uniek binnen de school en oplopend vanaf 1001. Een nummer van een verwijderd lid wordt niet vanzelf opnieuw uitgedeeld. Een school mag een eigen nummer geven, in het CSV-bestand (kolom `employeeNumber`) of op het profiel; maakt ze het veld leeg, dan komt er een nieuw automatisch nummer. Nummers van vóór v2.0.41 zijn gebleven. In de ledenlijst ziet een leraar het nummer van de leerlingen van zijn klassen en van zichzelf, niet dat van collega's. Zijn eigen lidnummer wijzigt een leraar niet.
 - Nieuwe leden beginnen altijd met de rol **leerling**. Personeel krijgt daarna een andere rol (zie 1.4).
 - CSV-import: maximaal 500 leden per bestand van maximaal 1 MB; alles of niets. In de optionele kolom `class` staat de naam van een **bestaande, niet gearchiveerde** klas (hoofdletters maken niet uit); het lid zit dan meteen in die klas. Bestaat een klas niet, dan wordt er niets geïmporteerd (sinds v1.6.4, #269).
 - Het e-mailadres is het inlogadres voor het hele platform en kan niet gewijzigd worden. Hoofdletters maken geen verschil (sinds v2.0.40): Kademe bewaart elk adres in kleine letters.
 - Een **uitnodiging** kan alleen voor een actieve leerling zonder wachtwoord. De link is **72 uur** geldig en werkt één keer. Een nieuwe uitnodiging maakt de vorige ongeldig. Deactiveren maakt openstaande uitnodigingen ongeldig.
 - **Zelf een nieuwe link vragen**: is de link verlopen of kwijt, dan vraagt de leerling via **Account activeren** op het aanmeldscherm zelf een nieuwe aan. Het scherm zegt altijd hetzelfde, ook als het adres niet bestaat; alleen een actieve leerling zonder wachtwoord in een actieve school krijgt een mail. Afremmen: 1 aanvraag per e-mailadres en 10 per netwerkadres per 5 minuten.
-- **Hele klas uitnodigen** (sinds v1.6.4, #269): op de pagina van een klas stuurt leraar, schoolbeheerder of directeur in één keer een uitnodiging naar elke actieve leerling zonder wachtwoord. Wie al een uitnodiging heeft die nog geldig is, krijgt geen nieuwe. Lukt een mail niet, dan toont het venster voor wie.
-- De lijst Leden toont 50 mensen per keer; zoeken en filteren gebeurt altijd in de hele school (sinds v1.6.4).
+- **Hele klas uitnodigen** (sinds v1.6.4, #269): op de pagina van een klas stuurt de leraar van die klas, een schoolbeheerder of de directeur in één keer een uitnodiging naar elke actieve leerling zonder wachtwoord. Wie al een uitnodiging heeft die nog geldig is, krijgt geen nieuwe. Lukt een mail niet, dan toont het venster voor wie.
+- De lijst Leden toont 50 mensen per keer; zoeken en filteren gebeurt altijd in de hele lijst (sinds v1.6.4). Bij een leraar staan alleen hijzelf en de leden van zijn klassen in de lijst.
 - Bij het activeren kiest de leerling een wachtwoord van **minstens 12 tekens**. Daarna meldt hij zich gewoon aan.
 - Een sessie blijft **7 dagen** geldig na het **laatste bezoek** (sinds v1.6.2, #267): wie Kademe gebruikt, wordt niet midden in een les afgemeld. Uiterlijk **30 dagen** na het aanmelden meld je opnieuw aan.
 - Te veel mislukte aanmeldpogingen worden afgeremd: meer dan 10 per account of 150 per netwerkadres binnen 5 minuten geeft een wachttijd van 5 minuten. Alleen **mislukte** pogingen tellen (sinds v1.5.7, #266): een hele klas of school kan tegelijk vanaf hetzelfde netwerk aanmelden.
@@ -116,16 +126,16 @@ Waar een rol iets niet mag, krijgt die rol de knop niet te zien én weigert de s
 - **Deactiveren** van een lid: hij kan de school niet meer openen, maar alles blijft bewaard. Weer activeren herstelt de toegang met de hele leergeschiedenis.
 - **Bewaartermijn na deactiveren** (sinds v1.2.7, #170, besluit 15 december 2026): een actief lid houdt al zijn gegevens zolang hij actief is (ook de hele schoolperiode). Is een lid **12 maanden gedeactiveerd**, dan wordt hij automatisch verwijderd zoals bij Verwijderen hieronder (ook het account als het zijn laatste school was). Heractiveren zet de klok stil. Het ledenbeheer toont **30 dagen vooraf** de lijst "Binnenkort automatisch verwijderd" en bij elk inactief lid de datum. Het auditlog krijgt "Automatisch verwijderd (12 maanden inactief)". Leden die vóór v1.2.7 al inactief waren, tellen vanaf hun laatste wijziging.
 - **Verwijderen** kan alleen na deactiveren en wist alles van die persoon in deze school (profiel, klassen, voortgang, badges, certificaten). Lidmaatschappen in andere scholen blijven bestaan. Is de persoon daarna **in geen enkele school meer lid**, dan wordt ook het account zelf gewist (e-mailadres, wachtwoord, sessies, uitnodigingen): het recht op vergetelheid (sinds v1.2.5, #169). Het account van de platformbeheerder blijft altijd. In het auditlog en bij meldingen blijft alleen een anonieme verwijzing.
-- Profielvelden per school: naam, functie, groep, telefoon, lidnummer (uniek binnen de school). Een leerling wijzigt zelf naam, functie, groep en telefoon; het lidnummer alleen het personeel. Profielfoto maximaal 2 MB.
+- Profielvelden per school: naam, functie, groep, telefoon, lidnummer (uniek binnen de school). Een leerling wijzigt daar zelf niets van; dat doet de schoolbeheerder of directeur (sinds v2.0.49). Een leraar wijzigt zijn eigen naam, functie, groep en telefoon. Het lidnummer wijzigen alleen schoolbeheerder en directeur. Profielfoto maximaal 2 MB.
 
 ## 4. Klassen
 
 - Een klas hoort bij één school. De naam (2 tot 120 tekens) is uniek binnen de school; een beschrijving mag tot 500 tekens.
 - Een leerling kan in nul, één of meer klassen zitten. Alleen actieve leerlingen kunnen worden toegevoegd.
-- Leraar, schoolbeheerder en directeur maken klassen en delen leerlingen in. Een klas verwijderen wist alleen de indeling, niet de leerlingen.
-- **Viering** (sinds v1.4.10): elke klas heeft een standaard **rustig** (geen viering) of **feest** (een korte viering als een leerling een beloning behaalt; nooit met "minder beweging" van het toestel). Nieuwe klassen staan op rustig. De directeur of schoolbeheerder kiest dit per klas op het klasdetail (pagina Klassen, dan de klas openen; sinds v1.4.21) en het komt in het auditlog als klas gewijzigd. Een leraar ziet de keuze, maar kan ze niet wijzigen. Een leerling kan op zijn profiel zelf rustig of feest kiezen, of de klas volgen; zit hij in meer klassen met een verschillende standaard, dan geldt rustig.
-- **Archiveren** (sinds v1.4.20, #215): leraar, schoolbeheerder en directeur kunnen een klas archiveren, bijvoorbeeld aan het eind van het schooljaar. Een gearchiveerde klas verdwijnt uit de lijst Klassen (ze staat onder "Gearchiveerd" en kan worden teruggezet), uit het klasboek, uit de keuzelijsten bij klasbadges en cursus toewijzen, uit de kop van het leerlingprofiel en uit het scorebord, en telt niet mee voor de viering. Er komen geen nieuwe leerlingen, lessen of cursussen meer bij. De indeling, de lessen en aanwezigheid in het klasboek, de cursustoewijzingen en alle XP blijven bewaard. Archiveren en terugzetten komen in het auditlog. Verwijderen blijft mogelijk zoals hieronder.
-- Staat er in het **klasboek** van de klas al aanwezigheid (zie 14b), dan kan alleen een **schoolbeheerder of de directeur** de klas verwijderen; de lessen en aanwezigheid verdwijnen dan mee. Een leraar krijgt een melding (sinds v1.3.1).
+- Schoolbeheerder en directeur maken klassen en delen leerlingen en leraren in (sinds v2.0.49; daarvoor ook een leraar). Een leraar ziet alleen zijn eigen klassen (zie 1.2). Een klas verwijderen wist alleen de indeling, niet de leerlingen.
+- **Viering** (sinds v1.4.10): elke klas heeft een standaard **rustig** (geen viering) of **feest** (een korte viering als een leerling een beloning behaalt; nooit met "minder beweging" van het toestel). Nieuwe klassen staan op rustig. De directeur, de schoolbeheerder of de leraar van de klas (sinds v2.0.49) kiest dit op het klasdetail (pagina Klassen, dan de klas openen) en het komt in het auditlog als klas gewijzigd. Een leerling kan op zijn profiel zelf rustig of feest kiezen, of de klas volgen; zit hij in meer klassen met een verschillende standaard, dan geldt rustig.
+- **Archiveren** (sinds v1.4.20, #215): schoolbeheerder en directeur (sinds v2.0.49 niet meer de leraar) kunnen een klas archiveren, bijvoorbeeld aan het eind van het schooljaar. Een gearchiveerde klas verdwijnt uit de lijst Klassen (ze staat onder "Gearchiveerd" en kan worden teruggezet), uit het klasboek, uit de keuzelijsten bij klasbadges en cursus toewijzen, uit de kop van het leerlingprofiel en uit het scorebord, en telt niet mee voor de viering. Er komen geen nieuwe leerlingen, lessen of cursussen meer bij. De indeling, de lessen en aanwezigheid in het klasboek, de cursustoewijzingen en alle XP blijven bewaard. Archiveren en terugzetten komen in het auditlog. Verwijderen blijft mogelijk zoals hieronder.
+- Een klas verwijderen kan alleen een **schoolbeheerder of de directeur**. Staat er in het **klasboek** al aanwezigheid (zie 14b), dan verdwijnen de lessen en aanwezigheid mee.
 
 ## 5. Cursussen, lessen, quizzen en opdrachten
 
@@ -184,7 +194,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ### 5.5 Opdrachten
 - De leerling levert een tekst in (tot 10.000 tekens).
 - De leraar keurt goed of stuurt terug. **Terugsturen vereist feedback**; feedback mag tot 2.000 tekens.
-- **Nakijken** (sinds v1.4.13, `/admin/nakijken`): leraar, schoolbeheerder en directeur zien alle opdrachten en quizzen met open vragen van actieve leerlingen van de school die op een leraar wachten, oudste eerst, met een teller bij Nakijken in de zijbalk. Opdrachten worden daar meteen goedgekeurd of teruggestuurd (met snelle feedbackzinnen in de taal die de leraar koos; de leerling krijgt de zin in die taal); een quiz met open vragen opent de pagina van die quiz. Te beoordelen toont de 50 die het langst wachten; met **Meer tonen** komen er telkens 50 bij, tot 500 (sinds v2.0.46). De tabbladen Goedgekeurd en Teruggestuurd tonen de laatste 30.
+- **Nakijken** (sinds v1.4.13, `/admin/nakijken`): leraar, schoolbeheerder en directeur zien alle opdrachten en quizzen met open vragen van actieve leerlingen die op een leraar wachten (een leraar alleen van zijn eigen klassen, zie 1.2), oudste eerst, met een teller bij Nakijken in de zijbalk. Opdrachten worden daar meteen goedgekeurd of teruggestuurd (met snelle feedbackzinnen in de taal die de leraar koos; de leerling krijgt de zin in die taal); een quiz met open vragen opent de pagina van die quiz. Te beoordelen toont de 50 die het langst wachten; met **Meer tonen** komen er telkens 50 bij, tot 500 (sinds v2.0.46). De tabbladen Goedgekeurd en Teruggestuurd tonen de laatste 30.
 - Het **dashboard** van het personeel begint met **Vandaag** (lessen van vandaag in het klasboek, met "Aanwezigheid opnemen") en **Te doen**: inzendingen nakijken, klasbadges verlengen (zelfde venster als "Te controleren") en cursussen in concept.
 
 ## 6. XP en levels
@@ -210,7 +220,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 - **Scorebord** (sinds v1.4.10): alleen binnen de **eigen klas**, alleen actieve leerlingen met XP. Zit een leerling in meer klassen, dan is er een scorebord per klas; zonder klas is er geen scorebord. Keuze tussen "deze week", "deze maand" (kalendermaand, Brusselse tijd) en "altijd"; top 10 plus je eigen plaats als je buiten de top valt. Gelijke XP deelt een plaats. Sinds v1.4.16 (#213) staat **"deze week" standaard** aan, zodat iedereen elke week opnieuw kans maakt; de top 3 staat op een podium, de eigen rij toont hoeveel XP er nodig is voor de plaats erboven, en de kaart **"Jouw week"** toont alleen de eigen XP van deze week per bron (lessen, quizzen, opdrachten, klasboek, badges, trofeeën). Het scorebord toont nooit de onderste plaatsen apart.
 - **Aanwezigheid telt niet op het scorebord** (sinds v1.5.1, #260, besluit Muhammet 22 december 2026): de XP voor aanwezig en te laat en de XP van de vier klasboektrofeeën (Present, Trouwe leerling, Altijd paraat, Een jaar lang present) tellen wel voor XP en level, maar niet voor de plaats. Zo zakt een zieke leerling niet. Het scorebord zegt dat erbij als de school het klasboek heeft, en "Jouw week" toont hoeveel van de eigen XP meetelt.
 - Het scorebord staat **standaard aan** (bevestigd door Muhammet op 22 december 2026).
-- De **directeur of schoolbeheerder** (en de platformbeheerder) kan het scorebord ook **per klas** uitzetten (klasdetail, sinds v1.4.20); staat het voor alle klassen van een leerling uit, dan ziet hij dezelfde melding als wanneer het voor de school uit staat. Een leraar kan dat niet, net als de viering.
+- De **directeur, de schoolbeheerder** (en de platformbeheerder) **of de leraar van de klas** (sinds v2.0.49) kan het scorebord ook **per klas** uitzetten (klasdetail, sinds v1.4.20); staat het voor alle klassen van een leerling uit, dan ziet hij dezelfde melding als wanneer het voor de school uit staat.
 - De **directeur of schoolbeheerder** (en de platformbeheerder) kan het scorebord voor de **hele school uitzetten** (pagina Klassen). Leerlingen zien dan een melding dat het uit staat; XP, levels en trofeeën blijven gewoon op hun profiel. Aan- en uitzetten komt in het auditlog.
 - Een week loopt van maandag tot en met zondag (Brusselse tijd). **Weekends tellen mee**, omdat de school ook in het weekend lesgeeft.
 - Bron: `src/lib/learner-xp-core.ts`.
@@ -262,8 +272,9 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ## 9. Klasbadges
 
 - Leraar, schoolbeheerder en directeur maken eigen badges voor prestaties in de klas (bijvoorbeeld een dua of surah uit het hoofd): naam in NL (verplicht, tot 60 tekens) en TR, beschrijving tot 300 tekens, een icoon en een graad brons/zilver/goud. Menu Klasbadges (`/admin/badges`).
+- De badges zijn van de hele school; een leraar reikt ze alleen uit aan leerlingen van zijn eigen klassen, en ziet, verlengt of trekt alleen daar uitreikingen in (zie 1.2).
 - Uitreiken gebeurt per klas aan één of meer leerlingen (tot 200 tegelijk), met een optionele notitie (tot 200 tekens). Dubbel uitreiken van een geldige badge gebeurt niet.
-- De leerling ziet de badge op zijn profiel en krijgt XP (15/40/100). **Intrekken** haalt de XP weer weg. Een badge verwijderen wist ook alle uitreikingen ervan (en dus die XP).
+- De leerling ziet de badge op zijn profiel en krijgt XP (15/40/100). **Intrekken** haalt de XP weer weg. Een badge die ooit is uitgereikt, kan niet meer verwijderd worden, ook niet als ze is ingetrokken.
 - **Geldigheid**: een badge kan altijd gelden of een geldigheid hebben van 1 tot 60 maanden (standaard 12) na de laatste goedkeuring.
   - Vanaf **30 dagen** voor het einde staat de leerling bij **Te controleren**. De leraar keurt opnieuw goed (de termijn begint opnieuw) of kiest **niet verlengen**.
   - Zonder nieuwe goedkeuring **verloopt** de badge: de leerling ziet hem grijs als verlopen en **houdt de XP**.
@@ -333,7 +344,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 
 - Het **AVG-dossier** voor scholen staat in `docs/avg/` (concepten, december 2026): verwerkersovereenkomst, register van verwerkingen, subverwerkers, datalekprocedure (school informeren binnen 48 uur, de school meldt binnen 72 uur aan de GBA), DPIA-afweging, minderjarigen en algemene voorwaarden. Een nieuwe subverwerker meldt Kademe 30 dagen vooraf aan de scholen.
 
-- **Recht op inzage** (#169): elk lid downloadt op zijn profiel (leerling: Mijn profiel) al zijn gegevens van de huidige school als JSON-bestand (`/api/learn/export`). De school doet dat voor een lid, bijvoorbeeld op vraag van een ouder, met de knop **Gegevens downloaden** op het profiel in het beheer: dezelfde rechten als dat lid beheren (een leraar alleen voor leerlingen). Elke download door de school komt in het auditlog ("Gegevens gedownload"). Wachtwoord-hashes en tokens staan nooit in de download.
+- **Recht op inzage** (#169): elk lid downloadt op zijn eigen profiel (leerling: Mijn profiel; personeel: het eigen profiel bij Leden) al zijn gegevens van de huidige school als JSON-bestand (`/api/learn/export`). Voor een ander lid, bijvoorbeeld op vraag van een ouder, doet alleen de **directeur** (of de platformbeheerder) dat met de knop **Gegevens downloaden** op het profiel in het beheer (recht `EXPORT_MEMBER_DATA`, sinds v2.0.49). Elke download door de school komt in het auditlog ("Gegevens gedownload"). Wachtwoord-hashes en tokens staan nooit in de download.
 
 - **Alle gegevens van een school downloaden** (sinds v1.5.0, #259): de directeur en de platformbeheerder downloaden op het dashboard (`/admin`, **Schoolgegevens downloaden**) alles van de school als één zipbestand. Zo kan een school haar gegevens meenemen als het contract stopt.
   - **Inhoud**: lijsten voor Excel (leden, klassen, cursussen, cursustoegang, afgeronde lessen, quizresultaten, opdrachten, certificaten en cursusbadges, klasbadges, klasboek, meldingen, auditlog) in de taal van wie downloadt, dezelfde gegevens als JSON met alle quizvragen en antwoorden, de lesbestanden (ook de afbeeldingen in tekstlessen) en de profielfoto's. Ook gedeactiveerde leden en gearchiveerde klassen zitten erin.
@@ -395,8 +406,8 @@ Het klasboek zit sinds 22 december 2026 in **elk abonnement** (niet meer apart t
 - **Scherm van de leraar**: menu **Klasboek** (`/admin/klasboek`, in de groep Lesgeven, alleen als de module aanstaat). Kies een klas en blader per week (vorige, deze, volgende). Per les: dag, beginuur, onderwerp, wat er gedaan is, huiswerk en een telling van de aanwezigheid. **Les toevoegen** kan ook vooruit (label Gepland). **Aanwezigheid** opent een lade met alle leerlingen van de klas, vier keuzes per leerling, een opmerking (zichtbaar voor ouders) en de knop "Iedereen zonder stand aanwezig". Wie niet meer in de klas zit maar al een stand had, blijft in de lijst staan.
 - **Lesmoment**: een klas, een lesdag (kalenderdatum, Brusselse tijd), optioneel een beginuur (UU:MM), een **onderwerp** (verplicht, tot 120 tekens), een **lesnotitie** (wat er gedaan is, tot 2000 tekens) en **huiswerk** (tot 1000 tekens). Bij het huiswerk kan de leraar een **module** (lesweek) kiezen uit de cursussen die aan de klas zijn toegewezen (sinds v2.0.22); de leerling krijgt dan een knop die de cursus op die module opent, in het klasboek en op Mijn cursussen. Een module zonder huiswerktekst mag ook. De knop verschijnt alleen als de leerling de cursus kan openen: is de cursus een concept of niet meer toegewezen, dan staat er geen knop. Wordt de module verwijderd, dan blijft de les staan zonder verwijzing. Een les mag vooruit gepland worden.
 - **Aanwezigheid** per leerling: **aanwezig**, **te laat**, **gewettigd afwezig** of **ongewettigd afwezig**, met een opmerking tot 200 tekens. Invullen kan pas vanaf de lesdag zelf. Aanwezig en te laat tellen als "in de les geweest".
-- **Wie**: leraar, schoolbeheerder en directeur houden het klasboek bij voor elke klas van de school (recht `MANAGE_CLASSBOOK`). Een lesmoment waarvan de aanwezigheid al is ingevuld, verwijderen alleen schoolbeheerder en directeur (recht `DELETE_RECORDED_CLASS_SESSION`), zoals bij leerhistoriek (5.1a).
-- **Verwijderen**: wordt een klas verwijderd, dan verdwijnen haar lesmomenten en de aanwezigheid mee. Heeft de klas al aanwezigheid, dan mag alleen een schoolbeheerder of de directeur de klas verwijderen (zie 4). Wordt een leerling verwijderd, dan verdwijnt alleen zijn aanwezigheid.
+- **Wie**: schoolbeheerder en directeur houden het klasboek bij voor elke klas van de school, een leraar voor zijn eigen klassen (zie 1.2; recht `MANAGE_CLASSBOOK`). Een lesmoment waarvan de aanwezigheid al is ingevuld, verwijderen alleen schoolbeheerder en directeur (recht `DELETE_RECORDED_CLASS_SESSION`), zoals bij leerhistoriek (5.1a).
+- **Verwijderen**: wordt een klas verwijderd, dan verdwijnen haar lesmomenten en de aanwezigheid mee. Wordt een leerling verwijderd, dan verdwijnt alleen zijn aanwezigheid.
 - **Auditlog**: klasboek aan/uit, les gezet/gewijzigd/verwijderd, aanwezigheid opgeslagen (met de klas erbij).
 - **Aanwezigheid opslaan** gaat per les voor maximaal 200 leerlingen tegelijk. Alleen actieve leerlingen die nu in de klas zitten, of leerlingen die bij deze les al een aanwezigheid hebben (bijvoorbeeld omdat ze sindsdien van klas veranderd zijn), kunnen worden ingevuld. Het tijdstip van de eerste keer opslaan blijft bewaard. Een les met aanwezigheid kan niet naar een dag in de toekomst verplaatst worden.
 - **Weekoverzicht** (sinds v1.3.3): in de leeromgeving staat het menu **Klasboek** (`/learn/klasboek`) als de module aanstaat; anders bestaat de pagina niet (doorsturen naar Mijn cursussen). Per klas de lessen van de gekozen week (vorige, deze, volgende), met label Gepland, de eigen stand en de opmerking van de leraar, het huiswerk in een kader, en bovenaan de teller van dit schooljaar.

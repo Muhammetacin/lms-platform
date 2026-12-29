@@ -45,7 +45,7 @@ export default async function LearnerTaskPage({ params }: { params: Promise<Task
   let course;
   try {
     [task, course] = await Promise.all([
-      (await getCourseTaskStore()).getForLearner(access.tenant, address),
+      (await getCourseTaskStore(access.tenant)).getForLearner(access.tenant, address),
       (await getLearnerCourseStore()).get(access.tenant, address.courseId),
     ]);
   } catch (error) {

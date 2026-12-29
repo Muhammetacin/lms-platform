@@ -47,7 +47,7 @@ export interface ClassbookStore {
 type Dependencies = {
   requireTenantContext(): Promise<TenantContext>;
   requirePermission(organizationId: string, permission: OrganizationPermission): Promise<unknown>;
-  getStore(): Promise<ClassbookStore>;
+  getStore(tenant: TenantContext): Promise<ClassbookStore>;
   isTrustedRequest(request: Request): boolean;
   readBody(request: Request, maxBytes?: number): Promise<unknown>;
   now?(): Date;
@@ -78,7 +78,7 @@ export function createClassbookHandlers(dependencies: Dependencies) {
       } else {
         await dependencies.requirePermission(tenant.organizationId, permission);
       }
-      const store = await dependencies.getStore();
+      const store = await dependencies.getStore(tenant);
       if (!await store.isEnabled(tenant.organizationId)) return disabled();
       return await handler(tenant, store);
     } catch (error) {

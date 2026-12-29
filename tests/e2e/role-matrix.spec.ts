@@ -37,12 +37,15 @@ test("each school role gets exactly the rights of the rules document", async ({ 
       await setRole(role);
       const allowed = (minimum: Role, ok = 200) => (atLeast(role, minimum) ? ok : 403);
       await test.step(role, async () => {
-        // Ledenlijst: personeel ziet iedereen, een leerling alleen zichzelf (LMS-156).
+        // Ledenlijst: de school ziet iedereen, een leerling alleen zichzelf (LMS-156), een leraar ook zijn klassen (hier geen).
         const list = await apiRequest(page, "/api/organizations/employees", "GET");
         expect(list.status, "employees").toBe(200);
         const emails = (list.body as { employees: Array<{ email: string }> }).employees.map(({ email: address }) => address);
-        if (role === "MEMBER") expect(emails, "a learner sees only themselves").toEqual([email]);
+        if (role === "MEMBER" || role === "COACH") expect(emails, "a learner, or a teacher without a class, sees only themselves").toEqual([email]);
         else expect(emails.length, "staff see the school").toBeGreaterThan(1);
+        // Klassen en leden beheren: schoolbeheerder en hoger. Het gearchiveerd-filter vraagt hetzelfde recht.
+        expect(await status(page, "/api/organizations/teams?status=archived"), "archived classes").toBe(allowed("ADMIN"));
+        expect(await status(page, "/api/organizations/employees", "POST", {}), "add member").toBe(allowed("ADMIN", 400));
         // Cursussen beheren en klasbadges: leraar en hoger.
         expect(await status(page, "/api/organizations/courses"), "courses").toBe(allowed("COACH"));
         expect(await status(page, "/api/organizations/class-badges"), "class badges").toBe(allowed("COACH"));

@@ -14,7 +14,7 @@ import { getTenantContext } from "@/lib/tenant-context";
 async function classbookVisible() {
   try {
     const tenant = await getTenantContext();
-    return tenant?.role === "MEMBER" ? await isClassbookEnabled(tenant.organizationId) : false;
+    return tenant?.role === "MEMBER" ? await isClassbookEnabled(tenant) : false;
   } catch {
     return false;
   }

@@ -8,13 +8,14 @@ import {
   type TeamMember,
   type TeamMembershipStore,
 } from "./team-membership-core.ts";
+import { ownTeamWhere } from "./team-scope.ts";
 
 /** Production Prisma queries for team membership; every operation carries the trusted tenant ID. */
 export function createPrismaTeamMembershipStore(db: PrismaClient): TeamMembershipStore {
   return {
-    async list(organizationId, teamId) {
+    async list(organizationId, teamId, ownUserId) {
       const team = await db.team.findFirst({
-        where: { id: teamId, organizationId },
+        where: { id: teamId, organizationId, ...ownTeamWhere(ownUserId) },
         select: {
           memberships: {
             where: {
@@ -50,8 +51,8 @@ export function createPrismaTeamMembershipStore(db: PrismaClient): TeamMembershi
       }));
     },
 
-    async listWithoutAccount(organizationId, teamId, now) {
-      const team = await db.team.findFirst({ where: { id: teamId, organizationId, archivedAt: null }, select: { id: true } });
+    async listWithoutAccount(organizationId, teamId, now, ownUserId) {
+      const team = await db.team.findFirst({ where: { id: teamId, organizationId, archivedAt: null, ...ownTeamWhere(ownUserId) }, select: { id: true } });
       if (!team) return null;
       const memberships = await db.organizationMembership.findMany({
         where: {

@@ -1,11 +1,13 @@
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import { classBadgeReviewHorizon } from "./class-badge-core.ts";
 import { dateFromIso } from "./classbook-core.ts";
+import { ownClassMemberWhere, ownTeamWhere } from "./team-scope.ts";
 
 /**
  * Kademe 2.0 (v1.4.13, #215a): werk voor de leraar. "Vandaag" (lessen van vandaag in het klasboek) en "Te doen"
  * (opdrachten en open vragen nakijken, klasbadges verlengen, conceptcursussen), plus de lijst op de pagina Nakijken.
  * Alleen actieve leerlingen van de eigen school tellen; niets komt uit een andere school.
+ * Met `ownUserId` alleen de klassen van die gebruiker (team-scope.ts).
  */
 
 export type ReviewTab = "pending" | "approved" | "rejected";
@@ -28,7 +30,6 @@ export function parseReviewLimit(value: string | string[] | undefined): number {
   return Math.min(REVIEW_PAGE_MAX, Math.max(1, pages || 1) * REVIEW_PAGE_SIZE);
 }
 
-const activeLearner = { active: true, role: "MEMBER" } as const;
 const memberNameFields = { employeeName: true, user: { select: { name: true, email: true } } } as const;
 
 function memberName(member: { employeeName: string | null; user: { name: string | null; email: string } }) {
@@ -53,7 +54,8 @@ export type ReviewItem = {
   reviewedAt: Date | null;
 };
 
-export function createTeacherWorkStore(db: PrismaClient) {
+export function createTeacherWorkStore(db: PrismaClient, ownUserId?: string) {
+  const activeLearner = { active: true, role: "MEMBER" as const, ...ownClassMemberWhere(ownUserId) };
   const pendingTaskWhere = (organizationId: string) => ({
     organizationId, status: "PENDING" as const, membership: activeLearner,
   });
@@ -92,7 +94,7 @@ export function createTeacherWorkStore(db: PrismaClient) {
       const organization = await db.organization.findUnique({ where: { id: organizationId }, select: { classbookEnabled: true } });
       if (!organization?.classbookEnabled) return [];
       const sessions = await db.classSession.findMany({
-        where: { organizationId, date: dateFromIso(today) },
+        where: { organizationId, date: dateFromIso(today), team: ownTeamWhere(ownUserId) },
         select: { id: true, teamId: true, startTime: true, topic: true, attendanceTakenAt: true, team: { select: { name: true } } },
         orderBy: [{ startTime: { sort: "asc", nulls: "last" } }, { team: { name: "asc" } }, { id: "asc" }],
       });
