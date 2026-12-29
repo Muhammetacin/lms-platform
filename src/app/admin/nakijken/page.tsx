@@ -8,7 +8,7 @@ import { builderPageAccessMessage } from "@/lib/course-builder-core";
 import { requireTaskReviewer } from "@/lib/course-task-server";
 import { interfaceLocale, interfaceNumber, interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
-import { parseReviewTab, reviewTabSlug, REVIEW_HISTORY_LIMIT, type ReviewItem, type ReviewTab } from "@/lib/teacher-work-prisma-store";
+import { parseReviewLimit, parseReviewTab, reviewTabSlug, REVIEW_HISTORY_LIMIT, REVIEW_PAGE_MAX, REVIEW_PAGE_SIZE, type ReviewItem, type ReviewTab } from "@/lib/teacher-work-prisma-store";
 import { getTeacherWorkStore } from "@/lib/teacher-work-server";
 import "@/components/quiz.css";
 import "./nakijken.css";
@@ -35,13 +35,15 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
     t("Lees de opdracht nog eens goed.", "Görevi tekrar dikkatlice oku."),
     t("Schrijf nog wat meer.", "Biraz daha yaz."),
   ];
-  const tab = parseReviewTab((await searchParams).tab);
+  const query = await searchParams;
+  const tab = parseReviewTab(query.tab);
+  const limit = parseReviewLimit(query.aantal);
   let items: ReviewItem[];
   let pendingCount: number;
   try {
     const tenant = await requireTaskReviewer();
     const store = await getTeacherWorkStore();
-    [items, pendingCount] = await Promise.all([store.reviewList(tenant.organizationId, tab), store.reviewCount(tenant.organizationId)]);
+    [items, pendingCount] = await Promise.all([store.reviewList(tenant.organizationId, tab, limit), store.reviewCount(tenant.organizationId)]);
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");
@@ -118,6 +120,13 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
           ))}
         </ol>
       )}
+      {tab === "pending" && items.length < pendingCount && items.length > 0 ? (
+        <div className="review-more">
+          <p>{t(`${format(items.length)} van ${format(pendingCount)}, de langst wachtende eerst.`, `${format(pendingCount)} gönderimden ${format(items.length)} tanesi, en uzun bekleyen önce.`)}</p>
+          {limit >= REVIEW_PAGE_MAX ? null
+            : <Link className="secondary-action" href={`/admin/nakijken?aantal=${limit + REVIEW_PAGE_SIZE}`} scroll={false} prefetch={false}>{t("Meer tonen", "Daha fazla göster")}</Link>}
+        </div>
+      ) : null}
       {tab !== "pending" && items.length >= REVIEW_HISTORY_LIMIT ? (
         <p className="review-history-note">{t(`De laatste ${format(REVIEW_HISTORY_LIMIT)} staan hier. Oudere vind je bij de opdracht zelf.`, `Son ${format(REVIEW_HISTORY_LIMIT)} tanesi burada. Eskileri görevin kendisinde.`)}</p>
       ) : null}

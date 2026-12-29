@@ -19,6 +19,15 @@ export const reviewTabSlug: Record<ReviewTab, string | null> = { pending: null, 
 /** Hoeveel nagekeken inzendingen de tabbladen Goedgekeurd en Teruggestuurd hoogstens tonen. */
 export const REVIEW_HISTORY_LIMIT = 30;
 
+/** v2.0.46: hoeveel wachtende inzendingen er per keer bij komen, en hoeveel er hoogstens op één pagina staan. */
+export const REVIEW_PAGE_SIZE = 50;
+export const REVIEW_PAGE_MAX = 500;
+
+export function parseReviewLimit(value: string | string[] | undefined): number {
+  const pages = Math.ceil(Number(value) / REVIEW_PAGE_SIZE);
+  return Math.min(REVIEW_PAGE_MAX, Math.max(1, pages || 1) * REVIEW_PAGE_SIZE);
+}
+
 const activeLearner = { active: true, role: "MEMBER" } as const;
 const memberNameFields = { employeeName: true, user: { select: { name: true, email: true } } } as const;
 
@@ -93,7 +102,7 @@ export function createTeacherWorkStore(db: PrismaClient) {
       }));
     },
 
-    async reviewList(organizationId: string, tab: ReviewTab): Promise<ReviewItem[]> {
+    async reviewList(organizationId: string, tab: ReviewTab, limit = REVIEW_PAGE_SIZE): Promise<ReviewItem[]> {
       const lessonFields = { id: true, title: true, module: { select: { course: { select: { id: true, title: true } } } } } as const;
       const tasks = await db.taskSubmission.findMany({
         where: tab === "pending"
@@ -106,7 +115,7 @@ export function createTeacherWorkStore(db: PrismaClient) {
         },
         // Te beoordelen: oudste eerst (wie het langst wacht); nagekeken: laatst nagekeken eerst.
         orderBy: tab === "pending" ? [{ createdAt: "asc" }, { id: "asc" }] : [{ reviewedAt: "desc" }, { id: "asc" }],
-        ...(tab === "pending" ? {} : { take: REVIEW_HISTORY_LIMIT }),
+        take: tab === "pending" ? limit : REVIEW_HISTORY_LIMIT,
       });
       const items: ReviewItem[] = tasks.map((task) => ({
         kind: "task", id: task.id, learner: memberName(task.membership),
@@ -120,13 +129,14 @@ export function createTeacherWorkStore(db: PrismaClient) {
         where: pendingQuizWhere(organizationId),
         select: { id: true, createdAt: true, membership: { select: memberNameFields }, quiz: { select: { lesson: { select: lessonFields } } } },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        take: limit,
       });
       return [...items, ...attempts.map((attempt): ReviewItem => ({
         kind: "quiz", id: attempt.id, learner: memberName(attempt.membership),
         courseId: attempt.quiz.lesson.module.course.id, courseTitle: attempt.quiz.lesson.module.course.title,
         lessonId: attempt.quiz.lesson.id, lessonTitle: attempt.quiz.lesson.title,
         createdAt: attempt.createdAt, text: null, feedback: null, reviewedAt: null,
-      }))].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id));
+      }))].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id)).slice(0, limit);
     },
   };
 }

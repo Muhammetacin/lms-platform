@@ -6,6 +6,11 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 - Alle keuzelijsten hebben nu de stijl van Kademe, bijvoorbeeld bij een les in het klasboek (modules onder de naam van hun cursus), de quizbewerker, de AI-assistent, de klasbadges en het auditlog. Typ de eerste letters om naar een keuze te springen.
 
+## v2.0.46 — 2026-12-29
+
+- De pagina Nakijken toont eerst de 50 inzendingen die het langst wachten, met een knop voor meer. Zo opent ze ook snel als er honderden klaarstaan.
+- De Safari-, iPhone- en iPad-tests draaien weer op één Mac, want GitHub heeft er te weinig vrij voor drie per PR.
+
 ## v2.0.45 — 2026-12-29
 
 - Gaat er op de server iets mis, dan staat in het logboek nu wat voor fout het is en waar, zonder namen of adressen. Een vastgelopen databasevraag stopt vanzelf, zodat ze andere scholen niet ophoudt.
