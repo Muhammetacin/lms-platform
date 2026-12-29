@@ -3,6 +3,7 @@ import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 import { isTeamId } from "./team-core.ts";
 import { logFailure } from "./log-failure.ts";
+import { ownClassesUserId } from "./team-scope.ts";
 
 export type TeamMember = {
   id: string;
@@ -23,10 +24,11 @@ export type LearnerWithoutAccount = { id: string; invited: boolean };
 /** Internal list record used to preserve LMS-090 profile field visibility. */
 export type TeamMemberRecord = TeamMember & { userId: string };
 
+/** Met `ownUserId` alleen de klassen van die gebruiker (team-scope.ts). */
 export interface TeamMembershipStore {
-  list(organizationId: string, teamId: string): Promise<TeamMemberRecord[] | null>;
+  list(organizationId: string, teamId: string, ownUserId?: string): Promise<TeamMemberRecord[] | null>;
   /** Active learners of an active class without a password; null when the class is not found or archived. */
-  listWithoutAccount(organizationId: string, teamId: string, now: Date): Promise<LearnerWithoutAccount[] | null>;
+  listWithoutAccount(organizationId: string, teamId: string, now: Date, ownUserId?: string): Promise<LearnerWithoutAccount[] | null>;
   add(organizationId: string, teamId: string, employeeId: string, actorUserId?: string): Promise<TeamMember>;
   remove(organizationId: string, teamId: string, employeeId: string, actorUserId?: string): Promise<boolean>;
 }
@@ -103,7 +105,7 @@ export function createTeamMembershipHandlers(dependencies: TeamMembershipDepende
         const tenant = await dependencies.requireTenantContext();
         await dependencies.requirePermission(tenant.organizationId, "VIEW_ORGANIZATION");
         if (!isTeamId(teamId)) return teamNotFound();
-        const records = await dependencies.store.list(tenant.organizationId, teamId);
+        const records = await dependencies.store.list(tenant.organizationId, teamId, ownClassesUserId(tenant));
         if (records === null) return teamNotFound();
         const members = records.map(({ userId, ...member }) => {
           if (tenant.role !== "MEMBER" || userId === tenant.userId) return member;
@@ -120,9 +122,9 @@ export function createTeamMembershipHandlers(dependencies: TeamMembershipDepende
     async GET_WITHOUT_ACCOUNT(teamId: string) {
       try {
         const tenant = await dependencies.requireTenantContext();
-        await dependencies.requirePermission(tenant.organizationId, "MANAGE_MEMBERS");
+        await dependencies.requirePermission(tenant.organizationId, "INVITE_LEARNERS");
         if (!isTeamId(teamId)) return teamNotFound();
-        const learners = await dependencies.store.listWithoutAccount(tenant.organizationId, teamId, new Date());
+        const learners = await dependencies.store.listWithoutAccount(tenant.organizationId, teamId, new Date(), ownClassesUserId(tenant));
         return learners === null ? teamNotFound() : json({ learners });
       } catch (error) {
         return errorResponse(error, "list", dependencies.logError);

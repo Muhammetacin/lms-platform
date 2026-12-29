@@ -8,6 +8,7 @@ import type {
   StoredEmployeeInvitation,
 } from "./employee-invitation-core.ts";
 import { getEmployeeInvitationStatus } from "./employee-invitation-core.ts";
+import { ownClassMemberWhere } from "./team-scope.ts";
 
 function prismaCode(error: unknown): string | null {
   return typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
@@ -48,10 +49,10 @@ function toStoredInvitation(
 /** Production persistence for the LMS-014 invitation lifecycle. */
 export function createPrismaEmployeeInvitationStore(db: PrismaClient): EmployeeInvitationStore {
   return {
-    async createInvitation(organizationId, membershipId, tokenHash, expiresAt, now, actorUserId): Promise<InvitationCreation> {
+    async createInvitation(organizationId, membershipId, tokenHash, expiresAt, now, actorUserId, ownUserId): Promise<InvitationCreation> {
       return db.$transaction(async (transaction) => {
         const membership = await transaction.organizationMembership.findFirst({
-          where: { id: membershipId, organizationId, organization: { archivedAt: null, inactiveAt: null } },
+          where: { id: membershipId, organizationId, organization: { archivedAt: null, inactiveAt: null }, ...ownClassMemberWhere(ownUserId) },
           select: {
             id: true,
             userId: true,

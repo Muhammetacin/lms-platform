@@ -5,6 +5,7 @@ import {
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 import { logFailure } from "./log-failure.ts";
+import { ownClassesUserId } from "./team-scope.ts";
 
 export type Employee = {
   id: string;
@@ -46,9 +47,10 @@ export class LastOwnerError extends Error {
   }
 }
 
+/** Met `ownUserId` alleen die gebruiker zelf en de leden van zijn klassen (team-scope.ts). */
 export interface EmployeeStore {
-  list(organizationId: string): Promise<EmployeeListRecord[]>;
-  get(organizationId: string, employeeId: string): Promise<Employee | null>;
+  list(organizationId: string, ownUserId?: string): Promise<EmployeeListRecord[]>;
+  get(organizationId: string, employeeId: string, ownUserId?: string): Promise<Employee | null>;
   create(
     organizationId: string,
     email: string,
@@ -160,7 +162,6 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
       if (!isEmployeeId(employeeId)) return json({ error: "employee_not_found" }, 404);
       const existing = await dependencies.store.get(tenant.organizationId, employeeId);
       if (!existing) return json({ error: "employee_not_found" }, 404);
-      if (tenant.role === "COACH" && existing.role !== "MEMBER") throw new AuthorizationError("forbidden");
       if (existing.role === "OWNER") {
         await dependencies.requirePermission(tenant.organizationId, "MANAGE_ORGANIZATION_OWNERSHIP");
       }
@@ -188,7 +189,7 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
           await dependencies.requirePermission(tenant.organizationId, "VIEW_EMPLOYEE_PROFILES");
         }
         // LMS-156 (#166): a learner sees only their own record, never the names and e-mail addresses of classmates or staff.
-        const records = (await dependencies.store.list(tenant.organizationId))
+        const records = (await dependencies.store.list(tenant.organizationId, ownClassesUserId(tenant)))
           .filter((record) => canViewAllProfiles || record.userId === tenant.userId);
         const employees = records.map(({ userId, jobTitle, department, employeeNumber, ...employee }) =>
           (canViewAllProfiles && (membership.role !== "COACH" || employee.role === "MEMBER")) || userId === tenant.userId
@@ -221,10 +222,10 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
         if (!isEmployeeId(employeeId)) return json({ error: "employee_not_found" }, 404);
         if (membership.role === "MEMBER") {
           // LMS-156 (#166): a learner may open only their own record; others look like a missing one.
-          const own = (await dependencies.store.list(tenant.organizationId)).some((record) => record.id === employeeId && record.userId === tenant.userId);
+          const own = (await dependencies.store.list(tenant.organizationId, ownClassesUserId(tenant))).some((record) => record.id === employeeId && record.userId === tenant.userId);
           if (!own) return json({ error: "employee_not_found" }, 404);
         }
-        const employee = await dependencies.store.get(tenant.organizationId, employeeId);
+        const employee = await dependencies.store.get(tenant.organizationId, employeeId, ownClassesUserId(tenant));
         if (!employee) return json({ error: "employee_not_found" }, 404);
         return json({ employee });
       } catch (error) {
@@ -240,10 +241,6 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
         if (!isEmployeeId(employeeId)) return json({ error: "employee_not_found" }, 404);
         const update = parseEmployeeUpdate(await dependencies.readBody(request));
         if (!update) return json({ error: "invalid_request" }, 400);
-        if (tenant.role === "COACH") {
-          const existing = await dependencies.store.get(tenant.organizationId, employeeId);
-          if (!existing || existing.role !== "MEMBER") throw new AuthorizationError("forbidden");
-        }
         const employee = await dependencies.store.updateName(tenant.organizationId, employeeId, update.name, tenant.userId);
         if (!employee) return json({ error: "employee_not_found" }, 404);
         return json({ employee });

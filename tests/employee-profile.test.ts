@@ -197,14 +197,13 @@ test("OWNER and ADMIN can read and update any profile within their organization"
   assert.equal((await store.getProfile(orgA, employeeA))?.department, "People");
 });
 
-test("MEMBER can read and edit only their own permitted profile fields", async () => {
+test("a leraar edits only their own profile and a leerling edits nothing", async () => {
   const store = new MemoryProfileStore();
-  store.add(employeeA, orgA, member, "MEMBER", { employeeName: "Member Name", employeeNumber: "MEM-001" });
+  store.add(employeeA, orgA, member, "COACH", { employeeName: "Member Name", employeeNumber: "MEM-001" });
   store.add(employeeB, orgA, otherMember, "MEMBER", { employeeName: "Other Name" });
   const handlers = makeHandlers(store, member, orgA);
 
   assert.equal((await handlers.GET(employeeA)).status, 200);
-  assert.equal((await handlers.GET(employeeB)).status, 404);
   assert.equal((await handlers.PATCH(request("PATCH", {
     employeeName: "Updated Member",
     jobTitle: "Instructor",
@@ -231,11 +230,17 @@ test("MEMBER can read and edit only their own permitted profile fields", async (
   const otherBefore = await store.getProfile(orgA, employeeB);
   assert.equal((await handlers.PATCH(request("PATCH", { phone: "Stolen" }), employeeB)).status, 404);
   assert.deepEqual(await store.getProfile(orgA, employeeB), otherBefore);
+
+  const learner = makeHandlers(store, otherMember, orgA);
+  assert.equal((await learner.GET(employeeB)).status, 200);
+  assert.equal((await learner.GET(employeeA)).status, 404);
+  assert.equal((await learner.PATCH(request("PATCH", { phone: "0470" }), employeeB)).status, 403);
+  assert.deepEqual(await store.getProfile(orgA, employeeB), otherBefore);
 });
 
-test("PATCH rejects identity, role, lifecycle, tenant, and MEMBER employee-number tampering", async () => {
+test("PATCH rejects identity, role, lifecycle, tenant, and a leraar changing their own lidnummer", async () => {
   const store = new MemoryProfileStore();
-  store.add(employeeA, orgA, member, "MEMBER", { employeeNumber: "MEM-001" });
+  store.add(employeeA, orgA, member, "COACH", { employeeNumber: "MEM-001" });
   const handlers = makeHandlers(store, member, orgA);
   const forbidden = [
     { email: "attacker@example.com" },
@@ -252,7 +257,7 @@ test("PATCH rejects identity, role, lifecycle, tenant, and MEMBER employee-numbe
     assert.equal((await handlers.PATCH(request("PATCH", input), employeeA)).status, 400);
   }
   assert.equal((await store.getProfile(orgA, employeeA))?.email, member.email);
-  assert.equal((await store.getProfile(orgA, employeeA))?.role, "MEMBER");
+  assert.equal((await store.getProfile(orgA, employeeA))?.role, "COACH");
   assert.equal((await store.getProfile(orgA, employeeA))?.active, true);
   assert.equal((await store.getProfile(orgA, employeeA))?.employeeNumber, "MEM-001");
 });

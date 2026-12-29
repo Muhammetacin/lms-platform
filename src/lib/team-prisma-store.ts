@@ -1,6 +1,7 @@
 import { recordAuditEvent } from "./audit-event.ts";
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import { TeamNameConflictError, type Team, type TeamCreate, type TeamStore, type TeamUpdate } from "./team-core.ts";
+import { ownTeamWhere } from "./team-scope.ts";
 
 const teamSelect = {
   id: true, name: true, description: true, createdAt: true, updatedAt: true,
@@ -30,9 +31,9 @@ function toTeam({ memberships, ...team }: TeamRow): Team {
 /** Production Prisma queries for Teams; every operation requires the trusted tenant ID. */
 export function createPrismaTeamStore(db: PrismaClient): TeamStore {
   return {
-    async list(organizationId, filter) {
+    async list(organizationId, filter, ownUserId) {
       const rows = await db.team.findMany({
-        where: { organizationId, archivedAt: filter?.archived ? { not: null } : null },
+        where: { organizationId, archivedAt: filter?.archived ? { not: null } : null, ...ownTeamWhere(ownUserId) },
         orderBy: [{ name: "asc" }, { id: "asc" }],
         take: 100,
         select: teamSelect,
@@ -40,8 +41,8 @@ export function createPrismaTeamStore(db: PrismaClient): TeamStore {
       return rows.map(toTeam);
     },
 
-    async get(organizationId, teamId) {
-      const row = await db.team.findFirst({ where: { id: teamId, organizationId }, select: teamSelect });
+    async get(organizationId, teamId, ownUserId) {
+      const row = await db.team.findFirst({ where: { id: teamId, organizationId, ...ownTeamWhere(ownUserId) }, select: teamSelect });
       return row ? toTeam(row) : null;
     },
 
@@ -61,7 +62,7 @@ export function createPrismaTeamStore(db: PrismaClient): TeamStore {
       }
     },
 
-    async update(organizationId, teamId, input: TeamUpdate, actorUserId) {
+    async update(organizationId, teamId, input: TeamUpdate, actorUserId, ownUserId) {
       const data: { name?: string; description?: string | null; playfulness?: Team["playfulness"]; leaderboardEnabled?: boolean } = {};
       if (input.name !== undefined) data.name = input.name;
       if (input.description !== undefined) data.description = input.description;
@@ -70,7 +71,7 @@ export function createPrismaTeamStore(db: PrismaClient): TeamStore {
 
       try {
         return await db.$transaction(async (transaction) => {
-          const current = await transaction.team.findFirst({ where: { id: teamId, organizationId }, select: { archivedAt: true } });
+          const current = await transaction.team.findFirst({ where: { id: teamId, organizationId, ...ownTeamWhere(ownUserId) }, select: { archivedAt: true } });
           if (!current) return null;
           const archiveChange = input.archived === undefined || input.archived === (current.archivedAt !== null) ? null : input.archived;
           if (Object.keys(data).length > 0) {

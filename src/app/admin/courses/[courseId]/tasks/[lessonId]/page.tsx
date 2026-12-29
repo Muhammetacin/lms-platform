@@ -44,7 +44,7 @@ export default async function ReviewTaskPage({ params, searchParams }: {
         initialDraft = { generationId: proposal.id, instructions: output.instructions, criteria: output.criteria.filter((item): item is string => typeof item === "string") };
       }
     }
-    task = authoring?.editable ? null : await (await getCourseTaskStore()).getForReview(tenant.organizationId, address);
+    task = authoring?.editable ? null : await (await getCourseTaskStore(tenant)).getForReview(tenant.organizationId, address);
   } catch (error) {
     const access = builderPageAccessMessage(error);
     if (access === "login") redirect("/login");

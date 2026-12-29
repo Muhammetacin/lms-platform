@@ -8,17 +8,17 @@ const storeForRequest = async () => {
 };
 
 export const teamStore: TeamStore = {
-  async list(organizationId, filter) {
-    return (await storeForRequest()).list(organizationId, filter);
+  async list(organizationId, filter, ownUserId) {
+    return (await storeForRequest()).list(organizationId, filter, ownUserId);
   },
-  async get(organizationId, teamId) {
-    return (await storeForRequest()).get(organizationId, teamId);
+  async get(organizationId, teamId, ownUserId) {
+    return (await storeForRequest()).get(organizationId, teamId, ownUserId);
   },
   async create(organizationId, input, actorUserId) {
     return (await storeForRequest()).create(organizationId, input, actorUserId);
   },
-  async update(organizationId, teamId, input, actorUserId) {
-    return (await storeForRequest()).update(organizationId, teamId, input, actorUserId);
+  async update(organizationId, teamId, input, actorUserId, ownUserId) {
+    return (await storeForRequest()).update(organizationId, teamId, input, actorUserId, ownUserId);
   },
   async delete(organizationId, teamId, actorUserId, options) {
     return (await storeForRequest()).delete(organizationId, teamId, actorUserId, options);

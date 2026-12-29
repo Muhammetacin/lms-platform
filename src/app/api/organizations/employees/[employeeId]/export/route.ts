@@ -14,25 +14,20 @@ const notFound = () => Response.json({ error: "employee_not_found" }, { status: 
 
 /**
  * LMS-159 (#169): the school answers a request for access (a learner, or a parent of a learner under 13)
- * by downloading that member's data. Same rights as managing the member: a leraar only for learners.
+ * by downloading that member's data. Only the directeur; members download their own data at /api/learn/export.
  */
 export async function GET(_request: Request, { params }: Context) {
   const { employeeId } = await params;
   try {
     const tenant = await requireTenantContext();
-    const actor = await requireOrganizationPermission(tenant.organizationId, "MANAGE_MEMBERS");
+    await requireOrganizationPermission(tenant.organizationId, "EXPORT_MEMBER_DATA");
     if (!isEmployeeId(employeeId)) return notFound();
     const { db } = await import("@/lib/db");
     const target = await db.organizationMembership.findFirst({
       where: { id: employeeId, organizationId: tenant.organizationId },
-      select: { role: true, userId: true },
+      select: { id: true },
     });
     if (!target) return notFound();
-    if (actor.role === "COACH" && target.role !== "MEMBER") return Response.json({ error: "forbidden" }, { status: 403, headers });
-    // SA-11: a schoolbeheerder exports only leerlingen, leraren and their own data.
-    if (actor.role === "ADMIN" && target.role !== "MEMBER" && target.role !== "COACH" && target.userId !== tenant.userId) {
-      return Response.json({ error: "forbidden" }, { status: 403, headers });
-    }
     const data = await db.$transaction(async (transaction) => {
       await recordAuditEvent(transaction, tenant.organizationId, tenant.userId, "EMPLOYEE_DATA_EXPORTED", employeeId);
       return collectPersonalData(transaction, tenant.organizationId, employeeId);

@@ -1,6 +1,6 @@
 # Teams
 
-> A Team is a class (klas) in the interface. **Current roles:** this page was written before the teacher role existed. Where it says OWNER and ADMIN manage teams, the teacher (`COACH`) can do so too since that role was added. The current permissions are in [Authorization](authorization.md) and, in school language, in [REGELS.md](REGELS.md).
+> A Team is a class (klas) in the interface. **Current roles:** this page was written before the teacher role existed. Where it says OWNER and ADMIN manage teams, that is right again since v2.0.49: a teacher (`COACH`) only sees their own classes and changes only the celebration and leaderboard setting there. The current permissions are in [Authorization](authorization.md) and, in school language, in [REGELS.md](REGELS.md).
 
 ## Ownership and fields
 
@@ -16,7 +16,7 @@ Team names are unique within an organization through the PostgreSQL unique index
 
 ## Authorization and tenant isolation
 
-The API uses `requireTenantContext()` to derive its organization from the authenticated user's active membership. It never selects a tenant from request JSON, query parameters, or headers. OWNER, ADMIN and COACH have the `MANAGE_TEAMS` capability; all organization members have the existing `VIEW_ORGANIZATION` capability and may list or view Teams.
+The API uses `requireTenantContext()` to derive its organization from the authenticated user's active membership. It never selects a tenant from request JSON, query parameters, or headers. OWNER and ADMIN have the `MANAGE_TEAMS` capability; COACH and MEMBER may list or view only the Teams they belong to.
 
 The production Prisma Team store receives the trusted `organizationId` on every operation. List queries filter by organization in PostgreSQL. Detail, update, and delete predicates include both the Team ID and organization ID. A Team in another organization produces the same `team_not_found` 404 as a missing ID.
 
@@ -34,14 +34,14 @@ Deactivation remains owned by LMS-012. Deactivating an employee leaves existing 
 
 | Method | Path | Access |
 | --- | --- | --- |
-| GET | `/api/organizations/teams` | Any active organization member |
-| POST | `/api/organizations/teams` | OWNER, ADMIN or COACH |
-| GET | `/api/organizations/teams/:teamId` | Any active organization member |
-| PATCH | `/api/organizations/teams/:teamId` | OWNER, ADMIN or COACH |
-| DELETE | `/api/organizations/teams/:teamId` | OWNER, ADMIN or COACH |
-| GET | `/api/organizations/teams/:teamId/members` | Any active organization member |
-| POST | `/api/organizations/teams/:teamId/members` | OWNER, ADMIN or COACH |
-| DELETE | `/api/organizations/teams/:teamId/members/:employeeId` | OWNER, ADMIN or COACH |
+| GET | `/api/organizations/teams` | OWNER or ADMIN; COACH and MEMBER only own classes |
+| POST | `/api/organizations/teams` | OWNER or ADMIN |
+| GET | `/api/organizations/teams/:teamId` | OWNER or ADMIN; COACH and MEMBER only own classes |
+| PATCH | `/api/organizations/teams/:teamId` | OWNER or ADMIN; COACH only the class settings of an own class |
+| DELETE | `/api/organizations/teams/:teamId` | OWNER or ADMIN |
+| GET | `/api/organizations/teams/:teamId/members` | OWNER or ADMIN; COACH and MEMBER only own classes |
+| POST | `/api/organizations/teams/:teamId/members` | OWNER or ADMIN |
+| DELETE | `/api/organizations/teams/:teamId/members/:employeeId` | OWNER or ADMIN |
 
 Team list results return up to 100 Teams ordered by `name ASC`, then `id ASC`. Member reads return `{ "members": [...] }`; the add body accepts only `{ "employeeId": "<OrganizationMembership.id>" }`; successful add and removal return 201 and 200 respectively. Foreign Teams and employees use safe not-found responses. Responses are private and not cached.
 

@@ -18,6 +18,7 @@ import { getClassbookStore } from "@/lib/classbook-server";
 import { addDays, brusselsToday, dateFromIso, HOMEWORK_WINDOW_DAYS, openHomework, weekRange, type LearnerClassbookWeek } from "@/lib/classbook-core";
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
+import type { TenantContext } from "@/lib/tenant-context-core";
 import type { InterfaceLanguage } from "@/lib/interface-language";
 import { readCourseCoverOrder } from "@/lib/course-cover-order";
 import { readInterfaceAppearance } from "@/lib/interface-theme-server";
@@ -214,8 +215,9 @@ function CourseCard({ course, language, coverOrder, theme, awardTiers }: { cours
   );
 }
 
-async function readClassWeek(organizationId: string, userId: string) {
-  const store = await getClassbookStore();
+async function readClassWeek(tenant: TenantContext) {
+  const { organizationId, userId } = tenant;
+  const store = await getClassbookStore(tenant);
   if (!await store.isEnabled(organizationId)) return null;
   const today = brusselsToday(new Date());
   return store.learnerWeek(organizationId, userId, addDays(today, -HOMEWORK_WINDOW_DAYS), weekRange(today).end, today);
@@ -241,7 +243,7 @@ export default async function LearnerPage() {
       (await getLearnerCourseStore()).list(access.tenant),
       readCourseCoverOrder(access.tenant.organizationId),
       (await getLearnerAwardProfileStore()).getHome(access.tenant),
-      readClassWeek(access.tenant.organizationId, access.tenant.userId),
+      readClassWeek(access.tenant),
     ]);
   } catch (error) {
     logFailure("Page could not be loaded.", error, { page: "/learn" });

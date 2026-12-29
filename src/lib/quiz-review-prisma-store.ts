@@ -3,6 +3,7 @@ import { issueCourseAward, lockAwardProgress } from "./course-award-prisma-store
 import type { QuizAddress } from "./quiz-author-core.ts";
 import { parseQuizQuestionSnapshot, type GradedQuizAnswer } from "./quiz-core.ts";
 import type { QuizReviewStore } from "./quiz-review-core.ts";
+import { ownClassMemberWhere } from "./team-scope.ts";
 
 function quizWhere(organizationId: string, { courseId, lessonId }: QuizAddress): Prisma.QuizWhereInput {
   return { organizationId, lessonId, lesson: { type: "QUIZ", module: { courseId, organizationId } } };
@@ -10,7 +11,8 @@ function quizWhere(organizationId: string, { courseId, lessonId }: QuizAddress):
 
 const gradedAnswers = (value: Prisma.JsonValue | null) => (Array.isArray(value) ? value : []) as unknown as GradedQuizAnswer[];
 
-export function createPrismaQuizReviewStore(db: PrismaClient): QuizReviewStore {
+/** Met `ownUserId` alleen pogingen uit de klassen van die gebruiker (team-scope.ts). */
+export function createPrismaQuizReviewStore(db: PrismaClient, ownUserId?: string): QuizReviewStore {
   return {
     async list(organizationId, address) {
       const quiz = await db.quiz.findFirst({
@@ -19,7 +21,7 @@ export function createPrismaQuizReviewStore(db: PrismaClient): QuizReviewStore {
           lesson: { select: { title: true } },
           questions: { orderBy: { position: "asc" }, select: { type: true, prompt: true, modelAnswer: true } },
           attempts: {
-            where: { organizationId, pendingReview: true },
+            where: { organizationId, pendingReview: true, membership: ownClassMemberWhere(ownUserId) },
             orderBy: [{ createdAt: "asc" }, { id: "asc" }],
             select: {
               id: true, createdAt: true, score: true, totalQuestions: true, answers: true, questions: true,
@@ -57,7 +59,7 @@ export function createPrismaQuizReviewStore(db: PrismaClient): QuizReviewStore {
         const quiz = await transaction.quiz.findFirst({ where: quizWhere(organizationId, address), select: { id: true } });
         if (!quiz) return "missing";
         const attempt = await transaction.quizAttempt.findFirst({
-          where: { id: attemptId, organizationId, quizId: quiz.id },
+          where: { id: attemptId, organizationId, quizId: quiz.id, membership: ownClassMemberWhere(ownUserId) },
           select: { membershipId: true, pendingReview: true },
         });
         if (!attempt) return "missing";

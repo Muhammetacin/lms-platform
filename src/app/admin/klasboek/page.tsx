@@ -31,15 +31,17 @@ export default async function ClassbookPage({ searchParams }: Props) {
   let teams: ClassbookTeam[] = [];
   let data: ClassbookTeamWeek | null = null;
   let canDeleteRecorded = false;
+  let teacher = false;
   try {
     const tenant = await requireClassbookManager();
-    const store = await getClassbookStore();
+    const store = await getClassbookStore(tenant);
     enabled = await store.isEnabled(tenant.organizationId);
     if (enabled) {
       teams = await store.listTeams(tenant.organizationId);
       const chosen = teams.find((team) => team.id === params.klas) ?? teams[0];
       if (chosen) data = await store.teamWeek(tenant.organizationId, chosen.id, week.start, week.end);
     }
+    teacher = tenant.role === "COACH";
     canDeleteRecorded = tenant.role === "ADMIN" || tenant.role === "OWNER";
   } catch (error) {
     const access = builderPageAccessMessage(error);
@@ -68,8 +70,10 @@ export default async function ClassbookPage({ searchParams }: Props) {
         <>
           {header}
           <KStateCard illustration="empty" title={t("Nog geen klassen", "Henüz sınıf yok")}
-            text={t("Maak eerst een klas aan en deel er leerlingen in.", "Önce bir sınıf oluşturun ve öğrencileri ekleyin.")}
-            action={<Link className="primary-action" href="/admin/teams">{t("Naar Klassen", "Sınıflara git")}</Link>} />
+            text={teacher
+              ? t("Je zit nog in geen klas. Vraag de directeur of schoolbeheerder om je aan je klas toe te voegen.", "Henüz bir sınıfta değilsiniz. Müdürden veya okul yöneticisinden sizi sınıfınıza eklemesini isteyin.")
+              : t("Maak eerst een klas aan en deel er leerlingen in.", "Önce bir sınıf oluşturun ve öğrencileri ekleyin.")}
+            action={teacher ? undefined : <Link className="primary-action" href="/admin/teams">{t("Naar Klassen", "Sınıflara git")}</Link>} />
         </>
       ) : (
         <ClassbookBoard teams={teams} data={data} today={today} canDeleteRecorded={canDeleteRecorded} />

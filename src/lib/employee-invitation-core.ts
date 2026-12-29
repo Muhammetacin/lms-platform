@@ -12,6 +12,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { InvitationEmailDetails } from "./employee-invitation-email.ts";
 import { EmailDeliveryError, type EmailDeliveryFailureCode } from "./email-delivery-core.ts";
 import { logFailure } from "./log-failure.ts";
+import { ownClassesUserId } from "./team-scope.ts";
 
 export const EMPLOYEE_INVITATION_TTL_MS = 72 * 60 * 60 * 1000;
 const TOKEN_BYTES = 32;
@@ -55,6 +56,8 @@ export interface EmployeeInvitationStore {
     expiresAt: Date,
     now: Date,
     actorUserId?: string,
+    /** Alleen leerlingen uit de klassen van deze gebruiker (team-scope.ts). */
+    ownUserId?: string,
   ): Promise<InvitationCreation>;
   invalidateInvitation(invitationId: string, now: Date): Promise<void>;
   findInvitation(tokenHash: string): Promise<StoredEmployeeInvitation | null>;
@@ -129,6 +132,7 @@ export async function createEmployeeInvitation(
   onCleanupFailure?: (error: unknown) => void,
   onDeliveryResult?: (result: EmployeeInvitationDeliveryResult, reason?: EmailDeliveryFailureCode | "unknown") => void,
   actorUserId?: string,
+  ownUserId?: string,
 ): Promise<InvitationCreationResult> {
   if (!delivery.available || !isEmployeeInvitationTarget(membershipId)) {
     return { status: "delivery_unavailable" };
@@ -156,6 +160,7 @@ export async function createEmployeeInvitation(
     new Date(now.getTime() + EMPLOYEE_INVITATION_TTL_MS),
     now,
     actorUserId,
+    ownUserId,
   );
   if (creation.status !== "created") return creation;
 
@@ -267,7 +272,7 @@ export function createEmployeeInvitationHandler(dependencies: InvitationHandlerD
     if (!dependencies.isTrustedRequest(request)) return json({ error: "invalid_request" }, 403);
     try {
       const tenant = await dependencies.requireTenantContext();
-      await dependencies.requirePermission(tenant.organizationId, "MANAGE_MEMBERS");
+      await dependencies.requirePermission(tenant.organizationId, "INVITE_LEARNERS");
       if (!isEmployeeInvitationTarget(employeeId)) return json({ error: "employee_not_found" }, 404);
       if (!parseEmployeeInvitationRequest(await dependencies.readBody(request))) {
         return json({ error: "invalid_request" }, 400);
@@ -283,6 +288,7 @@ export function createEmployeeInvitationHandler(dependencies: InvitationHandlerD
         (error) => (dependencies.logError ?? logInvitationError)("cleanup", error),
         (result, reason) => dependencies.logDeliveryResult?.(result, reason),
         tenant.userId,
+        ownClassesUserId(tenant),
       );
       if (result.status === "created") return json({ success: true }, 201);
       if (result.status === "not_found") return json({ error: "employee_not_found" }, 404);

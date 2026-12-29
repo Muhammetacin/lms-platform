@@ -9,14 +9,14 @@ const storeForRequest = async () => {
 };
 
 export const employeeManagementStore: EmployeeStore & EmployeeProfileStore = {
-  async list(organizationId) {
-    return (await storeForRequest()).list(organizationId);
+  async list(organizationId, ownUserId) {
+    return (await storeForRequest()).list(organizationId, ownUserId);
   },
-  async get(organizationId, employeeId) {
-    return (await storeForRequest()).get(organizationId, employeeId);
+  async get(organizationId, employeeId, ownUserId) {
+    return (await storeForRequest()).get(organizationId, employeeId, ownUserId);
   },
-  async getProfile(organizationId, employeeId) {
-    return (await storeForRequest()).getProfile(organizationId, employeeId);
+  async getProfile(organizationId, employeeId, ownUserId) {
+    return (await storeForRequest()).getProfile(organizationId, employeeId, ownUserId);
   },
   async create(organizationId, email, name, actorUserId) {
     return (await storeForRequest()).create(organizationId, email, name, actorUserId);

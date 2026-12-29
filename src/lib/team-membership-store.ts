@@ -8,11 +8,11 @@ const storeForRequest = async () => {
 };
 
 export const teamMembershipStore: TeamMembershipStore = {
-  async list(organizationId, teamId) {
-    return (await storeForRequest()).list(organizationId, teamId);
+  async list(organizationId, teamId, ownUserId) {
+    return (await storeForRequest()).list(organizationId, teamId, ownUserId);
   },
-  async listWithoutAccount(organizationId, teamId, now) {
-    return (await storeForRequest()).listWithoutAccount(organizationId, teamId, now);
+  async listWithoutAccount(organizationId, teamId, now, ownUserId) {
+    return (await storeForRequest()).listWithoutAccount(organizationId, teamId, now, ownUserId);
   },
   async add(organizationId, teamId, employeeId, actorUserId) {
     return (await storeForRequest()).add(organizationId, teamId, employeeId, actorUserId);

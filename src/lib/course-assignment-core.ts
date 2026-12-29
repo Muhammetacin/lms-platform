@@ -24,7 +24,7 @@ export interface CourseAssignmentStore {
 type Dependencies = {
   requireTenantContext(): Promise<TenantContext>;
   requirePermission(organizationId: string, permission: OrganizationPermission): Promise<unknown>;
-  getStore(): Promise<CourseAssignmentStore>;
+  getStore(tenant: TenantContext): Promise<CourseAssignmentStore>;
   isTrustedRequest(request: Request): boolean;
   readBody(request: Request): Promise<unknown>;
 };
@@ -54,10 +54,11 @@ export function createCourseAssignmentHandlers(dependencies: Dependencies) {
     }
 
     try {
-      const { organizationId, userId } = await dependencies.requireTenantContext();
+      const tenant = await dependencies.requireTenantContext();
+      const { organizationId, userId } = tenant;
       await dependencies.requirePermission(organizationId, "ASSIGN_TRAINING");
       if (!isCourseId(courseId)) return json({ error: "course_not_found" }, 404);
-      const store = await dependencies.getStore();
+      const store = await dependencies.getStore(tenant);
       const status = await store.courseStatus(organizationId, courseId);
       if (status === null) return json({ error: "course_not_found" }, 404);
       if (status !== "PUBLISHED") return json({ error: "course_not_published" }, 409);

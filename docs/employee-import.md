@@ -29,7 +29,7 @@ The first employee record is reported as row 2 because row 1 is the header. Row 
 
 ## Authorization and tenant boundary
 
-The endpoint requires the existing same-origin trusted-request check for `multipart/form-data`, authenticated tenant context, and `MANAGE_MEMBERS`. OWNER, ADMIN and COACH can import; MEMBER receives 403 and an unauthenticated caller receives 401. The organization ID comes only from `requireTenantContext()`; multipart fields, headers, query values, and filenames do not select or change the tenant.
+The endpoint requires the existing same-origin trusted-request check for `multipart/form-data`, authenticated tenant context, and `MANAGE_MEMBERS`. OWNER and ADMIN can import; COACH and MEMBER receive 403 and an unauthenticated caller receives 401. The organization ID comes only from `requireTenantContext()`; multipart fields, headers, query values, and filenames do not select or change the tenant.
 
 All imported memberships are created under that trusted organization with `role = MEMBER` and `active = true`. A global `User` with the exact email is reused without changing its name, credentials, or other memberships. An existing membership in the current organization is a row conflict. An employee number conflicts only with another membership in the same organization.
 

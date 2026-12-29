@@ -281,32 +281,36 @@ test("v1.4.20: speelsheid, scorebord per klas en archiveren worden strikt geleze
   assert.equal(parseTeamUpdate({ archivedAt: "2026-01-01" }), null);
 });
 
-test("v1.4.20: een leraar archiveert, maar alleen de school kiest speelsheid en scorebord van een klas", async () => {
+test("een leraar kiest de viering en het scorebord van zijn klas, maar wijzigt of archiveert de klas niet", async () => {
   for (const role of ["COACH", "ADMIN"] as const) {
     const memberships = new IdentityStore();
     memberships.setRole(owner.id, orgA, role);
     const store = new MemoryStore();
     store.teams.set(teamA, { id: teamA, ...defaults, organizationId: orgA, name: "Groep 3-4", description: null, createdAt: new Date(), updatedAt: new Date() });
     const handlers = makeHandlers(store, owner, memberships);
+    const manage = role === "COACH" ? 403 : 200;
 
-    const archived = await handlers.PATCH(request("PATCH", { archived: true }), teamA);
-    assert.equal(archived.status, 200);
-    assert.notEqual((await archived.json()).team.archivedAt, null);
-    assert.equal((await handlers.PATCH(request("PATCH", { playfulness: "FESTIVE" }), teamA)).status, role === "COACH" ? 403 : 200);
-    assert.equal((await handlers.PATCH(request("PATCH", { leaderboardEnabled: false }), teamA)).status, role === "COACH" ? 403 : 200);
-    assert.equal(store.teams.get(teamA)?.playfulness, role === "COACH" ? "CALM" : "FESTIVE");
+    assert.equal((await handlers.PATCH(request("PATCH", { playfulness: "FESTIVE" }), teamA)).status, 200);
+    assert.equal((await handlers.PATCH(request("PATCH", { leaderboardEnabled: false }), teamA)).status, 200);
+    for (const change of [{ archived: true }, { archived: false }, { name: "Groep 5" }, { description: "x" }, { playfulness: "CALM", name: "Groep 5" }]) {
+      assert.equal((await handlers.PATCH(request("PATCH", change), teamA)).status, manage, JSON.stringify(change));
+    }
+    assert.equal(store.teams.get(teamA)?.name, role === "COACH" ? "Groep 3-4" : "Groep 5");
+    assert.equal(store.teams.get(teamA)?.playfulness, role === "COACH" ? "FESTIVE" : "CALM");
+    assert.equal((await handlers.POST(request("POST", { name: "Nieuwe klas" }))).status, role === "COACH" ? 403 : 201);
+    assert.equal((await handlers.DELETE(request("DELETE"), teamA)).status, manage);
   }
 });
 
 test("v1.4.20: de lijst met gearchiveerde klassen is alleen voor wie klassen beheert", async () => {
-  for (const role of ["MEMBER", "COACH"] as const) {
+  for (const role of ["MEMBER", "COACH", "ADMIN"] as const) {
     const memberships = new IdentityStore();
     memberships.setRole(owner.id, orgA, role);
     const store = new MemoryStore();
     const handlers = makeHandlers(store, owner, memberships);
     const url = "https://lms.example.test/api/organizations/teams?status=archived";
-    assert.equal((await handlers.GET(request("GET", undefined, url))).status, role === "MEMBER" ? 403 : 200);
-    assert.deepEqual(store.scopes.at(-1), role === "MEMBER" ? undefined : { operation: "list", organizationId: orgA, archived: true });
+    assert.equal((await handlers.GET(request("GET", undefined, url))).status, role === "ADMIN" ? 200 : 403);
+    assert.deepEqual(store.scopes.at(-1), role === "ADMIN" ? { operation: "list", organizationId: orgA, archived: true } : undefined);
     assert.equal((await handlers.GET(request("GET", undefined, "https://lms.example.test/api/organizations/teams?status=old"))).status, 400);
   }
 });

@@ -24,7 +24,7 @@ export default async function ClassBadgesPage() {
   let review: ClassBadgeReviewItem[];
   try {
     const tenant = await requireClassBadgeManager();
-    const store = await getClassBadgeStore();
+    const store = await getClassBadgeStore(tenant);
     [badges, review] = await Promise.all([store.list(tenant.organizationId), store.reviewQueue(tenant.organizationId, now)]);
   } catch (error) {
     const access = builderPageAccessMessage(error);

@@ -179,14 +179,20 @@ test("permission checks apply the central role mapping and can() fails closed", 
 
   assert.equal(await can(user, organizationA, "VIEW_ORGANIZATION", store), true);
   assert.equal(await can(user, organizationA, "VIEW_EMPLOYEE_PROFILES", store), false);
-  assert.equal(await can(user, organizationA, "MANAGE_OWN_PROFILE", store), true);
+  assert.equal(await can(user, organizationA, "MANAGE_OWN_PROFILE", store), false);
   assert.equal(await can(user, organizationA, "MANAGE_MEMBERS", store), false);
   await assert.rejects(
     requireOrganizationPermission(user, organizationA, "MANAGE_MEMBERS", store),
     expectAuthorizationError("forbidden", 403),
   );
 
+  // Een leraar beheert geen leden of klassen, maar nodigt wel leerlingen uit en kiest de viering van zijn klas.
+  store.setRole(user.id, organizationA, "COACH");
+  for (const permission of ["MANAGE_MEMBERS", "MANAGE_TEAMS", "EXPORT_MEMBER_DATA"] as const) assert.equal(await can(user, organizationA, permission, store), false, permission);
+  for (const permission of ["MANAGE_OWN_PROFILE", "INVITE_LEARNERS", "MANAGE_CLASS_SETTINGS"] as const) assert.equal(await can(user, organizationA, permission, store), true, permission);
+
   store.setRole(user.id, organizationA, "ADMIN");
+  assert.equal(await can(user, organizationA, "EXPORT_MEMBER_DATA", store), false);
   assert.equal(await can(user, organizationA, "VIEW_EMPLOYEE_PROFILES", store), true);
   assert.equal(await can(user, organizationA, "MANAGE_MEMBERS", store), true);
   assert.equal(await can(user, organizationA, "MANAGE_ORGANIZATION_OWNERSHIP", store), false);

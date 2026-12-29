@@ -1,6 +1,6 @@
 # Employee Management
 
-> **Current roles:** this page was written before the teacher role existed. Where it says OWNER and ADMIN manage members, the teacher (`COACH`) can do so too since that role was added, for learners only; a school administrator manages learners and teachers. The current permissions are in [Authorization](authorization.md) and, in school language, in [REGELS.md](REGELS.md).
+> **Current roles:** this page was written before the teacher role existed. Where it says OWNER and ADMIN manage members, that is right again since v2.0.49: a teacher (`COACH`) only sees and invites the learners of their own classes; a school administrator manages learners and teachers. The current permissions are in [Authorization](authorization.md) and, in school language, in [REGELS.md](REGELS.md).
 
 LMS-012 represents an employee as the existing user's organization membership. It does not create another authentication identity or a separate HR model.
 
@@ -33,7 +33,7 @@ The Admin Employee Management UI uses the bounded list endpoint and includes org
 
 Member creation always defaults to MEMBER. A user can hold different roles and active states in different organizations. Changing a role is a separate endpoint (`/role`), limited by the caller's own role. A member who has been inactive for 12 months is deleted by `pnpm db:retention-cleanup`. Permanent deletion removes this organization’s profile, team links, invitations, course assignments and enrollments, learning activity, and awards through the membership’s database relations. Memberships elsewhere remain available; without any other membership the sign-in account is deleted too (#169). Reactivation and deletion each record an audit event when the change takes effect.
 
-OWNER, ADMIN and COACH can manage ordinary memberships; MEMBER reads only their own record. Only OWNER has the LMS-008 ownership capability. The final active OWNER cannot be deactivated; the database mutation and owner count run in a serializable transaction. Deactivating one's own membership is permitted only when the caller has management permission and another active OWNER remains; the current session identity remains intact, but that organization will no longer resolve as an active tenant for that user.
+OWNER and ADMIN can manage ordinary memberships; COACH reads the members of their own classes; MEMBER reads only their own record. Only OWNER has the LMS-008 ownership capability. The final active OWNER cannot be deactivated; the database mutation and owner count run in a serializable transaction. Deactivating one's own membership is permitted only when the caller has management permission and another active OWNER remains; the current session identity remains intact, but that organization will no longer resolve as an active tenant for that user.
 
 ## Employee invitation and account activation (LMS-014)
 

@@ -45,7 +45,7 @@ export default async function LearnerClassbookPage({ searchParams }: { searchPar
   let week: LearnerClassbookWeek | null = null;
   let enabled = false;
   try {
-    const store = await getClassbookStore();
+    const store = await getClassbookStore(access.tenant);
     enabled = await store.isEnabled(access.tenant.organizationId);
     if (enabled) week = await store.learnerWeek(access.tenant.organizationId, access.tenant.userId, range.start, range.end, today);
   } catch (error) {

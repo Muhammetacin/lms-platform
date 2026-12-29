@@ -17,9 +17,14 @@ import {
   type EmployeeProfileStore,
   type EmployeeProfileUpdate,
 } from "./employee-profile-core.ts";
+import { ownClassMemberWhere, ownTeamWhere } from "./team-scope.ts";
+
+function visibleMemberWhere(ownUserId: string | undefined): Prisma.OrganizationMembershipWhereInput {
+  return ownUserId === undefined ? {} : { OR: [{ userId: ownUserId }, ownClassMemberWhere(ownUserId)] };
+}
 
 async function employeeWriteScope(
-  transaction: Prisma.TransactionClient, organizationId: string, id: string, actorUserId?: string, allowMemberSelf = false,
+  transaction: Prisma.TransactionClient, organizationId: string, id: string, actorUserId?: string, allowSelf = false,
 ): Promise<Prisma.OrganizationMembershipWhereInput> {
   const actor = actorUserId ? await transaction.organizationMembership.findUnique({
     where: { userId_organizationId: { userId: actorUserId, organizationId } },
@@ -27,11 +32,11 @@ async function employeeWriteScope(
   }) : null;
   if (actorUserId && await hasPlatformAdminAccess(transaction, actorUserId, organizationId)) return { id, organizationId };
   if (actorUserId && !actor?.active) throw new AuthorizationError("forbidden");
-  if (actor?.role === "MEMBER") {
-    if (!allowMemberSelf) throw new AuthorizationError("forbidden");
-    return { id, organizationId, userId: actorUserId, role: "MEMBER" };
+  // Een leraar wijzigt alleen zijn eigen profiel; een leerling niets (docs/REGELS.md, 1.2).
+  if (actor?.role === "MEMBER" || actor?.role === "COACH") {
+    if (!allowSelf || actor.role === "MEMBER") throw new AuthorizationError("forbidden");
+    return { id, organizationId, userId: actorUserId };
   }
-  if (actor?.role === "COACH") return { id, organizationId, role: "MEMBER" };
   // SA-11: a schoolbeheerder manages only leerlingen and leraren, never the directeur or another
   // schoolbeheerder (REGELS 1.2). Their own profile stays editable where self-service is allowed.
   // Look the target up by its key and pin its role, so the write stays a narrow equality match
@@ -42,7 +47,7 @@ async function employeeWriteScope(
       select: { role: true, userId: true },
     });
     if (!target) return { id, organizationId };
-    const allowed = target.role === "MEMBER" || target.role === "COACH" || (allowMemberSelf && target.userId === actorUserId);
+    const allowed = target.role === "MEMBER" || target.role === "COACH" || (allowSelf && target.userId === actorUserId);
     // Not allowed: pin a role the target does not have, so the write matches nothing (same as not found).
     return { id, organizationId, role: allowed ? target.role : target.role === "OWNER" ? "MEMBER" : "OWNER" };
   }
@@ -57,9 +62,9 @@ export function createPrismaEmployeeManagementStore(
   db: PrismaClient,
 ): EmployeeStore & EmployeeProfileStore {
   return {
-    async list(organizationId) {
+    async list(organizationId, ownUserId) {
       const rows = await db.organizationMembership.findMany({
-        where: { organizationId },
+        where: { organizationId, ...visibleMemberWhere(ownUserId) },
         // Samen aangemaakt (bv. CSV-import): vaste volgorde op e-mailadres, niet op toevallige id.
         orderBy: [{ createdAt: "asc" }, { user: { email: "asc" } }, { id: "asc" }],
         take: MEMBER_LIST_LIMIT,
@@ -75,7 +80,7 @@ export function createPrismaEmployeeManagementStore(
           role: true,
           user: { select: { email: true } },
           // v1.4.21: klassen (zonder gearchiveerde) voor de kolom Klassen.
-          teamMemberships: { where: { team: { archivedAt: null } }, select: { team: { select: { name: true } } } },
+          teamMemberships: { where: { team: { archivedAt: null, ...ownTeamWhere(ownUserId) } }, select: { team: { select: { name: true } } } },
         },
       });
       return rows.map(({ id, userId, employeeName, jobTitle, department, employeeNumber, active, deactivatedAt, role, user, teamMemberships }) => ({
@@ -93,9 +98,9 @@ export function createPrismaEmployeeManagementStore(
       }));
     },
 
-    async get(organizationId, employeeId) {
+    async get(organizationId, employeeId, ownUserId) {
       const row = await db.organizationMembership.findFirst({
-        where: { id: employeeId, organizationId },
+        where: { id: employeeId, organizationId, ...visibleMemberWhere(ownUserId) },
         select: {
           id: true,
           employeeName: true,
@@ -107,9 +112,9 @@ export function createPrismaEmployeeManagementStore(
       return row ? toEmployee(row) : null;
     },
 
-    async getProfile(organizationId, employeeId) {
+    async getProfile(organizationId, employeeId, ownUserId) {
       const row = await db.organizationMembership.findFirst({
-        where: { id: employeeId, organizationId },
+        where: { id: employeeId, organizationId, ...visibleMemberWhere(ownUserId) },
         select: {
           id: true,
           employeeName: true,

@@ -55,7 +55,7 @@ const reviewStatus: Record<Exclude<QuizReviewResult, "saved">, number> = { missi
 export function createQuizReviewHandler(dependencies: {
   requireTenantContext(): Promise<TenantContext>;
   requirePermission(organizationId: string, permission: OrganizationPermission): Promise<unknown>;
-  getStore(): Promise<QuizReviewStore>;
+  getStore(tenant: TenantContext): Promise<QuizReviewStore>;
   isTrustedRequest(request: Request): boolean;
   readBody(request: Request): Promise<unknown>;
 }) {
@@ -69,7 +69,7 @@ export function createQuizReviewHandler(dependencies: {
       }
       const decisions = parseQuizReview(await dependencies.readBody(request));
       if (!decisions) return json({ error: "invalid_quiz_review" }, 400);
-      const result = await (await dependencies.getStore()).review(tenant.organizationId, tenant.userId, address, attemptId, decisions);
+      const result = await (await dependencies.getStore(tenant)).review(tenant.organizationId, tenant.userId, address, attemptId, decisions);
       if (result === "saved") return json({ success: true });
       return json({ error: result === "missing" ? "quiz_attempt_not_found" : result === "conflict" ? "quiz_attempt_already_reviewed" : "invalid_quiz_review" }, reviewStatus[result]);
     } catch (error) {

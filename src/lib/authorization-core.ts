@@ -41,7 +41,10 @@ export type OrganizationPermission =
   | "RENAME_ORGANIZATION"
   | "EXPORT_ORGANIZATION"
   | "MANAGE_MEMBERS"
+  | "EXPORT_MEMBER_DATA"
+  | "INVITE_LEARNERS"
   | "MANAGE_TEAMS"
+  | "MANAGE_CLASS_SETTINGS"
   | "MANAGE_COURSES"
   | "DELETE_LEARNER_HISTORY"
   | "ASSIGN_TRAINING"
@@ -58,14 +61,21 @@ export const ORGANIZATION_PERMISSION_ROLES = {
   VIEW_ORGANIZATION: "MEMBER",
   VIEW_OWN_MEMBERSHIP: "MEMBER",
   VIEW_EMPLOYEE_PROFILES: "COACH",
-  MANAGE_OWN_PROFILE: "MEMBER",
+  /** Eigen naam, functie, groep en telefoon; bij een leerling doet de school dat. */
+  MANAGE_OWN_PROFILE: "COACH",
   MANAGE_ORGANIZATION_SETTINGS: "ADMIN",
   /** v1.2.13: schoolnaam wijzigen alleen door de directeur (en de platformbeheerder die als directeur werkt). */
   RENAME_ORGANIZATION: "OWNER",
   /** LMS-180 (#259): alle gegevens van de school in één keer downloaden. */
   EXPORT_ORGANIZATION: "OWNER",
-  MANAGE_MEMBERS: "COACH",
-  MANAGE_TEAMS: "COACH",
+  MANAGE_MEMBERS: "ADMIN",
+  /** Gegevens van één lid downloaden (recht op inzage). */
+  EXPORT_MEMBER_DATA: "OWNER",
+  /** Een leraar nodigt alleen leerlingen van zijn eigen klassen uit (team-scope.ts). */
+  INVITE_LEARNERS: "COACH",
+  MANAGE_TEAMS: "ADMIN",
+  /** Viering en scorebord per klas; een leraar alleen bij zijn eigen klassen (team-scope.ts). */
+  MANAGE_CLASS_SETTINGS: "COACH",
   MANAGE_COURSES: "COACH",
   /** Issue #66: inhoud met leerlinghistoriek definitief verwijderen (directeur, schoolbeheerder, platformbeheerder). */
   DELETE_LEARNER_HISTORY: "ADMIN",
@@ -80,7 +90,7 @@ export const ORGANIZATION_PERMISSION_ROLES = {
   VIEW_SCHOOL_FEEDBACK: "OWNER",
   /** LMS-152 (#162): herstellink sturen (schoolbeheerder en directeur; nooit naar een directeur). */
   SEND_PASSWORD_RESET: "ADMIN",
-  /** LMS-162 (#194): klasboek bijhouden (lesmomenten, lesnotitie, huiswerk, aanwezigheid) voor elke klas; alleen als de module aanstaat. */
+  /** LMS-162 (#194): klasboek bijhouden (lesmomenten, lesnotitie, huiswerk, aanwezigheid), een leraar alleen bij zijn eigen klassen; alleen als de module aanstaat. */
   MANAGE_CLASSBOOK: "COACH",
   /** Een lesmoment waarvan de aanwezigheid al is ingevuld verwijderen (zoals leerhistoriek, #66): schoolbeheerder en hoger. */
   DELETE_RECORDED_CLASS_SESSION: "ADMIN",

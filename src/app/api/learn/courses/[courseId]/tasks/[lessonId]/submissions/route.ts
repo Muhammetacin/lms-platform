@@ -11,7 +11,7 @@ export async function POST(request: Request, { params }: { params: Promise<TaskA
     if (tenant.role !== "MEMBER") return taskJson({ error: "forbidden" }, 403);
     const input = parseTaskSubmission(await readJsonBody(request, 65_536));
     if (!input) return taskJson({ error: "invalid_task_submission" }, 400);
-    const result = await (await getCourseTaskStore()).submit(tenant, await params, input);
+    const result = await (await getCourseTaskStore(tenant)).submit(tenant, await params, input);
     if (result === "saved") return taskJson({ success: true });
     if (result === "missing") return taskJson({ error: "task_not_found" }, 404);
     return taskJson({ error: "task_submission_conflict" }, 409);

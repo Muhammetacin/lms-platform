@@ -2,6 +2,12 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.49 — 2026-12-29
+
+- Een leraar werkt nu alleen met zijn eigen klassen en de leerlingen daarin, ook in het klasboek, bij Nakijken, klasbadges, cursussen toewijzen en voortgang. Klassen en leden beheren doen de schoolbeheerder en de directeur. Een leraar die nog in geen klas zit, voegt de school toe met "Lid toevoegen" op de klas.
+- Een leraar kiest voor zijn eigen klas de viering en het scorebord, en wijzigt zijn eigen profiel.
+- De gegevens van een ander lid downloaden kan alleen nog de directeur. Een leerling wijzigt zijn naam, functie, groep en telefoon niet zelf.
+
 ## v2.0.48 — 2026-12-29
 
 - De maandlimiet van de AI-assistent is nu een harde grens: een voorstel start alleen als het zeker nog binnen de limiet past, en ook mislukte pogingen die geld kosten tellen mee.

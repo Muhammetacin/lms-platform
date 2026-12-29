@@ -1,6 +1,6 @@
 {
   "name": "lms-platform",
-  "version": "2.0.48",
+  "version": "2.0.49",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
@@ -137,7 +137,7 @@
     "test:team-membership:db": "node --conditions=react-server --experimental-strip-types --test tests/team-membership-postgres.test.ts",
     "test:course-model:db": "node --conditions=react-server --experimental-strip-types --test tests/course-model-postgres.test.ts",
     "test:employee-invitation:db": "node --conditions=react-server --experimental-strip-types --test tests/employee-invitation-postgres.test.ts",
-    "test:tenant-isolation:db": "node --conditions=react-server --experimental-strip-types --test tests/tenant-isolation-postgres.test.ts tests/employee-profile-postgres.test.ts"
+    "test:tenant-isolation:db": "node --conditions=react-server --experimental-strip-types --test tests/tenant-isolation-postgres.test.ts tests/teacher-scope-postgres.test.ts tests/employee-profile-postgres.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.24.0",

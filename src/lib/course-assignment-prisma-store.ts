@@ -1,6 +1,7 @@
 import { recordAuditEvent } from "./audit-event.ts";
 import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import type { CourseAssignmentEntry, CourseAssignmentStore } from "./course-assignment-core.ts";
+import { ownClassMemberWhere, ownTeamWhere } from "./team-scope.ts";
 
 const memberSelect = {
   id: true,
@@ -33,7 +34,10 @@ function teamEntry(team: Prisma.TeamGetPayload<{ select: typeof teamSelect }>): 
   return { type: "team", targetId: team.id, name: team.name, active: true, learnerCount: team._count.memberships };
 }
 
-export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssignmentStore {
+/** Met `ownUserId` alleen de klassen van die gebruiker en de leerlingen daarin (team-scope.ts). */
+export function createPrismaCourseAssignmentStore(db: PrismaClient, ownUserId?: string): CourseAssignmentStore {
+  const ownTeam = ownTeamWhere(ownUserId);
+  const ownMember = ownClassMemberWhere(ownUserId);
   return {
     async courseStatus(organizationId, courseId) {
       const course = await db.course.findUnique({
@@ -47,12 +51,12 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
       const where = { organizationId, courseId };
       const [members, teams] = await Promise.all([
         db.courseMemberAssignment.findMany({
-          where,
+          where: { ...where, membership: ownMember },
           orderBy: [{ createdAt: "asc" }, { membershipId: "asc" }],
           select: { membership: { select: memberSelect } },
         }),
         db.courseTeamAssignment.findMany({
-          where,
+          where: { ...where, team: ownTeam },
           orderBy: [{ team: { name: "asc" } }, { teamId: "asc" }],
           select: { team: { select: teamSelect } },
         }),
@@ -64,7 +68,7 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
       const match = { contains: query.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" as const };
       if (type === "team") {
         const teams = await db.team.findMany({
-          where: { organizationId, archivedAt: null, name: match },
+          where: { organizationId, archivedAt: null, name: match, ...ownTeam },
           select: teamSelect,
           orderBy: [{ name: "asc" }, { id: "asc" }],
           take: 50,
@@ -77,6 +81,7 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
           organizationId,
           active: true,
           role: "MEMBER",
+          ...ownMember,
           ...(query.length > 0
             ? { OR: [{ employeeName: match }, { user: { is: { name: match } } }, { user: { is: { email: match } } }] }
             : {}),
@@ -92,8 +97,8 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
       try {
         return await db.$transaction(async (transaction) => {
           if (type === "member") {
-            const member = await transaction.organizationMembership.findUnique({
-              where: { id_organizationId: { id: targetId, organizationId }, active: true, role: "MEMBER" },
+            const member = await transaction.organizationMembership.findFirst({
+              where: { id: targetId, organizationId, active: true, role: "MEMBER", ...ownMember },
               select: { id: true },
             });
             if (!member) return false;
@@ -107,7 +112,7 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
           } else {
             const team = await transaction.team.findFirst({
               // v1.4.20: een gearchiveerde klas krijgt geen nieuwe cursussen.
-              where: { id: targetId, organizationId, archivedAt: null },
+              where: { id: targetId, organizationId, archivedAt: null, ...ownTeam },
               select: { id: true },
             });
             if (!team) return false;
@@ -131,8 +136,8 @@ export function createPrismaCourseAssignmentStore(db: PrismaClient): CourseAssig
       await db.$transaction(async (transaction) => {
         const where = { organizationId, courseId };
         const removed = type === "member"
-          ? await transaction.courseMemberAssignment.deleteMany({ where: { ...where, membershipId: targetId } })
-          : await transaction.courseTeamAssignment.deleteMany({ where: { ...where, teamId: targetId } });
+          ? await transaction.courseMemberAssignment.deleteMany({ where: { ...where, membershipId: targetId, membership: ownMember } })
+          : await transaction.courseTeamAssignment.deleteMany({ where: { ...where, teamId: targetId, team: ownTeam } });
         if (removed.count) {
           const action = type === "member" ? "COURSE_MEMBER_REVOKED" : "COURSE_TEAM_REVOKED";
           await recordAuditEvent(transaction, organizationId, actorUserId, action, courseId, targetId);

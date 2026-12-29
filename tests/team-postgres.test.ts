@@ -155,7 +155,7 @@ test("PostgreSQL enforces Team authorization, ownership, isolation, and name uni
     const queryResult = await ownerA.GET(forgedQuery);
     assert.equal((await queryResult.json() as { teams: { id: string }[] }).teams.some(({ id }) => id === teamB.id), false);
     assert.equal((await memberA.GET()).status, 200);
-    assert.equal((await memberA.GET_ONE(teamA.id)).status, 200);
+    assert.equal((await memberA.GET_ONE(teamA.id)).status, 404, "a leerling opens only their own classes");
     assert.equal((await ownerA.GET_ONE(teamA.id)).status, 200);
 
     const foreignRead = await ownerA.GET_ONE(teamB.id);
