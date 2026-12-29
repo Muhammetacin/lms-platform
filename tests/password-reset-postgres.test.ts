@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
@@ -37,9 +38,9 @@ test("PostgreSQL password reset: who may reset, one use, sessions end, audit per
     const closedSchool = await person("MEMBER", { organizationId: closed.id });
 
     // Self-service: only people with a password in an active school.
-    assert.deepEqual(await store.findTargetByEmail(learner.user.email.toUpperCase()), { userId: learner.user.id, email: learner.user.email });
+    assert.deepEqual(await store.findTargetByEmail(learner.user.email), { userId: learner.user.id, email: learner.user.email });
     for (const nobody of [noPassword, inactive, closedSchool]) assert.equal(await store.findTargetByEmail(nobody.user.email), null);
-    assert.equal(await store.findTargetByEmail("unknown@example.test"), null);
+    for (const other of ["unknown@example.test", learner.user.email.replace("reset", "_eset"), "reset%@example.test"]) assert.equal(await store.findTargetByEmail(other), null);
 
     // Sent by the school: schoolbeheerder for learners and teachers, directeur also for schoolbeheerders, never for a directeur.
     assert.equal(typeof await store.findTargetByMembership(school.id, learner.membership.id, "ADMIN"), "object");
@@ -76,6 +77,24 @@ test("PostgreSQL password reset: who may reset, one use, sessions end, audit per
   } finally {
     await db.organization.deleteMany({ where: { id: { in: [school.id, closed.id] } } });
     await db.user.deleteMany({ where: { id: { in: userIds } } });
+    await db.$disconnect();
+  }
+});
+
+test("the migration lowercases addresses and leaves two accounts that differ only in capitals alone (v2.0.40)", {
+  skip: !databaseUrl && process.env.CI !== "true",
+}, async () => {
+  if (!databaseUrl) throw new Error("CI requires TEST_DATABASE_URL for password reset tests");
+  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
+  const run = crypto.randomUUID();
+  const before = [`Alone-${run}@Example.test`, `Twice-${run}@example.test`, `twice-${run}@example.test`];
+  try {
+    await db.user.createMany({ data: before.map((email) => ({ email })) });
+    await db.$executeRawUnsafe(await readFile(new URL("../prisma/migrations/20261229190000_lowercase_email/migration.sql", import.meta.url), "utf8"));
+    const after = await db.user.findMany({ where: { email: { contains: run } }, select: { email: true } });
+    assert.deepEqual(after.map(({ email }) => email).sort(), [`alone-${run}@example.test`, before[1], before[2]].sort());
+  } finally {
+    await db.user.deleteMany({ where: { email: { contains: run } } });
     await db.$disconnect();
   }
 });
