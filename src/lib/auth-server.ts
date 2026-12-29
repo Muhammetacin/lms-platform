@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import type { AuthStore, AuthenticatedUser, SessionRenewalStore } from "@/lib/auth-core";
 import {
@@ -67,13 +68,14 @@ export const sessionRenewalStore: SessionRenewalStore = {
   },
 };
 
-export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> {
+/** `cache`: one page asks this many times; React remembers the answer for that one page only. */
+export const getAuthenticatedUser = cache(async (): Promise<AuthenticatedUser | null> => {
   const cookieStore = await cookies();
   return getUserForSessionToken(
     cookieStore.get(getSessionCookieName())?.value,
     authStore,
   );
-}
+});
 
 export async function provisionUserPassword(
   userId: string,

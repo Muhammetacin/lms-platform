@@ -17,12 +17,16 @@ concurrency:
 
 jobs:
   e2e:
-    name: Course Epic browser acceptance
-    # De browsersuite (~10 min) draait alleen op PR's: die testen al de samengevoegde stand met main.
+    name: Browsersuite (deel ${{ matrix.shard }} van 3)
+    # De browsersuite (~10 min, daarom in drie delen naast elkaar) draait alleen op PR's: die testen al de samengevoegde stand met main.
     # Na de merge draait op main alleen de snelle validate-job.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     services:
       postgres:
         image: postgres:16
@@ -73,14 +77,16 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run Playwright browser acceptance suite
-        run: pnpm test:e2e
+        run: pnpm test:e2e --shard=${{ matrix.shard }}/3
 
       - name: Build the production smoke test candidate
+        if: matrix.shard == 1
         run: pnpm build
         env:
           NEXT_PUBLIC_APP_URL: https://127.0.0.1:3100
 
       - name: Verify production sessions, database recovery and invitation flow
+        if: matrix.shard == 1
         env:
           E2E_BASE_URL: https://127.0.0.1:3100
           E2E_PRODUCTION: "1"
@@ -98,7 +104,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: lms-087-playwright-${{ github.run_id }}
+          name: lms-087-playwright-${{ github.run_id }}-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
@@ -107,12 +113,25 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Eén uitslag voor alle delen: deze naam is een verplichte controle op main.
+  e2e-result:
+    name: Course Epic browser acceptance
+    if: always() && github.event_name == 'pull_request'
+    needs: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.e2e.result }}" = success
+
   visual:
-    name: Schermafbeeldingen (Kademe 2.0)
+    name: Schermafbeeldingen (deel ${{ matrix.shard }} van 3)
     # Vergelijkt de sleutelpagina's met de basisbeelden in tests/visual/__screenshots__.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     services:
       postgres:
         image: postgres:16
@@ -165,7 +184,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Compare screenshots with the baselines
-        run: pnpm test:visual --update-snapshots=missing
+        run: pnpm test:visual --update-snapshots=missing --shard=${{ matrix.shard }}/3
 
       - name: Fail when baselines are missing
         run: |
@@ -180,13 +199,21 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: visual-baselines-${{ github.run_id }}
+          name: visual-baselines-${{ github.run_id }}-${{ matrix.shard }}
           path: |
             playwright-visual-report/
             visual-test-results/
             tests/visual/__screenshots__/
           if-no-files-found: ignore
           retention-days: 7
+
+  visual-result:
+    name: Schermafbeeldingen (Kademe 2.0)
+    if: always() && github.event_name == 'pull_request'
+    needs: visual
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.visual.result }}" = success
 
   browsers:
     name: Alle browsers (${{ matrix.name }})
@@ -369,6 +396,9 @@ jobs:
         run: pnpm db:migrate:deploy
         env:
           DATABASE_URL: postgresql://lms_app:lms_test_password@localhost:5432/lms_platform_test?schema=public
+
+      - name: No known serious leaks in packages
+        run: pnpm audit --audit-level=high --ignore-registry-errors
 
       - name: Release version is the same everywhere
         run: pnpm test:release-version

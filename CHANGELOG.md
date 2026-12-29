@@ -2,14 +2,18 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
-## v2.0.41 — 2026-12-29
+## v2.0.42 — 2026-12-29
 
 - Iedereen in een school is nu een lid met een rol (leerling, leraar, schoolbeheerder of directeur). De pagina Leerlingen heet Leden en elk lid krijgt vanzelf een lidnummer, dat ook in de lijst staat. Bestaande nummers zijn gebleven.
 
-## v2.0.39 — 2026-12-29
+## v2.0.41 — 2026-12-29
 
 - Het venster "Profiel bewerken" is netter: het label Actief is weer een klein label met het vinkje ernaast en het e-mailadres staat op één regel. Op de profielpagina staan de namen en waarden van de gegevens nu op gelijke hoogte en is er meer plaats voor het e-mailadres.
 - Het leerlingnummer staat alleen nog bij leerlingen, en het venster noemt bij een leraar, schoolbeheerder of directeur de juiste rol.
+
+## v2.0.39 — 2026-12-29
+
+- Opruimronde voor snelheid: rapporten laden sneller, pagina's stellen minder dubbele vragen aan de database en de browser bewaart lesafbeeldingen. Ook zijn pakketten bijgewerkt en lopen de automatische tests in delen naast elkaar.
 
 ## v2.0.38 — 2026-12-29
 

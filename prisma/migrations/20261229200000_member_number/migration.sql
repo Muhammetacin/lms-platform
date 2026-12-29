@@ -1,4 +1,4 @@
--- v2.0.41: elk lid van een school heeft een lidnummer (kolom employeeNumber). Bestaande nummers blijven staan.
+-- v2.0.42: elk lid van een school heeft een lidnummer (kolom employeeNumber). Bestaande nummers blijven staan.
 ALTER TABLE "Organization" ADD COLUMN "lastMemberNumber" INTEGER NOT NULL DEFAULT 1000;
 
 -- Een trigger, zodat elke manier om een lid aan te maken (formulier, CSV, seed, script) een nummer geeft.
