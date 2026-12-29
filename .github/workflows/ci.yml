@@ -285,7 +285,7 @@ jobs:
 
       - name: Build the app
         if: runner.os == 'Linux'
-        run: pnpm build && tar -czf app-build.tgz --exclude=.next/cache .next
+        run: pnpm build && tar -czf app-build.tgz --exclude=.next/cache .next public/pdfjs
         env:
           NEXT_PUBLIC_APP_URL: ${{ env.VISUAL_BASE_URL }}
 
