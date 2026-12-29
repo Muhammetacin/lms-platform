@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.36 — 2026-12-29
+
+- Het vakje "Technische gegevens meesturen" in het venster Melden is weer een klein vierkant vakje, zoals overal in de app.
+
 ## v2.0.34 — 2026-12-29
 
 - Het scorebord opent veel sneller en houdt andere pagina's niet meer op als een hele klas het tegelijk bekijkt. De stand en de regels blijven gelijk.
