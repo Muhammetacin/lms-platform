@@ -177,8 +177,17 @@
   background: color-mix(in srgb, var(--k-color-primary) 12%, var(--k-color-surface));
 }
 
-.review-history-note {
+.review-history-note,
+.review-more p {
   color: var(--k-color-muted);
+}
+
+.review-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--k-space-3);
 }
 
 @media (max-width: 640px) {

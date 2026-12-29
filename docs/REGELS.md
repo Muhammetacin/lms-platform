@@ -184,7 +184,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ### 5.5 Opdrachten
 - De leerling levert een tekst in (tot 10.000 tekens).
 - De leraar keurt goed of stuurt terug. **Terugsturen vereist feedback**; feedback mag tot 2.000 tekens.
-- **Nakijken** (sinds v1.4.13, `/admin/nakijken`): leraar, schoolbeheerder en directeur zien alle opdrachten en quizzen met open vragen van actieve leerlingen van de school die op een leraar wachten, oudste eerst, met een teller bij Nakijken in de zijbalk. Opdrachten worden daar meteen goedgekeurd of teruggestuurd (met snelle feedbackzinnen in de taal die de leraar koos; de leerling krijgt de zin in die taal); een quiz met open vragen opent de pagina van die quiz. De tabbladen Goedgekeurd en Teruggestuurd tonen de laatste 30.
+- **Nakijken** (sinds v1.4.13, `/admin/nakijken`): leraar, schoolbeheerder en directeur zien alle opdrachten en quizzen met open vragen van actieve leerlingen van de school die op een leraar wachten, oudste eerst, met een teller bij Nakijken in de zijbalk. Opdrachten worden daar meteen goedgekeurd of teruggestuurd (met snelle feedbackzinnen in de taal die de leraar koos; de leerling krijgt de zin in die taal); een quiz met open vragen opent de pagina van die quiz. Te beoordelen toont de 50 die het langst wachten; met **Meer tonen** komen er telkens 50 bij, tot 500 (sinds v2.0.46). De tabbladen Goedgekeurd en Teruggestuurd tonen de laatste 30.
 - Het **dashboard** van het personeel begint met **Vandaag** (lessen van vandaag in het klasboek, met "Aanwezigheid opnemen") en **Te doen**: inzendingen nakijken, klasbadges verlengen (zelfde venster als "Te controleren") en cursussen in concept.
 
 ## 6. XP en levels
