@@ -1,6 +1,5 @@
 "use client";
 
-import { PageHeader } from "@/components/page-header";
 import { KAvatar, KCrumbs, KDataList, KPageHeader, KProgressBar, KStateCard, KStatusText } from "@/components/kademe-ui";
 import { KMoreMenu } from "@/components/kademe-more-menu";
 import { tenantFetch } from "@/lib/tenant-fetch";
