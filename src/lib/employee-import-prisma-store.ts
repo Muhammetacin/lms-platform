@@ -41,7 +41,8 @@ export function createPrismaEmployeeImportStore(db: PrismaClient): EmployeeImpor
             }
 
             await transaction.organizationMembership.createMany({
-              data: rows.map((row) => ({
+              // Eigen nummers eerst, zodat een automatisch lidnummer er nooit mee botst.
+              data: [...rows].sort((left, right) => Number(left.employeeNumber === null) - Number(right.employeeNumber === null)).map((row) => ({
                 userId: userIdByEmail.get(row.email)!,
                 organizationId,
                 role: "MEMBER" as const,

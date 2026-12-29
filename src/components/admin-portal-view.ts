@@ -60,7 +60,7 @@ export function AdminNavigationView({ pathname, language = "nl", showReports = t
     { href: "/admin/ai", label: t("AI-assistent", "Yapay zekâ asistanı"), icon: "sparkle" },
   ];
   const school: NavLink[] = [
-    { href: "/admin/employees", label: t("Leerlingen", "Öğrenciler"), icon: "employees" },
+    { href: "/admin/employees", label: t("Leden", "Üyeler"), icon: "employees" },
     { href: "/admin/teams", label: t("Klassen", "Sınıflar"), icon: "teams" },
     ...(showReports && !directoryOnly ? [{ href: "/admin/reports", label: t("Rapportage", "Raporlar"), icon: "reports" as const }] : []),
     { href: "/admin/feedback", label: t("Meldingen", "Bildirimler"), icon: "flag" as const },

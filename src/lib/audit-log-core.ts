@@ -49,7 +49,7 @@ void _allActionsListed;
 export function auditActionLabel(action: AuditAction, language: InterfaceLanguage): string {
   const t = interfaceText(language);
   const labels: Record<AuditAction, string> = {
-    EMPLOYEE_CREATED: t("Leerling of personeelslid toegevoegd", "Öğrenci veya personel eklendi"),
+    EMPLOYEE_CREATED: t("Lid toegevoegd", "Üye eklendi"),
     EMPLOYEE_UPDATED: t("Profiel gewijzigd", "Profil değiştirildi"),
     EMPLOYEE_DEACTIVATED: t("Account gedeactiveerd", "Hesap devre dışı bırakıldı"),
     EMPLOYEE_REACTIVATED: t("Account opnieuw geactiveerd", "Hesap yeniden etkinleştirildi"),
@@ -62,14 +62,14 @@ export function auditActionLabel(action: AuditAction, language: InterfaceLanguag
     TWO_FACTOR_REQUIRED_DISABLED: t("Tweestapslogin niet meer verplicht", "İki adımlı giriş artık zorunlu değil"),
     EMPLOYEE_RETENTION_DELETED: t("Automatisch verwijderd (12 maanden inactief)", "Otomatik silindi (12 ay etkin değil)"),
     EMPLOYEE_ROLE_UPDATED: t("Rol gewijzigd", "Rol değiştirildi"),
-    EMPLOYEES_IMPORTED: t("Leerlingen geïmporteerd", "Öğrenciler içe aktarıldı"),
+    EMPLOYEES_IMPORTED: t("Leden geïmporteerd", "Üyeler içe aktarıldı"),
     INVITATION_CREATED: t("Uitnodiging aangemaakt", "Davet oluşturuldu"),
     INVITATION_ACTIVATED: t("Uitnodiging geactiveerd", "Davet etkinleştirildi"),
     TEAM_CREATED: t("Klas aangemaakt", "Sınıf oluşturuldu"),
     TEAM_UPDATED: t("Klas gewijzigd", "Sınıf değiştirildi"),
     TEAM_DELETED: t("Klas verwijderd", "Sınıf silindi"),
-    TEAM_MEMBER_ADDED: t("Leerling aan klas toegevoegd", "Öğrenci sınıfa eklendi"),
-    TEAM_MEMBER_REMOVED: t("Leerling uit klas gehaald", "Öğrenci sınıftan çıkarıldı"),
+    TEAM_MEMBER_ADDED: t("Lid aan klas toegevoegd", "Üye sınıfa eklendi"),
+    TEAM_MEMBER_REMOVED: t("Lid uit klas gehaald", "Üye sınıftan çıkarıldı"),
     COURSE_MEMBER_GRANTED: t("Cursus toegewezen aan leerling", "Kurs öğrenciye atandı"),
     COURSE_MEMBER_REVOKED: t("Cursus afgenomen van leerling", "Kurs öğrenciden geri alındı"),
     COURSE_TEAM_GRANTED: t("Cursus toegewezen aan klas", "Kurs sınıfa atandı"),

@@ -99,9 +99,9 @@ export function teamApiErrorMessage(status: number, body: unknown, language: Int
   if (status === 403) return t("Je hebt geen toestemming meer om klassen te beheren.", "Artık sınıfları yönetme izniniz yok.");
   if (code === "recorded_attendance") return t("In het klasboek van deze klas staat al aanwezigheid. Alleen een schoolbeheerder of de directeur kan deze klas verwijderen; de lessen en aanwezigheid verdwijnen dan mee.", "Bu sınıfın sınıf defterinde yoklama kayıtları var. Bu sınıfı yalnızca okul yöneticisi veya müdür silebilir; dersler ve yoklamalar da silinir.");
   if (code === "team_name_conflict") return t("Er bestaat al een klas met deze naam in je school.", "Okulunuzda aynı ada sahip bir sınıf zaten var.");
-  if (code === "team_membership_conflict") return t("Deze leerling is al lid van deze klas.", "Bu öğrenci zaten sınıfın üyesi.");
-  if (code === "employee_not_found") return t("Je kunt alleen actieve leerlingen uit je school toevoegen. Deze leerling is mogelijk inactief of niet beschikbaar.", "Yalnızca okulunuzdaki etkin öğrencileri ekleyebilirsiniz. Bu öğrenci devre dışı veya kullanılamıyor olabilir.");
-  if (code === "team_membership_not_found") return t("Deze leerling is geen actief lid meer van deze klas.", "Bu öğrenci artık sınıfın etkin bir üyesi değil.");
+  if (code === "team_membership_conflict") return t("Dit lid zit al in deze klas.", "Bu üye zaten bu sınıfta.");
+  if (code === "employee_not_found") return t("Je kunt alleen actieve leden van je school toevoegen. Dit lid is mogelijk inactief of niet beschikbaar.", "Yalnızca okulunuzdaki etkin üyeleri ekleyebilirsiniz. Bu üye devre dışı veya kullanılamıyor olabilir.");
+  if (code === "team_membership_not_found") return t("Dit lid zit niet meer in deze klas.", "Bu üye artık bu sınıfta değil.");
   if (code === "team_not_found") return t("Deze klas is niet meer beschikbaar in je school.", "Bu sınıf artık okulunuzda kullanılamıyor.");
   if (status === 404) return t("De gevraagde gegevens zijn niet gevonden. Vernieuw de pagina en probeer opnieuw.", "İstenen kayıt bulunamadı. Sayfayı yenileyip tekrar deneyin.");
   if (status === 400) return t("Controleer de klasgegevens en probeer opnieuw.", "Sınıf bilgilerini kontrol edip tekrar deneyin.");

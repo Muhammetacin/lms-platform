@@ -58,8 +58,8 @@ test("member picker excludes inactive and already assigned employees while suppo
 
 test("API errors stay actionable without exposing server details", () => {
   assert.match(teamApiErrorMessage(409, { error: "team_name_conflict" }), /al een klas met deze naam/);
-  assert.match(teamApiErrorMessage(409, { error: "team_membership_conflict" }), /al lid/);
-  assert.match(teamApiErrorMessage(404, { error: "employee_not_found" }), /alleen actieve leerlingen/);
+  assert.match(teamApiErrorMessage(409, { error: "team_membership_conflict" }), /zit al in deze klas/);
+  assert.match(teamApiErrorMessage(404, { error: "employee_not_found" }), /alleen actieve leden/);
   assert.match(teamApiErrorMessage(400, { error: "invalid_request" }), /Controleer de klasgegevens/);
   assert.match(teamApiErrorMessage(503, { error: "private_db", details: "password" }), /tijdelijk niet beschikbaar/);
   assert.doesNotMatch(teamApiErrorMessage(503, { error: "private_db", details: "password" }), /password|private_db/);
@@ -75,7 +75,7 @@ test("team pages reuse only the tenant-scoped Team, membership, and employee API
   assert.match(source, /const employeesEndpoint = "\/api\/organizations\/employees"/);
   assert.match(source, /maximaal 100 klassen geladen\. Je zoekt binnen deze lijst/);
   assert.match(source, /Typ een naam om verder te zoeken/);
-  assert.match(source, /klaslidmaatschappen definitief\. De leerlingaccounts blijven bestaan/);
+  assert.match(source, /klaslidmaatschappen definitief\. De accounts van de leden blijven bestaan/);
   assert.match(source, /dirty=\{teamDirty\}/);
   assert.match(source, /dirty=\{Boolean\(employeeId\)\}/);
   assert.equal(

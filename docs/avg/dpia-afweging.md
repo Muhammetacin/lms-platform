@@ -19,7 +19,7 @@ Minstens twee criteria zijn van toepassing (kinderen en scoring), en waarschijnl
 
 - Scorebord en profiel alleen binnen de eigen klas, beloningen tonen staat standaard uit; een leerling kan geen gegevens van andere scholen zien.
 - Geen leerlinggegevens naar de AI.
-- Minimale gegevens: telefoon, groep en leerlingnummer zijn optioneel.
+- Minimale gegevens: telefoon en groep zijn optioneel; het lidnummer is een volgnummer per school.
 - Beveiligingsmaatregelen uit bijlage A van de verwerkersovereenkomst.
 - Bewaartermijnen (#170) en verwijderen op verzoek (#169).
 

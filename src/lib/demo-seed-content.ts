@@ -49,7 +49,7 @@ const asciiFold = (value: string) => value
   .replace(/ı/g, "i").replace(/İ/g, "i").replace(/ş/gi, "s").replace(/ğ/gi, "g").replace(/ü/gi, "u")
   .replace(/ö/gi, "o").replace(/ç/gi, "c").toLowerCase().replace(/[^a-z]+/g, "");
 
-export type DemoLearner = { key: string; name: string; email: string; classKey: string; number: string };
+export type DemoLearner = { key: string; name: string; email: string; classKey: string };
 
 export function demoLearnerAccounts(names: DemoLearnerNames, emailDomain: string): readonly DemoLearner[] {
   return names.map(([first, last, classKey], index) => ({
@@ -57,7 +57,6 @@ export function demoLearnerAccounts(names: DemoLearnerNames, emailDomain: string
     name: `${first} ${last}`,
     email: `${asciiFold(first)}.${asciiFold(last)}@${emailDomain}`,
     classKey,
-    number: `L${String(index + 1).padStart(3, "0")}`,
   }));
 }
 

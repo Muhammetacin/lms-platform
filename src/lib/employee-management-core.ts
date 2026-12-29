@@ -16,6 +16,8 @@ export type Employee = {
   /** Profile values are included in list responses only for authorized memberships. */
   jobTitle?: string | null;
   department?: string | null;
+  /** v2.0.44: lidnummer; de database geeft elk lid er een. */
+  employeeNumber?: string | null;
   /** v1.4.21: namen van de (niet gearchiveerde) klassen. */
   classNames?: string[];
 };
@@ -187,9 +189,9 @@ export function createEmployeeManagementHandlers(dependencies: EmployeeManagemen
         // LMS-156 (#166): a learner sees only their own record, never the names and e-mail addresses of classmates or staff.
         const records = (await dependencies.store.list(tenant.organizationId))
           .filter((record) => canViewAllProfiles || record.userId === tenant.userId);
-        const employees = records.map(({ userId, jobTitle, department, ...employee }) =>
+        const employees = records.map(({ userId, jobTitle, department, employeeNumber, ...employee }) =>
           (canViewAllProfiles && (membership.role !== "COACH" || employee.role === "MEMBER")) || userId === tenant.userId
-            ? { ...employee, jobTitle, department }
+            ? { ...employee, jobTitle, department, employeeNumber }
             : employee,
         );
         return json({ employees });
