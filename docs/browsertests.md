@@ -25,7 +25,8 @@ De telefoons en de iPad zijn nagebootst (schermmaat, tikken, browserkern), geen 
 
 Safari geeft een aangeklikte knop **geen focus**. Een menu dat sluit op `blur` klapt daardoor dicht vóór de klik
 aankomt. Gebruik voor uitklapmenu's altijd `useCloseOutside` (`src/components/use-close-outside.ts`). WebKit op Linux
-doet dit niet na; daarom draaien de Safari-tests op een Mac.
+doet dit niet na; daarom draaien de Safari-tests op een Mac: Safari, iPhone en iPad elk op een eigen Mac, naast elkaar.
+De app wordt daar niet opnieuw gebouwd, de Macs nemen de build van de Linux-job over.
 
 Safari bewaart op http ook geen beveiligde cookies. De tests lopen daarom via https (`support/https-proxy.mjs`), zoals live.
 
