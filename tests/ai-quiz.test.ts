@@ -94,7 +94,7 @@ function generationStore(enabled = true): AiGenerationStore & { completions: unk
     completions: [],
     async getSettings() { return { enabled, monthlyBudgetCents: 1_000, dailyLimitPerMember: 20, model: null }; },
     async saveSettings(_org, settings) { return settings; },
-    async usage() { return { monthCostMicroUsd: 0, monthGenerations: 0, limitCostMicroUsd: 0 }; },
+    async usage() { return { monthCostMicroUsd: 0, monthGenerations: 0 }; },
     async reserve() { return enabled ? { kind: "reserved" as const, id: "11111111-1111-4111-8111-111111111111" } : { kind: "disabled" as const }; },
     async complete(_org, _id, completion) { this.completions.push(completion); },
   };
@@ -104,6 +104,7 @@ function generator(output: unknown | Error): AiGenerator & { inputs: AiGeneratio
   return {
     model: defaultAiModel,
     inputs: [],
+    async countInputTokens() { return 1_000; },
     async generate(input) {
       this.inputs.push(input);
       if (output instanceof Error) throw output;

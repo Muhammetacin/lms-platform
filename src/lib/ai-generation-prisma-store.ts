@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from "../generated/prisma/client.ts";
 import {
-  aiBudgetExhausted,
+  aiBudgetRefusal,
   defaultAiSettings,
   type AiGenerationStore,
   type AiSettings,
@@ -13,25 +13,13 @@ async function readSettings(client: Prisma.TransactionClient | PrismaClient, org
     ?? defaultAiSettings;
 }
 
-/** v1.6.0: a failed attempt does not count for the school's limit, but stays in the platform administrator's total. */
-async function limitCost(client: Prisma.TransactionClient | PrismaClient, organizationId: string, monthStart: Date) {
-  const counted = await client.aiGeneration.aggregate({
-    where: { organizationId, createdAt: { gte: monthStart }, status: { not: "FAILED" } },
+async function monthUsage(client: Prisma.TransactionClient | PrismaClient, organizationId: string, monthStart: Date) {
+  const total = await client.aiGeneration.aggregate({
+    where: { organizationId, createdAt: { gte: monthStart } },
     _sum: { costMicroUsd: true },
+    _count: { _all: true },
   });
-  return counted._sum.costMicroUsd ?? 0;
-}
-
-async function monthCost(client: Prisma.TransactionClient | PrismaClient, organizationId: string, monthStart: Date) {
-  const [total, limitCostMicroUsd] = await Promise.all([
-    client.aiGeneration.aggregate({
-      where: { organizationId, createdAt: { gte: monthStart } },
-      _sum: { costMicroUsd: true },
-      _count: { _all: true },
-    }),
-    limitCost(client, organizationId, monthStart),
-  ]);
-  return { monthCostMicroUsd: total._sum.costMicroUsd ?? 0, monthGenerations: total._count._all, limitCostMicroUsd };
+  return { monthCostMicroUsd: total._sum.costMicroUsd ?? 0, monthGenerations: total._count._all };
 }
 
 export function createPrismaAiGenerationStore(db: PrismaClient): AiGenerationStore {
@@ -50,7 +38,7 @@ export function createPrismaAiGenerationStore(db: PrismaClient): AiGenerationSto
     },
 
     usage(organizationId, monthStart) {
-      return monthCost(db, organizationId, monthStart);
+      return monthUsage(db, organizationId, monthStart);
     },
 
     reserve(organizationId, reservation) {
@@ -59,9 +47,9 @@ export function createPrismaAiGenerationStore(db: PrismaClient): AiGenerationSto
         await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`ai-generation:${organizationId}`}, 0))`;
         const settings = await readSettings(transaction, organizationId);
         if (!settings.enabled) return { kind: "disabled" as const };
-        if (aiBudgetExhausted(settings, await limitCost(transaction, organizationId, reservation.monthStart))) {
-          return { kind: "budget_exhausted" as const };
-        }
+        const { monthCostMicroUsd } = await monthUsage(transaction, organizationId, reservation.monthStart);
+        const refusal = aiBudgetRefusal(settings, monthCostMicroUsd, reservation.maxCostMicroUsd);
+        if (refusal) return { kind: refusal };
         const today = await transaction.aiGeneration.count({
           where: { organizationId, userId: reservation.userId, createdAt: { gte: reservation.dayStart }, status: { not: "FAILED" } },
         });
@@ -72,6 +60,7 @@ export function createPrismaAiGenerationStore(db: PrismaClient): AiGenerationSto
             userId: reservation.userId,
             kind: reservation.kind,
             model: reservation.model,
+            costMicroUsd: reservation.maxCostMicroUsd,
             sourceLessonIds: reservation.sourceLessonIds,
             request: reservation.request as Prisma.InputJsonValue,
           },
@@ -97,7 +86,7 @@ export function createPrismaAiGenerationStore(db: PrismaClient): AiGenerationSto
             error: completion.error,
             inputTokens: completion.inputTokens,
             outputTokens: completion.outputTokens,
-            costMicroUsd: completion.costMicroUsd,
+            costMicroUsd: completion.costMicroUsd ?? undefined,
           },
       });
     },

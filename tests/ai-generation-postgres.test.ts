@@ -24,6 +24,7 @@ test("PostgreSQL keeps AI settings, budgets and the generation log per school", 
     userId,
     kind: "QUIZ",
     model: "claude-sonnet-5-5",
+    maxCostMicroUsd: 20_000,
     sourceLessonIds: [crypto.randomUUID()],
     request: { questions: 5, language: "tr" },
     monthStart,
@@ -65,22 +66,28 @@ test("PostgreSQL keeps AI settings, budgets and the generation log per school", 
     assert.equal(row.userId, teacher);
     assert.deepEqual(row.request, { questions: 5, language: "tr" });
 
-    // Parallel reservations are serialised; once their cost is recorded the budget of 8 cents is used up.
-    const parallel = await Promise.all([store.reserve(orgA, reservation(teacher)), store.reserve(orgA, reservation(otherTeacher))]);
-    assert.deepEqual(parallel.map((result) => result.kind).sort(), ["reserved", "reserved"]);
+    // v2.0.48: 4 of 8 cents are left and every request reserves its maximum of 2 cents, so of three at once only two start.
+    const parallel = await Promise.all([1, 2, 3].map(() => store.reserve(orgA, reservation(otherTeacher))));
+    assert.deepEqual(parallel.map((result) => result.kind).sort(), ["budget_exhausted", "reserved", "reserved"]);
+    assert.equal((await store.usage(orgA, monthStart)).monthCostMicroUsd, 80_000);
     for (const result of parallel) {
       if (result.kind === "reserved") {
-        await store.complete(orgA, result.id, { status: "DRAFT", output: {}, inputTokens: 0, outputTokens: 0, costMicroUsd: 20_000 });
+        await store.complete(orgA, result.id, { status: "DRAFT", output: {}, inputTokens: 0, outputTokens: 0, costMicroUsd: 15_000 });
       }
     }
-    assert.deepEqual(await store.reserve(orgA, reservation(otherTeacher)), { kind: "budget_exhausted" });
+    // The real cost gives 1 cent back: enough for a small request, not for one of 2 cents.
+    assert.deepEqual(await store.reserve(orgA, reservation(otherTeacher)), { kind: "over_budget" });
 
     await store.saveSettings(orgA, { enabled: true, monthlyBudgetCents: 10_000, dailyLimitPerMember: 2, model: null });
-    assert.deepEqual(await store.reserve(orgA, reservation(teacher)), { kind: "daily_limit" });
-    assert.equal((await store.reserve(orgA, reservation(otherTeacher))).kind, "reserved");
+    assert.deepEqual(await store.reserve(orgA, reservation(otherTeacher)), { kind: "daily_limit" });
+    const lost = await store.reserve(orgA, reservation(teacher));
+    assert.equal(lost.kind, "reserved");
+    if (lost.kind !== "reserved") return;
+    // An unknown cost (lost connection) keeps the reserved maximum of 2 cents.
+    await store.complete(orgA, lost.id, { status: "FAILED", error: "ai_unavailable", inputTokens: 0, outputTokens: 0, costMicroUsd: null });
 
-    assert.deepEqual(await store.usage(orgA, monthStart), { monthCostMicroUsd: 80_000, monthGenerations: 4, limitCostMicroUsd: 80_000 });
-    assert.deepEqual(await store.usage(orgB, monthStart), { monthCostMicroUsd: 0, monthGenerations: 0, limitCostMicroUsd: 0 });
+    assert.deepEqual(await store.usage(orgA, monthStart), { monthCostMicroUsd: 90_000, monthGenerations: 4 });
+    assert.deepEqual(await store.usage(orgB, monthStart), { monthCostMicroUsd: 0, monthGenerations: 0 });
   } finally {
     if (seeded) await db.organization.deleteMany({ where: { id: { in: [orgA, orgB] } } });
     await db.$disconnect();
