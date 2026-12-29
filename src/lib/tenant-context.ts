@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import {
   isOrganizationId,
@@ -16,10 +17,11 @@ import {
 /**
  * Returns null for an unauthenticated request. Any supplied organization ID is
  * untrusted until resolveTenantContext verifies the user's membership.
+ * Remembered for one page only (React `cache`).
  */
-export async function getTenantContext(
+export const getTenantContext = cache(async (
   organizationCandidate?: string | null,
-): Promise<TenantContext | null> {
+): Promise<TenantContext | null> => {
   let user;
   try {
     user = await getAuthenticatedUser();
@@ -44,7 +46,7 @@ export async function getTenantContext(
     throw new TenantContextError("invalid_organization_context");
   }
   return context;
-}
+});
 
 /** Require a trusted tenant context; use this at protected server operations. */
 export async function requireTenantContext(

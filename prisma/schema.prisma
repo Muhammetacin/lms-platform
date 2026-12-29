@@ -97,6 +97,7 @@ model Session {
   updatedAt DateTime @updatedAt
 
   @@index([expiresAt])
+  @@index([userId])
 }
 
 model Organization {
@@ -352,6 +353,7 @@ model TaskSubmission {
 
   @@unique([lessonId, membershipId, requestId])
   @@index([organizationId, lessonId, status])
+  @@index([membershipId, organizationId])
 }
 
 model LessonCompletion {

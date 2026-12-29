@@ -8,10 +8,12 @@ repo=repos/muhammetacin/lms-platform
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-id="$(gh api "$repo/actions/runs/$run/artifacts?per_page=100" --jq "[.artifacts[] | select(.name == \"visual-baselines-$run\" and (.expired | not))] | sort_by(.created_at) | last | .id // empty")"
-[ -n "$id" ] || { echo "Geen (geldig) artefact visual-baselines-$run gevonden." >&2; exit 1; }
-gh api "$repo/actions/artifacts/$id/zip" > "$tmp/beelden.zip"
-unzip -q "$tmp/beelden.zip" -d "$tmp/uit"
+ids="$(gh api "$repo/actions/runs/$run/artifacts?per_page=100" --jq "[.artifacts[] | select((.name | startswith(\"visual-baselines-$run\")) and (.expired | not))] | group_by(.name)[] | max_by(.created_at) | .id")"
+[ -n "$ids" ] || { echo "Geen (geldig) artefact visual-baselines-$run gevonden." >&2; exit 1; }
+for id in $ids; do
+  gh api "$repo/actions/artifacts/$id/zip" > "$tmp/beelden.zip"
+  unzip -qo "$tmp/beelden.zip" -d "$tmp/uit"
+done
 
 # Nieuw: bestaat nog niet in de repo. Gewijzigd: Playwright bewaart het nieuwe beeld als <naam>-actual.png.
 for file in "$tmp/uit/$target"/*.png; do

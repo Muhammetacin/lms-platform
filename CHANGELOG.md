@@ -7,6 +7,10 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 - Het vakje "Technische gegevens meesturen" in het venster Melden is weer een klein vierkant vakje, zoals overal in de app. Ook "Onthoud dit toestel" bij de tweestapslogin is nu vierkant.
 - Keuzebolletjes hebben nu overal de kleur van het gekozen thema, zoals bij de graad van een klasbadge.
 
+## v2.0.39 — 2026-12-29
+
+- Opruimronde voor snelheid: rapporten laden sneller, pagina's stellen minder dubbele vragen aan de database en de browser bewaart lesafbeeldingen. Ook zijn pakketten bijgewerkt en lopen de automatische tests in delen naast elkaar.
+
 ## v2.0.38 — 2026-12-29
 
 - Tweestapslogin voor de directeur en de schoolbeheerders: de platformbeheerder maakt hem per school verplicht (op productie vanzelf aan). Met "Onthoud dit toestel 7 dagen" is een week lang alleen het wachtwoord nodig. Telefoon kwijt? De platformbeheerder zet de tweestapslogin terug. De privacyverklaring noemt de nieuwe cookie, dus iedereen bevestigt ze één keer opnieuw.
