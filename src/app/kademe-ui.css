@@ -1140,7 +1140,6 @@
 .learning-settings-options input {
   width: 20px;
   height: 20px;
-  accent-color: var(--k-color-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

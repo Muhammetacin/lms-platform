@@ -5,6 +5,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 ## v2.0.37 — 2026-12-29
 
 - Het vakje "Technische gegevens meesturen" in het venster Melden is weer een klein vierkant vakje, zoals overal in de app.
+- Keuzebolletjes hebben nu overal de kleur van het gekozen thema, zoals bij de graad van een klasbadge.
 
 ## v2.0.34 — 2026-12-29
 
