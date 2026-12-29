@@ -206,6 +206,14 @@ test("a teacher formats a text lesson with an image and only learners of the cou
       headers: { "Content-Type": "application/octet-stream", Origin: new URL(page.url()).origin }, data: tinyPng,
     });
     expect(added.status()).toBe(201);
+    // De browser bewaart de afbeelding, maar de server kijkt telkens opnieuw of deze gebruiker ze mag zien.
+    const first = await learner.request.get(source);
+    const etag = first.headers().etag;
+    expect([first.status(), first.headers()["cache-control"], Boolean(etag)]).toEqual([200, "private, no-cache", true]);
+    expect((await learner.request.get(source, { headers: { "If-None-Match": etag } })).status()).toBe(304);
+    const visitor = await browser.newContext({ baseURL: new URL(page.url()).origin });
+    expect((await visitor.request.get(source, { headers: { "If-None-Match": etag } })).status()).toBe(401);
+    await visitor.close();
   } finally {
     await learnerContext.close();
   }

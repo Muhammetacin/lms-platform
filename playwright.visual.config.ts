@@ -15,7 +15,8 @@ const frozenClock = pathToFileURL(resolve("tests/visual/support/frozen-clock.mjs
 export default defineConfig({
   testDir: "./tests/visual",
   snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
-  fullyParallel: false,
+  // Nodig om het ene testbestand in CI over delen te verdelen; met één worker blijft de volgorde gelijk.
+  fullyParallel: true,
   workers: 1,
   timeout: 60_000,
   forbidOnly: Boolean(process.env.CI),
