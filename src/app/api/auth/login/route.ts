@@ -18,6 +18,7 @@ import { organizationSelectionCookie } from "@/lib/organization-selection";
 import {
   createLoginRateLimitStore, loginRateLimitKeys, LOGIN_RETRY_AFTER, TWO_FACTOR_LIMIT, withLoginRateLimit,
 } from "@/lib/login-rate-limit";
+import { logFailure } from "@/lib/log-failure";
 
 function rateLimited() {
   return Response.json({ error: "login_rate_limited" }, {
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
     const { db } = await import("@/lib/db");
     const limiter = createLoginRateLimitStore(db);
     if (randomInt(32) === 0) {
-      await limiter.pruneExpired().catch(() => console.error("Login rate limit cleanup failed."));
+      await limiter.pruneExpired().catch((error) => logFailure("Login rate limit cleanup failed.", error));
     }
 
     // LMS-189 (#268): after the right password an account with a second step also needs a code. Only a wrong code
@@ -106,8 +107,8 @@ export async function POST(request: Request) {
     );
     cookieStore.set(organizationSelectionCookie, "", getSessionCookieOptions());
     return Response.json({ user: result.user }, { headers: privateJsonHeaders });
-  } catch {
-    console.error("Authentication request could not be completed.", { operation: "login" });
+  } catch (error) {
+    logFailure("Authentication request could not be completed.", error, { operation: "login" });
     return Response.json({ error: "authentication_unavailable" }, { status: 503, headers: privateJsonHeaders });
   }
 }

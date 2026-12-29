@@ -3,6 +3,7 @@ import { requireOrganizationPermission } from "@/lib/authorization";
 import { AuthorizationError } from "@/lib/authorization-core";
 import { setCourseCatalogListing } from "@/lib/course-catalog-prisma-store";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -25,7 +26,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ cour
     if (error instanceof TenantContextError || error instanceof AuthorizationError) {
       return json({ error: error.code }, error.status);
     }
-    console.error("Course catalog listing could not be saved.");
+    logFailure("Course catalog listing could not be saved.", error);
     return json({ error: "catalog_unavailable" }, 503);
   }
 }

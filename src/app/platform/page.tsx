@@ -16,6 +16,7 @@ import { requirePrivacyConsent } from "@/lib/privacy-consent-server";
 import { getTwoFactorStore } from "@/lib/two-factor-server";
 import "../admin/dashboard.css";
 import "./platform.css";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -40,7 +41,8 @@ export default async function PlatformStartPage() {
   let directory: Awaited<ReturnType<typeof listOrganizations>>;
   try {
     directory = await listOrganizations(user.id);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/platform" });
     return <AdminDataUnavailableView language={language} />;
   }
   if (!directory.platformAdmin) return <AccessUnavailableView language={language} />;
@@ -57,7 +59,8 @@ export default async function PlatformStartPage() {
       store.queue(queueFilters({ status: "NEW", priority: "URGENT" })),
     ]);
     feedback = { oldestNew, latestOpen, highNew: high.total + urgent.total };
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/platform" });
     return <AdminDataUnavailableView language={language} />;
   }
 

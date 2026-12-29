@@ -2,6 +2,7 @@ import { AuthorizationError, type OrganizationPermission } from "./authorization
 import { isCourseId, type Course } from "./course-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type CoursePublishingIssue =
   | { code: "course_requires_module" }
@@ -44,7 +45,7 @@ function errorResponse(error: unknown, logError?: CoursePublishingDependencies["
     return json({ error: error.code }, error.status);
   }
   if (logError) logError();
-  else console.error("Course publishing could not be completed.");
+  else logFailure("Course publishing could not be completed.", error);
   return json({ error: "course_publishing_unavailable" }, 503);
 }
 

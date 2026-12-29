@@ -17,6 +17,7 @@ import {
 import { isCourseId } from "./course-core.ts";
 import { parseLessonTextContent } from "./lesson-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /** LMS-131: generate a task (for the learner) with assessment criteria (for the teacher). */
 
@@ -198,7 +199,7 @@ function errorResponse(error: unknown) {
   if (error instanceof AuthorizationError || error instanceof TenantContextError) {
     return json({ error: error.code }, error.status);
   }
-  console.error("AI task request could not be completed.");
+  logFailure("AI task request could not be completed.", error);
   return json({ error: "ai_unavailable" }, 503);
 }
 

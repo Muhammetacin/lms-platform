@@ -3,6 +3,7 @@ import { createBrevoEmailProvider, isBrevoEmailConfigured } from "@/lib/brevo-em
 import { answerDemoRequestPreflight, handleDemoRequest, readWebsiteOrigin, type DemoRequestSettings } from "@/lib/demo-request-core";
 import { createLoginRateLimitStore, loginRateLimitKeys } from "@/lib/login-rate-limit";
 import { readSupportEmail } from "@/lib/support-contact";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ async function reserve(request: Request, email: string): Promise<boolean> {
   const { account, source } = keys(email);
   const { db } = await import("@/lib/db");
   const limiter = createLoginRateLimitStore(db);
-  if (randomInt(32) === 0) await limiter.pruneExpired().catch(() => console.error("Demo rate limit cleanup failed."));
+  if (randomInt(32) === 0) await limiter.pruneExpired().catch((error) => logFailure("Demo rate limit cleanup failed.", error));
   if (source && !await limiter.reserve(source, SOURCE_LIMIT)) return false;
   return Boolean(await limiter.reserve(account, ADDRESS_LIMIT) && await limiter.reserve(keys("*").account, TOTAL_LIMIT));
 }

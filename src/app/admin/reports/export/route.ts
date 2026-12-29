@@ -3,6 +3,7 @@ import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { csvCell, readReportFilters } from "@/lib/reporting-core";
 import { getAllCourseReports } from "@/lib/reporting-server";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
     const access = builderPageAccessMessage(error);
     if (access === "login") return Response.json({ error: "unauthenticated" }, { status: 401, headers });
     if (access === "denied") return Response.json({ error: "forbidden" }, { status: 403, headers });
-    console.error("Course report export could not be completed.");
+    logFailure("Course report export could not be completed.", error);
     return Response.json({ error: "export_unavailable" }, { status: 503, headers });
   }
   const header = [

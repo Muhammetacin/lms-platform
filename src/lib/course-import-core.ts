@@ -12,6 +12,7 @@ import {
   type QuizSettings,
 } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /** v2.0.13: a complete course (modules, lessons, quizzes and tasks) from one file, always as a draft. */
 
@@ -172,7 +173,7 @@ export function createCourseImportHandlers(dependencies: ImportDependencies) {
         if (error instanceof AuthorizationError || error instanceof TenantContextError) {
           return json({ error: error.code }, error.status);
         }
-        console.error("Course import could not be completed.");
+        logFailure("Course import could not be completed.", error);
         return json({ error: "course_import_unavailable" }, 503);
       }
     },

@@ -1,6 +1,7 @@
 import { isTrustedAuthRequest, readJsonBody } from "@/lib/auth-core";
 import { enrollInCatalogCourse } from "@/lib/course-catalog-prisma-store";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -20,7 +21,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ cour
     return enrolled ? json({ enrolled: true }) : json({ error: "course_not_found" }, 404);
   } catch (error) {
     if (error instanceof TenantContextError) return json({ error: error.code }, error.status);
-    console.error("Course enrollment could not be saved.");
+    logFailure("Course enrollment could not be saved.", error);
     return json({ error: "enrollment_unavailable" }, 503);
   }
 }

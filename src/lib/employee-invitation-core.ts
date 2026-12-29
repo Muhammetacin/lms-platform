@@ -11,6 +11,7 @@ import { TenantContextError } from "./tenant-context-core.ts";
 import { createHash, randomBytes } from "node:crypto";
 import type { InvitationEmailDetails } from "./employee-invitation-email.ts";
 import { EmailDeliveryError, type EmailDeliveryFailureCode } from "./email-delivery-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export const EMPLOYEE_INVITATION_TTL_MS = 72 * 60 * 60 * 1000;
 const TOKEN_BYTES = 32;
@@ -125,7 +126,7 @@ export async function createEmployeeInvitation(
   delivery: EmployeeInvitationDelivery,
   appUrl: string | undefined,
   now = new Date(),
-  onCleanupFailure?: () => void,
+  onCleanupFailure?: (error: unknown) => void,
   onDeliveryResult?: (result: EmployeeInvitationDeliveryResult, reason?: EmailDeliveryFailureCode | "unknown") => void,
   actorUserId?: string,
 ): Promise<InvitationCreationResult> {
@@ -164,8 +165,8 @@ export async function createEmployeeInvitation(
   } catch (error) {
     try {
       await store.invalidateInvitation(creation.invitationId, now);
-    } catch {
-      onCleanupFailure?.();
+    } catch (error) {
+      onCleanupFailure?.(error);
     }
     const reason = error instanceof EmailDeliveryError ? error.code : "unknown";
     onDeliveryResult?.("failed", reason);
@@ -226,7 +227,7 @@ type InvitationHandlerDependencies = {
   appUrl?: string;
   isTrustedRequest(request: Request): boolean;
   readBody(request: Request): Promise<unknown>;
-  logError?(operation: InvitationOperation): void;
+  logError?(operation: InvitationOperation, error: unknown): void;
   logDeliveryResult?(result: EmployeeInvitationDeliveryResult, reason?: EmailDeliveryFailureCode | "unknown"): void;
 };
 
@@ -234,8 +235,8 @@ const privateJsonHeaders = { "Cache-Control": "no-store", "Referrer-Policy": "no
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: privateJsonHeaders });
 
-function logInvitationError(operation: InvitationOperation) {
-  console.error("Employee invitation request could not be completed.", { operation });
+function logInvitationError(operation: InvitationOperation, error: unknown) {
+  logFailure("Employee invitation request could not be completed.", error, { operation });
 }
 
 function errorResponse(
@@ -246,7 +247,7 @@ function errorResponse(
   if (error instanceof AuthorizationError || error instanceof TenantContextError) {
     return json({ error: error.code }, error.status);
   }
-  (logError ?? logInvitationError)(operation);
+  (logError ?? logInvitationError)(operation, error);
   return json({ error: "invitation_unavailable" }, 503);
 }
 
@@ -279,7 +280,7 @@ export function createEmployeeInvitationHandler(dependencies: InvitationHandlerD
         dependencies.delivery,
         dependencies.appUrl,
         new Date(),
-        () => (dependencies.logError ?? logInvitationError)("cleanup"),
+        (error) => (dependencies.logError ?? logInvitationError)("cleanup", error),
         (result, reason) => dependencies.logDeliveryResult?.(result, reason),
         tenant.userId,
       );

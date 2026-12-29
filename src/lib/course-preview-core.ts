@@ -5,6 +5,7 @@ import { isCourseId } from "./course-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 import type { LessonUploadInfo } from "./lesson-upload-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type CoursePreviewLessonRecord = {
   id: string;
@@ -132,7 +133,7 @@ function errorResponse(error: unknown, logError?: CoursePreviewDependencies["log
     return json({ error: error.code }, error.status);
   }
   if (logError) logError();
-  else console.error("Course preview request could not be completed.");
+  else logFailure("Course preview request could not be completed.", error);
   return json({ error: "course_preview_unavailable" }, 503);
 }
 

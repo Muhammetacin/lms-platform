@@ -15,6 +15,7 @@ import type { QuizAddress } from "@/lib/quiz-author-core";
 import { getTenantContext } from "@/lib/tenant-context";
 import "@/components/quiz.css";
 import "../../../../courses.css";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,8 @@ export default async function LearnerQuizPage({ params }: { params: Promise<Quiz
       (await getLearnerQuizStore()).get(access.tenant, address),
       (await getLearnerCourseStore()).get(access.tenant, address.courseId),
     ]);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn/courses/[courseId]/quizzes/[lessonId]" });
     return <PortalAccessNotice reason="unavailable" />;
   }
   if (!quiz || !course) notFound();

@@ -2,6 +2,7 @@ import { AuthorizationError, type OrganizationPermission } from "./authorization
 import { isCourseId } from "./course-core.ts";
 import { AI_PROPOSAL_KEEP_DAYS } from "./retention-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /**
  * v1.6.0 AI-werkplek, tab "Eerder gemaakt": every AI proposal of the school with who made it, when and
@@ -214,7 +215,7 @@ function errorResponse(error: unknown) {
   if (error instanceof AuthorizationError || error instanceof TenantContextError) {
     return json({ error: error.code }, error.status);
   }
-  console.error("AI proposal request could not be completed.");
+  logFailure("AI proposal request could not be completed.", error);
   return json({ error: "ai_proposals_unavailable" }, 503);
 }
 

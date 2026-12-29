@@ -3,6 +3,7 @@ import { isCourseId } from "./course-core.ts";
 import type { QuizAddress } from "./quiz-author-core.ts";
 import { MAX_EXAM_QUESTIONS } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /** LMS-133: teachers check the open answers of quiz attempts. */
 
@@ -73,7 +74,7 @@ export function createQuizReviewHandler(dependencies: {
       return json({ error: result === "missing" ? "quiz_attempt_not_found" : result === "conflict" ? "quiz_attempt_already_reviewed" : "invalid_quiz_review" }, reviewStatus[result]);
     } catch (error) {
       if (error instanceof AuthorizationError || error instanceof TenantContextError) return json({ error: error.code }, error.status);
-      console.error("Quiz review could not be saved.");
+      logFailure("Quiz review could not be saved.", error);
       return json({ error: "quiz_unavailable" }, 503);
     }
   };

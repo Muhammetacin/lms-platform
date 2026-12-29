@@ -13,6 +13,7 @@ import { getLearnerAwardProfileStore } from "@/lib/learner-award-profile-server"
 import { readInterfaceAppearance } from "@/lib/interface-theme-server";
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,8 @@ export default async function SharedLearnerProfilePage({ params }: { params: Pro
       (await getLearnerAwardProfileStore()).getShared(access.tenant, membershipId),
       readCourseCoverOrder(access.tenant.organizationId),
     ]);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn/profiles/[membershipId]" });
     return <PortalAccessNotice reason="unavailable" />;
   }
   if (!profile) notFound();

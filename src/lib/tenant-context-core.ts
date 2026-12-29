@@ -1,6 +1,7 @@
 import type { OrganizationRole } from "../generated/prisma/enums";
 import type { AuthenticatedUser } from "./auth-core";
 import { isOrganizationId } from "./organization-selection.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type TenantContextErrorCode =
   | "unauthenticated"
@@ -94,7 +95,8 @@ export async function resolveTenantContext(
     let membership: DefaultOrganizationMembership | null;
     try {
       membership = await store.findDefaultOrganizationMembership(user.id);
-    } catch {
+    } catch (error) {
+      logFailure("Tenant context is unavailable.", error);
       throw new TenantContextError("tenant_context_unavailable");
     }
 
@@ -112,7 +114,8 @@ export async function resolveTenantContext(
   let role: OrganizationRole | null;
   try {
     role = await store.findOrganizationRole(user.id, organizationCandidate);
-  } catch {
+  } catch (error) {
+    logFailure("Tenant context is unavailable.", error);
     throw new TenantContextError("tenant_context_unavailable");
   }
 

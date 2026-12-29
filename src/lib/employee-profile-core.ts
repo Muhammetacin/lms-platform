@@ -2,6 +2,7 @@ import { AuthorizationError, type OrganizationPermission } from "./authorization
 import { isEmployeeId, normalizeEmployeeName } from "./employee-management-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type EmployeeProfile = {
   id: string;
@@ -148,7 +149,7 @@ function errorResponse(
     return json({ error: "employee_number_already_exists" }, 409);
   }
   if (logError) logError(operation);
-  else console.error("Employee profile request could not be completed.", { operation });
+  else logFailure("Employee profile request could not be completed.", error, { operation });
   return json({ error: "employee_profile_unavailable" }, 503);
 }
 

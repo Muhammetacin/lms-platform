@@ -2,6 +2,7 @@ import { AuthorizationError, type OrganizationPermission } from "./authorization
 import { isCourseId } from "./course-core.ts";
 import type { InterfaceLanguage } from "./interface-language.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /**
  * LMS-140 — Class badges.
@@ -242,7 +243,7 @@ export function createClassBadgeHandlers(dependencies: Dependencies) {
       if (error instanceof AuthorizationError || error instanceof TenantContextError) {
         return json({ error: error.code }, error.status);
       }
-      console.error("Class badge request failed.");
+      logFailure("Class badge request failed.", error);
       return json({ error: "class_badges_unavailable" }, 503);
     }
   }

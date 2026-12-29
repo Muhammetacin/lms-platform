@@ -15,6 +15,7 @@ import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import "../courses.css";
 import "../home.css";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -38,7 +39,8 @@ export default async function CourseCatalogPage() {
   try {
     const { db } = await import("@/lib/db");
     [courses, coverOrder] = await Promise.all([listCourseCatalog(db, access.tenant), readCourseCoverOrder(access.tenant.organizationId)]);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn/catalog" });
     return <PortalAccessNotice reason="unavailable" />;
   }
 

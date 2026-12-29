@@ -16,6 +16,7 @@ import {
   type QuizResult,
 } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /** Older clients send selections (one option index per question); answers also hold multiple choices and texts. */
 export type QuizSubmission =
@@ -157,7 +158,7 @@ export function createLearnerQuizHandler(dependencies: {
       return json({ error: "invalid_quiz_submission" }, 400);
     } catch (error) {
       if (error instanceof TenantContextError) return json({ error: error.code }, error.status);
-      console.error("Learner quiz submission could not be completed.");
+      logFailure("Learner quiz submission could not be completed.", error);
       return json({ error: "quiz_unavailable" }, 503);
     }
   };

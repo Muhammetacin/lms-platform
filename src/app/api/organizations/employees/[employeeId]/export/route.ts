@@ -4,6 +4,7 @@ import { AuthorizationError } from "@/lib/authorization-core";
 import { isEmployeeId } from "@/lib/employee-management-core";
 import { collectPersonalData, personalDataResponse } from "@/lib/personal-data-export";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export async function GET(_request: Request, { params }: Context) {
     if (error instanceof TenantContextError || error instanceof AuthorizationError) {
       return Response.json({ error: error.code }, { status: error.status, headers });
     }
-    console.error("Personal data export could not be completed.", { operation: "member" });
+    logFailure("Personal data export could not be completed.", error, { operation: "member" });
     return Response.json({ error: "export_unavailable" }, { status: 503, headers });
   }
 }

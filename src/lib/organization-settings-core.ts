@@ -4,6 +4,7 @@ import {
 } from "./authorization-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type OrganizationSettings = { name: string; slug: string };
 
@@ -66,7 +67,7 @@ function errorResponse(
 
   if (logError) logError(operation);
   else {
-    console.error("Organization settings request could not be completed.", {
+    logFailure("Organization settings request could not be completed.", error, {
       operation,
     });
   }

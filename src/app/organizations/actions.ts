@@ -10,6 +10,7 @@ import { organizationMembershipStore } from "@/lib/organization-membership-store
 import { isOrganizationId, organizationSelectionCookie } from "@/lib/organization-selection";
 import { wipeOrganization } from "@/lib/organization-wipe";
 import { parseOrganizationSettingsUpdate } from "@/lib/organization-settings-core";
+import { logFailure } from "@/lib/log-failure";
 
 async function setSelection(id: string) {
   (await cookies()).set(organizationSelectionCookie, id, {
@@ -56,8 +57,8 @@ export async function saveOrganization(form: FormData) {
   if (!change) return "invalid";
   const result = await (change.kind === "wipe"
     ? wipeOrganization(db, user.id, change.id, change.confirmation)
-    : changeOrganization(user.id, change)).catch(() => {
-    console.error("Organization management request could not be completed.");
+    : changeOrganization(user.id, change)).catch((error: unknown) => {
+    logFailure("Organization management request could not be completed.", error);
     return "unavailable" as const;
   });
   if (typeof result === "object") {

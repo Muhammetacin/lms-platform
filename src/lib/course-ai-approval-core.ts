@@ -1,6 +1,7 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import { isCourseId } from "./course-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /**
  * A course that contains AI-generated content (an AI course outline, an applied AI quiz or AI task)
@@ -60,7 +61,7 @@ export function createCourseAiApprovalHandlers(dependencies: Dependencies) {
       if (error instanceof AuthorizationError || error instanceof TenantContextError) {
         return json({ error: error.code }, error.status);
       }
-      console.error("Course AI approval could not be changed.");
+      logFailure("Course AI approval could not be changed.", error);
       return json({ error: "course_ai_approval_unavailable" }, 503);
     }
   }

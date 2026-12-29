@@ -10,6 +10,7 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { requirePrivacyConsent } from "@/lib/privacy-consent-server";
 import { getTwoFactorStore } from "@/lib/two-factor-server";
 import "../../admin/dashboard.css";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -30,7 +31,8 @@ export default async function PlatformSecurityPage() {
     const { db } = await import("@/lib/db");
     const account = await db.user.findUnique({ where: { id: user.id }, select: { platformAdmin: true } });
     status = account?.platformAdmin ? await (await getTwoFactorStore()).status(user.id) : null;
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/platform/security" });
     return <AdminDataUnavailableView language={language} />;
   }
   if (!status) return <AccessUnavailableView language={language} />;

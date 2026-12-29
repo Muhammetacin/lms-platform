@@ -14,6 +14,7 @@ import {
 } from "./classbook-core.ts";
 import { isCourseId } from "./course-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /** LMS-163 (#194): API van het klasboek. Alle routes antwoorden 404 zolang de module van de school uit staat. */
 
@@ -84,7 +85,7 @@ export function createClassbookHandlers(dependencies: Dependencies) {
       if (error instanceof AuthorizationError || error instanceof TenantContextError) {
         return json({ error: error.code }, error.status);
       }
-      console.error("Classbook request failed.");
+      logFailure("Classbook request failed.", error);
       return json({ error: "classbook_unavailable" }, 503);
     }
   }

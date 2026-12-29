@@ -1,6 +1,7 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import { isCourseId } from "./course-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type CourseAssignmentType = "member" | "team";
 export type CourseAssignmentTarget = { type: CourseAssignmentType; targetId: string };
@@ -88,7 +89,7 @@ export function createCourseAssignmentHandlers(dependencies: Dependencies) {
       if (error instanceof AuthorizationError || error instanceof TenantContextError) {
         return json({ error: error.code }, error.status);
       }
-      console.error("Course assignment request could not be completed.", { operation });
+      logFailure("Course assignment request could not be completed.", error, { operation });
       return json({ error: "course_assignment_unavailable" }, 503);
     }
   }

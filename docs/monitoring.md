@@ -15,6 +15,18 @@
 
 De body bevat nooit hostnamen, foutmeldingen of configuratie. Bij een 503 schrijft de app de vaste logregel `lms_health_unavailable`, zodat een logwaarschuwing daarop kan filteren.
 
+## Een fout opzoeken in het logboek (v2.0.45)
+Elke fout op de server geeft één logregel (Railway › LMS › Logs), via `logFailure` in `src/lib/log-failure.ts`:
+
+- een vaste zin, bijvoorbeeld `Task request could not be completed.` of `Page could not be loaded.`;
+- `kind` en `code`: het soort fout, bijvoorbeeld `P2002` (dubbele waarde) of `P2024` (geen vrije databaseverbinding);
+- `place`: waar in de code het misging;
+- soms `operation`, `page`, `model`, `status` of `database` (de code van PostgreSQL, bijvoorbeeld `57014` als een vraag te lang duurde).
+
+De foutmelding zelf staat er nooit bij, want die kan namen, adressen of antwoorden bevatten. Zoek op het tijdstip dat de school doorgeeft. Nieuwe code gebruikt `logFailure`, niet `console.error`.
+
+Een databasevraag stopt na 20 seconden en wachten op een vrije verbinding na 10 seconden (`databaseTimeouts` in `src/lib/database-url.ts`). Werk dat langer mag duren, zoals een school wissen, verhoogt dat met `SET LOCAL statement_timeout`.
+
 ## Inrichten op de hosting (vraagt akkoord van de eigenaar)
 1. Railway: zet de healthcheck van de LMS-dienst op `/api/health` in plaats van `/login`, zodat een deploy zonder werkende database niet live gaat.
 2. Externe uptime-monitor (bijvoorbeeld een gratis HTTP-monitor) op `/api/health` met e-mail naar de eigenaar. Achter de staginggateway is Basic-authenticatie nodig; in productie is het pad publiek.

@@ -5,6 +5,7 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { createLoginRateLimitStore, loginRateLimitKeys, LOGIN_RETRY_AFTER } from "@/lib/login-rate-limit";
 import { parseResetEmail, resetPageUrl, sendResetLink } from "@/lib/password-reset-core";
 import { passwordResetDelivery, passwordResetStore } from "@/lib/password-reset-server";
+import { logFailure } from "@/lib/log-failure";
 
 const headers = { "Cache-Control": "no-store" };
 const RESET_SOURCE_LIMIT = 10;
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     });
     const { db } = await import("@/lib/db");
     const limiter = createLoginRateLimitStore(db);
-    if (randomInt(32) === 0) await limiter.pruneExpired().catch(() => console.error("Reset rate limit cleanup failed."));
+    if (randomInt(32) === 0) await limiter.pruneExpired().catch((error) => logFailure("Reset rate limit cleanup failed.", error));
     // The same limits apply whether or not the address belongs to someone.
     if ((keys.source && !await limiter.reserve(keys.source, RESET_SOURCE_LIMIT)) || !await limiter.reserve(keys.account, RESET_ACCOUNT_LIMIT)) {
       return Response.json({ error: "reset_rate_limited" }, { status: 429, headers: { ...headers, "Retry-After": String(LOGIN_RETRY_AFTER) } });
@@ -41,13 +42,13 @@ export async function POST(request: Request) {
         const target = await store.findTargetByEmail(email);
         if (!target) return;
         if (await sendResetLink(target, store, delivery, appUrl) !== "sent") console.error("Password reset email delivery failed.");
-      } catch {
-        console.error("Password reset request could not be completed.");
+      } catch (error) {
+        logFailure("Password reset request could not be completed.", error);
       }
     });
     return Response.json({ accepted: true }, { status: 202, headers });
-  } catch {
-    console.error("Password reset request is unavailable.");
+  } catch (error) {
+    logFailure("Password reset request is unavailable.", error);
     return Response.json({ error: "reset_unavailable" }, { status: 503, headers });
   }
 }

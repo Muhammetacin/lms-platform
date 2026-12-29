@@ -9,6 +9,7 @@ import {
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 import { parseLessonRichText, richTextToPlain, type RichDoc } from "./lesson-rich-text.ts";
+import { logFailure } from "./log-failure.ts";
 
 export const lessonTypes = ["TEXT", "VIDEO", "PDF", "IMAGE", "LINK", "QUIZ", "TASK"] as const;
 export type LessonTypeValue = (typeof lessonTypes)[number];
@@ -217,7 +218,7 @@ function errorResponse(error: unknown, operation: LessonOperation, logError?: Le
     return json({ error: error.code }, error.status);
   }
   if (logError) logError(operation);
-  else console.error("Lesson builder request could not be completed.", { operation });
+  else logFailure("Lesson builder request could not be completed.", error, { operation });
   return json({ error: "lesson_builder_unavailable" }, 503);
 }
 

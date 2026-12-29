@@ -4,6 +4,7 @@ import { isEmployeeId } from "@/lib/employee-management-core";
 import { hasPlatformAdminAccess } from "@/lib/platform-admin-access";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { removeTwoFactor } from "@/lib/two-factor-prisma-store";
+import { logFailure } from "@/lib/log-failure";
 
 const json = (body: unknown, status: number) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -29,7 +30,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ emp
     });
   } catch (error) {
     if (error instanceof TenantContextError) return json({ error: error.code }, error.status);
-    console.error("Two-factor sign-in could not be reset.");
+    logFailure("Two-factor sign-in could not be reset.", error);
     return json({ error: "employee_management_unavailable" }, 503);
   }
 }

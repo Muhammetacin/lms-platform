@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { isTrustedAuthRequest, renewSessionToken } from "@/lib/auth-core";
 import { getSessionCookieName, getSessionCookieOptions, sessionRenewalStore } from "@/lib/auth-server";
+import { logFailure } from "@/lib/log-failure";
 
 const privateJsonHeaders = { "Cache-Control": "no-store" };
 
@@ -16,8 +17,8 @@ export async function POST(request: Request) {
     if (!result) return Response.json({ error: "unauthenticated" }, { status: 401, headers: privateJsonHeaders });
     if (result.renewed) cookieStore.set(getSessionCookieName(), token!, getSessionCookieOptions(result.expiresAt));
     return Response.json({ expiresAt: result.expiresAt.toISOString() }, { headers: privateJsonHeaders });
-  } catch {
-    console.error("Authentication request could not be completed.", { operation: "renew" });
+  } catch (error) {
+    logFailure("Authentication request could not be completed.", error, { operation: "renew" });
     return Response.json({ error: "authentication_unavailable" }, { status: 503, headers: privateJsonHeaders });
   }
 }

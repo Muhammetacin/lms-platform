@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { hashPassword, isPasswordValid } from "./auth-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /**
  * LMS-152 (#162): password reset. A link works once, for one hour; a newer link invalidates the older
@@ -80,7 +81,7 @@ export async function sendResetLink(
     await delivery.send(target.email, page.toString());
     return "sent";
   } catch {
-    await store.removeToken(tokenHash).catch(() => console.error("Password reset cleanup failed."));
+    await store.removeToken(tokenHash).catch((error) => logFailure("Password reset cleanup failed.", error));
     return "delivery_failed";
   }
 }
@@ -133,8 +134,8 @@ export function createPasswordResetTokenHandlers(dependencies: {
         const token = parseResetToken(await dependencies.readBody(request));
         if (!token) return json({ error: "invalid_request" }, 400);
         return resetStatusResponse(resetStatus(await dependencies.store.findToken(hashResetToken(token)), now()));
-      } catch {
-        console.error("Password reset validation could not be completed.");
+      } catch (error) {
+        logFailure("Password reset validation could not be completed.", error);
         return json({ error: "reset_unavailable" }, 503);
       }
     },
@@ -150,8 +151,8 @@ export function createPasswordResetTokenHandlers(dependencies: {
         if (current !== "valid") return resetStatusResponse(current);
         const status = await dependencies.store.complete(tokenHash, await hashPassword(parsed.password), now());
         return status === "valid" ? json({ success: true }) : resetStatusResponse(status);
-      } catch {
-        console.error("Password reset could not be completed.");
+      } catch (error) {
+        logFailure("Password reset could not be completed.", error);
         return json({ error: "reset_unavailable" }, 503);
       }
     },

@@ -1,5 +1,6 @@
 import { collectPersonalData, personalDataResponse } from "@/lib/personal-data-export";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function GET() {
     return data ? personalDataResponse(data) : Response.json({ error: "not_found" }, { status: 404, headers });
   } catch (error) {
     if (error instanceof TenantContextError) return Response.json({ error: error.code }, { status: error.status, headers });
-    console.error("Personal data export could not be completed.", { operation: "self" });
+    logFailure("Personal data export could not be completed.", error, { operation: "self" });
     return Response.json({ error: "export_unavailable" }, { status: 503, headers });
   }
 }

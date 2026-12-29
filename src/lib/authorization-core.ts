@@ -1,5 +1,6 @@
 import type { OrganizationRole } from "../generated/prisma/enums";
 import type { AuthenticatedUser } from "./auth-core";
+import { logFailure } from "./log-failure.ts";
 
 export type AuthorizationErrorCode =
   | "unauthenticated"
@@ -143,7 +144,8 @@ export async function requireOrganizationMembership(
   let role: OrganizationRole | null;
   try {
     role = await store.findOrganizationRole(authenticatedUser.id, organizationId);
-  } catch {
+  } catch (error) {
+    logFailure("Authorization is unavailable.", error);
     throw new AuthorizationError("authorization_unavailable");
   }
 

@@ -2,6 +2,7 @@ import { isTrustedAuthRequest, readJsonBody } from "@/lib/auth-core";
 import { getAuthenticatedUser } from "@/lib/auth-server";
 import { acceptPrivacyStatement } from "@/lib/privacy-consent-core";
 import { privacyConsentStore } from "@/lib/privacy-consent-server";
+import { logFailure } from "@/lib/log-failure";
 
 const privateJsonHeaders = { "Cache-Control": "no-store" };
 
@@ -18,8 +19,8 @@ export async function POST(request: Request) {
       return Response.json({ error: result.error }, { status: result.error === "outdated_version" ? 409 : 400, headers: privateJsonHeaders });
     }
     return Response.json({ version: result.version, acceptedAt: result.acceptedAt.toISOString() }, { headers: privateJsonHeaders });
-  } catch {
-    console.error("Privacy consent could not be recorded.");
+  } catch (error) {
+    logFailure("Privacy consent could not be recorded.", error);
     return Response.json({ error: "privacy_consent_unavailable" }, { status: 503, headers: privateJsonHeaders });
   }
 }

@@ -6,6 +6,7 @@ import { lockCourseStructure } from "@/lib/course-structure-lock";
 import { lessonImageRules } from "@/lib/lesson-rich-text";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { imageMediaType, readUploadBody } from "@/lib/upload-body";
+import { logFailure } from "@/lib/log-failure";
 
 const headers = { "Cache-Control": "no-store" };
 const fail = (error: string, status: number) => Response.json({ error }, { status, headers });
@@ -37,7 +38,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ cou
     });
   } catch (error) {
     if (error instanceof TenantContextError || error instanceof AuthorizationError) return fail(error.code, error.status);
-    console.error("Lesson image could not be stored.");
+    logFailure("Lesson image could not be stored.", error);
     return fail("lesson_builder_unavailable", 503);
   }
 }

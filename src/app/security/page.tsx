@@ -14,6 +14,7 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { hasAcceptedPrivacy, privacyConsentPath } from "@/lib/privacy-consent-core";
 import { getTwoFactorStore, twoFactorSetupRequired } from "@/lib/two-factor-server";
 import "../admin/dashboard.css";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -33,7 +34,8 @@ export default async function SecurityPage() {
   let status: { enabledAt: Date | null; recoveryCodesLeft: number };
   try {
     [required, status] = await Promise.all([twoFactorSetupRequired(user.id), getTwoFactorStore().then((store) => store.status(user.id))]);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/security" });
     return <AdminDataUnavailableView language={language} />;
   }
 

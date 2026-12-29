@@ -13,6 +13,7 @@ import {
   TenantContextError,
   type TenantContext,
 } from "@/lib/tenant-context-core";
+import { logFailure } from "@/lib/log-failure";
 
 /**
  * Returns null for an unauthenticated request. Any supplied organization ID is
@@ -25,7 +26,8 @@ export const getTenantContext = cache(async (
   let user;
   try {
     user = await getAuthenticatedUser();
-  } catch {
+  } catch (error) {
+    logFailure("Tenant context is unavailable.", error);
     throw new TenantContextError("tenant_context_unavailable");
   }
 

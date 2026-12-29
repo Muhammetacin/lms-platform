@@ -374,7 +374,7 @@ test("admin invitation endpoint returns a generic success without token or tenan
   assert.equal(store.invitations.has(hashInvitationToken(delivered[0])), true);
 });
 
-test("the invitation endpoint logs a failed invalidation with only the operation", async (t) => {
+test("the invitation endpoint logs a failed invalidation without the message of the error", async (t) => {
   const store = new MemoryInvitationStore();
   t.mock.method(store, "invalidateInvitation", async () => { throw new Error("private store error"); });
   const log = t.mock.method(console, "error", () => {});
@@ -397,7 +397,9 @@ test("the invitation endpoint logs a failed invalidation with only the operation
 
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: "invitation_delivery_failed" });
-  assert.deepEqual(log.mock.calls.map((call) => call.arguments), [
-    ["Employee invitation request could not be completed.", { operation: "cleanup" }],
-  ]);
+  assert.equal(log.mock.callCount(), 1);
+  const [message, details] = log.mock.calls[0]!.arguments as unknown as [string, Record<string, unknown>];
+  assert.equal(message, "Employee invitation request could not be completed.");
+  assert.deepEqual({ ...details, place: null }, { operation: "cleanup", kind: "Error", place: null });
+  assert.equal(JSON.stringify(details).includes("private store error"), false);
 });

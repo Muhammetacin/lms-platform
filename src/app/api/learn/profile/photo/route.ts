@@ -3,6 +3,7 @@ import { isCourseId } from "@/lib/course-core";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { imageMediaType, readUploadBody } from "@/lib/upload-body";
 import { uploadedMediaPolicy } from "@/lib/security-headers";
+import { logFailure } from "@/lib/log-failure";
 
 const photoLimit = 2 * 1024 * 1024;
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -15,7 +16,7 @@ async function withMember(operation: (identity: { userId: string; organizationId
     return await operation(tenant);
   } catch (error) {
     if (error instanceof TenantContextError) return response(error.status);
-    console.error("Profile photo request could not be completed.");
+    logFailure("Profile photo request could not be completed.", error);
     return response(503);
   }
 }

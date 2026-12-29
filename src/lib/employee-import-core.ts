@@ -7,6 +7,7 @@ import {
 import { parseEmployeeProfileUpdate } from "./employee-profile-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export const EMPLOYEE_IMPORT_MAX_FILE_BYTES = 1024 * 1024;
 export const EMPLOYEE_IMPORT_MAX_ROWS = 500;
@@ -331,7 +332,7 @@ function errorResponse(
     );
   }
   if (logError) logError("import");
-  else console.error("Employee import request could not be completed.", { operation: "import" });
+  else logFailure("Employee import request could not be completed.", error, { operation: "import" });
   return json({ error: "employee_import_unavailable" }, 503);
 }
 

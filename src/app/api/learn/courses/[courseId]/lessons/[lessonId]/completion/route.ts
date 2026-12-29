@@ -1,6 +1,7 @@
 import { isTrustedAuthRequest, readJsonBody } from "@/lib/auth-core";
 import { getLearnerCourseStore } from "@/lib/learner-course-server";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -22,7 +23,7 @@ export async function PUT(request: Request, {
     return json({ completed: true });
   } catch (error) {
     if (error instanceof TenantContextError) return json({ error: error.code }, error.status);
-    console.error("Lesson completion could not be saved.");
+    logFailure("Lesson completion could not be saved.", error);
     return json({ error: "progress_unavailable" }, 503);
   }
 }

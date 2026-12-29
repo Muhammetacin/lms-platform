@@ -4,6 +4,7 @@ import { interfaceText } from "@/lib/interface-language";
 import { EmployeeProfilePage, type EmployeeProfileSummary } from "@/components/employee-management";
 import { readMemberSummary } from "@/lib/member-summary-prisma-store";
 import { isEmployeeId } from "@/lib/employee-management-core";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -45,7 +46,8 @@ async function summaryFor(organizationId: string, role: string, employeeId: stri
     const summary = await readMemberSummary(db, organizationId, employeeId);
     if (!summary || (role === "COACH" && summary.learner === null)) return null;
     return { ...summary, memberSince: summary.memberSince.toISOString() };
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/admin/employees/[employeeId]" });
     return null;
   }
 }

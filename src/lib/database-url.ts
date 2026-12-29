@@ -16,3 +16,9 @@ export function requireDatabaseUrl(value = process.env.DATABASE_URL): string {
 
   return value;
 }
+
+/**
+ * v2.0.45: a stuck query may not hold one of the 10 shared connections forever. Waiting for a free connection stops
+ * after 10 seconds, one statement after 20. Work that may take longer raises it with SET LOCAL statement_timeout.
+ */
+export const databaseTimeouts = { connectionTimeoutMillis: 10_000, statement_timeout: 20_000 };

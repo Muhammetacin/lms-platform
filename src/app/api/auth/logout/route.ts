@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth-server";
 
 import { organizationSelectionCookie } from "@/lib/organization-selection";
+import { logFailure } from "@/lib/log-failure";
 
 const privateJsonHeaders = {
   "Cache-Control": "no-store",
@@ -26,8 +27,8 @@ export async function POST(request: Request) {
     cookieStore.set(cookieName, "", getSessionCookieOptions());
     cookieStore.set(organizationSelectionCookie, "", getSessionCookieOptions());
     return Response.json({ success: true }, { headers: privateJsonHeaders });
-  } catch {
-    console.error("Authentication request could not be completed.", { operation: "logout" });
+  } catch (error) {
+    logFailure("Authentication request could not be completed.", error, { operation: "logout" });
     return Response.json({ error: "authentication_unavailable" }, { status: 503, headers: privateJsonHeaders });
   }
 }

@@ -104,7 +104,7 @@ export function zipFileName(value: string): string {
   return `${zipSegment(value.slice(0, value.length - extension.length))}${extension}`;
 }
 
-export function streamFrom(chunks: AsyncGenerator<Uint8Array>, onError: () => void): ReadableStream<Uint8Array> {
+export function streamFrom(chunks: AsyncGenerator<Uint8Array>, onError: (error: unknown) => void): ReadableStream<Uint8Array> {
   return new ReadableStream<Uint8Array>({
     async pull(controller) {
       try {
@@ -113,7 +113,7 @@ export function streamFrom(chunks: AsyncGenerator<Uint8Array>, onError: () => vo
         else controller.enqueue(value);
       } catch (error) {
         // The download breaks off, so the browser never presents half an export as complete.
-        onError();
+        onError(error);
         controller.error(error);
       }
     },
