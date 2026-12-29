@@ -142,7 +142,7 @@
 .fb-wide { grid-column: 1 / -1; }
 .fb-field .lesson-type-trigger { font-weight: 400; }
 
-.fb-fields input,
+.fb-fields input:where(:not([type="checkbox"])),
 .fb-fields select,
 .fb-fields textarea,
 .fb-comment textarea {
@@ -270,6 +270,7 @@
 .fb-tick {
   display: inline-flex;
   align-items: center;
+  min-height: var(--k-tap-target);
   gap: 8px;
   font-weight: 600;
 }
@@ -546,7 +547,7 @@
   font-weight: 600;
 }
 
-.fb-fields input,
+.fb-fields input:where(:not([type="checkbox"])),
 .fb-fields textarea {
   min-height: var(--k-tap-target);
   border: 2px solid var(--k-color-control, var(--k-color-border));

@@ -1,4 +1,6 @@
 :root {
+  /* Keuzebolletjes en andere browserknoppen volgen de kleur van het gekozen thema. */
+  accent-color: var(--k-color-primary);
   color-scheme: light;
   --font-ui: var(--font-inter, "Inter"), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --heading-page: clamp(28px, 5vw, 42px);
@@ -3277,10 +3279,6 @@ h1 {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.lesson-source-choice input {
-  accent-color: var(--green-dark);
 }
 
 .lesson-file-fields {
