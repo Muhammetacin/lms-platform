@@ -270,6 +270,7 @@
 .fb-tick {
   display: inline-flex;
   align-items: center;
+  min-height: var(--k-tap-target);
   gap: 8px;
   font-weight: 600;
 }
