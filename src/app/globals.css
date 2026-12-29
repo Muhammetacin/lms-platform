@@ -3977,7 +3977,8 @@ input[type="checkbox"]:focus-visible {
 
 /* Kademe 2.0 (v1.4.4): invoervelden in Tegel-stijl, voor elk tekstveld, elke keuzelijst en elk tekstvak.
    Rand 2px in `control` (3:1), afronding 12px, 48px hoog (44px in beheer), tekst 16px (geen inzoomen op iPhone).
-   :root geeft genoeg gewicht boven de oude losse regels; foutstatus en focus staan hieronder. */
+   :root geeft genoeg gewicht boven de oude losse regels; foutstatus en focus staan hieronder.
+   `:where` houdt die regels even licht als `input`, anders winnen ze van de foutrand op de aanmeldpagina. */
 :root :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), .lesson-type-trigger, textarea) {
   min-height: 48px;
   padding: 10px var(--k-space-3);
@@ -4002,21 +4003,21 @@ input[type="checkbox"]:focus-visible {
   opacity: 1;
 }
 
-:root :is(input, .lesson-type-trigger, textarea):hover:not(:disabled, :focus) {
+:root :is(input, :where(.lesson-type-trigger), textarea):hover:not(:disabled, :focus) {
   border-color: color-mix(in srgb, var(--k-color-control) 60%, var(--k-color-ink));
 }
 
-:root :is(input, .lesson-type-trigger, textarea):focus-visible {
+:root :is(input, :where(.lesson-type-trigger), textarea):focus-visible {
   border-color: var(--k-color-focus);
   outline: 3px solid color-mix(in srgb, var(--k-color-focus) 35%, transparent);
   outline-offset: 0;
 }
 
-:root :is(input, .lesson-type-trigger, textarea)[aria-invalid="true"] {
+:root :is(input, :where(.lesson-type-trigger), textarea)[aria-invalid="true"] {
   border-color: var(--k-color-danger);
 }
 
-:root :is(input, .lesson-type-trigger, textarea):disabled {
+:root :is(input, :where(.lesson-type-trigger), textarea):disabled {
   border-style: dashed;
   background-color: var(--k-color-surface-2);
   color: var(--k-color-muted);
