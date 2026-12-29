@@ -105,28 +105,23 @@ function reportProgress(organizationId: string, filters: ReportFilters, courseId
     lesson_totals AS (
       SELECT "courseId", count(*)::int AS total FROM lessons GROUP BY "courseId"
     ),
+    -- Zonder de lijst van leerlingen met toegang: die komt er bij progress bij. Hier erbij koos PostgreSQL een traag plan.
     completed_lessons AS (
-      SELECT assigned."courseId", assigned."membershipId", false AS quiz, true AS completed
+      SELECT lesson."courseId", completion."membershipId", false AS quiz, true AS completed
       FROM "LessonCompletion" completion
       JOIN lessons lesson ON lesson.id = completion."lessonId" AND lesson.type NOT IN ('QUIZ', 'TASK')
-      JOIN assignees assigned ON assigned."courseId" = lesson."courseId"
-        AND assigned."membershipId" = completion."membershipId"
       WHERE completion."organizationId" = ${org}
       UNION ALL
-      SELECT assigned."courseId", assigned."membershipId", true AS quiz, bool_or(${qualifyingQuizAttempt})
+      SELECT lesson."courseId", attempt."membershipId", true AS quiz, bool_or(${qualifyingQuizAttempt})
       FROM "Quiz" quiz
       JOIN lessons lesson ON lesson.id = quiz."lessonId" AND lesson.type = 'QUIZ'
-      JOIN assignees assigned ON assigned."courseId" = lesson."courseId"
-      JOIN "QuizAttempt" attempt ON attempt."quizId" = quiz.id AND attempt."membershipId" = assigned."membershipId"
-        AND attempt."organizationId" = quiz."organizationId"
+      JOIN "QuizAttempt" attempt ON attempt."quizId" = quiz.id AND attempt."organizationId" = quiz."organizationId"
       WHERE quiz."organizationId" = ${org}
-      GROUP BY assigned."courseId", assigned."membershipId", quiz.id
+      GROUP BY lesson."courseId", attempt."membershipId", quiz.id
       UNION ALL
-      SELECT assigned."courseId", assigned."membershipId", false, true
+      SELECT lesson."courseId", task."membershipId", false, true
       FROM "TaskSubmission" task
       JOIN lessons lesson ON lesson.id = task."lessonId" AND lesson.type = 'TASK'
-      JOIN assignees assigned ON assigned."courseId" = lesson."courseId"
-        AND assigned."membershipId" = task."membershipId"
       WHERE task."organizationId" = ${org} AND task.status = 'APPROVED'
     ),
     completion_totals AS (
