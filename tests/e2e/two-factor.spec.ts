@@ -17,7 +17,6 @@ test("the platform administrator signs in with a second step", async ({ page, br
   try {
     assertCurrentDatabase((await db.query<{ name: string }>("SELECT current_database() AS name")).rows[0]?.name ?? "");
     await login(page, admin);
-    expect((await apiRequest(page, "/api/platform/two-factor", "POST", { action: "start", password: admin.password })).status, "only the platformbeheerder").toBe(403);
     await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [admin.email]);
 
     await page.goto("/platform");
@@ -60,6 +59,78 @@ test("the platform administrator signs in with a second step", async ({ page, br
   } finally {
     await db.query('DELETE FROM "TwoFactorCredential" WHERE "userId" = (SELECT id FROM "User" WHERE email = $1)', [admin.email]);
     await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [admin.email]);
+    await db.end();
+    await context.close();
+  }
+});
+
+// v2.0.35: per school verplicht voor directeur en schoolbeheerder, met een onthouden toestel.
+test("a school that requires the second step holds its schoolbeheerder until it is on", async ({ page, browser, baseURL, e2e }) => {
+  const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
+  const { ownerA: platform, adminA: staff } = e2e.users;
+  const school = e2e.organizationA;
+  const context = await browser.newContext({ baseURL });
+  try {
+    assertCurrentDatabase((await db.query<{ name: string }>("SELECT current_database() AS name")).rows[0]?.name ?? "");
+    const work = await context.newPage();
+    await login(work, staff); // not required yet
+    await db.query('UPDATE "User" SET "platformAdmin" = true WHERE email = $1', [platform.email]);
+    await login(page, platform, "/platform");
+    await page.goto("/organizations");
+    const row = page.getByRole("row").filter({ has: page.getByText(school.name, { exact: true }) });
+    await row.locator(`summary[aria-label="Meer acties voor ${school.name}"]`).click();
+    await row.getByRole("button", { name: `Tweestapslogin verplichten: ${school.name}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Verplichten", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Tweestapslogin is nu verplicht voor deze school." })).toBeVisible();
+
+    expect((await apiRequest(work, "/api/organizations/employees", "GET")).status, "the API is closed too").toBe(403);
+    await work.goto("/admin");
+    await work.waitForURL("**/security");
+    await expect(work.getByRole("heading", { name: "Beveilig je account" })).toBeVisible();
+    await work.getByLabel("Je wachtwoord").fill(staff.password);
+    await work.getByRole("button", { name: "Beginnen" }).click();
+    const secret = base32Decode((await work.locator(".security-secret").innerText()).replaceAll(" ", ""));
+    await work.getByLabel("De 6 cijfers uit de app").fill(totpCode(secret, totpStep(new Date())));
+    await work.getByRole("button", { name: "Aanzetten" }).click();
+    await expect(work.locator(".security-codes code")).toHaveCount(8);
+    const codes = await work.locator(".security-codes code").allInnerTexts();
+    await work.getByRole("button", { name: "Ik heb ze bewaard" }).click();
+    await work.waitForURL("**/admin");
+
+    const signIn = async (code?: string) => {
+      // Signing out keeps the remembered device; only the session goes.
+      await context.clearCookies({ name: /lms_session$/ });
+      await work.goto("/login");
+      await work.getByLabel("E-mailadres").fill(staff.email);
+      await work.getByLabel("Wachtwoord").fill(staff.password);
+      await work.getByRole("button", { name: "Aanmelden" }).click();
+      if (!code) return;
+      await work.getByLabel("Code", { exact: true }).fill(code);
+      await work.getByRole("checkbox", { name: /Onthoud dit toestel 7 dagen/ }).check();
+      await work.getByRole("button", { name: "Verder" }).click();
+    };
+    await signIn(codes[0]);
+    await work.waitForURL("**/admin");
+    await signIn();
+    await work.waitForURL("**/admin");
+
+    // Phone lost: the platform administrator resets it, the person is signed out and sets it up again.
+    const { rows } = await db.query<{ id: string }>('SELECT m.id FROM "OrganizationMembership" m JOIN "User" u ON u.id = m."userId" WHERE u.email = $1 AND m."organizationId" = $2', [staff.email, school.id]);
+    await row.getByRole("button", { name: `Beheren: ${school.name}` }).or(row.getByRole("link", { name: `Beheren: ${school.name}` })).click();
+    await page.waitForURL("**/admin");
+    await page.goto(`/admin/employees/${rows[0]!.id}`);
+    await page.locator("summary[aria-label^='Meer acties']").click();
+    await page.getByRole("button", { name: "Tweestapslogin terugzetten…" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Terugzetten", exact: true }).click();
+    await expect(page.getByText("Tweestapslogin teruggezet")).toBeVisible();
+    await signIn();
+    await work.waitForURL("**/security");
+    const audit = await db.query<{ action: string }>(`SELECT action FROM "AuditEvent" WHERE "organizationId" = $1 AND action::text LIKE 'TWO_FACTOR%' ORDER BY "createdAt"`, [school.id]);
+    expect(audit.rows.map(({ action }) => action)).toEqual(["TWO_FACTOR_REQUIRED_ENABLED", "TWO_FACTOR_RESET"]);
+  } finally {
+    await db.query('UPDATE "Organization" SET "twoFactorRequired" = NULL WHERE id = $1', [school.id]);
+    await db.query('DELETE FROM "TwoFactorCredential" WHERE "userId" = (SELECT id FROM "User" WHERE email = $1)', [staff.email]);
+    await db.query('UPDATE "User" SET "platformAdmin" = false WHERE email = $1', [platform.email]);
     await db.end();
     await context.close();
   }

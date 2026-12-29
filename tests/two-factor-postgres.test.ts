@@ -3,7 +3,7 @@ import test from "node:test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 import { totpCode, totpStep, twoFactorKey } from "../src/lib/two-factor-core.ts";
-import { createTwoFactorStore } from "../src/lib/two-factor-prisma-store.ts";
+import { createTwoFactorStore, isTwoFactorSetupRequired, removeTwoFactor } from "../src/lib/two-factor-prisma-store.ts";
 
 const dbUrl = process.env.TEST_DATABASE_URL;
 
@@ -43,6 +43,75 @@ test("the second step turns on with a code, and every code works once (LMS-189)"
     assert.equal(await store.verify(userId, null, next), "not_required");
   } finally {
     await db.user.deleteMany({ where: { id: userId } });
+    await db.$disconnect();
+  }
+});
+
+test("a remembered device counts for one user and 7 days, and is forgotten with the second step (v2.0.35)", { skip: !dbUrl && process.env.CI !== "true" }, async () => {
+  if (!dbUrl) throw new Error("TEST_DATABASE_URL is required for the two-factor integration test.");
+  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: dbUrl }) });
+  const store = createTwoFactorStore(db, () => twoFactorKey({ production: false }));
+  const [userId, otherId] = [crypto.randomUUID(), crypto.randomUUID()];
+  const now = new Date("2026-12-29T12:00:10Z");
+  const days = (count: number) => new Date(now.getTime() + count * 24 * 60 * 60 * 1000);
+  try {
+    await db.user.createMany({ data: [userId, otherId].map((id) => ({ id, email: `${id}@example.test` })) });
+    const { token, expiresAt } = await store.trustDevice(userId, now);
+    assert.deepEqual(expiresAt, days(7));
+    assert.equal(JSON.stringify(await db.trustedDevice.findMany({ where: { userId } })).includes(token), false, "only the hash is stored");
+    assert.equal(await store.isTrustedDevice(userId, token, days(6.9)), true);
+    assert.equal(await store.isTrustedDevice(userId, token, days(7)), false);
+    assert.equal(await store.isTrustedDevice(otherId, token, now), false);
+    for (const value of [undefined, "", "x"]) assert.equal(await store.isTrustedDevice(userId, value, now), false);
+
+    const secret = (await store.start(userId))!;
+    assert.ok(await store.confirm(userId, totpCode(secret, totpStep(now)), "session", now));
+    assert.equal(await store.isTrustedDevice(userId, token, now), false, "a new phone forgets the old devices");
+    for (const forget of [() => store.disable(userId), () => db.$transaction((transaction) => removeTwoFactor(transaction, userId))]) {
+      const device = await store.trustDevice(userId, now);
+      await forget();
+      assert.equal(await store.isTrustedDevice(userId, device.token, now), false);
+    }
+  } finally {
+    await db.user.deleteMany({ where: { id: { in: [userId, otherId] } } });
+    await db.$disconnect();
+  }
+});
+
+test("a school decides whether its directeur and schoolbeheerder must turn it on (v2.0.35)", { skip: !dbUrl && process.env.CI !== "true" }, async () => {
+  if (!dbUrl) throw new Error("TEST_DATABASE_URL is required for the two-factor integration test.");
+  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: dbUrl }) });
+  const store = createTwoFactorStore(db, () => twoFactorKey({ production: false }));
+  const organizationId = crypto.randomUUID();
+  const roles = ["OWNER", "ADMIN", "COACH", "MEMBER"] as const;
+  const users = roles.map((role) => ({ role, id: crypto.randomUUID() }));
+  const required = async (production: boolean) => (await Promise.all(users.map(async ({ role, id }) =>
+    await isTwoFactorSetupRequired(db, id, production) ? role : null))).filter(Boolean);
+  const school = (data: { twoFactorRequired?: boolean | null; archivedAt?: Date | null }) => db.organization.update({ where: { id: organizationId }, data });
+  try {
+    await db.organization.create({ data: { id: organizationId, slug: organizationId, name: "Tweestaps" } });
+    await db.user.createMany({ data: users.map(({ id }) => ({ id, email: `${id}@example.test` })) });
+    await db.organizationMembership.createMany({ data: users.map(({ id, role }) => ({ userId: id, organizationId, role })) });
+    assert.deepEqual(await required(true), ["OWNER", "ADMIN"], "no choice: on in production");
+    assert.deepEqual(await required(false), [], "no choice: off on staging");
+    await school({ twoFactorRequired: false });
+    assert.deepEqual(await required(true), []);
+    await school({ twoFactorRequired: true });
+    assert.deepEqual(await required(false), ["OWNER", "ADMIN"]);
+    await school({ archivedAt: new Date() });
+    assert.deepEqual(await required(false), []);
+    await school({ archivedAt: null });
+
+    await db.user.update({ where: { id: users[0]!.id }, data: { platformAdmin: true } });
+    assert.deepEqual(await required(false), ["ADMIN"], "the platform administrator is not forced");
+    const now = new Date();
+    const secret = (await store.start(users[1]!.id))!;
+    assert.deepEqual(await required(false), ["ADMIN"], "an unconfirmed secret does not count");
+    assert.ok(await store.confirm(users[1]!.id, totpCode(secret, totpStep(now)), "session", now));
+    assert.deepEqual(await required(false), []);
+  } finally {
+    await db.organization.deleteMany({ where: { id: organizationId } });
+    await db.user.deleteMany({ where: { id: { in: users.map(({ id }) => id) } } });
     await db.$disconnect();
   }
 });

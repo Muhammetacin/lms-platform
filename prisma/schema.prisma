@@ -40,6 +40,7 @@ model User {
   privacyAcceptedAt DateTime?
   passwordCredential PasswordCredential?
   twoFactorCredential TwoFactorCredential?
+  trustedDevices TrustedDevice[]
   sessions     Session[]
   invitations  EmployeeInvitation[]
   passwordResets PasswordResetToken[]
@@ -64,6 +65,17 @@ model TwoFactorCredential {
   user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
+}
+
+/// v2.0.35: "Onthoud dit toestel 7 dagen": skips the code, never the password. Only the hash of the cookie is stored.
+model TrustedDevice {
+  tokenHash String   @id
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model PasswordCredential {
@@ -109,6 +121,8 @@ model Organization {
   feedbackTickets FeedbackTicket[]
   /// LMS-162 (#194): Klasboek, sinds v2.0.32 standaard aan; alleen de platformbeheerder zet het aan of uit.
   classbookEnabled Boolean @default(true)
+  // v2.0.35: tweestapslogin verplicht voor directeur en schoolbeheerder; leeg = aan op productie, uit elders.
+  twoFactorRequired  Boolean?
   /// Kademe 2.0 (v1.4.10): de school zet het scorebord (per klas) aan of uit; standaard aan.
   leaderboardEnabled Boolean @default(true)
   classSessions ClassSession[]
@@ -662,6 +676,9 @@ enum AuditAction {
   EMPLOYEE_DATA_EXPORTED
   PASSWORD_RESET_SENT
   PASSWORD_RESET_COMPLETED
+  TWO_FACTOR_RESET
+  TWO_FACTOR_REQUIRED_ENABLED
+  TWO_FACTOR_REQUIRED_DISABLED
   EMPLOYEE_RETENTION_DELETED
   ORGANIZATION_CREATED
   ORGANIZATION_RENAMED

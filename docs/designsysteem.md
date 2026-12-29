@@ -233,7 +233,7 @@ Zie ook `docs/schermafbeeldingstests.md`: elke designwijziging vernieuwt de basi
 
 - `/platform`: `KPageHeader` met een begroeting, dan **Te doen** (actietegels met `KIconTile` 56; niets te doen = grijs met een vinkje), **In cijfers** (vier `KStatTile`s: scholen, open meldingen, leerlingen, urgente bugs) en **Laatste meldingen**.
 - `/feedback` (Wachtrij meldingen) staat in dezelfde beheeromgeving als de andere pagina's (`AdminWorkspace`), met `KPageHeader`, tellers, filters en bulkacties.
-- `/platform/security` (v1.6.3): kruimelpad en `KPageHeader`, met de stappen voor de tweestapslogin.
+- `/platform/security` (v1.6.3): kruimelpad en `KPageHeader`, met de stappen voor de tweestapslogin. `/security` (v2.0.35) is hetzelfde voor directeur en schoolbeheerder; moet die hem nog instellen, dan staat het in de aanmeldkaart (`AuthLayout`, `wide`).
 
 ## AI-werkplek (v1.6.0 tot v1.6.5)
 

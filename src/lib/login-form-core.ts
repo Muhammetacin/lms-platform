@@ -9,13 +9,13 @@ export function loginErrorMessage(code: unknown, language: InterfaceLanguage = "
   return t("Aanmelden is mislukt. Probeer het opnieuw.", "Oturum açılamadı. Lütfen tekrar deneyin.");
 }
 
-export function createLoginRequest(email: string, password: string, code?: string): RequestInit {
+export function createLoginRequest(email: string, password: string, code?: string, rememberDevice = false): RequestInit {
   return {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "same-origin",
     cache: "no-store",
-    body: JSON.stringify({ email, password, ...(code ? { code } : {}) }),
+    body: JSON.stringify({ email, password, ...(code ? { code, rememberDevice } : {}) }),
   };
 }
 

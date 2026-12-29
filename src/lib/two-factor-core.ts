@@ -5,6 +5,8 @@ const STEP_SECONDS = 30;
 const DIGITS = 6;
 const SECRET_BYTES = 20;
 const RECOVERY_CODES = 8;
+/** v2.0.35: a remembered device skips the code for this long, counted from the code and never extended. */
+export const TRUSTED_DEVICE_SECONDS = 7 * 24 * 60 * 60;
 const base32Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 export function base32Encode(bytes: Uint8Array): string {
@@ -95,4 +97,9 @@ export function decryptTwoFactorSecret(stored: string, key: Buffer, userId: stri
   const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64url"), { authTagLength: 16 }).setAAD(Buffer.from(userId));
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(data, "base64url")), decipher.final()]);
+}
+
+/** v2.0.35: the platform administrator decides per school; without a choice it is on in production and off elsewhere, such as staging. */
+export function isTwoFactorRequiredForSchool(choice: boolean | null, production: boolean): boolean {
+  return choice ?? production;
 }

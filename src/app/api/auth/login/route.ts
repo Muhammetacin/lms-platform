@@ -10,6 +10,7 @@ import {
   authStore,
   getSessionCookieName,
   getSessionCookieOptions,
+  getTrustedDeviceCookieName,
 } from "@/lib/auth-server";
 
 import { getTwoFactorStore } from "@/lib/two-factor-server";
@@ -54,12 +55,16 @@ export async function POST(request: Request) {
 
     // LMS-189 (#268): after the right password an account with a second step also needs a code. Only a wrong code
     // counts as a failed attempt; asking for the code does not.
-    const code = (body as Record<string, unknown>).code;
+    const { code, rememberDevice } = body as Record<string, unknown>;
+    const cookieStore = await cookies();
+    let codeAccepted = false;
     let codeError: "two_factor_required" | "invalid_code" | "login_rate_limited" | null = null;
     async function secondStep(userId: string) {
       const store = await getTwoFactorStore();
       if (!code) {
         if (await store.verify(userId, null) === "not_required") return true;
+        // v2.0.35: "Onthoud dit toestel": the password was right and this device gave a code in the last 7 days.
+        if (await store.isTrustedDevice(userId, cookieStore.get(getTrustedDeviceCookieName())?.value)) return true;
         codeError = "two_factor_required";
         return false;
       }
@@ -72,6 +77,7 @@ export async function POST(request: Request) {
       const result = await store.verify(userId, code);
       if (result === "invalid") { codeError = "invalid_code"; return false; }
       await limiter.release(key, window);
+      codeAccepted = result === "ok";
       return true;
     }
     const outcome = await withLoginRateLimit(limiter, keys, async () => {
@@ -89,7 +95,10 @@ export async function POST(request: Request) {
       return Response.json({ error: "invalid_credentials" }, { status: 401, headers: privateJsonHeaders });
     }
 
-    const cookieStore = await cookies();
+    if (codeAccepted && rememberDevice === true) {
+      const device = await (await getTwoFactorStore()).trustDevice(result.user.id);
+      cookieStore.set(getTrustedDeviceCookieName(), device.token, getSessionCookieOptions(device.expiresAt));
+    }
     cookieStore.set(
       getSessionCookieName(),
       result.sessionToken,

@@ -10,7 +10,9 @@ export type OrganizationChange =
   | { kind: "deactivate" | "reactivate"; id: string }
   | { kind: "restore"; id: string }
   /** LMS-163 (#194): module Klasboek aan/uit, alleen de platformbeheerder. */
-  | { kind: "enable_classbook" | "disable_classbook"; id: string };
+  | { kind: "enable_classbook" | "disable_classbook"; id: string }
+  /** v2.0.35: tweestapslogin verplicht voor directeur en schoolbeheerder, alleen de platformbeheerder. */
+  | { kind: "enable_two_factor" | "disable_two_factor"; id: string };
 
 export async function listOrganizations(userId: string) {
   const { db } = await import("@/lib/db");
@@ -29,6 +31,7 @@ export async function listOrganizations(userId: string) {
       archivedAt: true,
       inactiveAt: true,
       classbookEnabled: true,
+      twoFactorRequired: true,
       memberships: { where: { userId, active: true }, select: { role: true } },
       // v1.4.31 (#216): de scholenlijst toont klassen, leerlingen en de directeur.
       _count: {
@@ -95,6 +98,7 @@ export async function changeOrganization(userId: string, change: OrganizationCha
         archivedAt: true,
         inactiveAt: true,
         classbookEnabled: true,
+        twoFactorRequired: true,
         memberships: { where: { userId, active: true }, select: { role: true } },
       },
     });
@@ -132,6 +136,15 @@ export async function changeOrganization(userId: string, change: OrganizationCha
         await audit(change.id, enable ? "CLASSBOOK_ENABLED" : "CLASSBOOK_DISABLED");
       }
       return enable ? "classbook_enabled" : "classbook_disabled";
+    }
+    if (change.kind === "enable_two_factor" || change.kind === "disable_two_factor") {
+      if (organization.archivedAt) return "forbidden";
+      const enable = change.kind === "enable_two_factor";
+      if (enable !== organization.twoFactorRequired) {
+        await transaction.organization.update({ where: { id: change.id }, data: { twoFactorRequired: enable } });
+        await audit(change.id, enable ? "TWO_FACTOR_REQUIRED_ENABLED" : "TWO_FACTOR_REQUIRED_DISABLED");
+      }
+      return enable ? "two_factor_enabled" : "two_factor_disabled";
     }
     if (change.kind === "archive") {
       if (organization.archivedAt) return "archived";

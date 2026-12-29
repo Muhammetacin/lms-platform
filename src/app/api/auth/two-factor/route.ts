@@ -18,7 +18,7 @@ function qrRows(text: string) {
 }
 
 /**
- * LMS-189 (#268): the platform administrator turns the second step on or off, only for their own account.
+ * LMS-189 (#268): the platform administrator and (v2.0.35) a directeur or schoolbeheerder turn the second step on or off, only for their own account.
  * { action: "start", password } → { action: "confirm", code } or { action: "disable", password, code }.
  */
 export async function POST(request: Request) {
@@ -30,8 +30,10 @@ export async function POST(request: Request) {
     const user = await getAuthenticatedUser();
     if (!user) return json({ error: "unauthenticated" }, 401);
     const { db } = await import("@/lib/db");
-    const account = await db.user.findUnique({ where: { id: user.id }, select: { platformAdmin: true } });
-    if (!account?.platformAdmin) return json({ error: "forbidden" }, 403);
+    const allowed = await db.user.count({
+      where: { id: user.id, OR: [{ platformAdmin: true }, { memberships: { some: { active: true, role: { in: ["OWNER", "ADMIN"] } } } }] },
+    });
+    if (!allowed) return json({ error: "forbidden" }, 403);
 
     // A stolen session may not guess the password or a code without a limit either.
     const limiter = createLoginRateLimitStore(db);
