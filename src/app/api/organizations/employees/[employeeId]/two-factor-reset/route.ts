@@ -7,7 +7,7 @@ import { removeTwoFactor } from "@/lib/two-factor-prisma-store";
 
 const json = (body: unknown, status: number) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-/** v2.0.35: phone and recovery codes both lost. Only the platform administrator; the person sets it up again at the next sign-in. */
+/** v2.0.38: phone and recovery codes both lost. Only the platform administrator; the person sets it up again at the next sign-in. */
 export async function POST(request: Request, { params }: { params: Promise<{ employeeId: string }> }) {
   if (!isTrustedAuthRequest(request)) return json({ error: "invalid_request" }, 403);
   try {

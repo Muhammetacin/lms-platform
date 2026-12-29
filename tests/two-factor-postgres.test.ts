@@ -47,7 +47,7 @@ test("the second step turns on with a code, and every code works once (LMS-189)"
   }
 });
 
-test("a remembered device counts for one user and 7 days, and is forgotten with the second step (v2.0.35)", { skip: !dbUrl && process.env.CI !== "true" }, async () => {
+test("a remembered device counts for one user and 7 days, and is forgotten with the second step (v2.0.38)", { skip: !dbUrl && process.env.CI !== "true" }, async () => {
   if (!dbUrl) throw new Error("TEST_DATABASE_URL is required for the two-factor integration test.");
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: dbUrl }) });
   const store = createTwoFactorStore(db, () => twoFactorKey({ production: false }));
@@ -78,7 +78,7 @@ test("a remembered device counts for one user and 7 days, and is forgotten with 
   }
 });
 
-test("a school decides whether its directeur and schoolbeheerder must turn it on (v2.0.35)", { skip: !dbUrl && process.env.CI !== "true" }, async () => {
+test("a school decides whether its directeur and schoolbeheerder must turn it on (v2.0.38)", { skip: !dbUrl && process.env.CI !== "true" }, async () => {
   if (!dbUrl) throw new Error("TEST_DATABASE_URL is required for the two-factor integration test.");
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: dbUrl }) });
   const store = createTwoFactorStore(db, () => twoFactorKey({ production: false }));

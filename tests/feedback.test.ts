@@ -75,8 +75,10 @@ import {
   parseFeedbackInput,
   type FeedbackDependencies,
   type FeedbackStore,
+  type FeedbackTicketView,
   type FeedbackViewer,
 } from "../src/lib/feedback-core.ts";
+import { createFeedbackEmail } from "../src/lib/feedback-email.ts";
 
 const lessonId = "33333333-3333-4333-8333-333333333333";
 
@@ -145,6 +147,7 @@ function harness(options: { role?: "MEMBER" | "COACH" | "OWNER"; trusted?: boole
   };
   const store = new Proxy({} as FeedbackStore, { get: (_target, method: string) => (method === "then" ? undefined : record(method)) });
   const role = options.role ?? "COACH";
+  const notified: FeedbackTicketView[] = [];
   const dependencies: FeedbackDependencies = {
     requireTenantContext: async () => ({ userId: "u1", organizationId: "o1", role }),
     requirePermission: async () => { if (role === "MEMBER") throw new Forbidden(); },
@@ -158,8 +161,9 @@ function harness(options: { role?: "MEMBER" | "COACH" | "OWNER"; trusted?: boole
     },
     detectImageType: (bytes) => (bytes[0] === 137 ? "image/png" : null),
     accessErrorStatus: (error) => (error instanceof Forbidden ? { status: 403, code: "forbidden" } : null),
+    notifyCreated: (_viewer, ticket) => { notified.push(ticket); },
   };
-  return { handlers: createFeedbackHandlers(dependencies), calls };
+  return { handlers: createFeedbackHandlers(dependencies), calls, notified };
 }
 
 const ticketId = "44444444-4444-4444-8444-444444444444";
@@ -177,8 +181,23 @@ test("learners cannot file or read tickets; teachers can", async () => {
   const created = await teacher.handlers.create(post({ category: "QUESTION", title: "t", description: "d" }));
   assert.equal(created.status, 201);
   assert.deepEqual(teacher.calls[0]?.viewer, { userId: "u1", organizationId: "o1", canViewSchool: false });
+  assert.equal(teacher.notified.length, 1);
   assert.equal((await teacher.handlers.create(post({ category: "BUG", title: "t", description: "d" }))).status, 400);
   assert.equal((await harness({ trusted: false }).handlers.create(post({ category: "QUESTION", title: "t", description: "d" }))).status, 403);
+});
+
+test("support gets a mail about a new ticket, without what the reporter wrote", async () => {
+  const refused = harness({ store: { create: async () => ({ kind: "invalid_course" }) } });
+  assert.equal((await refused.handlers.create(post({ category: "QUESTION", title: "t", description: "d" }))).status, 422);
+  assert.equal(refused.notified.length, 0);
+
+  const ticket = { number: 7, category: "BUG", title: "Ayşe kan niet inloggen", authorName: "Meester Can" } as FeedbackTicketView;
+  const mail = createFeedbackEmail(ticket, "School <A>", "https://app.kademe.test", "support@kademe.test");
+  assert.equal(mail.to, "support@kademe.test");
+  assert.equal(mail.subject, "Nieuwe melding KD-0007: Bug");
+  assert.match(mail.text, /https:\/\/app\.kademe\.test\/feedback\?q=KD-0007/);
+  assert.match(mail.html, /School &lt;A&gt;/);
+  assert.doesNotMatch(JSON.stringify(mail), /Ayşe|Can/);
 });
 
 test("teachers follow and answer their own reports; only the directeur reads the school (v1.5.4)", async () => {

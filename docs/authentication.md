@@ -65,7 +65,7 @@ A learner whose link expired asks for a new one with **Account activeren** on th
 
 There is no self-registration, separate email verification, OAuth/social login or Microsoft/Google SSO, and no two-factor sign-in for teachers and learners. This layer does not implement authorization/RBAC, organization access checks, active tenant context, tenant isolation, or PostgreSQL RLS. LMS-008 now owns the separate authorization layer; LMS-009 owns tenant context, and LMS-010 owns tenant isolation. LMS-014 owns employee invitation and one-time initial activation; it is not a password reset workflow.
 
-## Two-factor sign-in (LMS-189, #268; v2.0.35)
+## Two-factor sign-in (LMS-189, #268; v2.0.38)
 
 - Time-based codes (RFC 6238, SHA-1, 6 digits, 30 seconds, one step of clock drift). Table `TwoFactorCredential`, one row per user; it counts once `enabledAt` is set.
 - The secret is encrypted with AES-256-GCM. The key is derived (HKDF) from `LOGIN_RATE_LIMIT_SECRET`, so **changing that variable makes stored secrets unreadable**: turn two-factor sign-in off first, or run the reset below.

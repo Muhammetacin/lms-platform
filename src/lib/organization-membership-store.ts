@@ -3,7 +3,7 @@ import type { OrganizationRole } from "@/generated/prisma/enums";
 import { twoFactorSetupRequired } from "@/lib/two-factor-server";
 import { findDefaultPlatformAdminOrganization, findEffectiveOrganizationRole } from "@/lib/platform-admin-access";
 
-/** v2.0.35: without the second step a directeur or schoolbeheerder has no school access, on pages and in the API alike. */
+/** v2.0.38: without the second step a directeur or schoolbeheerder has no school access, on pages and in the API alike. */
 async function lacksSecondStep(userId: string, role: OrganizationRole | undefined | null) {
   return (role === "OWNER" || role === "ADMIN") && await twoFactorSetupRequired(userId);
 }

@@ -18,7 +18,7 @@ type Row = {
   inactive: boolean;
   /** LMS-164 (#194): module Klasboek (alleen de platformbeheerder schakelt). */
   classbookEnabled: boolean;
-  /** v2.0.35: tweestapslogin verplicht voor directeur en schoolbeheerder (alleen de platformbeheerder schakelt). */
+  /** v2.0.38: tweestapslogin verplicht voor directeur en schoolbeheerder (alleen de platformbeheerder schakelt). */
   twoFactorRequired: boolean;
   /** v1.4.31 (#216): tellers en directeur in de lijst. */
   classCount: number;

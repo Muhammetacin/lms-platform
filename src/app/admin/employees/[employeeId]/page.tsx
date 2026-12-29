@@ -25,7 +25,7 @@ export default async function AdminEmployeeProfilePage({
     platformAdmin={platformAdmin} twoFactorOn={platformAdmin && await hasTwoFactor(access.tenant.organizationId, employeeId)} summary={await summaryFor(access.tenant.organizationId, access.tenant.role, employeeId)} />;
 }
 
-/** v2.0.35: alleen de platformbeheerder kan de tweestapslogin van iemand terugzetten. */
+/** v2.0.38: alleen de platformbeheerder kan de tweestapslogin van iemand terugzetten. */
 async function hasTwoFactor(organizationId: string, employeeId: string) {
   if (!isEmployeeId(employeeId)) return false;
   const { db } = await import("@/lib/db");

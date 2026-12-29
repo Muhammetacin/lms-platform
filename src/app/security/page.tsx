@@ -22,7 +22,7 @@ export async function generateMetadata() {
   return { title: interfaceText(await readInterfaceLanguage())("Tweestapslogin | Kademe", "İki adımlı giriş | Kademe") };
 }
 
-/** v2.0.35: de directeur of schoolbeheerder stelt de verplichte tweede stap in, of wisselt later van telefoon. */
+/** v2.0.38: de directeur of schoolbeheerder stelt de verplichte tweede stap in, of wisselt later van telefoon. */
 export default async function SecurityPage() {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");

@@ -24,7 +24,7 @@ function QrCode({ rows, label }: { rows: string[]; label: string }) {
 /** LMS-189 (#268): aanzetten in drie stappen (wachtwoord, code scannen, reservecodes bewaren) of uitzetten. */
 export function TwoFactorSettings({ enabledOn, recoveryCodesLeft, doneHref }: {
   enabledOn: string | null; recoveryCodesLeft: number;
-  /** v2.0.35: verplicht instellen vóór je verder kunt; na het bewaren van de codes ga je hierheen. */
+  /** v2.0.38: verplicht instellen vóór je verder kunt; na het bewaren van de codes ga je hierheen. */
   doneHref?: string;
 }) {
   const t = interfaceText(useInterfaceLanguage());

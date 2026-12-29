@@ -64,7 +64,7 @@ test("the platform administrator signs in with a second step", async ({ page, br
   }
 });
 
-// v2.0.35: per school verplicht voor directeur en schoolbeheerder, met een onthouden toestel.
+// v2.0.38: per school verplicht voor directeur en schoolbeheerder, met een onthouden toestel.
 test("a school that requires the second step holds its schoolbeheerder until it is on", async ({ page, browser, baseURL, e2e }) => {
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
   const { ownerA: platform, adminA: staff } = e2e.users;

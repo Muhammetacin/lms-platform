@@ -11,7 +11,7 @@ export type OrganizationChange =
   | { kind: "restore"; id: string }
   /** LMS-163 (#194): module Klasboek aan/uit, alleen de platformbeheerder. */
   | { kind: "enable_classbook" | "disable_classbook"; id: string }
-  /** v2.0.35: tweestapslogin verplicht voor directeur en schoolbeheerder, alleen de platformbeheerder. */
+  /** v2.0.38: tweestapslogin verplicht voor directeur en schoolbeheerder, alleen de platformbeheerder. */
   | { kind: "enable_two_factor" | "disable_two_factor"; id: string };
 
 export async function listOrganizations(userId: string) {

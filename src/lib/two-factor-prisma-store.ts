@@ -14,7 +14,7 @@ export async function removeTwoFactor(transaction: Prisma.TransactionClient, use
 }
 
 /**
- * v2.0.35: a directeur or schoolbeheerder of an open school that requires it must turn on the second step first. The
+ * v2.0.38: a directeur or schoolbeheerder of an open school that requires it must turn on the second step first. The
  * platform administrator turns it on at /platform/security and is not forced here.
  */
 export async function isTwoFactorSetupRequired(db: Pick<PrismaClient, "user">, userId: string, production: boolean) {

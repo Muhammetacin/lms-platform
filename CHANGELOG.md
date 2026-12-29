@@ -2,9 +2,13 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
-## v2.0.35 — 2026-12-29
+## v2.0.38 — 2026-12-29
 
 - Tweestapslogin voor de directeur en de schoolbeheerders: de platformbeheerder maakt hem per school verplicht (op productie vanzelf aan). Met "Onthoud dit toestel 7 dagen" is een week lang alleen het wachtwoord nodig. Telefoon kwijt? De platformbeheerder zet de tweestapslogin terug. De privacyverklaring noemt de nieuwe cookie, dus iedereen bevestigt ze één keer opnieuw.
+
+## v2.0.36 — 2026-12-29
+
+- Doet iemand een melding in Kademe, dan krijgt support@kademe.online nu een mail met het nummer, het soort melding, de school en een link naar de wachtrij.
 
 ## v2.0.34 — 2026-12-29
 

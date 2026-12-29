@@ -18,7 +18,7 @@ function qrRows(text: string) {
 }
 
 /**
- * LMS-189 (#268): the platform administrator and (v2.0.35) a directeur or schoolbeheerder turn the second step on or off, only for their own account.
+ * LMS-189 (#268): the platform administrator and (v2.0.38) a directeur or schoolbeheerder turn the second step on or off, only for their own account.
  * { action: "start", password } → { action: "confirm", code } or { action: "disable", password, code }.
  */
 export async function POST(request: Request) {

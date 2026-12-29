@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       const store = await getTwoFactorStore();
       if (!code) {
         if (await store.verify(userId, null) === "not_required") return true;
-        // v2.0.35: "Onthoud dit toestel": the password was right and this device gave a code in the last 7 days.
+        // v2.0.38: "Onthoud dit toestel": the password was right and this device gave a code in the last 7 days.
         if (await store.isTrustedDevice(userId, cookieStore.get(getTrustedDeviceCookieName())?.value)) return true;
         codeError = "two_factor_required";
         return false;

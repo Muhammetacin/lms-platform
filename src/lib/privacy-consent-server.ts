@@ -14,7 +14,7 @@ export const privacyConsentStore: PrivacyConsentStore = {
 /**
  * LMS-179 (#228): sends a signed-in user who has not confirmed the current privacy statement
  * to the confirmation screen. Signed-out visitors and unavailable sessions are left to the
- * page's own handling. v2.0.35: a directeur or schoolbeheerder without the second step goes to its setup.
+ * page's own handling. v2.0.38: a directeur or schoolbeheerder without the second step goes to its setup.
  */
 export async function requirePrivacyConsent(): Promise<void> {
   const user = await getAuthenticatedUser().catch(() => null);

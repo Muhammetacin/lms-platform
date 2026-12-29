@@ -1,4 +1,4 @@
--- v2.0.35: "Onthoud dit toestel 7 dagen" bij de tweestapslogin, en het terugzetten door de platformbeheerder.
+-- v2.0.38: "Onthoud dit toestel 7 dagen" bij de tweestapslogin, en het terugzetten door de platformbeheerder.
 CREATE TABLE "TrustedDevice" (
     "tokenHash" TEXT NOT NULL,
     "userId" UUID NOT NULL,

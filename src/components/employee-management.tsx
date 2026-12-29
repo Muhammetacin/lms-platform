@@ -639,7 +639,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
     }
   }
 
-  /** v2.0.35: telefoon en reservecodes kwijt; alleen de platformbeheerder. */
+  /** v2.0.38: telefoon en reservecodes kwijt; alleen de platformbeheerder. */
   async function resetTwoFactor() {
     if (!profile || twoFactorPending) return;
     setTwoFactorPending(true);
