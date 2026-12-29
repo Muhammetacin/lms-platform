@@ -4,7 +4,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 ## v2.0.39 — 2026-12-29
 
-- Het venster "Profiel bewerken" is netter: het label Actief is weer een klein label met het vinkje ernaast en het e-mailadres staat op één regel. Op de profielpagina staan de namen en waarden van de gegevens nu op gelijke hoogte.
+- Het venster "Profiel bewerken" is netter: het label Actief is weer een klein label met het vinkje ernaast en het e-mailadres staat op één regel. Op de profielpagina staan de namen en waarden van de gegevens nu op gelijke hoogte en is er meer plaats voor het e-mailadres.
 - Het leerlingnummer staat alleen nog bij leerlingen, en het venster noemt bij een leraar, schoolbeheerder of directeur de juiste rol.
 
 ## v2.0.36 — 2026-12-29
