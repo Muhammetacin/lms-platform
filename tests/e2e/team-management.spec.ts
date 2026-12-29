@@ -35,7 +35,7 @@ test("persisted existing teams return distinct detail, empty membership, and emp
 
   await page.goto("/admin/teams/" + team.id);
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Leerling toevoegen" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Lid toevoegen" })).toBeEnabled();
 
   const employee = await apiRequest(page, employeesPath, "POST", {
     email: `lms091-persisted-${suffix}@example.test`,
@@ -52,7 +52,7 @@ test("persisted existing teams return distinct detail, empty membership, and emp
 
   await page.goto("/admin/teams/" + team.id);
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Leerling toevoegen" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Lid toevoegen" })).toBeEnabled();
   await expect(page.locator(".team-member-card")).toContainText(`lms091-persisted-${suffix}@example.test`);
   await page.reload();
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
@@ -214,10 +214,10 @@ test("active employees can belong to multiple teams and team removal and deletio
   await primaryCard.getByRole("link", { name: `${primaryTeam} bekijken` }).click();
   await expect(page.getByRole("heading", { name: primaryTeam, exact: true })).toBeVisible();
 
-  const primaryAdd = page.getByRole("button", { name: "Leerling toevoegen", exact: true });
+  const primaryAdd = page.getByRole("button", { name: "Lid toevoegen", exact: true });
   await primaryAdd.click();
-  dialog = page.getByRole("dialog", { name: "Leerling aan klas toevoegen" });
-  await dialog.getByRole("combobox", { name: "Actieve leerling" }).click();
+  dialog = page.getByRole("dialog", { name: "Lid aan klas toevoegen" });
+  await dialog.getByRole("combobox", { name: "Actief lid" }).click();
   await dialog.getByRole("option", { name: new RegExp(employeeEmail) }).click();
   const addResponse = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/members"));
   await dialog.getByRole("button", { name: "Aan klas toevoegen", exact: true }).click();
@@ -240,9 +240,9 @@ test("active employees can belong to multiple teams and team removal and deletio
   await dialog.getByRole("button", { name: "Klas aanmaken", exact: true }).click();
   const secondCard = page.getByRole("row").filter({ hasText: secondTeamName });
   await secondCard.getByRole("link", { name: `${secondTeamName} bekijken` }).click();
-  await page.getByRole("button", { name: "Leerling toevoegen", exact: true }).click();
-  dialog = page.getByRole("dialog", { name: "Leerling aan klas toevoegen" });
-  await dialog.getByRole("combobox", { name: "Actieve leerling" }).click();
+  await page.getByRole("button", { name: "Lid toevoegen", exact: true }).click();
+  dialog = page.getByRole("dialog", { name: "Lid aan klas toevoegen" });
+  await dialog.getByRole("combobox", { name: "Actief lid" }).click();
   await dialog.getByRole("option", { name: new RegExp(employeeEmail) }).click();
   await dialog.getByRole("button", { name: "Aan klas toevoegen", exact: true }).click();
   await expect(page.locator(".team-member-card").filter({ hasText: employeeEmail })).toBeVisible();
@@ -258,13 +258,13 @@ test("active employees can belong to multiple teams and team removal and deletio
   const memberCard = page.locator(".team-member-card").filter({ hasText: employeeEmail });
   await memberCard.locator("summary").click();
   await memberCard.getByRole("button", { name: "Uit klas halen…" }).click();
-  let confirmation = page.getByRole("dialog", { name: "Leerling uit klas verwijderen?" });
-  await expect(confirmation).toContainText("Het leerlingaccount blijft bestaan");
+  let confirmation = page.getByRole("dialog", { name: "Lid uit klas verwijderen?" });
+  await expect(confirmation).toContainText("Het lid blijft in je school");
   await confirmation.getByRole("button", { name: "Annuleren" }).click();
   await expect(page.locator(".team-member-card").filter({ hasText: employeeEmail })).toBeVisible();
   await memberCard.locator("summary").click();
   await memberCard.getByRole("button", { name: "Uit klas halen…" }).click();
-  confirmation = page.getByRole("dialog", { name: "Leerling uit klas verwijderen?" });
+  confirmation = page.getByRole("dialog", { name: "Lid uit klas verwijderen?" });
   const removeResponse = page.waitForResponse((response) => response.request().method() === "DELETE" && response.url().endsWith("/members/" + employee.id));
   await confirmation.getByRole("button", { name: "Uit klas verwijderen", exact: true }).click();
   expect((await removeResponse).status()).toBe(200);
@@ -279,7 +279,7 @@ test("active employees can belong to multiple teams and team removal and deletio
   await secondCard.getByRole("button", { name: "Verwijderen…", exact: true }).click();
   confirmation = page.getByRole("dialog", { name: "Klas verwijderen?" });
   await expect(confirmation).toContainText("klaslidmaatschappen definitief");
-  await expect(confirmation).toContainText("De leerlingaccounts blijven bestaan");
+  await expect(confirmation).toContainText("De accounts van de leden blijven bestaan");
   await confirmation.getByRole("button", { name: "Annuleren" }).click();
   await expect(secondCard).toBeVisible();
   await secondCard.locator("summary").click();
@@ -361,11 +361,11 @@ test("inactive employees cannot be added and list and member API failures have r
     await route.continue();
   });
   await page.goto("/admin/teams/" + team.id);
-  await expect(page.getByText("De leerlingenlijst is tijdelijk niet beschikbaar", { exact: false })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Leerling toevoegen", exact: true })).toBeDisabled();
+  await expect(page.getByText("De ledenlijst is tijdelijk niet beschikbaar", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Lid toevoegen", exact: true })).toBeDisabled();
   await page.unroute("**/api/organizations/employees");
-  await page.getByRole("button", { name: "Leerlingenlijst opnieuw laden" }).click();
-  await expect(page.getByRole("button", { name: "Leerling toevoegen", exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "Ledenlijst opnieuw laden" }).click();
+  await expect(page.getByRole("button", { name: "Lid toevoegen", exact: true })).toBeEnabled();
   await expect(page.getByRole("navigation", { name: "Beheer" }).getByRole("link", { name: "Klassen" })).toHaveAttribute("aria-current", "page");
 });
 

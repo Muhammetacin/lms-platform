@@ -8,7 +8,7 @@
 | Nr | Verwerking | Betrokkenen | Gegevens | Bewaartermijn | Opslag |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Accounts en aanmelden | Leerlingen, leraren, schoolbeheerders, directeur | Naam, e-mail, wachtwoord-hash, sessies, rol | Zolang het lid actief is; 12 maanden na deactiveren verwijderd; verlopen sessies dagelijks gewist | Railway (database) |
-| 2 | Ledenbeheer van de school | Idem | Klas, functie, groep, telefoon, leerlingnummer (optioneel) | Tot verwijderen, uiterlijk 12 maanden na deactiveren | Railway |
+| 2 | Ledenbeheer van de school | Idem | Klas, functie, groep, telefoon (optioneel), lidnummer | Tot verwijderen, uiterlijk 12 maanden na deactiveren | Railway |
 | 3 | Uitnodigingen en wachtwoordherstel | Idem | E-mail, naam van de leerling en de school (in de uitnodigingsmail), token-hash, vervaldatum | Uitnodiging 30 dagen na vervallen gewist, herstellink 24 uur na vervallen | Railway, e-maildienst |
 | 4 | Leren en voortgang | Leerlingen | Voltooide lessen, quizpogingen en antwoorden, opdrachten en feedback van de leraar | Zolang de leerling actief is; 12 maanden na deactiveren verwijderd | Railway |
 | 5 | Gamification en bewijzen | Leerlingen | XP, levels, trofeeën, cursusbadges, klasbadges (met notitie van de leraar), certificaten, scorebord; keuze om beloningen aan de klas te tonen | Idem | Railway |

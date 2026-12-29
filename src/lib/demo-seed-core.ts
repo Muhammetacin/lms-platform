@@ -179,7 +179,7 @@ export function buildDemoPlan(now: Date, school: DemoSchool = yildizSchool): Dem
     const membershipId = randomUUID();
     plan.users.push({ id: userId, email: person.email, name: person.name });
     plan.memberships.push({
-      id: membershipId, ...scope, userId, role: "MEMBER", employeeName: person.name, employeeNumber: person.number,
+      id: membershipId, ...scope, userId, role: "MEMBER", employeeName: person.name,
       jobTitle: school.texts.learnerTitle, department: school.classes.find(({ key }) => key === person.classKey)!.name,
       // LMS-186 (#265): most learners show their rewards to their class.
       rewardsShared: index % 3 !== 2,

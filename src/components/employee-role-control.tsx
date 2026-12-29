@@ -41,7 +41,7 @@ export function EmployeeRoleControl({ employee, canAssignAdmin, platformAdmin = 
       } else {
         const body = await response.json().catch(() => null);
         const message = body?.error === "employee_role_account_inactive"
-          ? t("Laat de leerling eerst het account activeren.", "Önce öğrencinin hesabını etkinleştirmesini sağlayın.")
+          ? t("Laat het lid eerst het account activeren.", "Önce üyenin hesabını etkinleştirmesini sağlayın.")
           : body?.error === "last_owner_required"
             ? t("Een school heeft minstens één actieve directeur nodig.", "Bir okulun en az bir etkin müdürü olmalıdır.")
             : generic;

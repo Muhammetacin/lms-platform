@@ -51,7 +51,7 @@ De beheerzijbalk staat in groepen, elk met een kopje (`.admin-nav-group-label`) 
 
 - **Platform** (alleen platformbeheerder, sinds v1.4.35 bovenaan): Start, Scholen, Wachtrij meldingen.
 - **Lesgeven**: Dashboard, Nakijken (met teller), Cursussen, Klasboek (als het aanstaat), Klasbadges, AI-assistent.
-- **Mijn school**: Leerlingen, Klassen, Rapportage, Meldingen, Auditlog.
+- **Mijn school**: Leden, Klassen, Rapportage, Meldingen, Auditlog.
 
 Een groep zonder zichtbare links valt weg. Menuregels zijn 44px hoog (`--k-tap-target`). Leerlingen houden de bovenbalk; op de telefoon blijft de menulade.
 

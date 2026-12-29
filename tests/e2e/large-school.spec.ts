@@ -23,27 +23,27 @@ test("a large school searches everyone, imports into a class and invites the cla
 
   await page.goto("/admin/employees");
   await page.getByRole("button", { name: "CSV importeren" }).click();
-  const dialog = page.getByRole("dialog", { name: "Leerlingen importeren" });
+  const dialog = page.getByRole("dialog", { name: "Leden importeren" });
   const rows = Array.from({ length: 130 }, (_, index) => {
     const number = String(index + 1).padStart(3, "0");
     return `groot-${number}-${suffix}@example.test,Leerling ${number} ${suffix},${index < 3 ? `Klas ${suffix}` : ""}`;
   });
   await dialog.locator('input[name="file"]').setInputFiles({ name: "school.csv", mimeType: "text/csv", buffer: Buffer.from(`email,name,class\n${rows.join("\n")}\n`) });
-  await dialog.getByRole("button", { name: "Leerlingen importeren", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "130 leerlingen geïmporteerd" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Leden importeren", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "130 leden geïmporteerd" })).toBeVisible();
 
   const dataRows = page.locator(".employee-list-section tbody tr");
   await expect(dataRows).toHaveCount(50);
   await page.getByRole("button", { name: "Meer tonen" }).click();
   await expect(dataRows).toHaveCount(100);
-  await page.getByRole("searchbox", { name: "Zoek leerlingen" }).fill(`Leerling 130 ${suffix}`);
+  await page.getByRole("searchbox", { name: "Zoek leden" }).fill(`Leerling 130 ${suffix}`);
   await expect(dataRows).toHaveCount(1);
   await assertNoHorizontalOverflow(page);
 
   await page.goto(`/admin/teams/${teamId}`);
   await expect(page.getByRole("list", { name: "Leerlingen van de klas" }).getByRole("listitem")).toHaveCount(3);
-  await page.getByRole("button", { name: "Leerling toevoegen" }).click();
-  const add = page.getByRole("dialog", { name: "Leerling aan klas toevoegen" });
+  await page.getByRole("button", { name: "Lid toevoegen" }).click();
+  const add = page.getByRole("dialog", { name: "Lid aan klas toevoegen" });
   await expect(add.getByText(/De keuzelijst toont de eerste 50 van/)).toBeVisible();
   await add.getByRole("searchbox").fill(`Leerling 129 ${suffix}`);
   await expect(add.getByText(/De keuzelijst toont de eerste 50 van/)).toHaveCount(0);

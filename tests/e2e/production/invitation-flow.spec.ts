@@ -17,13 +17,13 @@ test("a CSV-imported employee requests their first password from the sign-in pag
   await login(page, e2e.users.adminA);
   await page.goto("/admin/employees");
   await page.getByRole("button", { name: "CSV importeren" }).click();
-  const dialog = page.getByRole("dialog", { name: "Leerlingen importeren" });
+  const dialog = page.getByRole("dialog", { name: "Leden importeren" });
   await dialog.getByLabel("CSV-bestand").setInputFiles({
     name: "employees.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(`email,name\n${email},First sign-in employee\n`),
   });
-  await dialog.getByRole("button", { name: "Leerlingen importeren", exact: true }).click();
+  await dialog.getByRole("button", { name: "Leden importeren", exact: true }).click();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
 
   const learnerContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true, httpCredentials: gatewayCredentials });

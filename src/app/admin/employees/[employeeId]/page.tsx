@@ -7,7 +7,7 @@ import { isEmployeeId } from "@/lib/employee-management-core";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
-  return { title: t("Leerling | Kademe", "Öğrenci | Kademe") };
+  return { title: t("Lid | Kademe", "Üye | Kademe") };
 }
 
 export const dynamic = "force-dynamic";

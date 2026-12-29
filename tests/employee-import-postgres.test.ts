@@ -355,3 +355,41 @@ test("PostgreSQL employee imports enforce scope, create-only semantics, limits, 
     await db.$disconnect();
   }
 });
+
+test("every member gets a number that is unique in the school and never handed out twice", {
+  skip: !databaseUrl && process.env.CI !== "true",
+}, async () => {
+  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl! }) });
+  const store = createPrismaEmployeeImportStore(db);
+  const organizationId = crypto.randomUUID();
+  const domain = `${crypto.randomUUID()}.example.test`;
+  const row = (index: number, employeeNumber: string | null) => ({
+    row: index + 2, email: `m${index}@${domain}`, name: `Lid ${index}`, jobTitle: null, department: null, phone: null, employeeNumber, className: null,
+  });
+  const numberOf = async (index: number) => (await db.organizationMembership.findFirstOrThrow({
+    where: { organizationId, user: { email: `m${index}@${domain}` } },
+  })).employeeNumber;
+  try {
+    await db.organization.create({ data: { id: organizationId, name: "Lidnummers", slug: organizationId } });
+
+    // An own number later in the file never clashes with an automatic one.
+    await store.import(organizationId, [row(0, null), row(1, "1001"), row(2, null)]);
+    assert.equal(await numberOf(1), "1001");
+    assert.deepEqual([await numberOf(0), await numberOf(2)].sort(), ["1002", "1003"]);
+
+    // Any role, and several at the same time.
+    await Promise.all([3, 4, 5, 6].map((index) => db.organizationMembership.create({
+      data: { organization: { connect: { id: organizationId } }, role: "COACH", user: { create: { email: `m${index}@${domain}` } } },
+    })));
+    assert.deepEqual((await Promise.all([3, 4, 5, 6].map(numberOf))).sort(), ["1004", "1005", "1006", "1007"]);
+
+    // The number of a deleted member does not come back; clearing a number gives a new one.
+    await db.organizationMembership.deleteMany({ where: { organizationId, employeeNumber: "1007" } });
+    await db.organizationMembership.updateMany({ where: { organizationId, employeeNumber: "1001" }, data: { employeeNumber: null } });
+    assert.equal(await numberOf(1), "1008");
+  } finally {
+    await db.organization.deleteMany({ where: { id: organizationId } });
+    await db.user.deleteMany({ where: { email: { endsWith: `@${domain}` } } });
+    await db.$disconnect();
+  }
+});

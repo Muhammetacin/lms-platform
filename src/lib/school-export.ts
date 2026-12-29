@@ -196,7 +196,7 @@ export function schoolTables(data: SchoolExportData, language: InterfaceLanguage
     {
       name: t("leden", "uyeler"),
       rows: [
-        [t("Naam", "Ad"), email, t("Rol", "Rol"), t("Leerlingnummer", "Öğrenci numarası"), t("Klassen", "Sınıflar"), t("Telefoon", "Telefon"), t("Functie", "Görev"), t("Afdeling", "Bölüm"), t("Actief", "Etkin"), t("Lid sinds", "Üyelik tarihi")],
+        [t("Naam", "Ad"), email, t("Rol", "Rol"), t("Lidnummer", "Üye numarası"), t("Klassen", "Sınıflar"), t("Telefoon", "Telefon"), t("Functie", "Görev"), t("Afdeling", "Bölüm"), t("Actief", "Etkin"), t("Lid sinds", "Üyelik tarihi")],
         ...data.members.map((member) => [
           memberName(member), member.user.email, organizationRoleLabel(member.role, language), member.employeeNumber,
           data.classes.filter((item) => item.memberships.some(({ membershipId }) => membershipId === member.id)).map((item) => item.name).join(", "),

@@ -69,6 +69,7 @@ export function createPrismaEmployeeManagementStore(
           employeeName: true,
           jobTitle: true,
           department: true,
+          employeeNumber: true,
           active: true,
           deactivatedAt: true,
           role: true,
@@ -77,13 +78,14 @@ export function createPrismaEmployeeManagementStore(
           teamMemberships: { where: { team: { archivedAt: null } }, select: { team: { select: { name: true } } } },
         },
       });
-      return rows.map(({ id, userId, employeeName, jobTitle, department, active, deactivatedAt, role, user, teamMemberships }) => ({
+      return rows.map(({ id, userId, employeeName, jobTitle, department, employeeNumber, active, deactivatedAt, role, user, teamMemberships }) => ({
         id,
         userId,
         email: user.email,
         name: employeeName,
         jobTitle,
         department,
+        employeeNumber,
         active,
         scheduledDeletionAt: deletionDate(active, deactivatedAt),
         role,
