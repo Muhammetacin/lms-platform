@@ -229,9 +229,11 @@ jobs:
             engines: chromium firefox
             projects: --project=chrome --project=edge --project=firefox --project=android
           # Intel-Mac: voor de arm64-Macs (macos-latest) had GitHub op 26-12-2026 urenlang geen plaats.
-          - { name: Safari op de Mac, os: macos-15-intel, engines: chromium webkit, projects: --project=safari }
-          - { name: iPhone op de Mac, os: macos-15-intel, engines: chromium webkit, projects: --project=iphone }
-          - { name: iPad op de Mac, os: macos-15-intel, engines: chromium webkit, projects: --project=ipad }
+          # Eén Mac voor alle drie: met drie Macs per PR kwam er soms een kwartier lang geen vrij.
+          - name: Safari, iPhone, iPad
+            os: macos-15-intel
+            engines: chromium webkit
+            projects: --project=safari --project=iphone --project=ipad
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     permissions:
@@ -289,7 +291,7 @@ jobs:
         env:
           NEXT_PUBLIC_APP_URL: ${{ env.VISUAL_BASE_URL }}
 
-      - name: Share the build with the Macs
+      - name: Share the build with the Mac
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v7
         with:
@@ -324,14 +326,6 @@ jobs:
             browsers-test-results/
           if-no-files-found: ignore
           retention-days: 7
-
-  browsers-result:
-    name: Alle browsers (Safari, iPhone, iPad)
-    if: always() && github.event_name == 'pull_request'
-    needs: browsers
-    runs-on: ubuntu-latest
-    steps:
-      - run: test "${{ needs.browsers.result }}" = success
 
   website:
     name: Website (volledige controle)

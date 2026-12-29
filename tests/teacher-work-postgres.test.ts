@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
-import { createTeacherWorkStore, parseReviewTab } from "../src/lib/teacher-work-prisma-store.ts";
+import { createTeacherWorkStore, parseReviewTab, parseReviewLimit } from "../src/lib/teacher-work-prisma-store.ts";
 
 const dbUrl = process.env.TEST_DATABASE_URL;
 
@@ -84,6 +84,8 @@ test("v1.4.13: teacher work counts and lists only active learners of the own sch
       ["quiz", "Emre Aydın", "Nederlands", "Open vragen"],
       ["task", "Emre Aydın", "Nederlands", "Kaartje"],
     ]);
+    assert.deepEqual((await store.reviewList(orgA, "pending", 1)).map(({ kind }) => kind), ["quiz"], "the longest waiting stays when the list is cut");
+    assert.deepEqual([undefined, "x", "-5", "1", "51", "99999", ["100"]].map((value) => parseReviewLimit(value)), [50, 50, 50, 50, 100, 500, 100]);
     const rejected = await store.reviewList(orgA, "rejected");
     assert.deepEqual(rejected.map(({ feedback }) => feedback), ["Schrijf nog wat meer."]);
     assert.deepEqual(await store.reviewList(orgA, "approved"), []);
