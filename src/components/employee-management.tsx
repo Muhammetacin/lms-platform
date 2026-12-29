@@ -702,9 +702,9 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
       setProfile(updated);
       setDraft(profileDraftFrom(updated));
       setEditing(false);
-      announceCourseBuilderToast({ title: t("Profiel opgeslagen", "Profil kaydedildi"), message: t("De wijzigingen in het leerlingprofiel zijn opgeslagen.", "Öğrenci profilindeki değişiklikler kaydedildi.") });
+      announceCourseBuilderToast({ title: t("Profiel opgeslagen", "Profil kaydedildi"), message: t("De wijzigingen in het profiel zijn opgeslagen.", "Profildeki değişiklikler kaydedildi.") });
     } catch {
-      setSaveError(t("Het leerlingprofiel kon niet worden opgeslagen. Controleer je verbinding en probeer opnieuw.", "Öğrenci profili kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
+      setSaveError(t("Het profiel kon niet worden opgeslagen. Controleer je verbinding en probeer opnieuw.", "Profil kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
       savePendingRef.current = false;
       setSavePending(false);
@@ -775,6 +775,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
   );
 
   const displayName = profile.employeeName?.trim() || profile.email;
+  const roleLabel = organizationRoleLabel(profile.role, language);
   const confirmingDelete = confirmingAccess === "delete";
   const openAccessConfirmation = (action: "deactivate" | "delete") => {
     setAccessError(null);
@@ -849,7 +850,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
           <dl className="employee-profile-grid">
             <div><dt>{t("Rol", "Rol")}</dt><dd>{organizationRoleLabel(profile.role, language)}</dd></div>
             {summary ? <div><dt>{t("Klassen", "Sınıflar")}</dt><dd>{summary.classes.length > 0 ? summary.classes.map(({ name }) => name).join(", ") : "—"}</dd></div> : null}
-            <div><dt>{t("Leerlingnummer", "Öğrenci numarası")}</dt><dd>{profile.employeeNumber || "—"}</dd></div>
+            {profile.role === "MEMBER" ? <div><dt>{t("Leerlingnummer", "Öğrenci numarası")}</dt><dd>{profile.employeeNumber || "—"}</dd></div> : null}
             {summary ? <div><dt>{t("Lid sinds", "Üyelik tarihi")}</dt><dd>{dateLabel(summary.memberSince, language)}</dd></div> : null}
             <div><dt>{t("E-mailadres", "E-posta")}</dt><dd>{profile.email}</dd></div>
             <div><dt>{t("Telefoon", "Telefon")}</dt><dd>{profile.phone || "—"}</dd></div>
@@ -886,7 +887,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
       <CourseBuilderDialog
 
         open={editing && draft !== null}
-        title={t("Leerlingprofiel bewerken", "Öğrenci profilini düzenle")}
+        title={profile.role === "MEMBER" ? t("Leerlingprofiel bewerken", "Öğrenci profilini düzenle") : t(`Profiel van ${roleLabel.toLowerCase()} bewerken`, `${roleLabel} profilini düzenle`)}
         description={t("Deze gegevens gelden voor je school. E-mailadres, rol en status zijn alleen-lezen.", "Bu bilgiler okulunuz için geçerlidir. E-posta, rol ve durum salt okunurdur.")}
         dirty={dirty}
         pending={savePending}
@@ -896,11 +897,11 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
           <form className="employee-form" onSubmit={submitProfile} noValidate>
             {saveError ? <p className="error-message" role="alert">{saveError}</p> : null}
             <div className="form-field">
-              <label htmlFor="profile-employee-name">{t("Naam leerling", "Öğrenci adı")}</label>
+              <label htmlFor="profile-employee-name">{t(`Naam ${roleLabel.toLowerCase()}`, `${roleLabel} adı`)}</label>
               <input id="profile-employee-name" value={draft.employeeName} maxLength={120} aria-invalid={fieldErrors.employeeName ? "true" : undefined} aria-describedby={fieldErrors.employeeName ? "profile-employee-name-error" : undefined} onChange={(event) => setDraft({ ...draft, employeeName: event.currentTarget.value })} required={profile.employeeName !== null} />
               {fieldErrors.employeeName ? <p className="field-error" id="profile-employee-name-error" role="alert">{fieldErrors.employeeName}</p> : null}
             </div>
-            {(["jobTitle", "department", "phone", "employeeNumber"] as const).map((field) => {
+            {(["jobTitle", "department", "phone", "employeeNumber"] as const).filter((field) => field !== "employeeNumber" || profile.role === "MEMBER").map((field) => {
               const label = field === "jobTitle" ? t("Functie", "Görev") : field === "employeeNumber" ? t("Leerlingnummer", "Öğrenci numarası") : field === "phone" ? t("Telefoon", "Telefon") : t("Groep", "Grup");
               const errorId = `profile-${field}-error`;
               return (

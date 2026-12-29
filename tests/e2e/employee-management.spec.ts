@@ -65,6 +65,8 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await editDialog.getByLabel("Groep").fill("Learning");
   await editDialog.getByLabel("Telefoon").fill("+32 2 555 01 23");
   await editDialog.getByLabel("Leerlingnummer").fill(`EMP-${suffix}`);
+  // v2.0.43: het statuslabel bleef hier geen pil (icoon boven de tekst, over de hele kolom).
+  await expect(editDialog.locator(".employee-readonly-fields .status-badge")).toHaveCSS("display", "flex");
   const profilePatch = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/profile"));
   await editDialog.getByRole("button", { name: "Profiel opslaan" }).click();
   expect((await profilePatch).status()).toBe(200);
@@ -254,21 +256,27 @@ test("existing profile without an employee name can save other profile fields", 
   const initialProfile = await apiRequest(page, profilePath, "GET");
   expect((initialProfile.body as { profile: { employeeName: string | null } }).profile.employeeName).toBeNull();
 
+  // v2.0.43: een bestaand nummer blijft bewaard, ook al is het veld bij personeel niet zichtbaar.
+  const hiddenNumber = `STAFF-${owner!.id.slice(0, 8)}`;
+  expect((await apiRequest(page, profilePath, "PATCH", { employeeNumber: hiddenNumber })).status).toBe(200);
+
   await page.goto(`/admin/employees/${owner!.id}`);
   await page.getByRole("button", { name: "Profiel bewerken" }).click();
-  const editDialog = page.getByRole("dialog", { name: "Leerlingprofiel bewerken" });
-  const nameInput = editDialog.getByLabel("Naam leerling");
+  const editDialog = page.getByRole("dialog", { name: "Profiel van directeur bewerken" });
+  const nameInput = editDialog.getByLabel("Naam directeur");
   await expect(nameInput).toHaveValue("");
   await expect(nameInput).not.toHaveAttribute("required");
+  await expect(editDialog.getByLabel("Leerlingnummer")).toHaveCount(0);
   await editDialog.getByLabel("Functie").fill("Organization owner");
   const profilePatch = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/profile"));
   await editDialog.getByRole("button", { name: "Profiel opslaan", exact: true }).click();
   const saved = await profilePatch;
   expect(saved.status()).toBe(200);
   expect(saved.request().postDataJSON()).not.toHaveProperty("employeeName");
-  const updatedProfile = (await apiRequest(page, profilePath, "GET")).body as { profile: { employeeName: string | null; jobTitle: string | null } };
+  const updatedProfile = (await apiRequest(page, profilePath, "GET")).body as { profile: { employeeName: string | null; jobTitle: string | null; employeeNumber: string | null } };
   expect(updatedProfile.profile.employeeName).toBeNull();
   expect(updatedProfile.profile.jobTitle).toBe("Organization owner");
+  expect(updatedProfile.profile.employeeNumber).toBe(hiddenNumber);
 });
 
 test("an employee can be deactivated, reactivated, and permanently deleted while the last owner is protected", async ({ page, e2e }) => {
