@@ -120,7 +120,7 @@ model Organization {
   classBadges ClassBadge[]
   classBadgeAwards ClassBadgeAward[]
   feedbackTickets FeedbackTicket[]
-  /// v2.0.42: laatst uitgedeelde lidnummer; alleen de trigger assign_member_number verhoogt het.
+  /// v2.0.44: laatst uitgedeelde lidnummer; alleen de trigger assign_member_number verhoogt het.
   lastMemberNumber Int @default(1000)
   /// LMS-162 (#194): Klasboek, sinds v2.0.32 standaard aan; alleen de platformbeheerder zet het aan of uit.
   classbookEnabled Boolean @default(true)

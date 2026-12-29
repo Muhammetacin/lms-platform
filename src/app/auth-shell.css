@@ -161,8 +161,7 @@ html[data-theme-mode="dark"] .k-auth {
   width: 22px;
   height: 22px;
   margin: 0;
-  flex-shrink: 0;
-  accent-color: var(--k-color-primary);
+  flex: none;
 }
 
 .k-auth-check small {

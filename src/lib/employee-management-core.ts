@@ -16,7 +16,7 @@ export type Employee = {
   /** Profile values are included in list responses only for authorized memberships. */
   jobTitle?: string | null;
   department?: string | null;
-  /** v2.0.42: lidnummer; de database geeft elk lid er een. */
+  /** v2.0.44: lidnummer; de database geeft elk lid er een. */
   employeeNumber?: string | null;
   /** v1.4.21: namen van de (niet gearchiveerde) klassen. */
   classNames?: string[];
