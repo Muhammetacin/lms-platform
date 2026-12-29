@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { readLearnerClassBadges } from "./class-badge-prisma-store.ts";
 import { isCourseId } from "./course-core.ts";
 import { activeLearnerMembership, type LearnerIdentity } from "./learner-course-prisma-store.ts";
-import { readMemberStats, readMemberXp, type MemberStats } from "./learner-xp-prisma-store.ts";
+import { readMemberStats, type MemberStats } from "./learner-xp-prisma-store.ts";
 import { emptyXpSources } from "./learner-trophy-core.ts";
 
 const colleagueNameFields = { employeeName: true, user: { select: { name: true } } } as const;
@@ -121,15 +121,14 @@ export function createLearnerAwardProfileStore(db: PrismaClient) {
         const teams = allTeams.filter((team) => team.leaderboardEnabled);
         if (allTeams.length > 0 && teams.length === 0) return { viewerId: viewer.id, enabled: false, classes: [] };
         if (teams.length === 0) return { viewerId: viewer.id, enabled: true, classes: [] };
-        const [xp, [viewerStats]] = await Promise.all([
-          readMemberXp(transaction, organizationId, { now }),
-          readMemberStats(transaction, organizationId, { membershipId: viewer.id, now }),
-        ]);
-        const xpById = new Map(xp.map((entry) => [entry.membershipId, entry]));
-        const classmateIds = [...new Set(teams.flatMap((team) => team.memberships.map(({ membershipId }) => membershipId)))]
-          .filter((id) => xpById.has(id));
+        // Only the classmates (the viewer is one of them): deriving XP for the whole school blocks the server for everyone.
+        const stats = await readMemberStats(transaction, organizationId, {
+          membershipId: { in: [...new Set(teams.flatMap((team) => team.memberships.map(({ membershipId }) => membershipId)))] }, now,
+        });
+        const viewerStats = stats.find((entry) => entry.membershipId === viewer.id);
+        const xpById = new Map(stats.filter(({ xp }) => xp > 0).map((entry) => [entry.membershipId, entry]));
         const members = await transaction.organizationMembership.findMany({
-          where: { organizationId, id: { in: classmateIds } },
+          where: { organizationId, id: { in: [...xpById.keys()] } },
           select: { id: true, ...colleagueNameFields },
         });
         const names = new Map(members.map((member) => [member.id, displayName(member)]));
