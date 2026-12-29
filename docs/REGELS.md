@@ -272,7 +272,7 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ## 9. Klasbadges
 
 - Leraar, schoolbeheerder en directeur maken eigen badges voor prestaties in de klas (bijvoorbeeld een dua of surah uit het hoofd): naam in NL (verplicht, tot 60 tekens) en TR, beschrijving tot 300 tekens, een icoon en een graad brons/zilver/goud. Menu Klasbadges (`/admin/badges`).
-- De badges zijn van de hele school; een leraar reikt ze alleen uit aan leerlingen van zijn eigen klassen, en ziet, verlengt of trekt alleen daar uitreikingen in (zie 1.2).
+- De badges zijn van de hele school; een leraar reikt ze alleen uit aan leerlingen van zijn eigen klassen, en ziet, verlengt of trekt alleen daar uitreikingen in (zie 1.2). Het aantal leerlingen in de badgelijst telt wel de hele school.
 - Uitreiken gebeurt per klas aan één of meer leerlingen (tot 200 tegelijk), met een optionele notitie (tot 200 tekens). Dubbel uitreiken van een geldige badge gebeurt niet.
 - De leerling ziet de badge op zijn profiel en krijgt XP (15/40/100). **Intrekken** haalt de XP weer weg. Een badge die ooit is uitgereikt, kan niet meer verwijderd worden, ook niet als ze is ingetrokken.
 - **Geldigheid**: een badge kan altijd gelden of een geldigheid hebben van 1 tot 60 maanden (standaard 12) na de laatste goedkeuring.
