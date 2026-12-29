@@ -302,9 +302,9 @@ Een leerling ziet alleen gepubliceerde cursussen van zijn eigen school die:
 ## 12a. Monitoring en support
 
 - **Gezondheidscontrole**: `/api/health` zegt zonder inloggen of de app en de database werken (200 = in orde, 503 = database onbereikbaar of trager dan 3 seconden). Het antwoord bevat alleen status, versie en tijdstip, nooit foutdetails of instellingen. Zie `docs/monitoring.md`.
-- **Supportcontact**: staat `SUPPORT_EMAIL` ingesteld, dan zien leraren, schoolbeheerders en de directeur onderaan de beheerzijbalk "Hulp nodig? Mail support". Zonder geldige waarde is er geen link.
+- **Supportcontact**: staat `SUPPORT_EMAIL` ingesteld, dan zien leraren, schoolbeheerders en de directeur onderaan de beheerzijbalk "Hulp nodig? Mail support". Zonder geldige waarde is er geen link. Op productie is dat support@kademe.online. Nieuwe meldingen gaan naar hetzelfde adres (zie 14a).
 - Verantwoordelijke voor technische meldingen: Muhammet (kanaal e-mail). Een losse cursusvraag is een supportmelding; bij herhaling voor meerdere gebruikers of een bevestigde fout wordt het een technisch incident.
-- De Railway-healthcheck op `/api/health`, het instellen van `SUPPORT_EMAIL` en een uptime-monitor met e-mail zijn nog niet gedaan; dat gebeurt alleen met toestemming van Muhammet.
+- De Railway-healthcheck op `/api/health` en een uptime-monitor met e-mail zijn nog niet gedaan; dat gebeurt alleen met toestemming van Muhammet.
 
 ## 12b. Privacy en cookies (#167)
 
@@ -363,6 +363,7 @@ Leraren, schoolbeheerders, de directeur en de platformbeheerder kunnen binnen Ka
 - **Wie ziet wat** (sinds v1.5.4, besluit Muhammet 22 december 2026; vervangt de regel van v1.1.8): **leraren en schoolbeheerders** openen alleen hun **eigen** meldingen, met status, tijdlijn en de antwoorden van de platformbeheerder. Een melding van een collega bestaat voor hen niet ("niet gevonden"). De **directeur** leest alle meldingen van de eigen school (recht `VIEW_SCHOOL_FEEDBACK`, alleen lezen), de **platformbeheerder** alles. Niemand van de school ziet **prioriteit**, epic of interne notities.
 - **Beoordelen (triage)**: alleen de **platformbeheerder**, in één wachtrij voor alle scholen: status, prioriteit en categorie wijzigen, meldingen (ook in bulk) aan een epic koppelen, als duplicaat markeren en interne notities schrijven. Dat gebeurt op de pagina **Wachtrij meldingen** (`/feedback`, link in de zijbalk van het beheer, alleen voor de platformbeheerder): tellers, filters, sorteren, epics met voortgang, bulkacties voor maximaal 100 meldingen en een dialoog per melding. Een melding kan daar ook definitief verwijderd worden.
 - **Categorieën**: Bug, Nieuwe feature, Wijziging bestaande feature, UX/verbetering, Vraag, Fout in lesinhoud (gekoppeld aan een les van de eigen school). Bij een bug: stappen om te reproduceren, wat je verwachtte en wat er gebeurde.
+- **Mail bij een nieuwe melding** (sinds v2.0.33, besluit Muhammet 29 december 2026): elke nieuwe melding stuurt een mail naar het supportadres (`SUPPORT_EMAIL`). Daarin staan het nummer, het soort melding, de school en een link naar de wachtrij. Titel, beschrijving, naam van de indiener en screenshots staan er niet in, want die kunnen persoonsgegevens bevatten. Reacties sturen geen mail. Lukt de mail niet, dan staat de melding gewoon in de wachtrij.
 - **Statussen**: Nieuw → In beoordeling → Gepland → In uitvoering → Opgeleverd, plus Afgewezen en Duplicaat. Opgeleverd, Afgewezen en Duplicaat gelden als **afgesloten**. Een duplicaat verwijst naar het origineel; wordt het origineel later verwijderd, dan blijft de melding duplicaat.
 - **Prioriteit**: Laag, Normaal, Hoog, Dringend; alleen de platformbeheerder zet en ziet ze.
 - **Nummer**: elke melding krijgt een volgnummer, getoond als KD-0001.
@@ -408,5 +409,5 @@ Ideeën voor later staan in `docs/IDEEEN.md`. Dit ontbreekt nog of staat nog nie
 - Een hele school definitief wissen.
 - Dagelijkse geplande opruimtaak voor het auditlog op Railway.
 - Dagelijkse geplande opruimtaak voor de bewaartermijnen (`pnpm db:retention-cleanup`) op Railway.
-- Railway-healthcheck op `/api/health`, uptime-monitor en `SUPPORT_EMAIL` op de hosting.
+- Railway-healthcheck op `/api/health`, uptime-monitor op de hosting.
 - Video uploaden: gebouwd, maar uitgezet tijdens de pilot (zie 5.3).

@@ -2,7 +2,7 @@
 
 ## Verantwoordelijke en kanaal
 - Operationele eigenaar: Muhammet Cin (platformbeheerder). Meldingskanaal: e-mail.
-- Supportcontact in de app: zet `SUPPORT_EMAIL` op de LMS-dienst. Leraren, schoolbeheerders en de directeur zien dan onderaan de beheerzijbalk "Hulp nodig? Mail support" (NL/TR), met de versie in het onderwerp. Zonder geldige waarde verschijnt er geen link.
+- Supportcontact in de app: zet `SUPPORT_EMAIL` op de LMS-dienst. Leraren, schoolbeheerders en de directeur zien dan onderaan de beheerzijbalk "Hulp nodig? Mail support" (NL/TR), met de versie in het onderwerp. Zonder geldige waarde verschijnt er geen link. Elke nieuwe melding stuurt ook een mail naar dit adres (via Brevo).
 - Een individuele cursusvraag (bijvoorbeeld een ontbrekende toewijzing) is een supportmelding. Escaleer naar een technisch incident bij herhaling voor meerdere gebruikers of een bevestigde fout in de applicatie.
 
 ## Gezondheidscontrole
