@@ -503,8 +503,8 @@ export type EmployeeProfileSummary = {
   courses: Array<{ id: string; title: string; completed: number; total: number }>;
 };
 
-export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = false, summary = null }: {
-  employeeId: string; actorRole: EmployeeProfile["role"]; platformAdmin?: boolean; summary?: EmployeeProfileSummary | null;
+export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = false, twoFactorOn = false, summary = null }: {
+  employeeId: string; actorRole: EmployeeProfile["role"]; platformAdmin?: boolean; twoFactorOn?: boolean; summary?: EmployeeProfileSummary | null;
 }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
@@ -526,6 +526,9 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
   const [accessError, setAccessError] = useState<string | null>(null);
   const [invitationPending, setInvitationPending] = useState(false);
   const [resetPending, setResetPending] = useState(false);
+  const [confirmingTwoFactor, setConfirmingTwoFactor] = useState(false);
+  const [twoFactorPending, setTwoFactorPending] = useState(false);
+  const [twoFactorError, setTwoFactorError] = useState<string | null>(null);
   const invitationPendingRef = useRef(false);
   const [invitationError, setInvitationError] = useState<string | null>(null);
 
@@ -633,6 +636,36 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
       setInvitationError(t("De herstellink kon niet worden verstuurd. Probeer het later opnieuw.", "Sıfırlama bağlantısı gönderilemedi. Daha sonra tekrar dene."));
     } finally {
       setResetPending(false);
+    }
+  }
+
+  /** v2.0.38: telefoon en reservecodes kwijt; alleen de platformbeheerder. */
+  async function resetTwoFactor() {
+    if (!profile || twoFactorPending) return;
+    setTwoFactorPending(true);
+    setTwoFactorError(null);
+    try {
+      const response = await tenantFetch(`${employeesEndpoint}/${encodeURIComponent(profile.id)}/two-factor-reset`, {
+        method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}",
+      });
+      if (response.status === 401) {
+        redirectForSession(router);
+        return;
+      }
+      if (!response.ok) {
+        setTwoFactorError(employeeApiErrorMessage(response.status, await readResponseBody(response), language));
+        return;
+      }
+      setConfirmingTwoFactor(false);
+      router.refresh();
+      announceCourseBuilderToast({
+        title: t("Tweestapslogin teruggezet", "İki adımlı giriş sıfırlandı"),
+        message: t("Bij de volgende aanmelding stelt deze persoon ze opnieuw in.", "Bu kişi bir sonraki girişte yeniden ayarlayacak."),
+      });
+    } catch {
+      setTwoFactorError(t("Terugzetten lukte niet. Controleer je verbinding en probeer opnieuw.", "Sıfırlanamadı. Bağlantını kontrol edip tekrar dene."));
+    } finally {
+      setTwoFactorPending(false);
     }
   }
 
@@ -778,6 +811,7 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
               danger={profile.active ? <button type="button" disabled={accessPending !== null} onClick={() => openAccessConfirmation("deactivate")}><UiIcon name="pause" />{t("Deactiveren…", "Devre dışı bırak…")}</button> : undefined}>
               {profile.active && (actorRole === "OWNER" ? profile.role !== "OWNER" : actorRole === "ADMIN" && (profile.role === "MEMBER" || profile.role === "COACH"))
                 ? <button type="button" onClick={() => void sendPasswordReset()} disabled={resetPending}><UiIcon name="link" />{resetPending ? t("Versturen…", "Gönderiliyor…") : t("Herstellink sturen", "Sıfırlama bağlantısı gönder")}</button> : null}
+              {twoFactorOn ? <button type="button" onClick={() => { setTwoFactorError(null); setConfirmingTwoFactor(true); }}><UiIcon name="lock" />{t("Tweestapslogin terugzetten…", "İki adımlı girişi sıfırla…")}</button> : null}
               <a href={`/api/organizations/employees/${profile.id}/export`} download><UiIcon name="download" />{t("Gegevens downloaden", "Verileri indir")}</a>
             </KMoreMenu>
           ) : null}
@@ -886,6 +920,24 @@ export function EmployeeProfilePage({ employeeId, actorRole, platformAdmin = fal
             </div>
           </form>
         ) : null}
+      </CourseBuilderDialog>
+
+      <CourseBuilderDialog
+        open={confirmingTwoFactor}
+        title={t("Tweestapslogin terugzetten?", "İki adımlı giriş sıfırlansın mı?")}
+        description={t(`Doe dit alleen als ${displayName} de telefoon en de reservecodes kwijt is. Controleer eerst of de vraag echt van deze persoon komt, bijvoorbeeld door te bellen. Alle toestellen worden afgemeld.`,
+          `Bunu yalnızca ${displayName} telefonunu ve yedek kodlarını kaybettiyse yap. Önce isteğin gerçekten bu kişiden geldiğini kontrol et, örneğin arayarak. Tüm cihazlarda oturum kapanır.`)}
+        size="confirmation"
+        pending={twoFactorPending}
+        onClose={() => setConfirmingTwoFactor(false)}
+      >
+        <div className="employee-confirmation">
+          {twoFactorError ? <p className="error-message" role="alert">{twoFactorError}</p> : null}
+          <div className="form-actions">
+            <button className="secondary-action" type="button" disabled={twoFactorPending} onClick={() => setConfirmingTwoFactor(false)}>{t("Annuleren", "İptal")}</button>
+            <button className="destructive-action" type="button" disabled={twoFactorPending} onClick={() => void resetTwoFactor()}>{twoFactorPending ? t("Terugzetten…", "Sıfırlanıyor…") : t("Terugzetten", "Sıfırla")}</button>
+          </div>
+        </div>
       </CourseBuilderDialog>
 
       <CourseBuilderDialog

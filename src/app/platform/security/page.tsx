@@ -10,7 +10,6 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { requirePrivacyConsent } from "@/lib/privacy-consent-server";
 import { getTwoFactorStore } from "@/lib/two-factor-server";
 import "../../admin/dashboard.css";
-import "./security.css";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -43,7 +42,8 @@ export default async function PlatformSecurityPage() {
       <KCrumbs label={t("Kruimelpad", "Konum")} items={[{ label: t("Start", "Başlangıç"), href: "/platform" }, { label: t("Tweestapslogin", "İki adımlı giriş") }]} />
       <KPageHeader eyebrow={t("Platform", "Platform")} title={t("Tweestapslogin", "İki adımlı giriş")}
         description={t("Jij kunt bij alle scholen. Met een code van je telefoon komt niemand binnen die alleen je wachtwoord kent.",
-          "Tüm okullara erişebiliyorsun. Telefonundaki kod sayesinde sadece parolanı bilen biri giriş yapamaz.")} />
+          "Tüm okullara erişebiliyorsun. Telefonundaki kod sayesinde sadece parolanı bilen biri giriş yapamaz.")
+          + (enabledOn ? "" : t(" Zet hem aan vóór de eerste echte leerling in Kademe staat.", " İlk gerçek öğrenci Kademe'ye eklenmeden önce aç."))} />
       <TwoFactorSettings enabledOn={enabledOn} recoveryCodesLeft={status.recoveryCodesLeft} />
     </div>
   );

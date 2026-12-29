@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   base32Encode, createRecoveryCodes, decryptTwoFactorSecret, encryptTwoFactorSecret, matchTotp, otpauthUri, parseTwoFactorCode, totpCode, totpStep, twoFactorKey,
+  isTwoFactorRequiredForSchool,
 } from "../src/lib/two-factor-core.ts";
 
 const secret = Buffer.from("12345678901234567890");
@@ -29,6 +30,11 @@ test("codes are read with spaces and dashes; recovery codes only leave as hashes
   assert.match(codes[0]!, /^[A-Z2-7]{5}-[A-Z2-7]{5}$/);
   assert.deepEqual(parseTwoFactorCode(codes[0]!.toLowerCase()), { kind: "recovery", hash: hashes[0] });
   for (const value of [null, 123456, "", "12345", "1234567", "x".repeat(41)]) assert.equal(parseTwoFactorCode(value), null);
+});
+
+test("a school without a choice requires the second step only in production", () => {
+  const cases: [boolean | null, boolean, boolean][] = [[null, true, true], [null, false, false], [false, true, false], [true, false, true]];
+  for (const [choice, production, expected] of cases) assert.equal(isTwoFactorRequiredForSchool(choice, production), expected);
 });
 
 test("the stored secret is encrypted for one user and one key", () => {

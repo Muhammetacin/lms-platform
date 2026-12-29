@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useInterfaceLanguage } from "@/components/interface-language";
+import "./two-factor-settings.css";
 import { UiIcon } from "@/components/ui-icon";
 import { interfaceText } from "@/lib/interface-language";
 
@@ -21,7 +22,11 @@ function QrCode({ rows, label }: { rows: string[]; label: string }) {
 }
 
 /** LMS-189 (#268): aanzetten in drie stappen (wachtwoord, code scannen, reservecodes bewaren) of uitzetten. */
-export function TwoFactorSettings({ enabledOn, recoveryCodesLeft }: { enabledOn: string | null; recoveryCodesLeft: number }) {
+export function TwoFactorSettings({ enabledOn, recoveryCodesLeft, doneHref }: {
+  enabledOn: string | null; recoveryCodesLeft: number;
+  /** v2.0.38: verplicht instellen vóór je verder kunt; na het bewaren van de codes ga je hierheen. */
+  doneHref?: string;
+}) {
   const t = interfaceText(useInterfaceLanguage());
   const router = useRouter();
   const [setup, setSetup] = useState<Setup | null>(null);
@@ -51,7 +56,7 @@ export function TwoFactorSettings({ enabledOn, recoveryCodesLeft }: { enabledOn:
     setPending(true);
     setError("");
     try {
-      const response = await fetch("/api/platform/two-factor", {
+      const response = await fetch("/api/auth/two-factor", {
         method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
         body: JSON.stringify({ action, ...Object.fromEntries(values) }),
       });
@@ -90,7 +95,7 @@ export function TwoFactorSettings({ enabledOn, recoveryCodesLeft }: { enabledOn:
         <p>{t("Is je telefoon kwijt of stuk, dan kom je met een van deze codes toch binnen. Elke code werkt één keer. Je ziet ze alleen nu: schrijf ze op of zet ze in je wachtwoordbeheerder.",
           "Telefonun kaybolur veya bozulursa bu kodlardan biriyle yine giriş yapabilirsin. Her kod bir kez çalışır. Onları yalnızca şimdi görüyorsun: bir yere yaz veya parola yöneticine kaydet.")}</p>
         <ul className="security-codes">{codes!.map((code) => <li key={code}><code>{code}</code></li>)}</ul>
-        <button type="button" className="primary-action" onClick={() => { setCodes(null); router.refresh(); }}>{t("Ik heb ze bewaard", "Kaydettim")}</button>
+        <button type="button" className="primary-action" onClick={() => { if (doneHref) router.replace(doneHref); else setCodes(null); router.refresh(); }}>{t("Ik heb ze bewaard", "Kaydettim")}</button>
       </section>
     );
   }
@@ -140,8 +145,8 @@ export function TwoFactorSettings({ enabledOn, recoveryCodesLeft }: { enabledOn:
   return (
     <section className="k-card security-card" aria-labelledby="security-title">
       <h2 id="security-title" ref={heading} tabIndex={-1}>{t("Tweestapslogin staat uit", "İki adımlı giriş kapalı")}</h2>
-      <p>{t("Zet hem aan vóór de eerste echte leerling in Kademe staat. Je hebt je telefoon nodig; het duurt twee minuten. Andere toestellen waarop je bent aangemeld, worden afgemeld.",
-        "İlk gerçek öğrenci Kademe'ye eklenmeden önce aç. Telefonuna ihtiyacın var; iki dakika sürer. Giriş yaptığın diğer cihazlarda oturumun kapanır.")}</p>
+      <p>{t("Je hebt je telefoon nodig; het duurt twee minuten. Andere toestellen waarop je bent aangemeld, worden afgemeld.",
+        "Telefonuna ihtiyacın var; iki dakika sürer. Giriş yaptığın diğer cihazlarda oturumun kapanır.")}</p>
       <form className="security-form" onSubmit={(event) => send(event, "start")}>
         {passwordField}
         {errorLine}

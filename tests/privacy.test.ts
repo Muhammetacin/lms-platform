@@ -10,7 +10,7 @@ import { interfaceModeCookie, interfaceThemeCookie } from "../src/lib/interface-
 const listed = privacyCookies.map(({ name }) => name);
 
 test("the cookie table lists every cookie the code sets", () => {
-  for (const name of ["__Host-lms_session", organizationSelectionCookie, interfaceLanguageCookie, interfaceThemeCookie, interfaceModeCookie]) {
+  for (const name of ["__Host-lms_session", "__Host-lms_device", organizationSelectionCookie, interfaceLanguageCookie, interfaceThemeCookie, interfaceModeCookie]) {
     assert.ok(listed.includes(name as never), name);
   }
 });

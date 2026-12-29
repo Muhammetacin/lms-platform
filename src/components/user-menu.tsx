@@ -17,7 +17,7 @@ import { interfaceText } from "@/lib/interface-language";
  * `relatedTarget`; Safari (iPhone/iPad) geeft een aangetikte knop geen focus, waardoor het
  * menu dichtklapte vóór de tik aankwam en taal/kleur/modus niet te kiezen waren.
  */
-export function UserMenu({ name, detail }: { name?: string | null; detail?: ReactNode }) {
+export function UserMenu({ name, detail, securityHref }: { name?: string | null; detail?: ReactNode; securityHref?: string }) {
   const language = useInterfaceLanguage();
   const t = interfaceText(language);
   const menu = useRef<HTMLDetailsElement>(null);
@@ -44,7 +44,7 @@ export function UserMenu({ name, detail }: { name?: string | null; detail?: Reac
         <span className="user-menu-caret" aria-hidden="true" />
       </summary>
       <div className="user-menu-panel" popover="manual">
-        <UserMenuSettings />
+        <UserMenuSettings securityHref={securityHref} />
       </div>
     </details>
   );
@@ -54,7 +54,7 @@ export function UserMenu({ name, detail }: { name?: string | null; detail?: Reac
  * Taal, kleur, weergave, privacy en Uitloggen. Staat in het gebruikersmenu en, op een
  * telefoon, onderaan het schermvullende menu.
  */
-export function UserMenuSettings() {
+export function UserMenuSettings({ securityHref }: { /** Tweestapslogin: alleen voor wie ze kan instellen. */ securityHref?: string }) {
   const t = interfaceText(useInterfaceLanguage());
   return (
     <>
@@ -71,6 +71,7 @@ export function UserMenuSettings() {
         <ModeOptions />
       </div>
       <hr className="user-menu-separator" />
+      {securityHref ? <a className="user-menu-link" href={securityHref}>{t("Tweestapslogin", "İki adımlı giriş")}</a> : null}
       <a className="user-menu-link" href="/privacy">{t("Privacy en cookies", "Gizlilik ve çerezler")}</a>
       <LogoutButton />
     </>
@@ -82,7 +83,7 @@ export function UserMenuSettings() {
  * Uitloggen. v1.3.6: op een telefoon is dit de enige plek; het gebruikersmenu in de kop is
  * daar weg. Boven 640 px verborgen (dan staat alles in het gebruikersmenu).
  */
-export function MobileMenuSettings({ name, detail }: { name?: string | null; detail?: ReactNode }) {
+export function MobileMenuSettings({ name, detail, securityHref }: { name?: string | null; detail?: ReactNode; securityHref?: string }) {
   const t = interfaceText(useInterfaceLanguage());
   const label = name?.trim() || t("Mijn account", "Hesabım");
   return (
@@ -94,7 +95,7 @@ export function MobileMenuSettings({ name, detail }: { name?: string | null; det
           {detail ? <span className="user-menu-detail">{detail}</span> : null}
         </span>
       </div>
-      <UserMenuSettings />
+      <UserMenuSettings securityHref={securityHref} />
     </div>
   );
 }

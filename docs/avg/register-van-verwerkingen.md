@@ -19,7 +19,7 @@
 | 10 | Inlogbeveiliging | Iedereen die inlogt | Hash van e-mail en IP-adres, aantal pogingen | 5 minuten | Railway |
 | 11 | Bevestiging privacyverklaring | Iedereen die zich aanmeldt | Versie (datum) van de verklaring en tijdstip van bevestigen | Zolang het account bestaat | Railway |
 | 12 | Klasboek (als de school het gebruikt) | Leerlingen; leraren (wie het invulde) | Aanwezig, te laat, gewettigd of ongewettigd afwezig per les, met een korte opmerking; lesnotitie en huiswerk van de klas | Zolang de leerling actief is; 12 maanden na deactiveren verwijderd | Railway |
-| 13 | Tweestapslogin | Platformbeheerder | Versleutelde sleutel van de app, gehashte reservecodes | Tot uitzetten | Railway |
+| 13 | Tweestapslogin | Platformbeheerder, directeurs, schoolbeheerders | Versleutelde sleutel van de app, gehashte reservecodes, onthouden toestellen (alleen een hash) | Tot uitzetten; een onthouden toestel 7 dagen | Railway |
 
 > **Let op:** de bewaartermijnen zijn gebouwd, maar het dagelijks wissen staat nog niet ingepland op de hosting. Zet dat aan vóór de start met echte leerlingen, anders kloppen de termijnen hierboven niet.
 

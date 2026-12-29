@@ -20,8 +20,18 @@ export default async function AdminEmployeeProfilePage({
 }) {
   const [{ employeeId }, access] = await Promise.all([params, getAdminPortalAccess()]);
   if (access.kind !== "allowed") return null;
+  const platformAdmin = access.profile.platformAdmin === true;
   return <EmployeeProfilePage employeeId={employeeId} actorRole={access.tenant.role}
-    platformAdmin={access.profile.platformAdmin === true} summary={await summaryFor(access.tenant.organizationId, access.tenant.role, employeeId)} />;
+    platformAdmin={platformAdmin} twoFactorOn={platformAdmin && await hasTwoFactor(access.tenant.organizationId, employeeId)} summary={await summaryFor(access.tenant.organizationId, access.tenant.role, employeeId)} />;
+}
+
+/** v2.0.38: alleen de platformbeheerder kan de tweestapslogin van iemand terugzetten. */
+async function hasTwoFactor(organizationId: string, employeeId: string) {
+  if (!isEmployeeId(employeeId)) return false;
+  const { db } = await import("@/lib/db");
+  return await db.organizationMembership.count({
+    where: { id: employeeId, organizationId, user: { platformAdmin: false, twoFactorCredential: { is: { enabledAt: { not: null } } } } },
+  }).catch(() => 0) > 0;
 }
 
 /**

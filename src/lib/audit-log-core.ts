@@ -27,7 +27,7 @@ export function auditRetentionCutoff(now: Date, retentionDays: number): Date {
 
 export const auditActions = [
   "EMPLOYEE_CREATED", "EMPLOYEE_UPDATED", "EMPLOYEE_DEACTIVATED", "EMPLOYEE_REACTIVATED", "EMPLOYEE_DELETED",
-  "EMPLOYEE_DATA_EXPORTED", "PASSWORD_RESET_SENT", "PASSWORD_RESET_COMPLETED", "EMPLOYEE_RETENTION_DELETED",
+  "EMPLOYEE_DATA_EXPORTED", "PASSWORD_RESET_SENT", "PASSWORD_RESET_COMPLETED", "TWO_FACTOR_RESET", "TWO_FACTOR_REQUIRED_ENABLED", "TWO_FACTOR_REQUIRED_DISABLED", "EMPLOYEE_RETENTION_DELETED",
   "EMPLOYEE_ROLE_UPDATED", "EMPLOYEES_IMPORTED", "INVITATION_CREATED", "INVITATION_ACTIVATED",
   "TEAM_CREATED", "TEAM_UPDATED", "TEAM_DELETED", "TEAM_MEMBER_ADDED", "TEAM_MEMBER_REMOVED",
   "COURSE_MEMBER_GRANTED", "COURSE_MEMBER_REVOKED", "COURSE_TEAM_GRANTED", "COURSE_TEAM_REVOKED",
@@ -57,6 +57,9 @@ export function auditActionLabel(action: AuditAction, language: InterfaceLanguag
     EMPLOYEE_DATA_EXPORTED: t("Gegevens gedownload (inzageverzoek)", "Veriler indirildi (erişim talebi)"),
     PASSWORD_RESET_SENT: t("Herstellink voor wachtwoord verstuurd", "Parola sıfırlama bağlantısı gönderildi"),
     PASSWORD_RESET_COMPLETED: t("Wachtwoord hersteld", "Parola sıfırlandı"),
+    TWO_FACTOR_RESET: t("Tweestapslogin teruggezet", "İki adımlı giriş sıfırlandı"),
+    TWO_FACTOR_REQUIRED_ENABLED: t("Tweestapslogin verplicht gemaakt", "İki adımlı giriş zorunlu yapıldı"),
+    TWO_FACTOR_REQUIRED_DISABLED: t("Tweestapslogin niet meer verplicht", "İki adımlı giriş artık zorunlu değil"),
     EMPLOYEE_RETENTION_DELETED: t("Automatisch verwijderd (12 maanden inactief)", "Otomatik silindi (12 ay etkin değil)"),
     EMPLOYEE_ROLE_UPDATED: t("Rol gewijzigd", "Rol değiştirildi"),
     EMPLOYEES_IMPORTED: t("Leerlingen geïmporteerd", "Öğrenciler içe aktarıldı"),
@@ -107,7 +110,7 @@ export type AuditCategory = "members" | "privacy" | "classes" | "courses" | "bad
 
 export function auditActionCategory(action: AuditAction): AuditCategory {
   if (action === "EMPLOYEE_DATA_EXPORTED" || action === "ORGANIZATION_DATA_EXPORTED" || action === "EMPLOYEE_RETENTION_DELETED") return "privacy";
-  if (action.startsWith("EMPLOYEE") || action.startsWith("INVITATION") || action.startsWith("PASSWORD")) return "members";
+  if (action.startsWith("EMPLOYEE") || action.startsWith("INVITATION") || action.startsWith("PASSWORD") || action === "TWO_FACTOR_RESET") return "members";
   if (action.startsWith("TEAM")) return "classes";
   if (action.startsWith("COURSE") || action.startsWith("LESSON") || action.startsWith("MODULE")) return "courses";
   if (action.startsWith("CLASS_BADGE")) return "badges";
