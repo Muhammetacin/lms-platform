@@ -228,13 +228,15 @@ jobs:
             os: ubuntu-latest
             engines: chromium firefox
             projects: --project=chrome --project=edge --project=firefox --project=android
-          - name: Safari, iPhone, iPad
-            # Intel-Mac: voor de arm64-Macs (macos-latest) had GitHub op 26-12-2026 urenlang geen plaats.
-            os: macos-15-intel
-            engines: chromium webkit
-            projects: --project=safari --project=iphone --project=ipad
+          # Intel-Mac: voor de arm64-Macs (macos-latest) had GitHub op 26-12-2026 urenlang geen plaats.
+          - { name: Safari op de Mac, os: macos-15-intel, engines: chromium webkit, projects: --project=safari }
+          - { name: iPhone op de Mac, os: macos-15-intel, engines: chromium webkit, projects: --project=iphone }
+          - { name: iPad op de Mac, os: macos-15-intel, engines: chromium webkit, projects: --project=ipad }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     env:
       VISUAL_DATABASE_URL: postgresql://lms_app@127.0.0.1:5433/lms_platform_browsers?schema=public
       VISUAL_BASE_URL: https://127.0.0.1:3200
@@ -251,7 +253,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: pnpm
+          # Alleen main vult een cache die andere PR's zien, en daar draait geen Mac.
+          cache: ${{ runner.os == 'Linux' && 'pnpm' || '' }}
 
       - name: Start PostgreSQL (services bestaan niet op macOS)
         run: |
@@ -281,12 +284,32 @@ jobs:
           DATABASE_URL: ${{ env.VISUAL_DATABASE_URL }}
 
       - name: Build the app
-        run: pnpm build
+        if: runner.os == 'Linux'
+        run: pnpm build && tar -czf app-build.tgz --exclude=.next/cache .next public/pdfjs
         env:
           NEXT_PUBLIC_APP_URL: ${{ env.VISUAL_BASE_URL }}
 
+      - name: Share the build with the Macs
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-build
+          path: app-build.tgz
+          overwrite: true
+          retention-days: 1
+
       - name: Install browsers
-        run: pnpm exec playwright install --with-deps ${{ matrix.engines }}
+        run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.engines }}
+
+      # Bouwen duurt op een Mac 2,5 minuut; de Linux-job hiernaast is klaar voordat de Mac hier aankomt.
+      - name: Take over the build from Linux
+        if: runner.os == 'macOS'
+        timeout-minutes: 10
+        run: |
+          until gh run download "$GITHUB_RUN_ID" --name app-build; do sleep 5; done
+          tar -xzf app-build.tgz
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Test every page and action
         run: pnpm test:browsers ${{ matrix.projects }}
@@ -295,12 +318,20 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: browsers-${{ matrix.os }}-${{ github.run_id }}
+          name: browsers-${{ matrix.name }}-${{ github.run_id }}
           path: |
             playwright-browsers-report/
             browsers-test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  browsers-result:
+    name: Alle browsers (Safari, iPhone, iPad)
+    if: always() && github.event_name == 'pull_request'
+    needs: browsers
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.browsers.result }}" = success
 
   website:
     name: Website (volledige controle)

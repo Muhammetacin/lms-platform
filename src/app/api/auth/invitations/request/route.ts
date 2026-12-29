@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   const delivery = employeeInvitationDelivery([await readInterfaceLanguage()]);
   if (!appUrl || !delivery.available) return activationUnavailable();
   try {
-    const keys = loginRateLimitKeys(request.headers, email.toLowerCase(), {
+    const keys = loginRateLimitKeys(request.headers, email, {
       production: process.env.NODE_ENV === "production",
       secret: process.env.LOGIN_RATE_LIMIT_SECRET,
       trustedHeader: process.env.LOGIN_TRUSTED_CLIENT_IP_HEADER,

@@ -295,7 +295,7 @@ test("strict validation rejects malformed emails, names, roles, IDs and payloads
   for (const value of [null, [], {}, { email: "bad", name: "Valid Name" }, { email: "x".repeat(250) + "@example.com", name: "Valid Name" }, { email: "valid@example.com", name: " " }, { email: "valid@example.com", name: "Bad\u0000Name" }, { email: "valid@example.com", name: "Valid Name", role: "OWNER" }]) {
     assert.equal(parseEmployeeCreate(value), null);
   }
-  assert.deepEqual(parseEmployeeCreate({ email: "  Valid@example.com ", name: " Valid Name " }), { email: "Valid@example.com", name: "Valid Name" });
+  assert.deepEqual(parseEmployeeCreate({ email: "  Valid@example.com ", name: " Valid Name " }), { email: "valid@example.com", name: "Valid Name" });
   for (const value of [null, [], {}, { name: "x" }, { name: "Valid Name", active: false }, { name: "Valid\u0000Name" }]) assert.equal(parseEmployeeUpdate(value), null);
   assert.deepEqual(parseEmployeeUpdate({ name: " Updated Name " }), { name: "Updated Name" });
 });

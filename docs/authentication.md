@@ -21,7 +21,7 @@ Authentication is exposed through same-origin JSON `POST /api/auth/login` and `P
 
 `PasswordCredential` stores one password hash per user, separate from the user profile. Hashes use Node.js `scrypt` with `N=32768`, `r=8`, `p=1`, a random 16-byte salt, a 64-byte derived key, and a 64 MiB maximum-memory setting. The encoded format identifies the version and parameters. Verification compares derived keys with `timingSafeEqual`. New passwords must contain at least 12 Unicode code points and no more than 1024 UTF-8 bytes; passwords are not trimmed or normalized. This is password hashing, not a general-purpose SHA-256 password digest.
 
-Login trims surrounding email whitespace and preserves the remaining casing. Email lookup is an exact match, consistent with the existing `User.email` unique constraint. The app does not lowercase addresses; users must sign in with the stored casing. This behavior is deliberate until a migration defines case-insensitive uniqueness and canonicalization together.
+Every address is trimmed and lowercased before it is stored or looked up (v2.0.40), so capitals make no difference at sign-in, activation, password reset or import. Lookup is an exact match on the lowercase value. See `docs/database.md` for existing accounts.
 
 Passwords are accepted only by the server-side login handler and password-hashing helper. They are not logged, returned, or included in errors. Missing accounts use a fixed dummy scrypt hash so unknown-account and wrong-password paths perform the same KDF and both return `401 {"error":"invalid_credentials"}`. Malformed input returns a generic `400`; unexpected storage/crypto failures return a generic `503` and log only a static message plus the operation name, without exception text or request data.
 

@@ -111,7 +111,7 @@ test("CSV values reuse employee and profile normalization rules", () => {
   assert.deepEqual(parsed.errors, []);
   assert.deepEqual(parsed.rows[0], {
     row: 2,
-    email: "Case@example.com",
+    email: "case@example.com",
     name: "Employee Name",
     jobTitle: "Engineer",
     department: null,
@@ -147,10 +147,14 @@ test("duplicate emails and employee numbers reject every matching CSV row", () =
     { row: 4, field: "employeeNumber", code: "duplicate_employee_number" },
   ]);
 
-  const caseDistinct = parseEmployeeImportCsv(
+  // v2.0.40: capitals make no difference in an address, but they do in a number.
+  const caseVariant = parseEmployeeImportCsv(
     "email,name,employeeNumber\nA@example.com,First Name,emp-1\na@example.com,Second Name,EMP-1\n",
   );
-  assert.deepEqual(caseDistinct.errors, []);
+  assert.deepEqual(caseVariant.errors, [
+    { row: 2, field: "email", code: "duplicate_email" },
+    { row: 3, field: "email", code: "duplicate_email" },
+  ]);
 });
 
 test("headers are exact, case-sensitive, unique, and restricted to the supported fields", () => {

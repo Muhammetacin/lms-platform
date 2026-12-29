@@ -65,7 +65,7 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await editDialog.getByLabel("Groep").fill("Learning");
   await editDialog.getByLabel("Telefoon").fill("+32 2 555 01 23");
   await editDialog.getByLabel("Leerlingnummer").fill(`EMP-${suffix}`);
-  // v2.0.41: het statuslabel bleef hier geen pil (icoon boven de tekst, over de hele kolom).
+  // v2.0.43: het statuslabel bleef hier geen pil (icoon boven de tekst, over de hele kolom).
   await expect(editDialog.locator(".employee-readonly-fields .status-badge")).toHaveCSS("display", "flex");
   const profilePatch = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/profile"));
   await editDialog.getByRole("button", { name: "Profiel opslaan" }).click();
@@ -256,7 +256,7 @@ test("existing profile without an employee name can save other profile fields", 
   const initialProfile = await apiRequest(page, profilePath, "GET");
   expect((initialProfile.body as { profile: { employeeName: string | null } }).profile.employeeName).toBeNull();
 
-  // v2.0.41: een bestaand nummer blijft bewaard, ook al is het veld bij personeel niet zichtbaar.
+  // v2.0.43: een bestaand nummer blijft bewaard, ook al is het veld bij personeel niet zichtbaar.
   const hiddenNumber = `STAFF-${owner!.id.slice(0, 8)}`;
   expect((await apiRequest(page, profilePath, "PATCH", { employeeNumber: hiddenNumber })).status).toBe(200);
 
