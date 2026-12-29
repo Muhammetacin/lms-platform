@@ -4,6 +4,7 @@ import type {
   FeedbackStatus,
 } from "../generated/prisma/enums.ts";
 import { interfaceText, type InterfaceLanguage } from "./interface-language.ts";
+import { logFailure } from "./log-failure.ts";
 
 /** LMS-142 (#145): meldingen en tickets. Vaste regels die database, API en schermen delen. */
 
@@ -345,7 +346,7 @@ export function createFeedbackHandlers(dependencies: FeedbackDependencies) {
     } catch (error) {
       const access = dependencies.accessErrorStatus(error);
       if (access) return json({ error: access.code }, access.status);
-      console.error("Feedback request failed.");
+      logFailure("Feedback request failed.", error);
       return json({ error: "feedback_unavailable" }, 503);
     }
   }

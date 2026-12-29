@@ -8,6 +8,7 @@ import {
 import type { AiQuizLanguage } from "./ai-quiz-core.ts";
 import { isCourseId } from "./course-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /** LMS-132: generate a draft course outline (modules with text lessons) from a topic or a document. */
 
@@ -231,7 +232,7 @@ function errorResponse(error: unknown) {
   if (error instanceof AuthorizationError || error instanceof TenantContextError) {
     return json({ error: error.code }, error.status);
   }
-  console.error("AI course request could not be completed.");
+  logFailure("AI course request could not be completed.", error);
   return json({ error: "ai_unavailable" }, 503);
 }
 

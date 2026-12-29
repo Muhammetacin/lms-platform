@@ -1,6 +1,7 @@
 import { readJsonBody } from "./auth-core.ts";
 import type { TransactionalEmail } from "./email-delivery-core.ts";
 import { readSupportEmail } from "./support-contact.ts";
+import { logFailure } from "./log-failure.ts";
 
 /** Demo-aanvragen van de losse website (docs/website.md). Er wordt niets bewaard: de aanvraag gaat als mail naar Kademe. */
 export type DemoRequest = { name: string; school: string; email: string; phone: string; size: string; language: "tr" | "nl" };
@@ -97,8 +98,8 @@ export async function handleDemoRequest(request: Request, { settings, reserve, s
     // Pas "gelukt" zeggen als de mailprovider de aanvraag heeft aangenomen: er is geen andere kopie.
     await send(createDemoRequestEmail(demo, settings.recipient!));
     return new Response(null, { status: 204, headers: allowed });
-  } catch {
-    console.error("Demo request could not be delivered.");
+  } catch (error) {
+    logFailure("Demo request could not be delivered.", error);
     return answer("demo_unavailable", 503);
   }
 }

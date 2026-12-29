@@ -10,6 +10,7 @@ import { isCourseId } from "./course-core.ts";
 import { MAX_CROSSWORD_WORD_LENGTH, MIN_CROSSWORD_WORDS, MIN_CROSSWORD_WORD_LENGTH, crosswordLetters } from "./crossword-core.ts";
 import { parseQuizDefinition, quizQuestionLimit, quizQuestionTypes, type AuthorQuizQuestion, type QuizKind, type QuizQuestionType } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /** LMS-130: generate a quiz draft from the teacher's own lesson content. */
 
@@ -295,7 +296,7 @@ function errorResponse(error: unknown) {
   if (error instanceof AuthorizationError || error instanceof TenantContextError) {
     return json({ error: error.code }, error.status);
   }
-  console.error("AI quiz request could not be completed.");
+  logFailure("AI quiz request could not be completed.", error);
   return json({ error: "ai_unavailable" }, 503);
 }
 

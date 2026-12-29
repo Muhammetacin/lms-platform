@@ -7,6 +7,7 @@ import {
   AdminDataUnavailableView,
 } from "@/components/admin-portal-view";
 import { getAdminCourses, getAdminPortalAccess } from "@/lib/admin-portal-server";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   return { title: interfaceText(await readInterfaceLanguage())("Cursussen | Kademe", "Kurslar | Kademe") };
@@ -24,7 +25,8 @@ export default async function AdminCoursesPage() {
   let courses: Awaited<ReturnType<typeof getAdminCourses>>;
   try {
     courses = await getAdminCourses(access.tenant.organizationId);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/admin/courses" });
     return <AdminDataUnavailableView language={language} />;
   }
   return <AdminCourseListView language={language} courses={courses} />;

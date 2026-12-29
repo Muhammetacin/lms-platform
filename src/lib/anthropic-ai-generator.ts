@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { AiGeneratorError, type AiGenerator } from "./ai-generation-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /**
  * Claude-backed generator. Only course content and the teacher's options are sent;
@@ -30,6 +31,7 @@ export function createAnthropicAiGenerator({ apiKey, model }: { apiKey: string; 
         }).finalMessage();
       } catch (error) {
         if (error instanceof Anthropic.APIError || error instanceof Anthropic.AnthropicError) {
+          logFailure("AI provider request failed.", error);
           throw new AiGeneratorError("unavailable");
         }
         throw error;

@@ -26,6 +26,7 @@ import { lessonHref } from "@/lib/learner-lesson-path";
 import { levelProgress, levelRankName } from "@/lib/learner-xp-core";
 import "./courses.css";
 import "./home.css";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -242,7 +243,8 @@ export default async function LearnerPage() {
       (await getLearnerAwardProfileStore()).getHome(access.tenant),
       readClassWeek(access.tenant.organizationId, access.tenant.userId),
     ]);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn" });
     return <PortalAccessNotice reason="unavailable" />;
   }
 

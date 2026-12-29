@@ -9,6 +9,7 @@ import {
 } from "./course-preview-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type CourseBuilderData = {
   courseId: string;
@@ -73,5 +74,6 @@ export function builderPageAccessMessage(error: unknown): "login" | "denied" | "
     (error instanceof TenantContextError && ["no_organization_membership", "invalid_organization_context"].includes(error.code))
   ) return "denied";
 
+  logFailure("Page could not be loaded.", error);
   return "unavailable";
 }

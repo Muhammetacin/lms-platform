@@ -16,6 +16,7 @@ import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import { OwnPlayfulnessSetting, OwnRewardsSharedSetting } from "@/components/learning-settings";
 import { readLearnerLearningSettings } from "@/lib/learning-settings-server";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -42,7 +43,8 @@ export default async function LearnerProfilePage() {
       readLearnerLearningSettings(access.tenant.organizationId, access.tenant.userId),
       readCourseCoverOrder(access.tenant.organizationId),
     ]);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn/profile" });
     return <PortalAccessNotice reason="unavailable" />;
   }
   if (!profile) return <PortalAccessNotice reason="forbidden" />;

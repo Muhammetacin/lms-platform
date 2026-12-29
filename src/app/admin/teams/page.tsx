@@ -5,6 +5,7 @@ import { TeamOverview } from "@/components/team-management";
 import { can } from "@/lib/authorization";
 import { readSchoolLearningSettings } from "@/lib/learning-settings-server";
 import { getTenantContext } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -20,7 +21,8 @@ async function schoolSettings() {
     const tenant = await getTenantContext();
     if (!tenant || !await can(tenant.organizationId, "MANAGE_ORGANIZATION_SETTINGS")) return null;
     return await readSchoolLearningSettings(tenant.organizationId);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/admin/teams" });
     return null;
   }
 }

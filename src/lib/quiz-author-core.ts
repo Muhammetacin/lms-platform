@@ -2,6 +2,7 @@ import { AuthorizationError, type OrganizationPermission } from "./authorization
 import { isCourseId } from "./course-core.ts";
 import { parseQuizDefinition, parseQuizMinimumScore, parseQuizSettings, type AuthorQuizQuestion, type QuizSettings } from "./quiz-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type QuizAddress = { courseId: string; lessonId: string };
 export type AuthorQuiz = {
@@ -77,7 +78,7 @@ export function createQuizAuthorHandlers(dependencies: AuthorDependencies & {
         if (error instanceof AuthorizationError || error instanceof TenantContextError) {
           return json({ error: error.code }, error.status);
         }
-        console.error("Quiz configuration could not be saved.");
+        logFailure("Quiz configuration could not be saved.", error);
         return json({ error: "quiz_unavailable" }, 503);
       }
     },

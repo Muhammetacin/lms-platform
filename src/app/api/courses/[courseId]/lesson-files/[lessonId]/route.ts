@@ -9,6 +9,7 @@ import { uploadMediaType } from "@/lib/lesson-upload-validation";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { readUploadBody } from "@/lib/upload-body";
 import { uploadedMediaPolicy } from "@/lib/security-headers";
+import { logFailure } from "@/lib/log-failure";
 
 type Context = { params: Promise<{ courseId: string; lessonId: string }> };
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -24,7 +25,7 @@ async function withLesson({ params }: Context, run: (
     return await run(await requireTenantContext(), ids);
   } catch (error) {
     if (error instanceof TenantContextError || error instanceof AuthorizationError) return empty(error.status);
-    console.error("Lesson file request could not be completed.");
+    logFailure("Lesson file request could not be completed.", error);
     return empty(503);
   }
 }

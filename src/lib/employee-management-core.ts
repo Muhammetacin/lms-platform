@@ -4,6 +4,7 @@ import {
 } from "./authorization-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type Employee = {
   id: string;
@@ -146,7 +147,7 @@ function errorResponse(
   if (error instanceof EmployeeConflictError) return json({ error: "employee_already_exists" }, 409);
   if (error instanceof LastOwnerError) return json({ error: "last_owner_required" }, 409);
   if (logError) logError(operation);
-  else console.error("Employee management request could not be completed.", { operation });
+  else logFailure("Employee management request could not be completed.", error, { operation });
   return json({ error: "employee_management_unavailable" }, 503);
 }
 

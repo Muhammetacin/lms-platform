@@ -17,6 +17,7 @@ import { flattenLessons, lessonHref, lessonIcons, lessonPosition, lessonState, l
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import "../../courses.css";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -53,7 +54,8 @@ export default async function AssignedCoursePage({ params, searchParams }: {
       (await getLearnerCourseStore()).get(access.tenant, courseId),
       readCourseCoverOrder(access.tenant.organizationId),
     ]);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn/courses/[courseId]" });
     return <PortalAccessNotice reason="unavailable" />;
   }
   if (!course) notFound();

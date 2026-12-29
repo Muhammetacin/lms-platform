@@ -2,6 +2,7 @@ import { AuthorizationError, type OrganizationPermission } from "./authorization
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
 import { isTeamId } from "./team-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type TeamMember = {
   id: string;
@@ -91,7 +92,7 @@ function errorResponse(
     return error.target === "team" ? teamNotFound() : employeeNotFound();
   }
   if (logError) logError(operation);
-  else console.error("Team membership request could not be completed.", { operation });
+  else logFailure("Team membership request could not be completed.", error, { operation });
   return json({ error: "team_membership_unavailable" }, 503);
 }
 

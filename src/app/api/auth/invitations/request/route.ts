@@ -7,6 +7,7 @@ import { employeeInvitationDelivery } from "@/lib/employee-invitation-delivery";
 import { employeeInvitationStore } from "@/lib/employee-invitation-store";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { createLoginRateLimitStore, loginRateLimitKeys, LOGIN_RETRY_AFTER } from "@/lib/login-rate-limit";
+import { logFailure } from "@/lib/log-failure";
 
 const headers = { "Cache-Control": "no-store" };
 const ACTIVATION_SOURCE_LIMIT = 10;
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
     const { db } = await import("@/lib/db");
     const limiter = createLoginRateLimitStore(db);
     if (randomInt(32) === 0) {
-      await limiter.pruneExpired().catch(() => console.error("Activation rate limit cleanup failed."));
+      await limiter.pruneExpired().catch((error) => logFailure("Activation rate limit cleanup failed.", error));
     }
     // Apply the same limits whether or not the submitted address belongs to a user.
     if ((keys.source && !await limiter.reserve(keys.source, ACTIVATION_SOURCE_LIMIT))
@@ -61,13 +62,13 @@ export async function POST(request: Request) {
           membership.organizationId, membership.id, employeeInvitationStore, delivery, appUrl,
         );
         if (result.status === "delivery_failed") console.error("First sign-in email delivery failed.");
-      } catch {
-        console.error("First sign-in request could not be completed.");
+      } catch (error) {
+        logFailure("First sign-in request could not be completed.", error);
       }
     });
     return Response.json({ accepted: true }, { status: 202, headers });
-  } catch {
-    console.error("First sign-in request is unavailable.");
+  } catch (error) {
+    logFailure("First sign-in request is unavailable.", error);
     return activationUnavailable();
   }
 }

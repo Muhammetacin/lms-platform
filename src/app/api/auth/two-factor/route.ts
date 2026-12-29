@@ -5,6 +5,7 @@ import { authStore, getAuthenticatedUser, getSessionCookieName } from "@/lib/aut
 import { createLoginRateLimitStore, loginRateLimitKeys, LOGIN_RETRY_AFTER, TWO_FACTOR_LIMIT } from "@/lib/login-rate-limit";
 import { base32Encode, otpauthUri } from "@/lib/two-factor-core";
 import { getTwoFactorStore } from "@/lib/two-factor-server";
+import { logFailure } from "@/lib/log-failure";
 
 const json = (body: unknown, status = 200, headers = {}) => Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
 
@@ -70,8 +71,8 @@ export async function POST(request: Request) {
     await store.disable(user.id);
     await limiter.release(key, window);
     return json({ disabled: true });
-  } catch {
-    console.error("Two-factor request could not be completed.");
+  } catch (error) {
+    logFailure("Two-factor request could not be completed.", error);
     return json({ error: "unavailable" }, 503);
   }
 }

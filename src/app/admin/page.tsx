@@ -13,6 +13,7 @@ import { TeacherToDoTiles, TeacherToday } from "@/components/teacher-today";
 import { getTeacherWorkStore } from "@/lib/teacher-work-server";
 import { brusselsToday } from "@/lib/classbook-core";
 import "./dashboard.css";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   return { title: interfaceText(await readInterfaceLanguage())("Dashboard | Kademe", "Kontrol paneli | Kademe") };
@@ -39,7 +40,8 @@ export default async function AdminDashboardPage() {
     ]);
     counts = courseCounts;
     work = { toDo, today: sessions };
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/admin" });
     return <AdminDataUnavailableView language={language} />;
   }
   // v1.2.13: alleen de directeur (en de platformbeheerder als directeur) wijzigt de schoolnaam.

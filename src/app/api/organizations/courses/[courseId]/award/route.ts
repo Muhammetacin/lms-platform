@@ -5,6 +5,7 @@ import { parseCourseAwardSetting } from "@/lib/course-award-core";
 import { setCourseAwardKind } from "@/lib/course-award-prisma-store";
 import { isCourseId } from "@/lib/course-core";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -27,7 +28,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ cour
     if (error instanceof AuthorizationError || error instanceof TenantContextError) {
       return json({ error: error.code }, error.status);
     }
-    console.error("Course award setting could not be saved.");
+    logFailure("Course award setting could not be saved.", error);
     return json({ error: "course_award_unavailable" }, 503);
   }
 }

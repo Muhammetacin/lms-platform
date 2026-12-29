@@ -8,6 +8,7 @@ import { loadCoursePreview } from "@/lib/course-preview-core";
 import { coursePreviewStore } from "@/lib/course-preview-store";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { requirePrivacyConsent } from "@/lib/privacy-consent-server";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -26,7 +27,7 @@ export default async function CoursePreviewPage({
     organizationId = tenant.organizationId;
   } catch (error) {
     if (!(error instanceof AuthorizationError) && !(error instanceof TenantContextError)) {
-      console.error("Course preview authorization could not be completed.");
+      logFailure("Course preview authorization could not be completed.", error);
     }
     return <CoursePreviewUnavailable language={language} />;
   }
@@ -34,8 +35,8 @@ export default async function CoursePreviewPage({
   let result;
   try {
     result = await loadCoursePreview(coursePreviewStore, organizationId, courseId);
-  } catch {
-    console.error("Course preview page could not be loaded.");
+  } catch (error) {
+    logFailure("Course preview page could not be loaded.", error);
     return <CoursePreviewUnavailable language={language} />;
   }
 

@@ -8,6 +8,7 @@ import {
 } from "./learner-history-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type Course = {
   id: string;
@@ -120,7 +121,7 @@ function errorResponse(
     return json({ error: error.code }, error.status);
   }
   if (logError) logError(operation);
-  else console.error("Course request could not be completed.", { operation });
+  else logFailure("Course request could not be completed.", error, { operation });
   return json({ error: "course_management_unavailable" }, 503);
 }
 

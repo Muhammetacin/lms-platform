@@ -17,6 +17,7 @@ import {
   type FeedbackAttachmentInfo,
   type FeedbackContext,
 } from "./feedback-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /**
  * LMS-144 (#148): triage door de platformbeheerder, over alle scholen heen.
@@ -272,7 +273,7 @@ export function createFeedbackTriageHandlers(dependencies: FeedbackTriageDepende
     } catch (error) {
       const access = dependencies.accessErrorStatus(error);
       if (access) return json({ error: access.code }, access.status);
-      console.error("Feedback triage request failed.");
+      logFailure("Feedback triage request failed.", error);
       return json({ error: "feedback_unavailable" }, 503);
     }
   }

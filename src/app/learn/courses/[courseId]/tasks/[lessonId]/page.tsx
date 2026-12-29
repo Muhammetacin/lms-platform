@@ -15,6 +15,7 @@ import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import "@/components/quiz.css";
 import "../../../../courses.css";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,8 @@ export default async function LearnerTaskPage({ params }: { params: Promise<Task
       (await getCourseTaskStore()).getForLearner(access.tenant, address),
       (await getLearnerCourseStore()).get(access.tenant, address.courseId),
     ]);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn/courses/[courseId]/tasks/[lessonId]" });
     return <PortalAccessNotice reason="unavailable" />;
   }
   if (!task || !course) notFound();

@@ -19,6 +19,7 @@ import { getTenantContext } from "@/lib/tenant-context";
 import "../courses.css";
 import "../../classbook-shared.css";
 import "./klasboek.css";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -47,7 +48,8 @@ export default async function LearnerClassbookPage({ searchParams }: { searchPar
     const store = await getClassbookStore();
     enabled = await store.isEnabled(access.tenant.organizationId);
     if (enabled) week = await store.learnerWeek(access.tenant.organizationId, access.tenant.userId, range.start, range.end, today);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn/klasboek" });
     return <PortalAccessNotice reason="unavailable" />;
   }
   // Without the module the page does not exist for the school.

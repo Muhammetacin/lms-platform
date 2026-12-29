@@ -21,6 +21,7 @@ import { interfaceLocale, interfaceNumber, interfaceText } from "@/lib/interface
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import "../reports/reports.css";
 import "./audit.css";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -34,7 +35,8 @@ const path = "/admin/audit";
 function retentionDays() {
   try {
     return readAuditRetentionDays(process.env.AUDIT_RETENTION_DAYS);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/admin/audit" });
     return null;
   }
 }

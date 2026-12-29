@@ -15,6 +15,7 @@ import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import "../courses.css";
 import "./leaderboard.css";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   const language = await readInterfaceLanguage();
@@ -103,7 +104,8 @@ export default async function LearnerLeaderboardPage({ searchParams }: { searchP
   let board;
   try {
     board = await (await getLearnerAwardProfileStore()).getLeaderboard(access.tenant);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn/leaderboard" });
     return <PortalAccessNotice reason="unavailable" />;
   }
   if (!board) return <PortalAccessNotice reason="forbidden" />;

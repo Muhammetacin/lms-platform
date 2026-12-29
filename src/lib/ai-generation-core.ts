@@ -1,5 +1,6 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import { TenantContextError, type TenantContext } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 /**
  * AI generation foundation (LMS-129).
@@ -356,7 +357,7 @@ function errorResponse(error: unknown) {
   if (error instanceof AuthorizationError || error instanceof TenantContextError) {
     return json({ error: error.code }, error.status);
   }
-  console.error("AI settings request could not be completed.");
+  logFailure("AI settings request could not be completed.", error);
   return json({ error: "ai_settings_unavailable" }, 503);
 }
 

@@ -7,6 +7,7 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { sendResetLink } from "@/lib/password-reset-core";
 import { passwordResetDelivery, passwordResetStore } from "@/lib/password-reset-server";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 type Context = { params: Promise<{ employeeId: string }> };
 const headers = { "Cache-Control": "no-store" };
@@ -35,7 +36,7 @@ export async function POST(request: Request, { params }: Context) {
     return json({ success: true }, 201);
   } catch (error) {
     if (error instanceof TenantContextError || error instanceof AuthorizationError) return json({ error: error.code }, error.status);
-    console.error("Password reset could not be sent.");
+    logFailure("Password reset could not be sent.", error);
     return json({ error: "reset_unavailable" }, 503);
   }
 }

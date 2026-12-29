@@ -5,6 +5,7 @@ import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { collectSchoolData, schoolExportFiles } from "@/lib/school-export";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
 import { streamFrom, zipStream } from "@/lib/zip-stream";
+import { logFailure } from "@/lib/log-failure";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +25,8 @@ export async function GET() {
     }, { isolationLevel: "RepeatableRead", timeout: 60_000 });
     if (!data) return Response.json({ error: "organization_not_found" }, { status: 404, headers });
 
-    const body = streamFrom(zipStream(schoolExportFiles(db, data, language), now), () => {
-      console.error("School data export stopped before the end.");
+    const body = streamFrom(zipStream(schoolExportFiles(db, data, language), now), (error) => {
+      logFailure("School data export stopped before the end.", error);
     });
     return new Response(body, {
       headers: {
@@ -39,7 +40,7 @@ export async function GET() {
     if (error instanceof TenantContextError || error instanceof AuthorizationError) {
       return Response.json({ error: error.code }, { status: error.status, headers });
     }
-    console.error("School data export could not be completed.");
+    logFailure("School data export could not be completed.", error);
     return Response.json({ error: "export_unavailable" }, { status: 503, headers });
   }
 }

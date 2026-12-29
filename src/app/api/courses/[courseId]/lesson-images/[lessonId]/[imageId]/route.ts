@@ -4,6 +4,7 @@ import { isCourseId } from "@/lib/course-core";
 import { accessibleCourseWhere } from "@/lib/learner-course-prisma-store";
 import { uploadedMediaPolicy } from "@/lib/security-headers";
 import { requireTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { logFailure } from "@/lib/log-failure";
 
 const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const empty = (status: number) => new Response(null, { status, headers });
@@ -32,7 +33,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ cour
     });
   } catch (error) {
     if (error instanceof TenantContextError || error instanceof AuthorizationError) return empty(error.status);
-    console.error("Lesson image could not be read.");
+    logFailure("Lesson image could not be read.", error);
     return empty(503);
   }
 }

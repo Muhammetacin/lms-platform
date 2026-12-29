@@ -13,6 +13,7 @@ import {
   type AuthorizationStore,
   type OrganizationPermission,
 } from "@/lib/authorization-core";
+import { logFailure } from "@/lib/log-failure";
 
 const authorizationStore: AuthorizationStore = organizationMembershipStore;
 
@@ -20,7 +21,8 @@ export async function requireAuthenticatedUser(): Promise<AuthenticatedUser> {
   let user: AuthenticatedUser | null;
   try {
     user = await getAuthenticatedUser();
-  } catch {
+  } catch (error) {
+    logFailure("Authorization is unavailable.", error);
     throw new AuthorizationError("authorization_unavailable");
   }
   return requireAuthenticatedIdentity(user);

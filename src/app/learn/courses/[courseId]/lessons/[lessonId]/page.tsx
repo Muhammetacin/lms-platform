@@ -13,6 +13,7 @@ import { lessonHref, lessonPosition, lessonTypeLabel, lessonXp } from "@/lib/lea
 import { resolvePortalAccess } from "@/lib/portal-access";
 import { getTenantContext } from "@/lib/tenant-context";
 import "../../../../courses.css";
+import { logFailure } from "@/lib/log-failure";
 
 export async function generateMetadata() {
   const t = interfaceText(await readInterfaceLanguage());
@@ -39,7 +40,8 @@ export default async function LearnerLessonPage({ params }: { params: Promise<{ 
   let course: Awaited<ReturnType<LearnerCourseStore["get"]>>;
   try {
     course = await (await getLearnerCourseStore()).get(access.tenant, courseId);
-  } catch {
+  } catch (error) {
+    logFailure("Page could not be loaded.", error, { page: "/learn/courses/[courseId]/lessons/[lessonId]" });
     return <PortalAccessNotice reason="unavailable" />;
   }
   if (!course) notFound();

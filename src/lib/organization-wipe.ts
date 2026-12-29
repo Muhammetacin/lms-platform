@@ -8,6 +8,8 @@ export async function wipeOrganization(db: PrismaClient, userId: string, id: str
     if (!account?.platformAdmin || !organization?.archivedAt) return "forbidden";
     if (organization.name !== confirmation) return "invalid_confirmation";
 
+    // The delete of a whole school may take longer than the limit in database-url.ts.
+    await transaction.$executeRaw`SET LOCAL statement_timeout = '60s'`;
     const members = await transaction.organizationMembership.findMany({ where: { organizationId: id }, select: { userId: true } });
     await transaction.organization.delete({ where: { id } });
     // Wie ook in een andere school zit, houdt het account; dat van de platformbeheerder blijft altijd.

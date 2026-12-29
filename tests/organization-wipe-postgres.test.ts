@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
+import { databaseTimeouts } from "../src/lib/database-url.ts";
 import { wipeOrganization } from "../src/lib/organization-wipe.ts";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -47,6 +48,22 @@ test("PostgreSQL only the platform administrator wipes an archived school, with 
     await db.organization.deleteMany({ where: { id: { in: [target.id, other.id] } } });
     await db.user.deleteMany({ where: { id: { in: users } } });
     if (previousAdmin) await db.user.update({ where: { id: previousAdmin.id }, data: { platformAdmin: true } });
+    await db.$disconnect();
+  }
+});
+
+test("PostgreSQL stops a statement that takes too long and keeps working (v2.0.45)", {
+  skip: !databaseUrl && process.env.CI !== "true",
+}, async () => {
+  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl, ...databaseTimeouts }) });
+  try {
+    assert.deepEqual(await db.$queryRaw`SHOW statement_timeout`, [{ statement_timeout: "20s" }]);
+    await assert.rejects(db.$transaction(async (transaction) => {
+      await transaction.$executeRaw`SET LOCAL statement_timeout = '50ms'`;
+      await transaction.$queryRaw`SELECT 1 FROM (SELECT pg_sleep(2)) AS wait`;
+    }));
+    assert.deepEqual(await db.$queryRaw`SELECT 1 AS one`, [{ one: 1 }]);
+  } finally {
     await db.$disconnect();
   }
 });

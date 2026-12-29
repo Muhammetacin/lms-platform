@@ -1,7 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
-import { requireDatabaseUrl } from "@/lib/database-url";
+import { databaseTimeouts, requireDatabaseUrl } from "@/lib/database-url";
 
 const globalForPrisma = globalThis as typeof globalThis & {
   prisma?: PrismaClient;
@@ -10,7 +10,7 @@ const globalForPrisma = globalThis as typeof globalThis & {
 export const db =
   globalForPrisma.prisma ??
   new PrismaClient({
-    adapter: new PrismaPg({ connectionString: requireDatabaseUrl() }),
+    adapter: new PrismaPg({ connectionString: requireDatabaseUrl(), ...databaseTimeouts }),
   });
 
 if (process.env.NODE_ENV !== "production") {

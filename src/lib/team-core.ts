@@ -1,6 +1,7 @@
 import { AuthorizationError, type OrganizationPermission } from "./authorization-core.ts";
 import type { TenantContext } from "./tenant-context-core.ts";
 import { TenantContextError } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type TeamPlayfulness = "CALM" | "FESTIVE";
 
@@ -152,7 +153,7 @@ function errorResponse(
   }
   if (error instanceof TeamNameConflictError) return json({ error: "team_name_conflict" }, 409);
   if (logError) logError(operation);
-  else console.error("Team request could not be completed.", { operation });
+  else logFailure("Team request could not be completed.", error, { operation });
   return json({ error: "team_management_unavailable" }, 503);
 }
 

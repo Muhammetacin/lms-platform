@@ -7,6 +7,7 @@ import {
   TenantContextError,
   type TenantContext,
 } from "./tenant-context-core.ts";
+import { logFailure } from "./log-failure.ts";
 
 export type AdminPortalProfile = {
   email: string;
@@ -72,7 +73,8 @@ export async function resolveAdminPortalAccess(
     const profile = await dependencies.store.getProfile(tenant.userId, tenant.organizationId);
     if (!profile) return { kind: "unavailable" };
     return { kind: "allowed", tenant, profile };
-  } catch {
+  } catch (error) {
+    logFailure("Admin portal is unavailable.", error);
     return { kind: "unavailable" };
   }
 }
