@@ -33,6 +33,7 @@ export function aiErrorText(code: string, t: ReturnType<typeof interfaceText>, s
     case "ai_disabled": return t("De AI-assistent is uitgeschakeld voor deze school.", "Yapay zekâ asistanı bu okul için devre dışı.");
     case "ai_not_configured": return t("De AI-koppeling is nog niet ingesteld op de server.", "Yapay zekâ bağlantısı sunucuda henüz ayarlanmadı.");
     case "ai_paused": return t("De AI-assistent is deze maand niet meer beschikbaar. Je kunt alles met de hand maken. Vragen? Neem contact op met de platformbeheerder.", "Yapay zekâ asistanı bu ay artık kullanılamıyor. Her şeyi elle hazırlayabilirsiniz. Sorularınız için platform yöneticisine başvurun.");
+    case "ai_too_large": return t("Dit voorstel is te groot voor wat er deze maand nog over is. Kies minder lessen of vragen, of maak het met de hand.", "Bu öneri, bu ay kalan kullanım için çok büyük. Daha az ders veya soru seçin ya da elle hazırlayın.");
     case "ai_daily_limit": return t("Je hebt het maximum aantal AI-generaties voor vandaag bereikt.", "Bugün için en fazla yapay zekâ üretim sayısına ulaştınız.");
     case "ai_source_too_large": return t("De gekozen lessen zijn te groot. Kies minder lessen.", "Seçilen dersler çok büyük. Daha az ders seçin.");
     case "ai_source_unavailable": return t("Een gekozen les heeft geen bruikbare inhoud meer. Vernieuw de pagina.", "Seçilen bir dersin kullanılabilir içeriği yok. Sayfayı yenileyin.");

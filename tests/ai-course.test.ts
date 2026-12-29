@@ -110,7 +110,7 @@ function generationStore(enabled = true): AiGenerationStore & { completions: unk
     requests: [],
     async getSettings() { return { enabled, monthlyBudgetCents: 1_000, dailyLimitPerMember: 20, model: null }; },
     async saveSettings(_org, settings) { return settings; },
-    async usage() { return { monthCostMicroUsd: 0, monthGenerations: 0, limitCostMicroUsd: 0 }; },
+    async usage() { return { monthCostMicroUsd: 0, monthGenerations: 0 }; },
     async reserve(_org, reservation) {
       this.requests.push(reservation);
       return enabled ? { kind: "reserved" as const, id: generationId } : { kind: "disabled" as const };
@@ -123,6 +123,7 @@ function generator(output: unknown | Error): AiGenerator & { inputs: AiGeneratio
   return {
     model: defaultAiModel,
     inputs: [],
+    async countInputTokens() { return 1_000; },
     async generate(input) {
       this.inputs.push(input);
       if (output instanceof Error) throw output;

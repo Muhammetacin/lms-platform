@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.48 — 2026-12-29
+
+- De maandlimiet van de AI-assistent is nu een harde grens: een voorstel start alleen als het zeker nog binnen de limiet past, en ook mislukte pogingen die geld kosten tellen mee.
+
 ## v2.0.47 — 2026-12-29
 
 - Alle keuzelijsten hebben nu de stijl van Kademe, bijvoorbeeld bij een les in het klasboek (modules onder de naam van hun cursus), de quizbewerker, de AI-assistent, de klasbadges en het auditlog. Typ de eerste letters om naar een keuze te springen.

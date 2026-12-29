@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { AiGeneratorError, type AiGenerator } from "./ai-generation-core.ts";
+import { AiGeneratorError, type AiGenerationInput, type AiGenerator } from "./ai-generation-core.ts";
 import { logFailure } from "./log-failure.ts";
 
 /**
@@ -8,37 +8,50 @@ import { logFailure } from "./log-failure.ts";
  */
 export function createAnthropicAiGenerator({ apiKey, model }: { apiKey: string; model: string }): AiGenerator {
   const client = new Anthropic({ apiKey });
-  return {
+  const message = ({ system, prompt, schema, documents = [] }: AiGenerationInput) => ({
     model,
-    async generate({ system, prompt, schema, maxTokens, documents = [] }) {
-      const content: Anthropic.ContentBlockParam[] = [
+    system,
+    messages: [{
+      role: "user" as const,
+      content: [
         ...documents.map((document): Anthropic.ContentBlockParam => ({
           type: "document",
           title: document.title,
           source: { type: "base64", media_type: document.mediaType, data: Buffer.from(document.data).toString("base64") },
         })),
-        { type: "text", text: prompt },
-      ];
+        { type: "text" as const, text: prompt },
+      ],
+    }],
+    output_config: { effort: "medium" as const, format: { type: "json_schema" as const, schema } },
+  });
+  const failed = (error: unknown) => {
+    if (!(error instanceof Anthropic.AnthropicError)) return error;
+    logFailure("AI provider request failed.", error);
+    // An answer with an error status is never billed; after a lost connection the cost is unknown.
+    const refusedByStatus = error instanceof Anthropic.APIError && error.status !== undefined;
+    return new AiGeneratorError("unavailable", refusedByStatus ? { model, inputTokens: 0, outputTokens: 0 } : null);
+  };
+
+  return {
+    model,
+    async countInputTokens(input) {
+      try {
+        return (await client.messages.countTokens(message(input))).input_tokens;
+      } catch (error) {
+        throw failed(error);
+      }
+    },
+    async generate(input) {
       let response: Anthropic.Message;
       try {
-        // Streaming keeps long generations clear of HTTP timeouts.
-        response = await client.messages.stream({
-          model,
-          max_tokens: maxTokens,
-          system,
-          messages: [{ role: "user", content }],
-          output_config: { effort: "medium", format: { type: "json_schema", schema } },
-        }).finalMessage();
+        // Streaming keeps long generations clear of HTTP timeouts. No automatic retry: it could be billed twice.
+        response = await client.messages.stream({ ...message(input), max_tokens: input.maxTokens }, { maxRetries: 0 }).finalMessage();
       } catch (error) {
-        if (error instanceof Anthropic.APIError || error instanceof Anthropic.AnthropicError) {
-          logFailure("AI provider request failed.", error);
-          throw new AiGeneratorError("unavailable");
-        }
-        throw error;
+        throw failed(error);
       }
 
       const usage = {
-        model: response.model,
+        model,
         inputTokens: response.usage.input_tokens
           + (response.usage.cache_creation_input_tokens ?? 0)
           + (response.usage.cache_read_input_tokens ?? 0),
