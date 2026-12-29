@@ -140,10 +140,8 @@
 }
 
 .fb-wide { grid-column: 1 / -1; }
-.fb-field .lesson-type-trigger { font-weight: 400; }
 
 .fb-fields input:where(:not([type="checkbox"])),
-.fb-fields select,
 .fb-fields textarea,
 .fb-comment textarea {
   min-width: 0;

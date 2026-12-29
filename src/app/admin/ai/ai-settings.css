@@ -468,13 +468,6 @@
   }
 }
 
-.ai-settings-fields select,
-.ai-workplace-form select {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-
 .ai-workplace-tabs .k-filter-button {
   text-decoration: none;
 }

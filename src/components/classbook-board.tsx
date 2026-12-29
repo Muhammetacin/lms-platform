@@ -111,9 +111,8 @@ export function ClassbookBoard({ teams, data, today, canDeleteRecorded }: {
       ) : teams.length > 5 ? (
         <div className="classbook-team-picker">
           <label htmlFor="classbook-team">{t("Klas", "Sınıf")}</label>
-          <select id="classbook-team" value={data.team.id} onChange={(event) => router.push(href(event.currentTarget.value, data.week.start))}>
-            {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-          </select>
+          <CourseBuilderSelect id="classbook-team" value={data.team.id} onValueChange={(value) => router.push(href(value, data.week.start))}
+            options={teams.map((team) => ({ value: team.id, label: team.name }))} />
         </div>
       ) : null}
 

@@ -5,7 +5,7 @@
 
 /* ---------- toegankelijkheidsbasis ---------- */
 
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(a, button, input, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--k-color-focus);
   outline-offset: 3px;
 }
@@ -1115,10 +1115,6 @@
   justify-content: space-between;
   gap: var(--k-space-3);
   font-weight: 700;
-}
-
-.learning-settings-classes select {
-  min-width: 180px;
 }
 
 .learning-settings-options {

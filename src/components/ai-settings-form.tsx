@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { UiIcon } from "@/components/ui-icon";
 import { aiModelOptions, aiSettingsLimits, parseAiSettingsUpdate, type AiSettings } from "@/lib/ai-generation-core";
@@ -90,10 +91,12 @@ export function AiSettingsForm({ settings, defaultModel }: { settings: AiSetting
         <div className="form-field">
           <label>
             {t("AI-model", "Yapay zekâ modeli")}
-            <select value={model} disabled={pending} onChange={(event) => { setModel(event.currentTarget.value); setSaved(false); }}>
-              <option value="">{t("Server", "Sunucu")}: {aiModelOptions.find((option) => option.model === defaultModel)?.[language] ?? defaultModel}</option>
-              {aiModelOptions.map((option) => <option key={option.model} value={option.model}>{option[language]}</option>)}
-            </select>
+            <CourseBuilderSelect label={t("AI-model", "Yapay zekâ modeli")} value={model} disabled={pending}
+              onValueChange={(value) => { setModel(value); setSaved(false); }}
+              options={[
+                { value: "", label: `${t("Server", "Sunucu")}: ${aiModelOptions.find((option) => option.model === defaultModel)?.[language] ?? defaultModel}` },
+                ...aiModelOptions.map((option) => ({ value: option.model, label: option[language] })),
+              ]} />
           </label>
         </div>
       </div>

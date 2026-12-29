@@ -203,18 +203,6 @@
   border-top: 0;
 }
 
-.class-badge-page .form-field select {
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 12px 14px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--control-radius);
-  background: var(--k-color-surface);
-  color: var(--ink);
-  font: inherit;
-}
-
 .class-badge-page .form-field {
   margin-bottom: 14px;
 }

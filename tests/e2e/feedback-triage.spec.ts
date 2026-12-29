@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import { assertCurrentDatabase, validateE2EDatabaseUrl } from "./support/database-url.ts";
 import { expect, test } from "./support/fixtures.ts";
-import { apiRequest, login } from "./support/flows.ts";
+import { apiRequest, login, chooseOption } from "./support/flows.ts";
 
 async function testDatabase() {
   const db = new Pool({ connectionString: validateE2EDatabaseUrl(process.env.E2E_DATABASE_URL ?? "").href, max: 1 });
@@ -48,7 +48,7 @@ test("the platform administrator triages tickets in the queue", async ({ page, b
 
     await page.getByLabel("Alles op deze pagina selecteren").check();
     await expect(page.getByRole("heading", { name: "2 melding(en) geselecteerd" })).toBeVisible();
-    await page.locator(".tr-bulk select").first().selectOption({ label: `Tablet ${tag}` });
+    await chooseOption(page.locator(".tr-bulk").getByRole("combobox").first(), `Tablet ${tag}`);
     await page.getByRole("button", { name: "Koppelen" }).click();
     await expect(page.getByRole("status")).toHaveText("Epic bijgewerkt.");
     await expect(page.getByRole("cell", { name: `Tablet ${tag}` })).toHaveCount(2);
@@ -58,13 +58,13 @@ test("the platform administrator triages tickets in the queue", async ({ page, b
     const ticketDialog = page.getByRole("dialog", { name: new RegExp(`Tablet knoppen opnieuw ${tag}`) });
     // #160: the fields are really visible and the lower part is reachable by scrolling the dialog itself
     // (Playwright scrolls elements into view on its own, so check sizes and the wheel explicitly).
-    const fields = ticketDialog.locator(".fb-fields select");
+    const fields = ticketDialog.locator(".fb-fields").getByRole("combobox");
     await expect(fields).toHaveCount(4);
     for (let index = 0; index < 4; index += 1) {
       const box = await fields.nth(index).boundingBox();
       expect(box?.height ?? 0, `keuzelijst ${index + 1} heeft hoogte`).toBeGreaterThan(24);
     }
-    await fields.nth(1).selectOption("HIGH");
+    await chooseOption(fields.nth(1), "Hoog");
     await expect(ticketDialog.getByText("Prioriteit: geen → Hoog")).toBeVisible();
     const scrolled = await ticketDialog.locator(".fb-dialog-body").evaluate((body) => {
       body.scrollTop = body.scrollHeight;
@@ -78,10 +78,18 @@ test("the platform administrator triages tickets in the queue", async ({ page, b
     await expect(ticketDialog.getByText("We kijken ernaar.")).toBeVisible();
     await ticketDialog.getByPlaceholder("KD-0042").fill(original);
     await ticketDialog.getByRole("button", { name: "Markeren" }).click();
-    await expect(ticketDialog.getByLabel("Status")).toHaveValue("DUPLICATE");
+    await expect(ticketDialog.getByLabel("Status")).toHaveText("Duplicaat");
     await ticketDialog.getByRole("button", { name: "Sluiten" }).click();
 
-    await page.goto(`/feedback?q=${tag}&status=DUPLICATE`);
+    // The own dropdown sends its choice with the filter form; typing jumps to an option.
+    await page.goto(`/feedback?q=${tag}`);
+    const statusFilter = page.locator(".tr-filters").getByRole("combobox", { name: "Status" });
+    await statusFilter.press("d");
+    await statusFilter.press("Enter");
+    await expect(statusFilter).toHaveText("Duplicaat");
+    await page.getByRole("button", { name: "Toepassen" }).click();
+    await expect(page).toHaveURL(/status=DUPLICATE/);
+    await expect(statusFilter).toHaveText("Duplicaat");
     await expect(page.getByText("1 melding(en) met deze filters")).toBeVisible();
     await expect(page.getByText(`duplicaat van ${original}`)).toBeVisible();
 

@@ -4,7 +4,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 
 ## v2.0.47 — 2026-12-29
 
-- Bij het toevoegen of bewerken van een les in het klasboek heeft de keuzelijst "Module bij het huiswerk" nu de stijl van Kademe, met de modules onder de naam van hun cursus.
+- Alle keuzelijsten hebben nu de stijl van Kademe, bijvoorbeeld bij een les in het klasboek (modules onder de naam van hun cursus), de quizbewerker, de AI-assistent, de klasbadges en het auditlog. Typ de eerste letters om naar een keuze te springen.
 
 ## v2.0.45 — 2026-12-29
 

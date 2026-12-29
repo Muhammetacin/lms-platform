@@ -26,29 +26,45 @@ function calculatePopupStyle(rect: DOMRect, rowCount: number): CSSProperties {
   return { top, left, width, maxHeight: height };
 }
 
+/** Zonder hoofdletters en accenten, zodat "o" ook "Ödev" vindt. */
+function searchable(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/** De keuzelijst van Kademe, in plaats van `<select>`. Met `name` gaat de keuze mee in een formulier. */
 export function CourseBuilderSelect<Value extends string>({
-  id,
+  id: givenId,
   labelId,
+  label,
   name,
-  value,
+  value: givenValue,
+  defaultValue,
   options,
   disabled = false,
   describedBy,
   invalid = false,
   onValueChange,
 }: {
-  id: string;
-  labelId: string;
-  name: string;
-  value: Value;
-  options: SelectOption<Value>[];
+  id?: string;
+  /** De naam komt uit `labelId`, uit `label`, of uit een `<label htmlFor>` buiten de lijst. */
+  labelId?: string;
+  label?: string;
+  name?: string;
+  value?: Value;
+  /** Voor een formulier dat zelf geen keuze bijhoudt. */
+  defaultValue?: Value;
+  options: SelectOption<NoInfer<Value>>[];
   disabled?: boolean;
   /** Id van de foutmelding onder het veld. */
   describedBy?: string;
   invalid?: boolean;
-  onValueChange?(value: Value): void;
+  onValueChange?(value: NoInfer<Value>): void;
 }) {
   const uniqueId = useId();
+  const id = givenId ?? uniqueId;
+  const [ownValue, setOwnValue] = useState(defaultValue);
+  const value = givenValue ?? ownValue ?? options[0].value;
+  const [typed, setTyped] = useState({ text: "", at: 0 });
   const listboxId = `${uniqueId}-options`;
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState(value);
@@ -75,6 +91,7 @@ export function CourseBuilderSelect<Value extends string>({
   }
 
   function selectOption(nextValue: Value) {
+    setOwnValue(nextValue);
     onValueChange?.(nextValue);
     setOpen(false);
     document.getElementById(id)?.focus();
@@ -116,6 +133,18 @@ export function CourseBuilderSelect<Value extends string>({
       event.preventDefault();
       setOpen(false);
       setActiveValue(value);
+      return;
+    }
+
+    // Typen springt naar de eerste optie die zo begint, zoals in een gewone keuzelijst.
+    const typing = event.timeStamp - typed.at < 700;
+    if (event.key.length === 1 && (event.key !== " " || typing) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      const text = (typing ? typed.text : "") + searchable(event.key);
+      setTyped({ text, at: event.timeStamp });
+      const match = options.find((option) => searchable(option.label).startsWith(text));
+      if (!open) openListbox();
+      if (match) setActiveValue(match.value);
       return;
     }
 
@@ -187,7 +216,8 @@ export function CourseBuilderSelect<Value extends string>({
           id: listboxId,
           className: "lesson-type-listbox",
           role: "listbox",
-          "aria-labelledby": labelId,
+          "aria-label": label,
+          "aria-labelledby": label ? undefined : labelId ?? id,
           style: popupStyle,
         }, groups.map((group) => {
           const items = options.filter((option) => option.group === group).map(renderOption);
@@ -206,6 +236,7 @@ export function CourseBuilderSelect<Value extends string>({
       className: "lesson-type-trigger",
       type: "button",
       role: "combobox",
+      "aria-label": label,
       "aria-labelledby": labelId,
       "aria-haspopup": "listbox",
       "aria-expanded": open,
@@ -220,7 +251,7 @@ export function CourseBuilderSelect<Value extends string>({
       h("span", null, selectedOption?.label ?? value),
       h("span", { className: "lesson-type-indicator", "aria-hidden": "true" }),
     ),
-    h("input", { type: "hidden", name, value, disabled }),
+    name ? h("input", { type: "hidden", name, value, disabled }) : null,
     popup,
   );
 }

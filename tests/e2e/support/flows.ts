@@ -67,6 +67,12 @@ export async function selectLessonType(scope: Locator, type: LessonTypeValue) {
   await scope.page().getByRole("option", { name: lessonTypeLabels[type], exact: true }).click();
 }
 
+/** Kiest een optie in de keuzelijst van Kademe. */
+export async function chooseOption(select: Locator, option: string) {
+  await select.click();
+  await select.page().getByRole("option", { name: option, exact: true }).click();
+}
+
 export async function addModule(page: Page, title: string) {
   await page.getByRole("button", { name: "Module toevoegen" }).click();
   await page.getByLabel("Moduletitel").fill(title);
