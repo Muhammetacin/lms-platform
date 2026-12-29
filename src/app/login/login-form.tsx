@@ -31,7 +31,7 @@ export function LoginForm({ destination }: { destination: string }) {
     setPending(true);
     setErrorCode(undefined);
     try {
-      const response = await fetch("/api/auth/login", createLoginRequest(email, password, typeof code === "string" ? code : undefined));
+      const response = await fetch("/api/auth/login", createLoginRequest(email, password, typeof code === "string" ? code : undefined, values.get("rememberDevice") !== null));
       if (!response.ok) {
         let errorCode: unknown = null;
         try {

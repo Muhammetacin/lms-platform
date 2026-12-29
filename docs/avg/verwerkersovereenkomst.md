@@ -50,7 +50,7 @@ Opgemaakt te [plaats] op [datum], in twee exemplaren.
 - Versleutelde verbinding (HTTPS, HSTS) en beveiligingsheaders.
 - Wachtwoorden alleen als scrypt-hash; minimaal 12 tekens; beperking van inlogpogingen.
 - Sessies in een `HttpOnly`/`Secure`-cookie: 7 dagen geldig na het laatste bezoek, uiterlijk 30 dagen na het aanmelden; alleen een hash in de database.
-- Tweestapslogin voor de platformbeheerder, met een code uit een app; staat aan vóór de eerste echte leerling in Kademe staat.
+- Tweestapslogin met een code uit een app: voor de platformbeheerder aan vóór de eerste echte leerling in Kademe staat, voor de directeur en de schoolbeheerders verplicht tenzij de platformbeheerder dat voor de school uitzet. Een toestel kan 7 dagen onthouden worden.
 - Strikte scheiding tussen scholen: elk verzoek wordt getoetst aan een actief lidmaatschap.
 - Rechten per rol (leerling, leraar, schoolbeheerder, directeur); één platformbeheerder. Leerlingen zien van klasgenoten alleen naam, klas en level, tenzij de leerling zelf zijn beloningen toont.
 - Auditlog van beheeracties, 1 jaar bewaard.

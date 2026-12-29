@@ -15,7 +15,7 @@ Authentication does not select a tenant, trust a client-provided organization ID
 
 The current application has no identity-provider account or provider configuration. LMS-007 uses a small server-only email/password implementation on the existing Next.js App Router, Node.js crypto, and Prisma/PostgreSQL foundation. This avoids a new external service and gives logout immediate server-side revocation. The implementation owns its credential and session handling; the security model and boundaries are recorded in [ADR-004](decisions/ADR-004-authentication.md).
 
-Authentication is exposed through same-origin JSON `POST /api/auth/login` and `POST /api/auth/logout` handlers. A server-only `provisionUserPassword()` helper hashes and inserts an initial credential for a known user ID; it is not exposed as an endpoint and does not create a user. There is no public registration, separate email verification, social login or SSO. LMS-014 adds the invitation path for initial activation, LMS-152 (#162) the password reset, and LMS-189 (#268) two-factor sign-in for the platform administrator; all three are described below. A `User` without a `PasswordCredential` cannot log in. No default account or password is created.
+Authentication is exposed through same-origin JSON `POST /api/auth/login` and `POST /api/auth/logout` handlers. A server-only `provisionUserPassword()` helper hashes and inserts an initial credential for a known user ID; it is not exposed as an endpoint and does not create a user. There is no public registration, separate email verification, social login or SSO. LMS-014 adds the invitation path for initial activation, LMS-152 (#162) the password reset, and LMS-189 (#268) two-factor sign-in for the platform administrator, the director and the school administrators; all three are described below. A `User` without a `PasswordCredential` cannot log in. No default account or password is created.
 
 ## Credentials
 
@@ -63,12 +63,15 @@ A learner whose link expired asks for a new one with **Account activeren** on th
 
 ## Deliberate exclusions
 
-There is no self-registration, separate email verification, OAuth/social login or Microsoft/Google SSO, and no two-factor sign-in for roles other than the platform administrator. This layer does not implement authorization/RBAC, organization access checks, active tenant context, tenant isolation, or PostgreSQL RLS. LMS-008 now owns the separate authorization layer; LMS-009 owns tenant context, and LMS-010 owns tenant isolation. LMS-014 owns employee invitation and one-time initial activation; it is not a password reset workflow.
+There is no self-registration, separate email verification, OAuth/social login or Microsoft/Google SSO, and no two-factor sign-in for teachers and learners. This layer does not implement authorization/RBAC, organization access checks, active tenant context, tenant isolation, or PostgreSQL RLS. LMS-008 now owns the separate authorization layer; LMS-009 owns tenant context, and LMS-010 owns tenant isolation. LMS-014 owns employee invitation and one-time initial activation; it is not a password reset workflow.
 
-## Two-factor sign-in for the platform administrator (LMS-189, #268)
+## Two-factor sign-in (LMS-189, #268; v2.0.38)
 
 - Time-based codes (RFC 6238, SHA-1, 6 digits, 30 seconds, one step of clock drift). Table `TwoFactorCredential`, one row per user; it counts once `enabledAt` is set.
 - The secret is encrypted with AES-256-GCM. The key is derived (HKDF) from `LOGIN_RATE_LIMIT_SECRET`, so **changing that variable makes stored secrets unreadable**: turn two-factor sign-in off first, or run the reset below.
 - `POST /api/auth/login` answers 401 `two_factor_required` after a correct password; the client sends the same request again with `code`. No session exists before the code is accepted.
 - A code works once (`lastUsedStep`); recovery codes are stored as SHA-256 hashes and removed on use. More than 5 wrong codes in 5 minutes are refused, on top of the account limit.
-- Lost phone and recovery codes: run `LMS_PLATFORM_ADMIN_EMAIL=... pnpm db:reset-two-factor` with the server's `DATABASE_URL`.
+- **Required per school:** `Organization.twoFactorRequired` (`null` = on when `isProductionDeployment()`, off elsewhere). `organizationMembershipStore` gives a director or school administrator without a second step no role, so pages and API refuse alike; pages send them to `/security`. The platform administrator is not forced.
+- **Remembered device:** `rememberDevice: true` next to an accepted code stores a row in `TrustedDevice` (hash only) and sets the `__Host-lms_device` cookie for 7 days, never extended. It skips the code, not the password. A new password, turning two-factor sign-in on or off, and a reset delete the rows.
+- Lost phone and recovery codes of a member: the platform administrator resets it on the member's profile (`POST /api/organizations/employees/:id/two-factor-reset`).
+- Lost phone and recovery codes of the platform administrator: run `LMS_PLATFORM_ADMIN_EMAIL=... pnpm db:reset-two-factor` with the server's `DATABASE_URL`.

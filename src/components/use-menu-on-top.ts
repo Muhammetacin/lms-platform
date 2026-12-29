@@ -42,7 +42,8 @@ export function useMenuOnTop(ref: RefObject<HTMLDetailsElement | null>, align: "
       place();
     };
 
-    const resized = new ResizeObserver(place);
+    // Pas in het volgende beeld: verplaatsen tijdens de meting zelf geeft in Safari een foutmelding.
+    const resized = new ResizeObserver(() => requestAnimationFrame(place));
     resized.observe(menu);
     resized.observe(list);
     // capture: vóór onToggle van React, dat de focus in de lijst kan zetten.

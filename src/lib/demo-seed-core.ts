@@ -8,6 +8,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Prisma } from "../generated/prisma/client.ts";
 import { yildizSchool, type DemoLesson, type DemoQuiz, type DemoSchool } from "./demo-seed-content.ts";
 import { demoSchools } from "./demo-seed-schools.ts";
+import { isProductionDeployment } from "./deployment-environment.ts";
 import { classBadgeExpiry } from "./class-badge-core.ts";
 import { gradeQuizAnswers, quizQuestionRow, quizQuestionSnapshot, quizScore, validQuizSettings, type AuthorQuizQuestion, type GradedQuizAnswer, type QuizAnswer } from "./quiz-core.ts";
 
@@ -29,8 +30,7 @@ export type DemoSeedConfig = { school: DemoSchool; password: string };
  * NODE_ENV is not checked on purpose: a staging server runs with NODE_ENV=production.
  */
 export function readDemoSeedConfig(environment: Readonly<Record<string, string | undefined>>): DemoSeedConfig {
-  const markers = [environment.APP_ENV, environment.DEPLOYMENT_ENV, environment.ENVIRONMENT, environment.VERCEL_ENV, environment.RAILWAY_ENVIRONMENT_NAME];
-  if (markers.some((value) => /^(prod|production)$/i.test(value?.trim() ?? ""))) {
+  if (isProductionDeployment(environment)) {
     throw new DemoSeedError("The demo seed never runs in a production environment.");
   }
   const school = demoSchools.find(({ slug }) => slug === environment.DEMO_SEED_CONFIRM);

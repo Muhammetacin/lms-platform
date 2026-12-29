@@ -7,6 +7,10 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 - Het venster "Profiel bewerken" is netter: het label Actief is weer een klein label met het vinkje ernaast en het e-mailadres staat op één regel. Op de profielpagina staan de namen en waarden van de gegevens nu op gelijke hoogte en is er meer plaats voor het e-mailadres.
 - Het leerlingnummer staat alleen nog bij leerlingen, en het venster noemt bij een leraar, schoolbeheerder of directeur de juiste rol.
 
+## v2.0.38 — 2026-12-29
+
+- Tweestapslogin voor de directeur en de schoolbeheerders: de platformbeheerder maakt hem per school verplicht (op productie vanzelf aan). Met "Onthoud dit toestel 7 dagen" is een week lang alleen het wachtwoord nodig. Telefoon kwijt? De platformbeheerder zet de tweestapslogin terug. De privacyverklaring noemt de nieuwe cookie, dus iedereen bevestigt ze één keer opnieuw.
+
 ## v2.0.36 — 2026-12-29
 
 - Doet iemand een melding in Kademe, dan krijgt support@kademe.online nu een mail met het nummer, het soort melding, de school en een link naar de wachtrij.

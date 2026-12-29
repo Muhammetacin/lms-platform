@@ -30,7 +30,8 @@ function parseChange(operation: FormDataEntryValue | null, id: unknown, submitte
   }
   if (operation === "deactivate" || operation === "reactivate") return { kind: operation, id };
   if (operation === "restore") return { kind: "restore", id };
-  if (operation === "enable_classbook" || operation === "disable_classbook") return { kind: operation, id };
+  if (operation === "enable_classbook" || operation === "disable_classbook"
+    || operation === "enable_two_factor" || operation === "disable_two_factor") return { kind: operation, id };
   return null;
 }
 
@@ -65,7 +66,7 @@ export async function saveOrganization(form: FormData) {
     return "created";
   }
   if (result === "renamed" || result === "archived" || result === "restored" || result === "wiped" || result === "deactivated" || result === "reactivated"
-    || result === "classbook_enabled" || result === "classbook_disabled") {
+    || result === "classbook_enabled" || result === "classbook_disabled" || result === "two_factor_enabled" || result === "two_factor_disabled") {
     revalidatePath("/organizations");
   }
   return result;

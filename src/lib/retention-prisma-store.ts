@@ -106,6 +106,7 @@ export async function runRetentionCleanup(db: PrismaClient, now: Date, options: 
     await transaction.aiGeneration.updateMany({ where: { id: { in: ids } }, data: { output: Prisma.DbNull } });
     return ids.length;
   });
+  await db.trustedDevice.deleteMany({ where: { expiresAt: { lt: cutoffs.sessions } } });
   const sessions = (await db.session.deleteMany({ where: { expiresAt: { lt: cutoffs.sessions } } })).count;
   const invitations = (await db.employeeInvitation.deleteMany({ where: { expiresAt: { lt: cutoffs.invitations } } })).count;
   const resetLinks = (await db.passwordResetToken.deleteMany({ where: { expiresAt: { lt: cutoffs.resetLinks } } })).count;

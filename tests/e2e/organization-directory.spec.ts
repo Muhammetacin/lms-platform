@@ -121,7 +121,7 @@ test("only platform administrators can create, remove and restore organizations"
         await expect(manage).toBeVisible();
         const menu = current.locator(`summary[aria-label="${language === "tr" ? "Diğer işlemler: " : "Meer acties voor "}${e2e.organizationA.name}"]`);
         await menu.click();
-        await expect(current.locator(".k-more-menu-items button")).toHaveCount(4);
+        await expect(current.locator(".k-more-menu-items button")).toHaveCount(5);
         await assertNoHorizontalOverflow(page);
         await page.keyboard.press("Escape");
         await expect(current.getByText(language === "tr" ? "Mevcut okul" : "Huidige school", { exact: true })).toBeVisible();
