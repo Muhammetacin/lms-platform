@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.39 — 2026-12-29
+
+- Het venster "Profiel bewerken" is netter: het label Actief is weer een klein label met het vinkje ernaast en het e-mailadres staat op één regel. Op de profielpagina staan de namen en waarden van de gegevens nu op gelijke hoogte.
+
 ## v2.0.36 — 2026-12-29
 
 - Doet iemand een melding in Kademe, dan krijgt support@kademe.online nu een mail met het nummer, het soort melding, de school en een link naar de wachtrij.

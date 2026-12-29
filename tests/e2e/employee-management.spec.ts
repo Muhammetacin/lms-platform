@@ -65,6 +65,8 @@ test("employee navigation, create, profile edit, reload persistence, and duplica
   await editDialog.getByLabel("Groep").fill("Learning");
   await editDialog.getByLabel("Telefoon").fill("+32 2 555 01 23");
   await editDialog.getByLabel("Leerlingnummer").fill(`EMP-${suffix}`);
+  // v2.0.39: het statuslabel bleef hier geen pil (icoon boven de tekst, over de hele kolom).
+  await expect(editDialog.locator(".employee-readonly-fields .status-badge")).toHaveCSS("display", "flex");
   const profilePatch = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/profile"));
   await editDialog.getByRole("button", { name: "Profiel opslaan" }).click();
   expect((await profilePatch).status()).toBe(200);
