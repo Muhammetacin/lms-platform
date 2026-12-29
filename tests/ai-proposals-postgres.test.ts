@@ -92,14 +92,14 @@ test("PostgreSQL lists AI proposals per school with author and lesson, and faile
     assert.equal(discarded.status, "DISCARDED");
     assert.equal(discarded.output, null);
 
-    // The failed attempt (90.000) does not count for the school's limit; the platform total still shows it.
+    // The failed attempt (90.000) cost money, so it counts for the month (v2.0.48).
     const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
     const usage = await generations.usage(orgA, monthStart);
-    assert.equal(usage.monthCostMicroUsd - usage.limitCostMicroUsd, 90_000);
-    await generations.saveSettings(orgA, { enabled: true, monthlyBudgetCents: 4, dailyLimitPerMember: 1, model: "claude-haiku-5-5" });
+    assert.ok(usage.monthCostMicroUsd >= 90_000);
+    await generations.saveSettings(orgA, { enabled: true, monthlyBudgetCents: 100, dailyLimitPerMember: 1, model: "claude-haiku-5-5" });
     assert.equal((await generations.getSettings(orgA)).model, "claude-haiku-5-5");
     const reserved = await generations.reserve(orgA, {
-      userId: teacher, kind: "QUIZ", model: "claude-haiku-5-5", sourceLessonIds: [], request: {}, monthStart, dayStart: daysAgo(0.5),
+      userId: teacher, kind: "QUIZ", model: "claude-haiku-5-5", maxCostMicroUsd: 1_000, sourceLessonIds: [], request: {}, monthStart, dayStart: daysAgo(0.5),
     });
     // The failed attempt today does not use up the daily limit of 1 either.
     assert.equal(reserved.kind, "reserved");

@@ -3,9 +3,10 @@ import test from "node:test";
 import { AuthorizationError, type OrganizationPermission } from "../src/lib/authorization-core.ts";
 import {
   AiGeneratorError,
-  aiBudgetExhausted,
+  aiBudgetRefusal,
   aiUsagePercent,
   aiCostMicroUsd,
+  aiMaxCostMicroUsd,
   createAiSettingsHandlers,
   defaultAiModel,
   defaultAiSettings,
@@ -41,25 +42,23 @@ class MemoryAiStore implements AiGenerationStore {
     return {
       monthCostMicroUsd: cost(rows),
       monthGenerations: rows.length,
-      limitCostMicroUsd: cost(rows.filter((row) => row.status !== "FAILED")),
     };
   }
   async reserve(id: string, reservation: AiReservation) {
     const settings = await this.getSettings(id);
     if (!settings.enabled) return { kind: "disabled" as const };
-    if (aiBudgetExhausted(settings, (await this.usage(id, reservation.monthStart)).limitCostMicroUsd)) {
-      return { kind: "budget_exhausted" as const };
-    }
+    const refusal = aiBudgetRefusal(settings, (await this.usage(id, reservation.monthStart)).monthCostMicroUsd, reservation.maxCostMicroUsd);
+    if (refusal) return { kind: refusal };
     const today = this.rows.filter((row) => row.organizationId === id && row.userId === reservation.userId && row.createdAt >= reservation.dayStart && row.status !== "FAILED");
     if (today.length >= settings.dailyLimitPerMember) return { kind: "daily_limit" as const };
-    const row = { ...reservation, id: crypto.randomUUID(), organizationId: id, status: "PENDING", costMicroUsd: 0, createdAt: now };
+    const row = { ...reservation, id: crypto.randomUUID(), organizationId: id, status: "PENDING", costMicroUsd: reservation.maxCostMicroUsd, createdAt: now };
     this.rows.push(row);
     return { kind: "reserved" as const, id: row.id };
   }
   async complete(id: string, rowId: string, completion: AiCompletion) {
     const row = this.rows.find((candidate) => candidate.id === rowId && candidate.organizationId === id);
     assert.ok(row);
-    Object.assign(row, completion);
+    Object.assign(row, completion, { costMicroUsd: completion.costMicroUsd ?? row.costMicroUsd });
   }
 }
 
@@ -67,6 +66,7 @@ function fakeGenerator(behaviour: "ok" | "invalid" | "refused" | "crash" = "ok")
   return {
     model: defaultAiModel,
     calls: 0,
+    async countInputTokens() { return 5_000; },
     async generate() {
       this.calls += 1;
       if (behaviour === "refused") throw new AiGeneratorError("refused", { model: defaultAiModel, inputTokens: 100, outputTokens: 0 });
@@ -128,6 +128,10 @@ test("AI cost uses per-model prices and defaults to the cheaper Sonnet model", (
   assert.equal(aiCostMicroUsd("claude-opus-5-5", 5_000, 3_000), 80_000);
   assert.equal(aiCostMicroUsd("claude-haiku-5-5", 3, 0), 1);
   assert.equal(aiCostMicroUsd("unknown", 1, 1), 24);
+  // Haiku costs more once the input passes 100,000 tokens.
+  assert.equal(aiCostMicroUsd("claude-haiku-5-5", 100_000, 1_000), 10_500);
+  assert.equal(aiCostMicroUsd("claude-haiku-5-5", 100_001, 1_000), 52_501);
+  assert.equal(aiMaxCostMicroUsd("claude-haiku-5-5", 96_000, 1_000), 52_900, "the extra 5 % decides the price");
 });
 
 test("UTC period boundaries", () => {
@@ -175,8 +179,8 @@ test("invalid output, refusals and outages are logged as failures", async () => 
   assert.deepEqual(store.rows.map((row) => [row.status, row.error, row.costMicroUsd]), [
     ["FAILED", "ai_invalid_output", 40_000],
     ["FAILED", "ai_refused", 200],
-    ["FAILED", "ai_unavailable", 0],
-  ]);
+    ["FAILED", "ai_unavailable", 50_500],
+  ], "a lost connection keeps the reserved maximum: 5,250 input and 4,000 output tokens");
 });
 
 test("the daily limit per teacher and the monthly budget stop new generations", async () => {
@@ -188,16 +192,18 @@ test("the daily limit per teacher and the monthly budget stop new generations", 
   assert.deepEqual(await runAiGeneration(dependencies(store, generator), request), { kind: "error", code: "ai_daily_limit" });
 
   const budgetStore = new MemoryAiStore();
-  // Budget of 4 cents = exactly one Sonnet quiz.
-  budgetStore.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 4, dailyLimitPerMember: 20, model: null });
+  // One Sonnet quiz may cost 5.05 cents and really costs 4. After one, 3 cents are left: too little for another.
+  budgetStore.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 7, dailyLimitPerMember: 20, model: null });
   assert.equal((await runAiGeneration(dependencies(budgetStore, generator), request)).kind, "ok");
+  assert.deepEqual(await runAiGeneration(dependencies(budgetStore, generator), request), { kind: "error", code: "ai_too_large" });
+  budgetStore.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 4, dailyLimitPerMember: 20, model: null });
   assert.deepEqual(await runAiGeneration(dependencies(budgetStore, generator), request), { kind: "error", code: "ai_paused" });
   assert.equal(generator.calls, 3);
 });
 
 function usageRow(): Row {
   return {
-    id: crypto.randomUUID(), organizationId, userId, kind: "QUIZ", model: defaultAiModel, sourceLessonIds: [], request: {},
+    id: crypto.randomUUID(), organizationId, userId, kind: "QUIZ", model: defaultAiModel, sourceLessonIds: [], request: {}, maxCostMicroUsd: 0,
     monthStart: now, dayStart: now, status: "DRAFT", costMicroUsd: 0, createdAt: now,
   };
 }
@@ -210,11 +216,21 @@ test("the school's usage is a whole percentage, 100 once nothing more can be mad
   assert.equal(aiUsagePercent({ monthlyBudgetCents: 0 }, 0), 100);
 });
 
-test("a failed attempt does not count for the daily limit or the school's limit", async () => {
+test("a request that cannot be measured does not start or cost anything", async () => {
   const store = new MemoryAiStore();
-  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 4, dailyLimitPerMember: 1, model: null });
+  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 1_000, dailyLimitPerMember: 5, model: null });
+  const generator = fakeGenerator();
+  generator.countInputTokens = async () => { throw new AiGeneratorError("unavailable"); };
+  assert.deepEqual(await runAiGeneration(dependencies(store, generator), request), { kind: "error", code: "ai_unavailable" });
+  assert.equal(generator.calls + store.rows.length, 0);
+});
+
+test("a failed attempt counts for the school's limit when it cost something, never for the daily limit", async () => {
+  const store = new MemoryAiStore();
+  store.settings.set(organizationId, { enabled: true, monthlyBudgetCents: 14, dailyLimitPerMember: 1, model: null });
   assert.equal((await runAiGeneration(dependencies(store, fakeGenerator("invalid")), request)).kind, "error");
   assert.equal((await runAiGeneration(dependencies(store, fakeGenerator()), request)).kind, "ok");
+  assert.equal((await store.usage(organizationId, now)).monthCostMicroUsd, 80_000);
 });
 
 test("the generator uses the model the platform administrator chose for the school", async () => {
@@ -264,7 +280,7 @@ test("only the platform administrator manages AI settings and sees budget, usage
 test("nobody of the school changes AI settings or sees more than on or off and the usage percentage", async () => {
   const store = new MemoryAiStore();
   const settings = { enabled: true, monthlyBudgetCents: 5_000, dailyLimitPerMember: 25, model: "claude-opus-5-5" };
-  // $20.48 of $50 = 40.96 % → 40 %; a failed attempt does not count.
+  // $20.48 + $9 for a failed attempt = $29.48 of $50 = 58.96 % → 58 %.
   store.rows.push(
     { ...usageRow(), costMicroUsd: 20_480_000, status: "DRAFT" },
     { ...usageRow(), costMicroUsd: 9_000_000, status: "FAILED" },
@@ -273,7 +289,7 @@ test("nobody of the school changes AI settings or sees more than on or off and t
   for (const role of ["COACH", "ADMIN", "OWNER"] as const) {
     const handlers = settingsHandlers(store, role);
     assert.equal((await handlers.PUT(jsonRequest({ ...settings, enabled: false }))).status, 403, role);
-    assert.deepEqual(await (await handlers.GET()).json(), { canManage: false, enabled: true, usagePercent: 40 }, role);
+    assert.deepEqual(await (await handlers.GET()).json(), { canManage: false, enabled: true, usagePercent: 58 }, role);
     assert.deepEqual(await (await settingsHandlers(store, role, { configured: false }).GET()).json(),
       { canManage: false, enabled: false, usagePercent: 0 }, role);
   }

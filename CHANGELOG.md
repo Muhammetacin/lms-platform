@@ -8,6 +8,10 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 - Een leraar kiest voor zijn eigen klas de viering en het scorebord, en wijzigt zijn eigen profiel.
 - De gegevens van een ander lid downloaden kan alleen nog de directeur. Een leerling wijzigt zijn naam, functie, groep en telefoon niet zelf.
 
+## v2.0.48 — 2026-12-29
+
+- De maandlimiet van de AI-assistent is nu een harde grens: een voorstel start alleen als het zeker nog binnen de limiet past, en ook mislukte pogingen die geld kosten tellen mee.
+
 ## v2.0.47 — 2026-12-29
 
 - Alle keuzelijsten hebben nu de stijl van Kademe, bijvoorbeeld bij een les in het klasboek (modules onder de naam van hun cursus), de quizbewerker, de AI-assistent, de klasbadges en het auditlog. Typ de eerste letters om naar een keuze te springen.

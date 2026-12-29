@@ -11,10 +11,12 @@ import { logFailure } from "./log-failure.ts";
 
 export const defaultAiModel = "claude-sonnet-5-5";
 
-/** Price in micro-USD per token (= USD per million tokens). */
-const modelPricing: Record<string, { input: number; output: number }> = {
+type ModelPrice = { input: number; output: number };
+
+/** Price in micro-USD per token (= USD per million tokens). `long`: the price once the input passes 100,000 tokens. */
+const modelPricing: Record<string, ModelPrice & { long?: ModelPrice }> = {
   "claude-sonnet-5-5": { input: 2, output: 10 },
-  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5, long: { input: 0.5, output: 2.5 } },
   "claude-opus-5-5": { input: 4, output: 20 },
 };
 
@@ -34,8 +36,17 @@ export const aiModelOptions = [
 ] as const;
 
 export function aiCostMicroUsd(model: string, inputTokens: number, outputTokens: number) {
-  const price = modelPricing[model] ?? modelPricing["claude-opus-5-5"];
+  const pricing = modelPricing[model] ?? modelPricing["claude-opus-5-5"];
+  const price = inputTokens > 100_000 && pricing.long ? pricing.long : pricing;
   return Math.ceil(Math.max(0, inputTokens) * price.input + Math.max(0, outputTokens) * price.output);
+}
+
+/**
+ * v2.0.48: the most one request can cost. The provider calls its token count an estimate, so the input gets 5 % extra;
+ * the output can never pass maxTokens.
+ */
+export function aiMaxCostMicroUsd(model: string, inputTokens: number, maxTokens: number) {
+  return aiCostMicroUsd(model, Math.ceil(inputTokens * 1.05), maxTokens);
 }
 
 export const microUsdPerCent = 10_000;
@@ -61,11 +72,9 @@ export const aiSettingsLimits = {
 };
 
 export type AiUsage = {
-  /** Everything spent this month, also on failed attempts (platform administrator only). */
+  /** Everything spent this month, also on failed attempts, plus the maximum of requests that still run. */
   monthCostMicroUsd: number;
   monthGenerations: number;
-  /** What counts for the school's limit: failed attempts do not (v1.6.0). */
-  limitCostMicroUsd: number;
 };
 
 export type AiGenerationKind = "QUIZ" | "TASK" | "COURSE";
@@ -94,6 +103,7 @@ type AiUsageTokens = { model: string; inputTokens: number; outputTokens: number 
 
 export class AiGeneratorError extends Error {
   readonly code: AiGeneratorErrorCode;
+  /** null: unknown, for example after a lost connection. The reserved maximum then stays. */
   readonly usage: AiUsageTokens | null;
 
   constructor(code: AiGeneratorErrorCode, usage: AiUsageTokens | null = null) {
@@ -106,6 +116,8 @@ export class AiGeneratorError extends Error {
 
 export interface AiGenerator {
   readonly model: string;
+  /** Free at the provider; needed before the request may start. */
+  countInputTokens(input: AiGenerationInput): Promise<number>;
   generate(input: AiGenerationInput): Promise<AiGeneratorResult>;
 }
 
@@ -113,6 +125,8 @@ export type AiReservation = {
   userId: string;
   kind: AiGenerationKind;
   model: string;
+  /** Counts for the month budget until the real cost is known. */
+  maxCostMicroUsd: number;
   sourceLessonIds: string[];
   request: Record<string, unknown>;
   monthStart: Date;
@@ -121,11 +135,11 @@ export type AiReservation = {
 
 export type AiCompletion =
   | { status: "DRAFT"; output: unknown; inputTokens: number; outputTokens: number; costMicroUsd: number }
-  | { status: "FAILED"; error: string; inputTokens: number; outputTokens: number; costMicroUsd: number };
+  | { status: "FAILED"; error: string; inputTokens: number; outputTokens: number; /** null: unknown, the reserved maximum stays. */ costMicroUsd: number | null };
 
 export type AiReserveResult =
   | { kind: "reserved"; id: string }
-  | { kind: "disabled" | "budget_exhausted" | "daily_limit" };
+  | { kind: "disabled" | "budget_exhausted" | "over_budget" | "daily_limit" };
 
 export interface AiGenerationStore {
   getSettings(organizationId: string): Promise<AiSettings>;
@@ -144,9 +158,15 @@ export function startOfUtcDay(now: Date) {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
-/** A reservation is refused once the month's spend reaches the budget. */
+/** Nothing more can be made once the month's spend reaches the budget. */
 export function aiBudgetExhausted(settings: Pick<AiSettings, "monthlyBudgetCents">, monthCostMicroUsd: number) {
   return monthCostMicroUsd >= settings.monthlyBudgetCents * microUsdPerCent;
+}
+
+/** v2.0.48: a request only starts when even its maximum cost still fits, so the budget is a hard limit. */
+export function aiBudgetRefusal(settings: Pick<AiSettings, "monthlyBudgetCents">, monthCostMicroUsd: number, maxCostMicroUsd: number) {
+  if (aiBudgetExhausted(settings, monthCostMicroUsd)) return "budget_exhausted" as const;
+  return monthCostMicroUsd + maxCostMicroUsd > settings.monthlyBudgetCents * microUsdPerCent ? "over_budget" as const : null;
 }
 
 function isWholeNumber(value: unknown, min: number, max: number): value is number {
@@ -188,6 +208,8 @@ export type AiGenerationErrorCode =
   | "ai_disabled"
   /** The month budget is spent. The school never learns that this is about a budget (v1.4.34). */
   | "ai_paused"
+  /** This request may cost more than what is left this month; a smaller one can still fit. */
+  | "ai_too_large"
   | "ai_daily_limit"
   | "ai_refused"
   | "ai_invalid_output"
@@ -197,6 +219,7 @@ export const aiGenerationErrorStatus: Record<AiGenerationErrorCode, number> = {
   ai_not_configured: 503,
   ai_disabled: 403,
   ai_paused: 429,
+  ai_too_large: 429,
   ai_daily_limit: 429,
   ai_refused: 422,
   ai_invalid_output: 502,
@@ -217,6 +240,13 @@ export type AiGenerationRequest = {
   validate(output: unknown): unknown | null;
 };
 
+const reserveErrors = {
+  disabled: "ai_disabled",
+  budget_exhausted: "ai_paused",
+  over_budget: "ai_too_large",
+  daily_limit: "ai_daily_limit",
+} as const;
+
 /**
  * Runs one generation for the current teacher: checks permission, settings,
  * budget and daily limit, calls the model and records the result as a draft.
@@ -228,25 +258,31 @@ export async function runAiGeneration(
   const tenant = await dependencies.requireTenantContext();
   await dependencies.requirePermission(tenant.organizationId, "MANAGE_COURSES");
   const store = await dependencies.getStore();
-  const { model } = await store.getSettings(tenant.organizationId);
+  const { enabled, model } = await store.getSettings(tenant.organizationId);
   const generator = dependencies.getGenerator(model);
   if (!generator) return { kind: "error", code: "ai_not_configured" };
+  if (!enabled) return { kind: "error", code: "ai_disabled" };
+
+  let inputTokens: number;
+  try {
+    inputTokens = await generator.countInputTokens(generation.input);
+  } catch (error) {
+    if (!(error instanceof AiGeneratorError)) logFailure("AI request could not be measured.", error);
+    return { kind: "error", code: "ai_unavailable" };
+  }
 
   const now = dependencies.now?.() ?? new Date();
   const reservation = await store.reserve(tenant.organizationId, {
     userId: tenant.userId,
     kind: generation.kind,
     model: generator.model,
+    maxCostMicroUsd: aiMaxCostMicroUsd(generator.model, inputTokens, generation.input.maxTokens),
     sourceLessonIds: generation.sourceLessonIds,
     request: generation.request,
     monthStart: startOfUtcMonth(now),
     dayStart: startOfUtcDay(now),
   });
-  if (reservation.kind !== "reserved") {
-    const code = reservation.kind === "disabled" ? "ai_disabled"
-      : reservation.kind === "budget_exhausted" ? "ai_paused" : "ai_daily_limit";
-    return { kind: "error", code };
-  }
+  if (reservation.kind !== "reserved") return { kind: "error", code: reserveErrors[reservation.kind] };
 
   const id = reservation.id;
   const fail = async (code: AiGenerationErrorCode, usage: AiGeneratorError["usage"]) => {
@@ -257,7 +293,7 @@ export async function runAiGeneration(
       error: code,
       inputTokens,
       outputTokens,
-      costMicroUsd: usage ? aiCostMicroUsd(usage.model, inputTokens, outputTokens) : 0,
+      costMicroUsd: usage ? aiCostMicroUsd(usage.model, inputTokens, outputTokens) : null,
     });
     return { kind: "error" as const, code, id };
   };
@@ -331,7 +367,7 @@ export async function loadAiSettingsView(dependencies: AiSettingsDependencies): 
     store.getSettings(tenant.organizationId),
     store.usage(tenant.organizationId, startOfUtcMonth(now)),
   ]);
-  const usagePercent = aiUsagePercent(settings, usage.limitCostMicroUsd);
+  const usagePercent = aiUsagePercent(settings, usage.monthCostMicroUsd);
   if (!await dependencies.isPlatformAdmin(tenant.userId, tenant.organizationId)) {
     const enabled = settings.enabled && dependencies.isConfigured();
     return { canManage: false, enabled, usagePercent: enabled ? usagePercent : 0 };
