@@ -58,7 +58,7 @@ class MemoryAuthStore implements AuthStore {
 test("validates login input and trims email without changing its case", () => {
   assert.deepEqual(
     parseLoginCredentials({ email: "  Learner@Example.com ", password }),
-    { email: "Learner@Example.com", password },
+    { email: "learner@example.com", password },
   );
   assert.equal(parseLoginCredentials(null), null);
   assert.equal(parseLoginCredentials({ email: "", password }), null);

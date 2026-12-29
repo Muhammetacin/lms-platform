@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.40 — 2026-12-29
+
+- Hoofdletters in een e-mailadres maken geen verschil meer bij aanmelden, activeren, wachtwoord vergeten en het importeren van leerlingen.
+
 ## v2.0.39 — 2026-12-29
 
 - Opruimronde voor snelheid: rapporten laden sneller, pagina's stellen minder dubbele vragen aan de database en de browser bewaart lesafbeeldingen. Ook zijn pakketten bijgewerkt en lopen de automatische tests in delen naast elkaar.

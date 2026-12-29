@@ -2,7 +2,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 import { requireDatabaseUrl } from "../src/lib/database-url.ts";
 
-const email = process.env.LMS_PLATFORM_ADMIN_EMAIL?.trim();
+const email = process.env.LMS_PLATFORM_ADMIN_EMAIL?.trim().toLowerCase();
 if (!email) {
   console.error("Set LMS_PLATFORM_ADMIN_EMAIL to the designated LMS login before configuring platform administration.");
   process.exitCode = 1;
