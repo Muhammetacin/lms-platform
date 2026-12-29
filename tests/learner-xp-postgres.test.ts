@@ -150,7 +150,7 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     const outside = await store.getLeaderboard({ organizationId: orgB, userId: outsiderUser }, now);
     assert.deepEqual(outside?.classes[0]?.members, [{ id: outsider.id, name: "XP 4", xp: 155, board: { xp: 155, weekXp: 155, monthXp: 155 } }]);
 
-    // v2.0.33: only the class is read; deriving XP for the whole school made every page wait.
+    // v2.0.34: only the class is read; deriving XP for the whole school made every page wait.
     const schoolmate = await db.organizationMembership.create({ data: { organizationId: orgA, userId: outsiderUser } });
     const queryParams: string[] = [];
     const logged = new PrismaClient({ adapter: new PrismaPg({ connectionString: dbUrl }), log: [{ emit: "event", level: "query" }] });
