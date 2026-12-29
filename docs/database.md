@@ -35,8 +35,8 @@ Use a dedicated database and least-privilege role in each environment. Runtime p
 
 ## User email identity
 
-- `User.email` is required and has a PostgreSQL unique index (`User_email_key`). The schema does not normalize the stored value, use `citext`, define an expression index, or set a case-insensitive collation. The unique index follows the configured PostgreSQL collation; case-insensitive identity is not an explicit guarantee of the current model.
-- Keep the current uniqueness constraint. LMS-007 trims surrounding whitespace and matches the stored email with exact casing; it does not lowercase or otherwise canonicalize the address. This aligns lookup with the existing exact-value unique constraint. A future case-insensitive policy requires a reviewed migration and a matching database invariant; do not infer that different casing is canonicalized.
+- `User.email` is required and has a PostgreSQL unique index (`User_email_key`). The app stores and looks up every address trimmed and in lowercase (v2.0.40); write new code through `normalizeEmployeeEmail` or `parseLoginCredentials`.
+- The migration `20261229190000_lowercase_email` lowercased existing addresses, except where two accounts differed only in capitals. Those stay as they were and the one with capitals can no longer sign in. Find them with `SELECT lower(email), count(*) FROM "User" GROUP BY 1 HAVING count(*) > 1;` and remove the unused account.
 
 ## Organization identity and responsibility
 
