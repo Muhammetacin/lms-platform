@@ -321,6 +321,8 @@ export type FeedbackDependencies = {
   detectImageType(bytes: Uint8Array): string | null;
   /** Lets the core map access errors without importing server modules. */
   accessErrorStatus(error: unknown): { status: number; code: string } | null;
+  /** Mails the new ticket to support after the response; never makes the report fail. */
+  notifyCreated(viewer: FeedbackViewer, ticket: FeedbackTicketView): void;
 };
 
 const noStore = { "Cache-Control": "no-store" };
@@ -364,6 +366,7 @@ export function createFeedbackHandlers(dependencies: FeedbackDependencies) {
       const result = await store.create(viewer, input);
       if (result.kind === "invalid_lesson") return json({ error: "invalid_lesson" }, 422);
       if (result.kind === "invalid_course") return json({ error: "invalid_course" }, 422);
+      dependencies.notifyCreated(viewer, result.ticket);
       return json({ ticket: result.ticket }, 201);
     }),
     get: (request: Request, ticketId: string) => run(request, null, async (viewer, store) => {

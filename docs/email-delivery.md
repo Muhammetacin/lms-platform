@@ -1,6 +1,6 @@
 # Transactional Email Setup
 
-Kademe sends two kinds of email through a replaceable server-side email provider (LMS-052): account activation invitations and password reset links (#162). Both are written in Dutch and Turkish. Brevo is the initial provider. The application submits one email per invitation or reset request and includes both HTML and plain-text alternatives. No provider SDK is required; the adapter uses Brevo's HTTPS API.
+Kademe sends account activation invitations and password reset links (#162) in Dutch and Turkish through a replaceable server-side email provider (LMS-052). Each new ticket also sends a short Dutch notice to `SUPPORT_EMAIL`, without its title, text or reporter. Brevo is the initial provider. The application submits one email per invitation or reset request and includes both HTML and plain-text alternatives. No provider SDK is required; the adapter uses Brevo's HTTPS API.
 
 ## Operational setup
 
