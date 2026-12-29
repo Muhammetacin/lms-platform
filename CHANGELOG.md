@@ -7,6 +7,10 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 - Het vakje "Technische gegevens meesturen" in het venster Melden is weer een klein vierkant vakje, zoals overal in de app.
 - Keuzebolletjes hebben nu overal de kleur van het gekozen thema, zoals bij de graad van een klasbadge.
 
+## v2.0.36 — 2026-12-29
+
+- Doet iemand een melding in Kademe, dan krijgt support@kademe.online nu een mail met het nummer, het soort melding, de school en een link naar de wachtrij.
+
 ## v2.0.34 — 2026-12-29
 
 - Het scorebord opent veel sneller en houdt andere pagina's niet meer op als een hele klas het tegelijk bekijkt. De stand en de regels blijven gelijk.
