@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { aiErrorText } from "@/components/ai-quiz-authoring";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import {
@@ -183,10 +184,8 @@ export function AiCourseCreator({ availability, variant = "panel", initialDraft 
             </div>
             <div className="form-field">
               <label htmlFor="ai-course-language">{t("Taal van de cursus", "Kursun dili")}</label>
-              <select id="ai-course-language" value={language} onChange={(event) => setLanguage(event.currentTarget.value as AiQuizLanguage)}>
-                <option value="nl">Nederlands</option>
-                <option value="tr">Türkçe</option>
-              </select>
+              <CourseBuilderSelect id="ai-course-language" value={language} onValueChange={setLanguage}
+                options={[{ value: "nl", label: "Nederlands" }, { value: "tr", label: "Türkçe" }]} />
             </div>
           </div>
           <div className="form-field">

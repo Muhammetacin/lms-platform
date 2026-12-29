@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import { validateE2EDatabaseUrl } from "./support/database-url.ts";
 import { expect, test } from "./support/fixtures.ts";
-import { apiRequest, assertNoHorizontalOverflow, login } from "./support/flows.ts";
+import { apiRequest, assertNoHorizontalOverflow, login, chooseOption } from "./support/flows.ts";
 
 // v1.4.27 (#215d): AI-assistent en auditlog in Kademe 2.0-stijl.
 test("only the platform administrator switches the AI on and sees the budget; the directeur sees on or off", async ({ page, browser, baseURL, e2e }) => {
@@ -20,13 +20,13 @@ test("only the platform administrator switches the AI on and sees the budget; th
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-checked", "true");
     await page.getByLabel("Maandbudget voor de school (in dollar)").fill("5");
-    await page.getByLabel("AI-model").selectOption("claude-haiku-5-5");
+    await chooseOption(page.getByLabel("AI-model"), "Snel en zuinig");
     await page.getByRole("button", { name: "Opslaan" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Instellingen opgeslagen." })).toBeVisible();
     await page.reload();
     await expect(page.getByRole("switch", { name: "AI-assistent inschakelen voor leraren" })).toHaveAttribute("aria-checked", "true");
     await expect(page.getByRole("progressbar", { name: "Verbruik van het maandbudget" })).toHaveAttribute("aria-valuemax", "500");
-    await expect(page.getByLabel("AI-model")).toHaveValue("claude-haiku-5-5");
+    await expect(page.getByLabel("AI-model")).toHaveText("Snel en zuinig");
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page);
 

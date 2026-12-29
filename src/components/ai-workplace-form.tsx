@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { AiCourseCreator } from "@/components/ai-course-creator";
 import { aiErrorText } from "@/components/ai-quiz-authoring";
 import { useInterfaceLanguage } from "@/components/interface-language";
@@ -163,28 +164,23 @@ export function AiWorkplaceForm({ courses, preset }: { courses: AiWorkplaceCours
             {tile === "TEST" ? (
               <div className="form-field">
                 <label htmlFor="ai-exam-kind">{t("Soort", "Tür")}</label>
-                <select id="ai-exam-kind" value={examKind} onChange={(event) => setExamKind(event.currentTarget.value as "TEST" | "EXAM")}>
-                  <option value="TEST">{t("Toets", "Yazılı")}</option>
-                  <option value="EXAM">{t("Examen", "Sınav")}</option>
-                </select>
+                <CourseBuilderSelect id="ai-exam-kind" value={examKind} onValueChange={setExamKind}
+                  options={[{ value: "TEST", label: t("Toets", "Yazılı") }, { value: "EXAM", label: t("Examen", "Sınav") }]} />
               </div>
             ) : null}
             <div className="ai-workplace-pair">
               <div className="form-field">
                 <label htmlFor="ai-course">{t("Cursus", "Kurs")}</label>
-                <select id="ai-course" value={course.id} onChange={(event) => { setCourseId(event.currentTarget.value); setLessonId(""); setSelected([]); }}>
-                  {available.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-                </select>
+                <CourseBuilderSelect id="ai-course" value={course.id} onValueChange={(value) => { setCourseId(value); setLessonId(""); setSelected([]); }}
+                  options={available.map((item) => ({ value: item.id, label: item.title }))} />
               </div>
               <div className="form-field">
                 <label htmlFor="ai-target">{target === "TASK" ? t("In welke opdrachtles?", "Hangi ödev dersine?") : t("In welke quizles?", "Hangi test dersine?")}</label>
-                <select id="ai-target" value={targetLesson.id} aria-describedby="ai-target-hint" onChange={(event) => setLessonId(event.currentTarget.value)}>
-                  {targets.map((lesson) => (
-                    <option key={lesson.id} value={lesson.id}>
-                      {lesson.moduleTitle} · {lesson.title}{lesson.filled ? t(" (heeft al inhoud)", " (zaten içeriği var)") : ""}
-                    </option>
-                  ))}
-                </select>
+                <CourseBuilderSelect id="ai-target" value={targetLesson.id} describedBy="ai-target-hint" onValueChange={setLessonId}
+                  options={targets.map((lesson) => ({
+                    value: lesson.id,
+                    label: `${lesson.moduleTitle} · ${lesson.title}${lesson.filled ? t(" (heeft al inhoud)", " (zaten içeriği var)") : ""}`,
+                  }))} />
                 <small id="ai-target-hint" className="k-muted">{targetLesson.filled
                   ? t("Het voorstel komt in de bouwer van deze les. Pas als jij opslaat, vervangt het wat er nu staat.", "Öneri bu dersin düzenleyicisine gelir. Yalnızca siz kaydettiğinizde mevcut içeriğin yerini alır.")
                   : t("Het voorstel komt in de bouwer van deze les. Niets wordt opgeslagen voor jij het nakijkt.", "Öneri bu dersin düzenleyicisine gelir. Siz kontrol etmeden hiçbir şey kaydedilmez.")}</small>
@@ -225,18 +221,17 @@ export function AiWorkplaceForm({ courses, preset }: { courses: AiWorkplaceCours
               )}
               <div className="form-field">
                 <label htmlFor="ai-difficulty">{t("Moeilijkheid", "Zorluk")}</label>
-                <select id="ai-difficulty" value={difficulty} onChange={(event) => setDifficulty(event.currentTarget.value as AiQuizDifficulty)}>
-                  <option value="easy">{t("Eenvoudig", "Kolay")}</option>
-                  <option value="medium">{t("Gemiddeld", "Orta")}</option>
-                  <option value="hard">{t("Moeilijk", "Zor")}</option>
-                </select>
+                <CourseBuilderSelect id="ai-difficulty" value={difficulty} onValueChange={setDifficulty}
+                  options={[
+                    { value: "easy", label: t("Eenvoudig", "Kolay") },
+                    { value: "medium", label: t("Gemiddeld", "Orta") },
+                    { value: "hard", label: t("Moeilijk", "Zor") },
+                  ]} />
               </div>
               <div className="form-field">
                 <label htmlFor="ai-language">{t("Taal", "Dil")}</label>
-                <select id="ai-language" value={language} onChange={(event) => setLanguage(event.currentTarget.value as AiQuizLanguage)}>
-                  <option value="nl">Nederlands</option>
-                  <option value="tr">Türkçe</option>
-                </select>
+                <CourseBuilderSelect id="ai-language" value={language} onValueChange={setLanguage}
+                  options={[{ value: "nl", label: "Nederlands" }, { value: "tr", label: "Türkçe" }]} />
               </div>
             </div>
             {kind === "TASK" ? (

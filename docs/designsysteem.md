@@ -38,6 +38,10 @@ rand donkerder, focus = rand `focus` met een zachte ring van 3px, `aria-invalid=
 uitgeschakeld = gestippelde rand op `surface-2`, alleen-lezen = `surface-2`. Geef een veld geen eigen rand of
 hoogte meer.
 
+Een keuzelijst is altijd `CourseBuilderSelect` (`src/components/course-builder-select.ts`), nooit `<select>`: die
+opent een lijst in de stijl van het besturingssysteem (v2.0.47). `group` zet een kopje boven opties, `name` met
+`defaultValue` stuurt de keuze mee in een formulier.
+
 ## Kaarten en statuslabels (sinds v1.4.5)
 
 Een kaart heeft een rand van 2px (`border`), afronding `--k-radius-lg` (16px) en binnenruimte

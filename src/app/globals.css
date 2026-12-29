@@ -1307,13 +1307,8 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 14px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--control-radius);
-  background: var(--k-color-surface);
-  box-shadow: 0 2px 5px rgb(38 67 48 / 5%);
-  color: var(--ink);
   font: inherit;
+  font-weight: 400;
   text-align: left;
   cursor: pointer;
 }
@@ -1321,17 +1316,6 @@ h1 {
 .lesson-type-trigger > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.lesson-type-trigger:hover:not(:disabled),
-.lesson-type-trigger[aria-expanded="true"] {
-  border-color: var(--k-color-control);
-  background: var(--k-color-surface);
-}
-
-.lesson-type-trigger:disabled {
-  cursor: default;
-  opacity: 0.65;
 }
 
 .lesson-type-indicator {
@@ -1368,6 +1352,18 @@ h1 {
   color: var(--k-color-ink);
   cursor: pointer;
   user-select: none;
+}
+
+.lesson-type-group {
+  padding: 12px 12px 4px;
+  color: var(--k-color-muted);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+[role="group"] > .lesson-type-option {
+  padding-left: 24px;
 }
 
 .lesson-type-option > span:first-child {
@@ -1894,8 +1890,7 @@ h1 {
 
 .course-builder button:focus-visible,
 .course-builder input:focus-visible,
-.course-builder textarea:focus-visible,
-.course-builder select:focus-visible {
+.course-builder textarea:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 3px;
 }
@@ -2616,8 +2611,7 @@ h1 {
   font-size: 12px;
 }
 
-.employee-filters input:not([type="checkbox"]),
-.employee-filters select {
+.employee-filters input:not([type="checkbox"]) {
   width: 100%;
   min-width: 0;
   min-height: 48px;
@@ -3013,8 +3007,8 @@ h1 {
   color: var(--k-color-ink);
 }
 
-.employee-page :is(button, a, input, select):focus-visible,
-.employee-profile-page :is(button, a, input, select):focus-visible {
+.employee-page :is(button, a, input):focus-visible,
+.employee-profile-page :is(button, a, input):focus-visible {
   outline: var(--focus-ring);
   outline-offset: 3px;
 }
@@ -3158,7 +3152,6 @@ h1 {
   text-align: center;
 }
 
-.team-form select,
 .team-form textarea {
   width: 100%;
   min-width: 0;
@@ -3171,16 +3164,11 @@ h1 {
   font-size: 14px;
 }
 
-.team-form select {
-  min-height: 43px;
-}
-
 .team-form textarea {
   min-height: 100px;
   resize: vertical;
 }
 
-.team-form select:focus-visible,
 .team-form textarea:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--k-color-primary) 22%, transparent);
   outline-offset: 2px;
@@ -3989,8 +3977,9 @@ input[type="checkbox"]:focus-visible {
 
 /* Kademe 2.0 (v1.4.4): invoervelden in Tegel-stijl, voor elk tekstveld, elke keuzelijst en elk tekstvak.
    Rand 2px in `control` (3:1), afronding 12px, 48px hoog (44px in beheer), tekst 16px (geen inzoomen op iPhone).
-   :root geeft genoeg gewicht boven de oude losse regels; foutstatus en focus staan hieronder. */
-:root :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), select, textarea) {
+   :root geeft genoeg gewicht boven de oude losse regels; foutstatus en focus staan hieronder.
+   `:where` houdt die regels even licht als `input`, anders winnen ze van de foutrand op de aanmeldpagina. */
+:root :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), .lesson-type-trigger, textarea) {
   min-height: 48px;
   padding: 10px var(--k-space-3);
   border: 2px solid var(--k-color-control);
@@ -4000,7 +3989,7 @@ input[type="checkbox"]:focus-visible {
   font-size: 16px;
 }
 
-:root .admin-shell :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), select) {
+:root .admin-shell :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), .lesson-type-trigger) {
   min-height: var(--k-tap-target);
 }
 
@@ -4009,57 +3998,40 @@ input[type="checkbox"]:focus-visible {
   line-height: 1.5;
 }
 
-:root :is(input, select, textarea)::placeholder {
+:root :is(input, textarea)::placeholder {
   color: var(--k-color-muted);
   opacity: 1;
 }
 
-:root :is(input, select, textarea):hover:not(:disabled, :focus) {
+:root :is(input, :where(.lesson-type-trigger), textarea):hover:not(:disabled, :focus) {
   border-color: color-mix(in srgb, var(--k-color-control) 60%, var(--k-color-ink));
 }
 
-:root :is(input, select, textarea):focus-visible {
+:root :is(input, :where(.lesson-type-trigger), textarea):focus-visible {
   border-color: var(--k-color-focus);
   outline: 3px solid color-mix(in srgb, var(--k-color-focus) 35%, transparent);
   outline-offset: 0;
 }
 
-:root :is(input, select, textarea)[aria-invalid="true"] {
+:root :is(input, :where(.lesson-type-trigger), textarea)[aria-invalid="true"] {
   border-color: var(--k-color-danger);
 }
 
-:root :is(input, select, textarea):disabled {
+:root :is(input, :where(.lesson-type-trigger), textarea):disabled {
   border-style: dashed;
   background-color: var(--k-color-surface-2);
   color: var(--k-color-muted);
   cursor: not-allowed;
 }
 
-:root :is(input, select, textarea)[readonly] {
+:root :is(input, textarea)[readonly] {
   background-color: var(--k-color-surface-2);
 }
 
-/* UI-audit 2026-12: één veldstijl. Ingevulde tekst is nooit vet; keuzelijsten krijgen dezelfde pijl als de eigen dropdown. */
-:is(.form-field, .report-filters, .employee-filters, .team-filters, .ai-settings-form, .class-badge-page, .quiz-form, .task-review, .audit-page) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+/* UI-audit 2026-12: één veldstijl. Ingevulde tekst is nooit vet. */
+:is(.form-field, .report-filters, .employee-filters, .team-filters, .ai-settings-form, .class-badge-page, .quiz-form, .task-review, .audit-page) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), .lesson-type-trigger, textarea) {
   font-weight: 400;
   font-size: 16px;
-}
-
-select:not([multiple]) {
-  appearance: none;
-  padding-right: 42px !important;
-  background-image: var(--select-chevron) !important;
-  background-repeat: no-repeat !important;
-  background-position: right 15px center !important;
-  background-size: 14px 14px !important;
-  cursor: pointer;
-}
-
-@media (forced-colors: active) {
-  select:not([multiple]) {
-    appearance: auto;
-    background-image: none !important;
-  }
 }
 
 /* UI-audit 2026-12: vaste witruimte tussen blokken. */

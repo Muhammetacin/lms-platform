@@ -12,17 +12,9 @@
 .classbook-team-picker {
   display: grid;
   justify-self: start;
+  min-width: 220px;
   gap: var(--k-space-1);
   font-weight: 700;
-}
-
-.classbook-team-picker select {
-  min-width: 220px;
-  min-height: var(--k-tap-target-admin);
-  padding: var(--k-space-2) var(--k-space-3);
-  border: 2px solid var(--k-color-control);
-  border-radius: var(--k-radius-sm);
-  background: var(--k-color-surface);
 }
 
 /* Vandaag: de les van vandaag met één hoofdknop. */
@@ -161,11 +153,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 0 var(--k-space-4);
-}
-
-.classbook-form select {
-  width: 100%;
-  font: inherit;
 }
 
 .classbook-form textarea {

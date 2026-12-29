@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { AdminWorkspace } from "@/components/admin-workspace";
 import { AccessUnavailableView, AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { FeedbackTriageBoard } from "@/components/feedback-triage-board";
@@ -64,38 +65,42 @@ function FeedbackFilterBar({ language, filters, schools, epics }: {
 }) {
   const t = interfaceText(language);
   return (
-    <form className="tr-filters" method="get" action="/feedback">
+    <form className="tr-filters" method="get" action="/feedback" key={hrefWith(filters, {})}>
       <span className="k-search-field tr-search">
         <UiIcon name="search" />
         <input type="search" name="q" defaultValue={filters.q ?? ""} placeholder={t("Zoek op KD-nummer of titel", "KD numarası veya başlık ara")} aria-label={t("Zoeken", "Ara")} />
       </span>
-      <select name="status" defaultValue={filters.status ?? ""} aria-label={t("Status", "Durum")}>
-        <option value="">{t("Alle statussen", "Tüm durumlar")}</option>
-        <option value="open">{t("Open", "Açık")}</option>
-        <option value="closed">{t("Afgesloten", "Kapatılan")}</option>
-        {feedbackStatuses.map((status) => <option key={status} value={status}>{feedbackStatusLabel(status, language)}</option>)}
-      </select>
-      <select name="category" defaultValue={filters.category ?? ""} aria-label={t("Soort", "Tür")}>
-        <option value="">{t("Alle soorten", "Tüm türler")}</option>
-        {feedbackCategories.map((category) => <option key={category} value={category}>{feedbackCategoryLabel(category, language)}</option>)}
-      </select>
-      <select name="priority" defaultValue={filters.priority ?? ""} aria-label={t("Prioriteit", "Öncelik")}>
-        <option value="">{t("Alle prioriteiten", "Tüm öncelikler")}</option>
-        <option value="none">{t("Zonder prioriteit", "Önceliksiz")}</option>
-        {feedbackPriorities.map((priority) => <option key={priority} value={priority}>{feedbackPriorityLabel(priority, language)}</option>)}
-      </select>
-      <select name="school" defaultValue={filters.organizationId ?? ""} aria-label={t("School", "Okul")}>
-        <option value="">{t("Alle scholen", "Tüm okullar")}</option>
-        {schools.map((school) => <option key={school.id} value={school.id}>{school.name}</option>)}
-      </select>
-      <select name="epic" defaultValue={filters.epicId ?? ""} aria-label="Epic">
-        <option value="">{t("Alle epics", "Tüm epikler")}</option>
-        <option value="none">{t("Zonder epic", "Epiksiz")}</option>
-        {epics.map((epic) => <option key={epic.id} value={epic.id}>{epic.title}</option>)}
-      </select>
-      <select name="sort" defaultValue={filters.sort} aria-label={t("Sorteren", "Sırala")}>
-        {feedbackSorts.map((sort) => <option key={sort} value={sort}>{sortLabel(sort, language)}</option>)}
-      </select>
+      <CourseBuilderSelect name="status" defaultValue={filters.status ?? ""} label={t("Status", "Durum")}
+        options={[
+          { value: "", label: t("Alle statussen", "Tüm durumlar") },
+          { value: "open", label: t("Open", "Açık") },
+          { value: "closed", label: t("Afgesloten", "Kapatılan") },
+          ...feedbackStatuses.map((status) => ({ value: status, label: feedbackStatusLabel(status, language) })),
+        ]} />
+      <CourseBuilderSelect name="category" defaultValue={filters.category ?? ""} label={t("Soort", "Tür")}
+        options={[
+          { value: "", label: t("Alle soorten", "Tüm türler") },
+          ...feedbackCategories.map((category) => ({ value: category, label: feedbackCategoryLabel(category, language) })),
+        ]} />
+      <CourseBuilderSelect name="priority" defaultValue={filters.priority ?? ""} label={t("Prioriteit", "Öncelik")}
+        options={[
+          { value: "", label: t("Alle prioriteiten", "Tüm öncelikler") },
+          { value: "none", label: t("Zonder prioriteit", "Önceliksiz") },
+          ...feedbackPriorities.map((priority) => ({ value: priority, label: feedbackPriorityLabel(priority, language) })),
+        ]} />
+      <CourseBuilderSelect name="school" defaultValue={filters.organizationId ?? ""} label={t("School", "Okul")}
+        options={[
+          { value: "", label: t("Alle scholen", "Tüm okullar") },
+          ...schools.map((school) => ({ value: school.id, label: school.name })),
+        ]} />
+      <CourseBuilderSelect name="epic" defaultValue={filters.epicId ?? ""} label="Epic"
+        options={[
+          { value: "", label: t("Alle epics", "Tüm epikler") },
+          { value: "none", label: t("Zonder epic", "Epiksiz") },
+          ...epics.map((epic) => ({ value: epic.id, label: epic.title })),
+        ]} />
+      <CourseBuilderSelect name="sort" defaultValue={filters.sort} label={t("Sorteren", "Sırala")}
+        options={feedbackSorts.map((sort) => ({ value: sort, label: sortLabel(sort, language) }))} />
       <span className="tr-filter-actions">
         <button type="submit" className="secondary-action">{t("Toepassen", "Uygula")}</button>
         <Link className="tr-reset" href="/feedback">{t("Wissen", "Temizle")}</Link>

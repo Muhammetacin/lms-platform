@@ -3,6 +3,7 @@
 import { UiIcon } from "./ui-icon.ts";
 import { tenantFetch } from "@/lib/tenant-fetch";
 import { interfaceNumber, interfaceText } from "@/lib/interface-language";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { useInterfaceLanguage } from "@/components/interface-language";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
@@ -327,13 +328,13 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
             <h2 id="quiz-settings-title">{t("Instellingen", "Ayarlar")}</h2>
             <div className="form-field">
               <label htmlFor="quiz-kind">{t("Soort", "Tür")}</label>
-              <select id="quiz-kind" value={kind} disabled={pending} aria-describedby="quiz-kind-help" onChange={(event) => {
-                setKind(event.currentTarget.value as QuizKind);
-                setNotice("");
-                setError("");
-              }}>
-                {quizKinds.map((value) => <option key={value} value={value}>{quizKindLabel(value, t)}</option>)}
-              </select>
+              <CourseBuilderSelect id="quiz-kind" value={kind} disabled={pending} describedBy="quiz-kind-help"
+                options={quizKinds.map((value) => ({ value, label: quizKindLabel(value, t) }))}
+                onValueChange={(value) => {
+                  setKind(value);
+                  setNotice("");
+                  setError("");
+                }} />
               <small id="quiz-kind-help">{t(
                 "Een quiz oefent één les. Een toets (tot 20 vragen) of examen (tot 40 vragen) gaat over meerdere lessen of de hele cursus en heeft altijd een slaaggrens. Een kruiswoordraadsel maak je met 3 tot 30 woorden en omschrijvingen; het rooster wordt automatisch gemaakt.",
                 "Test tek bir dersi pekiştirir. Yazılı (en fazla 20 soru) veya sınav (en fazla 40 soru) birden fazla dersi ya da tüm kursu kapsar ve her zaman geçme puanı vardır. Bulmaca 3 ile 30 kelime ve açıklamadan oluşur; ızgara otomatik oluşturulur.",
@@ -424,13 +425,9 @@ export function QuizEditor({ address, quiz, aiGenerationId = null }: {
               </div>
               <div className="form-field">
                 <label htmlFor={`quiz-type-${question.key}`}>{t("Vraagtype", "Soru tipi")}</label>
-                <select id={`quiz-type-${question.key}`} value={question.type}
-                  onChange={(event) => {
-                    const type = event.currentTarget.value as QuizQuestionType;
-                    updateQuestion(question.key, (current) => changeType(current, type));
-                  }}>
-                  {(["SINGLE", "MULTIPLE", "TRUE_FALSE", "OPEN"] as const).map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}
-                </select>
+                <CourseBuilderSelect id={`quiz-type-${question.key}`} value={question.type}
+                  options={(["SINGLE", "MULTIPLE", "TRUE_FALSE", "OPEN"] as const).map((type) => ({ value: type, label: typeLabel(type) }))}
+                  onValueChange={(type) => updateQuestion(question.key, (current) => changeType(current, type))} />
               </div>
               {question.type === "OPEN" ? (
                 <div className="form-field">

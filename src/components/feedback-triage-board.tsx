@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { CourseBuilderSelect } from "@/components/course-builder-select";
 import { StatusBadge } from "@/components/status-badge";
 import { useInterfaceLanguage } from "@/components/interface-language-context";
 import {
@@ -116,11 +117,12 @@ export function FeedbackTriageBoard({ language, queue, epics, filters, filterBar
             <label>
               Epic
               <span>
-                <select value={bulkEpic} onChange={(event) => setBulkEpic(event.target.value)} disabled={selected.length === 0}>
-                  <option value="">{t("Kies een epic", "Epik seçin")}</option>
-                  <option value="none">{t("Loskoppelen van epic", "Epikten ayır")}</option>
-                  {epics.map((epic) => <option key={epic.id} value={epic.id}>{epic.title}</option>)}
-                </select>
+                <CourseBuilderSelect label="Epic" value={bulkEpic} onValueChange={setBulkEpic} disabled={selected.length === 0}
+                  options={[
+                    { value: "", label: t("Kies een epic", "Epik seçin") },
+                    { value: "none", label: t("Loskoppelen van epic", "Epikten ayır") },
+                    ...epics.map((epic) => ({ value: epic.id, label: epic.title })),
+                  ]} />
                 <button type="button" className="primary-action" disabled={!bulkEpic || pending || selected.length === 0}
                   onClick={() => bulk({ epicId: bulkEpic === "none" ? null : bulkEpic }, t("Epic bijgewerkt.", "Epik güncellendi."))}>{t("Koppelen", "Bağla")}</button>
               </span>
@@ -128,10 +130,11 @@ export function FeedbackTriageBoard({ language, queue, epics, filters, filterBar
             <label>
               {t("Status", "Durum")}
               <span>
-                <select value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)} disabled={selected.length === 0}>
-                  <option value="">{t("Kies een status", "Durum seçin")}</option>
-                  {feedbackStatuses.filter((status) => status !== "DUPLICATE").map((status) => <option key={status} value={status}>{feedbackStatusLabel(status, language)}</option>)}
-                </select>
+                <CourseBuilderSelect label={t("Status", "Durum")} value={bulkStatus} onValueChange={setBulkStatus} disabled={selected.length === 0}
+                  options={[
+                    { value: "", label: t("Kies een status", "Durum seçin") },
+                    ...feedbackStatuses.filter((status) => status !== "DUPLICATE").map((status) => ({ value: status, label: feedbackStatusLabel(status, language) })),
+                  ]} />
                 <button type="button" className="secondary-action" disabled={!bulkStatus || pending || selected.length === 0}
                   onClick={() => bulk({ status: bulkStatus }, t("Status bijgewerkt.", "Durum güncellendi."))}>{t("Zetten", "Uygula")}</button>
               </span>
@@ -139,11 +142,12 @@ export function FeedbackTriageBoard({ language, queue, epics, filters, filterBar
             <label>
               {t("Prioriteit", "Öncelik")}
               <span>
-                <select value={bulkPriority} onChange={(event) => setBulkPriority(event.target.value)} disabled={selected.length === 0}>
-                  <option value="">{t("Kies een prioriteit", "Öncelik seçin")}</option>
-                  <option value="none">{t("Geen prioriteit", "Öncelik yok")}</option>
-                  {feedbackPriorities.map((priority) => <option key={priority} value={priority}>{feedbackPriorityLabel(priority, language)}</option>)}
-                </select>
+                <CourseBuilderSelect label={t("Prioriteit", "Öncelik")} value={bulkPriority} onValueChange={setBulkPriority} disabled={selected.length === 0}
+                  options={[
+                    { value: "", label: t("Kies een prioriteit", "Öncelik seçin") },
+                    { value: "none", label: t("Geen prioriteit", "Öncelik yok") },
+                    ...feedbackPriorities.map((priority) => ({ value: priority, label: feedbackPriorityLabel(priority, language) })),
+                  ]} />
                 <button type="button" className="secondary-action" disabled={!bulkPriority || pending || selected.length === 0}
                   onClick={() => bulk({ priority: bulkPriority === "none" ? null : bulkPriority }, t("Prioriteit bijgewerkt.", "Öncelik güncellendi."))}>{t("Zetten", "Uygula")}</button>
               </span>
@@ -268,9 +272,8 @@ function EpicDialog({ epic, language, onClose, onSaved }: { epic: FeedbackEpic |
           <label className="fb-wide">{t("Naam", "Ad")}<input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={120} /></label>
           <label className="fb-wide">{t("Omschrijving (optioneel)", "Açıklama (isteğe bağlı)")}<textarea rows={3} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} /></label>
           <label>{t("Status", "Durum")}
-            <select value={status} onChange={(event) => setStatus(event.target.value as FeedbackEpicStatus)}>
-              {feedbackEpicStatuses.map((value) => <option key={value} value={value}>{epicStatusLabel(value, language)}</option>)}
-            </select>
+            <CourseBuilderSelect label={t("Status", "Durum")} value={status} onValueChange={setStatus}
+              options={feedbackEpicStatuses.map((value) => ({ value, label: epicStatusLabel(value, language) }))} />
           </label>
         </div>
         {error ? <p className="fb-error" role="alert">{error}</p> : null}
@@ -396,29 +399,28 @@ function TriageTicketDialog({ ticketId, epics, language, onClose, onChanged }: {
           <>
             <div className="fb-fields">
               <label>{t("Status", "Durum")}
-                <select value={ticket.status} disabled={pending} onChange={(event) => {
-                  if (event.target.value === "DUPLICATE") { setError(t("Gebruik hieronder 'Markeer als duplicaat van'.", "Aşağıdaki 'Kopyası olarak işaretle' alanını kullanın.")); return; }
-                  void change({ status: event.target.value }, t("Status bijgewerkt.", "Durum güncellendi."));
-                }}>
-                  {feedbackStatuses.map((status) => <option key={status} value={status}>{feedbackStatusLabel(status, language)}</option>)}
-                </select>
+                <CourseBuilderSelect label={t("Status", "Durum")} value={ticket.status} disabled={pending}
+                  options={feedbackStatuses.map((status) => ({ value: status, label: feedbackStatusLabel(status, language) }))}
+                  onValueChange={(status) => {
+                    if (status === ticket.status) return;
+                    if (status === "DUPLICATE") { setError(t("Gebruik hieronder 'Markeer als duplicaat van'.", "Aşağıdaki 'Kopyası olarak işaretle' alanını kullanın.")); return; }
+                    void change({ status }, t("Status bijgewerkt.", "Durum güncellendi."));
+                  }} />
               </label>
               <label>{t("Prioriteit", "Öncelik")}
-                <select value={ticket.priority ?? ""} disabled={pending} onChange={(event) => change({ priority: event.target.value || null }, t("Prioriteit bijgewerkt.", "Öncelik güncellendi."))}>
-                  <option value="">{t("Geen", "Yok")}</option>
-                  {feedbackPriorities.map((priority) => <option key={priority} value={priority}>{feedbackPriorityLabel(priority, language)}</option>)}
-                </select>
+                <CourseBuilderSelect label={t("Prioriteit", "Öncelik")} value={ticket.priority ?? ""} disabled={pending}
+                  options={[{ value: "", label: t("Geen", "Yok") }, ...feedbackPriorities.map((priority) => ({ value: priority, label: feedbackPriorityLabel(priority, language) }))]}
+                  onValueChange={(priority) => { if (priority !== (ticket.priority ?? "")) void change({ priority: priority || null }, t("Prioriteit bijgewerkt.", "Öncelik güncellendi.")); }} />
               </label>
               <label>{t("Soort", "Tür")}
-                <select value={ticket.category} disabled={pending} onChange={(event) => change({ category: event.target.value }, t("Soort bijgewerkt.", "Tür güncellendi."))}>
-                  {feedbackCategories.map((category) => <option key={category} value={category}>{feedbackCategoryLabel(category, language)}</option>)}
-                </select>
+                <CourseBuilderSelect label={t("Soort", "Tür")} value={ticket.category} disabled={pending}
+                  options={feedbackCategories.map((category) => ({ value: category, label: feedbackCategoryLabel(category, language) }))}
+                  onValueChange={(category) => { if (category !== ticket.category) void change({ category }, t("Soort bijgewerkt.", "Tür güncellendi.")); }} />
               </label>
               <label>Epic
-                <select value={ticket.epicId ?? ""} disabled={pending} onChange={(event) => change({ epicId: event.target.value || null }, t("Epic bijgewerkt.", "Epik güncellendi."))}>
-                  <option value="">{t("Geen epic", "Epik yok")}</option>
-                  {epics.map((epic) => <option key={epic.id} value={epic.id}>{epic.title}</option>)}
-                </select>
+                <CourseBuilderSelect label="Epic" value={ticket.epicId ?? ""} disabled={pending}
+                  options={[{ value: "", label: t("Geen epic", "Epik yok") }, ...epics.map((epic) => ({ value: epic.id, label: epic.title }))]}
+                  onValueChange={(epicId) => { if (epicId !== (ticket.epicId ?? "")) void change({ epicId: epicId || null }, t("Epic bijgewerkt.", "Epik güncellendi.")); }} />
               </label>
             </div>
 
