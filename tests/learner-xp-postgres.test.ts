@@ -150,6 +150,17 @@ test("XP is derived from progress, counted per Brussels week and scoped to activ
     const outside = await store.getLeaderboard({ organizationId: orgB, userId: outsiderUser }, now);
     assert.deepEqual(outside?.classes[0]?.members, [{ id: outsider.id, name: "XP 4", xp: 155, board: { xp: 155, weekXp: 155, monthXp: 155 } }]);
 
+    // v2.0.34: only the class is read; deriving XP for the whole school made every page wait.
+    const schoolmate = await db.organizationMembership.create({ data: { organizationId: orgA, userId: outsiderUser } });
+    const queryParams: string[] = [];
+    const logged = new PrismaClient({ adapter: new PrismaPg({ connectionString: dbUrl }), log: [{ emit: "event", level: "query" }] });
+    logged.$on("query", ({ params }) => queryParams.push(params));
+    await createLearnerAwardProfileStore(logged).getLeaderboard({ organizationId: orgA, userId: learnerUser }, now);
+    await logged.$disconnect();
+    assert.ok(queryParams.some((params) => params.includes(peer.id)));
+    assert.ok(queryParams.every((params) => !params.includes(schoolmate.id)));
+    await db.organizationMembership.delete({ where: { id: schoolmate.id } });
+
     // A second class gives a second board with only its own learners.
     const classA2 = await db.team.create({ data: { organizationId: orgA, name: "Klas A2" } });
     await db.teamMembership.create({ data: { organizationId: orgA, teamId: classA2.id, membershipId: learner.id } });

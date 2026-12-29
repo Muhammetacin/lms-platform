@@ -11,7 +11,7 @@ export type MemberStats = LearnerStats & { membershipId: string };
 export async function readMemberStats(
   transaction: Prisma.TransactionClient,
   organizationId: string,
-  options: { membershipId?: string; now?: Date } = {},
+  options: { membershipId?: string | { in: string[] }; now?: Date } = {},
 ): Promise<MemberStats[]> {
   const members = await transaction.organizationMembership.findMany({
     where: { organizationId, active: true, role: "MEMBER", ...(options.membershipId ? { id: options.membershipId } : {}) },
