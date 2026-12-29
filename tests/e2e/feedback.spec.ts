@@ -38,7 +38,7 @@ test("staff report a bug with a screenshot and the directeur reads it", async ({
   });
   await expect(dialog.getByRole("img", { name: /^screenshot-.*\.png$/ })).toBeVisible();
   await expect(dialog.getByText("/admin/courses")).toBeAttached();
-  // v2.0.36: the text field styles made this checkbox a tall box; it is a small square like every other checkbox.
+  // v2.0.37: the text field styles made this checkbox a tall box; it is a small square like every other checkbox.
   const consent = await dialog.getByRole("checkbox", { name: "Technische gegevens meesturen" }).boundingBox();
   expect([consent?.width, consent?.height]).toEqual([18, 18]);
   await dialog.getByRole("button", { name: "Melding versturen" }).click();
