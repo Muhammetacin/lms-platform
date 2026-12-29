@@ -68,6 +68,7 @@ export function createPrismaPasswordResetStore(db: PrismaClient): PasswordResetS
           create: { userId: token.userId, passwordHash },
         });
         await transaction.session.deleteMany({ where: { userId: token.userId } });
+        await transaction.trustedDevice.deleteMany({ where: { userId: token.userId } });
         await transaction.passwordResetToken.updateMany({ where: { userId: token.userId, consumedAt: null }, data: { consumedAt: now } });
         const memberships = await transaction.organizationMembership.findMany({ where: { userId: token.userId, active: true }, select: { id: true, organizationId: true } });
         for (const membership of memberships) {

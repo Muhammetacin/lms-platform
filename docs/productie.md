@@ -32,7 +32,7 @@ Koppel `app.kademe.online` rechtstreeks aan de LMS-dienst (poort 3000). Railway 
 4. Stel de e-mail in (hieronder).
 5. Maak de platformbeheerder: zet `LMS_PLATFORM_ADMIN_EMAIL` en `LMS_PLATFORM_ADMIN_NAME`, en voer één keer `pnpm db:create-platform-admin` uit in de productieomgeving. Het account krijgt een willekeurig wachtwoord dat nergens getoond wordt. Kent de console in Railway `pnpm` niet, voer dan eerst `export PATH="$(tr '\0' '\n' </proc/1/environ | sed -n 's/^PATH=//p')"` uit.
 6. Kies op `https://app.kademe.online/login` via **Wachtwoord vergeten?** een eigen wachtwoord. Dit test meteen of de e-mail werkt.
-7. Zet de tweestapslogin aan op `/platform/security` en bewaar de reservecodes, vóór de eerste echte leerling.
+7. Zet de tweestapslogin aan op `/platform/security` en bewaar de reservecodes, vóór de eerste echte leerling. Voor directeurs en schoolbeheerders is hij op productie vanzelf verplicht; per school uitzetten kan op `/organizations`.
 8. Zet dagelijkse back-ups aan (vraagt Railway Pro) en plan de opruimtaken, zie [monitoring](monitoring.md).
 
 Zet nooit de demoschool in productie; `pnpm demo:seed` weigert dat ook.

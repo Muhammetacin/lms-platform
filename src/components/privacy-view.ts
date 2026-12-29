@@ -7,6 +7,7 @@ import { PRIVACY_VERSION } from "../lib/privacy-consent-core.ts";
 /** LMS-157 (#167): every cookie Kademe sets. Keep in step with the code; tests/privacy.test.ts checks it. */
 export const privacyCookies = [
   { name: "__Host-lms_session", nl: "Houdt je aangemeld: tot 7 dagen na je laatste bezoek, hoogstens 30 dagen. In de ontwikkelomgeving heet hij lms_session.", tr: "Oturumunu açık tutar: son ziyaretinden sonra 7 gün, en fazla 30 gün. Geliştirme ortamında adı lms_session.", lifetime: { nl: "7 tot 30 dagen", tr: "7 ile 30 gün" } },
+  { name: "__Host-lms_device", nl: "Alleen als je dit zelf aanvinkt: onthoudt dit toestel, zodat je bij het aanmelden geen code van je telefoon nodig hebt. In de ontwikkelomgeving heet hij lms_device.", tr: "Yalnızca sen işaretlersen: bu cihazı hatırlar, böylece girişte telefonundaki kod gerekmez. Geliştirme ortamında adı lms_device.", lifetime: { nl: "7 dagen", tr: "7 gün" } },
   { name: "lms_organization", nl: "Onthoudt welke school je hebt gekozen.", tr: "Seçtiğin okulu hatırlar.", lifetime: { nl: "Tot je de browser sluit", tr: "Tarayıcı kapanana kadar" } },
   { name: "lms-interface-language", nl: "Onthoudt je taal (Nederlands of Turks).", tr: "Dil tercihini hatırlar (Felemenkçe veya Türkçe).", lifetime: { nl: "1 jaar", tr: "1 yıl" } },
   { name: "lms-interface-theme", nl: "Onthoudt je kleurthema.", tr: "Renk temanı hatırlar.", lifetime: { nl: "1 jaar", tr: "1 yıl" } },
@@ -145,7 +146,7 @@ export function PrivacyView({ language = "nl", languageControl, supportEmail, co
       h("header", { className: "privacy-head" },
         h("p", { className: "admin-eyebrow" }, t("Privacy en cookies", "Gizlilik ve çerezler")),
         h("h1", { id: "privacy-title" }, t("Hoe Kademe met je gegevens omgaat", "Kademe verilerini nasıl kullanır")),
-        h("p", { className: "privacy-updated" }, h(UiIcon, { name: "calendar" }), t("Laatst bijgewerkt op 22 december 2026.", "Son güncelleme: 22 Aralık 2026.")),
+        h("p", { className: "privacy-updated" }, h(UiIcon, { name: "calendar" }), t("Laatst bijgewerkt op 29 december 2026.", "Son güncelleme: 29 Aralık 2026.")),
         consent ? h("p", { className: "privacy-consent-intro" }, t(
           "Lees eerst hoe Kademe met je gegevens omgaat. Onderaan bevestig je dat je dit gelezen hebt; daarna kun je verder.",
           "Önce Kademe'nin verilerini nasıl kullandığını oku. En altta bunu okuduğunu onaylarsın; sonra devam edebilirsin.",

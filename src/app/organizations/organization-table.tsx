@@ -18,6 +18,8 @@ type Row = {
   inactive: boolean;
   /** LMS-164 (#194): module Klasboek (alleen de platformbeheerder schakelt). */
   classbookEnabled: boolean;
+  /** v2.0.38: tweestapslogin verplicht voor directeur en schoolbeheerder (alleen de platformbeheerder schakelt). */
+  twoFactorRequired: boolean;
   /** v1.4.31 (#216): tellers en directeur in de lijst. */
   classCount: number;
   learnerCount: number;
@@ -26,7 +28,7 @@ type Row = {
   canRename: boolean;
 };
 
-type DialogAction = { operation: "create" } | { operation: "rename" | "archive" | "restore" | "wipe" | "deactivate" | "reactivate" | "enable_classbook" | "disable_classbook"; row: Row };
+type DialogAction = { operation: "create" } | { operation: "rename" | "archive" | "restore" | "wipe" | "deactivate" | "reactivate" | "enable_classbook" | "disable_classbook" | "enable_two_factor" | "disable_two_factor"; row: Row };
 type Result = Awaited<ReturnType<typeof saveOrganization>>;
 
 /** Een actie in het meer-menu: icoon + zichtbare tekst; de toegankelijke naam noemt ook de school. */
@@ -58,10 +60,11 @@ function OrganizationRows({ rows, caption, renderActions }: {
               <span className="organization-sub">
                 {row.directorName ? t(`Directeur: ${row.directorName}`, `Müdür: ${row.directorName}`) : t("Nog geen directeur", "Henüz müdür yok")}
               </span>
-              {(row.selected || row.classbookEnabled) && (
+              {(row.selected || row.classbookEnabled || row.twoFactorRequired) && (
                 <span className="organization-chips">
                   {row.selected && <span className="k-chip">{t("Huidige school", "Mevcut okul")}</span>}
                   {row.classbookEnabled && <span className="k-chip"><UiIcon name="book" />{t("Klasboek", "Sınıf defteri")}</span>}
+                  {row.twoFactorRequired && <span className="k-chip"><UiIcon name="lock" />{t("Tweestapslogin", "İki adımlı giriş")}</span>}
                 </span>
               )}
             </div>
@@ -106,6 +109,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     wiped: t("School definitief gewist.", "Okul kalıcı olarak silindi."),
     classbook_enabled: t("Klasboek aangezet.", "Sınıf defteri açıldı."),
     classbook_disabled: t("Klasboek uitgezet.", "Sınıf defteri kapatıldı."),
+    two_factor_enabled: t("Tweestapslogin is nu verplicht voor deze school.", "İki adımlı giriş artık bu okul için zorunlu."),
+    two_factor_disabled: t("Tweestapslogin is niet meer verplicht voor deze school.", "İki adımlı giriş artık bu okul için zorunlu değil."),
     invalid: t("Gebruik een naam van 2 tot 120 tekens.", "2 ile 120 karakter arasında bir ad kullanın."),
     invalid_confirmation: t("Typ de huidige schoolnaam exact over.", "Okulun mevcut adını aynen yazın."),
     forbidden: t("Je hebt geen toegang tot deze actie.", "Bu işlemi yapma yetkiniz yok."),
@@ -122,6 +127,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     wipe: [t("School definitief wissen", "Okulu kalıcı olarak sil"), t("Definitief wissen", "Kalıcı olarak sil")],
     enable_classbook: [t("Klasboek aanzetten", "Sınıf defterini aç"), t("Aanzetten", "Aç")],
     disable_classbook: [t("Klasboek uitzetten", "Sınıf defterini kapat"), t("Uitzetten", "Kapat")],
+    enable_two_factor: [t("Tweestapslogin verplichten", "İki adımlı girişi zorunlu yap"), t("Verplichten", "Zorunlu yap")],
+    disable_two_factor: [t("Tweestapslogin niet verplichten", "İki adımlı girişi zorunlu olmaktan çıkar"), t("Niet meer verplichten", "Zorunluluğu kaldır")],
   };
   const confirmRow = dialog?.operation === "archive" || dialog?.operation === "wipe" ? dialog.row : null;
   const initialName = dialog?.operation === "rename" ? dialog.row.name : "";
@@ -136,6 +143,7 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
   function rowMenu(row: Row) {
     const statusAction = row.inactive ? "reactivate" : "deactivate";
     const classbookAction = row.classbookEnabled ? "disable_classbook" : "enable_classbook";
+    const twoFactorAction = row.twoFactorRequired ? "disable_two_factor" : "enable_two_factor";
     if (!row.canRename && !platformAdmin) return null;
     return (
       <KMoreMenu label={t(`Meer acties voor ${row.name}`, `Diğer işlemler: ${row.name}`)} danger={platformAdmin ? (
@@ -148,6 +156,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
           label={`${operations[statusAction][0]}: ${row.name}`} onClick={() => openDialog({ operation: statusAction, row })} />}
         {platformAdmin && <MenuAction icon="book" text={operations[classbookAction][0]}
           label={`${operations[classbookAction][0]}: ${row.name}`} onClick={() => openDialog({ operation: classbookAction, row })} />}
+        {platformAdmin && <MenuAction icon="lock" text={operations[twoFactorAction][0]}
+          label={`${operations[twoFactorAction][0]}: ${row.name}`} onClick={() => openDialog({ operation: twoFactorAction, row })} />}
       </KMoreMenu>
     );
   }
@@ -181,7 +191,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
     try {
       const result = await saveOrganization(form);
       if (result === "created" || result === "renamed" || result === "archived" || result === "restored" || result === "wiped" ||
-          result === "deactivated" || result === "reactivated" || result === "classbook_enabled" || result === "classbook_disabled") {
+          result === "deactivated" || result === "reactivated" || result === "classbook_enabled" || result === "classbook_disabled" ||
+          result === "two_factor_enabled" || result === "two_factor_disabled") {
         setDialog(null);
         setNotice(result);
         if (result !== "created" && result !== "renamed") {
@@ -289,6 +300,8 @@ export function OrganizationTable({ organizations, platformAdmin, selectionForbi
               )}
               {dialog.operation === "enable_classbook" && <p>{t("Leraren, schoolbeheerders en de directeur krijgen het menu Klasboek; leerlingen en ouders zien het weekoverzicht. Het klasboek is een aparte, betaalde module.", "Öğretmenler, okul yöneticileri ve müdür Sınıf defteri menüsünü görür; öğrenciler ve veliler haftalık özeti görür. Sınıf defteri ayrı, ücretli bir modüldür.")}</p>}
               {dialog.operation === "disable_classbook" && <p>{t("Het menu en het weekoverzicht verdwijnen. Lessen en aanwezigheid blijven bewaard en komen terug als je het klasboek weer aanzet.", "Menü ve haftalık özet kaybolur. Dersler ve yoklamalar saklanır; sınıf defterini yeniden açtığınızda geri gelir.")}</p>}
+              {dialog.operation === "enable_two_factor" && <p>{t("De directeur en de schoolbeheerders loggen dan in met hun wachtwoord en een code op hun telefoon. Wie dat nog niet heeft ingesteld, doet dat meteen, ook als die nu ingelogd is. Leraren en leerlingen merken hier niets van.", "Müdür ve okul yöneticileri bundan sonra parolaları ve telefonlarındaki bir kodla giriş yapar. Henüz ayarlamamış olan, şu anda oturumu açık olsa bile hemen ayarlar. Öğretmenler ve öğrenciler için hiçbir şey değişmez.")}</p>}
+              {dialog.operation === "disable_two_factor" && <p>{t("De directeur en de schoolbeheerders hoeven de code niet meer in te stellen. Wie hem al heeft, houdt hem en kan hem zelf uitzetten.", "Müdür ve okul yöneticileri kodu artık ayarlamak zorunda değildir. Zaten ayarlamış olanlarda kod kalır; isterlerse kendileri kapatabilir.")}</p>}
               {dialog.operation === "deactivate" && <p>{t("Leden verliezen tijdelijk toegang. Cursussen, leden en voortgang blijven bewaard.", "Üyeler geçici olarak erişimi kaybeder. Kurslar, üyeler ve ilerleme korunur.")}</p>}
               {(dialog.operation === "create" || dialog.operation === "rename" || dialog.operation === "archive" || dialog.operation === "wipe") && (
                 <label className="form-field">

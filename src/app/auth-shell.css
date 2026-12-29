@@ -149,6 +149,30 @@ html[data-theme-mode="dark"] .k-auth {
   border-color: var(--k-color-danger);
 }
 
+.auth-form.k-auth-form label.k-auth-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-3);
+  cursor: pointer;
+}
+
+.auth-form.k-auth-form .k-auth-check input {
+  min-height: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+}
+
+.k-auth-check small {
+  display: block;
+  margin-top: var(--k-space-1);
+  color: var(--k-color-muted);
+  font-size: var(--k-text-sm);
+  font-weight: 400;
+  line-height: var(--k-leading-md);
+}
+
 .k-auth-label-row {
   display: flex;
   flex-wrap: wrap;

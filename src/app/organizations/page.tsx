@@ -3,11 +3,13 @@ import { AdminWorkspace } from "@/components/admin-workspace";
 import { AdminDataUnavailableView } from "@/components/admin-portal-view";
 import { getAdminPortalAccess } from "@/lib/admin-portal-server";
 import { getAuthenticatedUser } from "@/lib/auth-server";
+import { isProductionDeployment } from "@/lib/deployment-environment";
 import { interfaceText } from "@/lib/interface-language";
 import { readInterfaceLanguage } from "@/lib/interface-language-server";
 import { listOrganizations } from "@/lib/organization-directory";
 import { canManageOrganizationSettings } from "@/lib/organization-directory-policy";
 import { getTenantContext, TenantContextError } from "@/lib/tenant-context";
+import { isTwoFactorRequiredForSchool } from "@/lib/two-factor-core";
 import { OrganizationTable } from "./organization-table";
 import { requirePrivacyConsent } from "@/lib/privacy-consent-server";
 
@@ -31,7 +33,8 @@ export default async function OrganizationsPage({ searchParams }: {
   // v1.2.13: de scholenpagina is alleen voor de platformbeheerder.
   if (!directory.platformAdmin) redirect(access.kind === "allowed" && access.tenant.role !== "MEMBER" ? "/admin" : "/learn");
   const t = interfaceText(language);
-  const organizations = directory.organizations.map(({ id, name, memberships, archivedAt, inactiveAt, classbookEnabled, classCount, learnerCount, directorName }) => {
+  const production = isProductionDeployment(process.env);
+  const organizations = directory.organizations.map(({ id, name, memberships, archivedAt, inactiveAt, classbookEnabled, twoFactorRequired, classCount, learnerCount, directorName }) => {
     const role = directory.platformAdmin && archivedAt === null ? "OWNER" as const : memberships[0]?.role;
     return {
       id,
@@ -40,6 +43,7 @@ export default async function OrganizationsPage({ searchParams }: {
       archived: archivedAt !== null,
       inactive: inactiveAt !== null,
       classbookEnabled,
+      twoFactorRequired: isTwoFactorRequiredForSchool(twoFactorRequired, production),
       classCount,
       learnerCount,
       directorName,

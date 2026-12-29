@@ -88,6 +88,10 @@ export function getSessionCookieName(): string {
     : "lms_session";
 }
 
+export function getTrustedDeviceCookieName(): string {
+  return process.env.NODE_ENV === "production" ? "__Host-lms_device" : "lms_device";
+}
+
 export function getSessionCookieOptions(expiresAt?: Date) {
   return {
     httpOnly: true,
