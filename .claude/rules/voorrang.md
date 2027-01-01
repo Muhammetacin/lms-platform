@@ -1,4 +1,4 @@
-# Voorrang bij Ponytail, unslop en EGM
+# Voorrang bij Ponytail, unslop, EGM en de agents
 
 De regels van dit project gaan altijd voor op Ponytail (`ponytail.md` hiernaast), de skill unslop en de skills `egm-*` (Elephant-Goldfish Model).
 
@@ -9,3 +9,4 @@ De regels van dit project gaan altijd voor op Ponytail (`ponytail.md` hiernaast)
 - Zegt Muhammet "stop ponytail", dan geldt `ponytail.md` niet meer in dat gesprek.
 - EGM (een ontwerp uitwerken en laten nalezen door verse agents) start alleen als Muhammet erom vraagt, bijvoorbeeld met `/egm`. De Skill-tool weigert deze skills: lees dan `.claude/skills/egm/SKILL.md` en volg het. Alle paden die met `.claude/` beginnen, gelden vanaf de hoofdmap van deze repo. Een goedgekeurd ontwerp komt in `docs/designs/`; tussenrapporten commit je niet.
 - EGM beoordeelt een ontwerp voor het bouwen, Ponytail stuurt het bouwen zelf. Voor code nakijken is er `ponytail-review`.
+- De agents `bug-reporter`, `content-quality-editor`, `ui-ux-tester`, `technical-writer` en `legal-advisor` volgen eerst de projectregels en het blok "Kademe" bovenaan hun bestand, dan pas hun Engelse tekst. `content-quality-editor` is voor teksten, de skill `unslop` voor schermen.

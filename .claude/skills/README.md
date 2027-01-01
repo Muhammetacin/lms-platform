@@ -15,3 +15,14 @@ Nagekeken kopieën; ze werken zichzelf niet bij. Bijwerken: nieuwe versie nakijk
 Niet overgenomen van Ponytail: de hooks, de band boven de prompt, `ponytail-help`, `ponytail-gain` en `ponytail-task-to-pr`. De vaste regels staan in `.claude/rules/ponytail.md`. Van unslop ontbreekt alleen `agents/openai.yaml` (voor Codex).
 
 EGM is een plugin met gedeelde bestanden. Hier staan die in `.claude/egm` (persona's, standaarden, uitleg) en de reviewers in `.claude/agents`. Daarvoor zijn alleen de paden en de namen van de reviewers aangepast (`egm:egm-style` heet hier `egm-style`), en het icoonveld is weg. Tests, iconen en bestanden voor andere programma's zijn niet overgenomen.
+
+# Agents van derden
+
+Vijf agents in `.claude/agents`, door Muhammet gekozen op 1 januari 2027. Elk bestand begint met een blok "Kademe" dat voorgaat op de Engelse tekst eronder. Verwijderen: het bestand weghalen en de regel in `.claude/rules/voorrang.md` aanpassen.
+
+| Agent | Bron | Commit | Licentie |
+| --- | --- | --- | --- |
+| `bug-reporter` (korte versie) | https://github.com/Anasss/qa-orchestra, Anass Rach | `5df9ad4012f78b9ff6ba551c36a3a0f583d26bf3` | MIT (`.claude/agents/LICENSE-qa-orchestra`) |
+| `content-quality-editor`, `ui-ux-tester`, `technical-writer`, `legal-advisor` | https://github.com/VoltAgent/awesome-claude-code-subagents, VoltAgent | `a6e45c61c2c210d4beed9414711cd7b60903ee42` | MIT (`.claude/agents/LICENSE-voltagent`) |
+
+Uit `content-quality-editor` is het npm-pakket `unslop` gehaald: onder die naam staat een programma dat dubbele code zoekt, geen teksten verbetert.

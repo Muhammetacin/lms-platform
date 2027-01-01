@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.50 — 2027-01-01
+
+- Vijf agents voor Claude toegevoegd: bugrapporten, teksten nakijken, schermen testen, handleidingen schrijven en juridische concepten voorbereiden. In de app verandert niets.
+
 ## v2.0.49 — 2026-12-29
 
 - Een leraar werkt nu alleen met zijn eigen klassen en de leerlingen daarin, ook in het klasboek, bij Nakijken, klasbadges, cursussen toewijzen en voortgang. Klassen en leden beheren doen de schoolbeheerder en de directeur. Een leraar die nog in geen klas zit, voegt de school toe met "Lid toevoegen" op de klas.
