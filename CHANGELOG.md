@@ -5,6 +5,7 @@ Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json
 ## v2.0.50 — 2027-01-01
 
 - Vijf agents voor Claude toegevoegd: bugrapporten, teksten nakijken, schermen testen, handleidingen schrijven en juridische concepten voorbereiden. In de app verandert niets.
+- Een lek in een hulpmiddel voor ontwikkelaars (js-yaml) gedicht, zodat de controles weer slagen.
 
 ## v2.0.49 — 2026-12-29
 
