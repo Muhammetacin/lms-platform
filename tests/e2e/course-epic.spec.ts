@@ -602,6 +602,7 @@ test("013 accessible dialogs protect unsaved changes and content save reports on
   await moduleTitle.fill("Unsaved module");
   await page.mouse.click(2, 2);
   const discardModuleDialog = page.getByRole("dialog", { name: "Wijzigingen verwerpen?" });
+  await expect(discardModuleDialog.locator(".course-builder-dialog__body")).not.toHaveCSS("padding-left", "0px");
   await discardModuleDialog.getByRole("button", { name: "Verder bewerken" }).click();
   await expect(moduleTitle).toHaveValue("Unsaved module");
   await moduleTitle.press("Escape");

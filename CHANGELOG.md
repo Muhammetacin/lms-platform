@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.51 — 2027-01-01
+
+- De melding "Wijzigingen verwerpen?" bij een les of module ziet er weer netjes uit: de knoppen hebben ruimte rondom en plakken niet meer tegen de rand.
+
 ## v2.0.50 — 2027-01-01
 
 - Vijf agents voor Claude toegevoegd: bugrapporten, teksten nakijken, schermen testen, handleidingen schrijven en juridische concepten voorbereiden. In de app verandert niets.
