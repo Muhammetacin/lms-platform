@@ -74,7 +74,8 @@ test("PostgreSQL audit log lists one school's events with names and purges past 
       await tx.auditEvent.createMany({
         data: Array.from({ length: AUDIT_PAGE_SIZE }, (_, index) => ({
           organizationId: school.id, actorUserId: director.id, action: "TEAM_UPDATED" as const, targetId: team.id,
-          createdAt: new Date(Date.UTC(2026, 0, 1, 0, index)),
+          // Relative, so these never age past the retention cutoff below.
+          createdAt: new Date(Date.now() - (index + 1) * 60_000),
         })),
       });
       const first = await listAuditEvents(tx, school.id, { action: "", page: 1 });
