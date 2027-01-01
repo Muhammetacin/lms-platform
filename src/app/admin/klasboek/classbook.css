@@ -160,7 +160,7 @@
 }
 
 /* Aanwezigheid opnemen: paneel van rechts, op de telefoon volledig scherm. */
-.course-builder-dialog--drawer .course-builder-dialog__body > .classbook-attendance {
+.course-builder-dialog--drawer > .course-builder-dialog__body > .classbook-attendance {
   padding: var(--k-space-5);
 }
 

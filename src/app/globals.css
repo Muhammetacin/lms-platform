@@ -2300,7 +2300,7 @@ h1 {
   margin-top: 4px;
 }
 
-.course-builder-dialog--drawer .course-builder-dialog__body {
+.course-builder-dialog--drawer > .course-builder-dialog__body {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -2309,7 +2309,7 @@ h1 {
 }
 
 /* UI-audit 2026-12: formulieren in de zijlade krijgen dezelfde marge als de kop. */
-.course-builder-dialog--drawer .course-builder-dialog__body > :is(.builder-add-form, .builder-edit-form) {
+.course-builder-dialog--drawer > .course-builder-dialog__body > :is(.builder-add-form, .builder-edit-form) {
   padding: 20px 24px 24px;
 }
 
@@ -3318,7 +3318,7 @@ h1 {
   max-height: none;
 }
 
-.course-builder-dialog--document .course-builder-dialog__body {
+.course-builder-dialog--document > .course-builder-dialog__body {
   display: flex;
   flex: 1;
   min-height: 0;
