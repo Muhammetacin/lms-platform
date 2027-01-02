@@ -5,7 +5,8 @@ const eslintConfig = [
   ...nextVitals,
   ...nextTypescript,
   {
-    ignores: [".next/**", "node_modules/**", "**/next-env.d.ts", "public/pdfjs/**", "website/.next/**", "website/out/**"],
+    // .claude: skills van derden, die passen we niet aan
+    ignores: [".claude/**", ".next/**", "node_modules/**", "**/next-env.d.ts", "public/pdfjs/**", "website/.next/**", "website/out/**"],
   },
 ];
 

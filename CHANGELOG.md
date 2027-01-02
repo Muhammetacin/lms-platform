@@ -2,6 +2,10 @@
 
 Elke PR verhoogt het versienummer (`src/lib/release-version.ts` en `package.json`) en voegt hier een korte regel toe. Vanaf v1.1.0: elke epic verhoogt MINOR (x.**1**.0), elk ticket binnen de epic PATCH (x.x.**1**), na 15 epics volgt een nieuwe MAJOR. Zie `docs/REGELS.md`.
 
+## v2.0.53 — 2027-01-02
+
+- Skills van superpowers (onder andere fouten stap voor stap uitzoeken, eerst een test schrijven, controleren voor het afronden) en `karpathy-guidelines` voor Claude toegevoegd. In de app verandert niets.
+
 ## v2.0.52 — 2027-01-02
 
 - Skill `i-have-adhd` voor Claude toegevoegd: op verzoek antwoordt Claude in korte, genummerde stappen met de volgende actie eerst. In de app verandert niets.
